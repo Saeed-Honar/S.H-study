@@ -688,9 +688,12 @@
     }
     topbar.style.display = "";
     const p = state.profile;
-    document.getElementById("hudUserCode").textContent = p.code;
-    document.getElementById("hudPuzzleText").textContent = `${p.puzzles || 0}`;
-    document.getElementById("hudStreakText").textContent = `${p.streak?.count || 0} روز`;
+    const elCode = document.getElementById("hudUserCode");
+    const elPuzzle = document.getElementById("hudPuzzleText");
+    const elStreak = document.getElementById("hudStreakText");
+    if (elCode) elCode.textContent = p.code;
+    if (elPuzzle) elPuzzle.textContent = `${p.puzzles || 0}`;
+    if (elStreak) elStreak.textContent = `${p.streak?.count || 0} روز`;
 
     const dotMap = { local: "⚪", syncing: "🟡", synced: "🟢", error: "🔴" };
     const dotTitle = {
@@ -700,14 +703,17 @@
       error: "خطا در همگام‌سازی ابری"
     };
     const dotEl = document.getElementById("hudSyncDot");
-    dotEl.textContent = dotMap[syncState] || "⚪";
-    dotEl.title = dotTitle[syncState] || "";
+    if (dotEl) {
+      dotEl.textContent = dotMap[syncState] || "⚪";
+      dotEl.title = dotTitle[syncState] || "";
+    }
 
     const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
     const secs = String(state.timerSeconds % 60).padStart(2, "0");
     const btnTimer = document.getElementById("btnTimer");
-    document.getElementById("hudTimerText").textContent = `${mins}:${secs}`;
-    btnTimer.classList.toggle("timer-running", state.timerRunning);
+    const elTimer = document.getElementById("hudTimerText");
+    if (elTimer) elTimer.textContent = `${mins}:${secs}`;
+    if (btnTimer) btnTimer.classList.toggle("timer-running", state.timerRunning);
   }
 
   function toggleTimer() {
