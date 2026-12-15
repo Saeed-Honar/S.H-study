@@ -1,0 +1,65 @@
+{
+  "id": "ch_009",
+  "number": 9,
+  "title": "Cyanosis",
+  "part_id": "part_03",
+  "part_title": "General Appearance of the Patient",
+  "key_points": [
+    "Cyanosis results from increased amounts of bluish-colored hemoglobin in the superficial vessels of the skin. The usual cause is elevated levels of deoxyhemoglobin; rare causes are methemoglobin or another abnormal hemoglobin.",
+    "The blue color of cyanosis requires a minimum _absolute_ amount of abnormal hemoglobin (i.e., >2.38 g/dL arterial deoxyhemoglobin). This explains why polycythemic patients develop cyanosis more easily than anemic patients.",
+    "Cyanosis is either _central_ or _peripheral_, a distinction made at the bedside. This distinction, in turn, implies specific etiologies.",
+    "In patients with chronic liver disease, the finding of cyanosis increases the probability of hepatopulmonary syndrome. In patients with syncope (excluding seizures), cyanosis observed by bystanders increases the probability of a serious cardiac disorder.",
+    "Unlike cyanosis, pseudocyanosis does not blanch with pressure, which indicates the color is not from abnormally colored blood but instead from pigments in the skin (e.g., silver, amiodarone)."
+  ],
+  "micro_lessons": [
+    {
+      "id": "ch_009_m01",
+      "index": 1,
+      "title": "I. Definitions",
+      "word_count": 161,
+      "read_minutes": 1,
+      "markdown": "![](images/ch_009/image_001.webp)\n\n### I. Definitions\n\n**Cyanosis** is an abnormal bluish discoloration of the skin and mucous membranes, caused by blue-colored blood circulating in the superficial capillaries and venules. The blue color usually represents excessive amounts of deoxygenated hemoglobin, although in some patients it results from increased amounts of methemoglobin or sulfhemoglobin. Cyanosis may be _central_ or _peripheral_ . In **central cyanosis**, the blood leaving the heart is blue; in **peripheral cyanosis**, the blood leaving the heart is red but becomes blue as it travels to the fingers and toes. **Pseudocyanosis**, in contrast, refers to a permanent bluish discoloration caused by the deposition of blue pigments in the skin.\n\nCyanosis was first described in 1761 by Morgagni, who attributed it to pulmonic stenosis. <sup>1</sup> In 1869, Claude Bernard described the qualitative difference in blood gases between blue venous blood and red arterial blood. The first person to quantify how much deoxygenated hemoglobin was necessary to produce the blue color was Lundsgaard in 1919. <sup>1</sup>"
+    },
+    {
+      "id": "ch_009_m02",
+      "index": 2,
+      "title": "A. THE BLUE COLOR",
+      "word_count": 301,
+      "read_minutes": 2,
+      "markdown": "Blood becomes blue when an absolute amount of blue pigment (usually deoxyhemoglobin) accumulates, probably because only then is the blue color deep enough to be seen through the opaque epidermis. <sup>1–4</sup> Once this minimal amount of deoxyhemoglobin accumulates and cyanosis appears, the amount of additional red blood (or oxyhemoglobin) matters little to the overall skin color.\n\nTABLE 9.1 n **Cyanosis and Hemoglobin Concentration**\n\n![](images/ch_009/image_002.webp)\n\nThe color of the skin depends on the color of blood flowing through the dermal capillaries and subpapillary venous plexus, not the arteries and veins that lie too deep to contribute to skin color. <sup>1,5</sup> There has been much confusion over the absolute concentration of deoxyhemoglobin required for cyanosis, primarily because some investigators have mistakenly equated arterial levels of deoxyhemoglobin, which are easy to measure, with capillary levels, which impart the blue color but must be higher than the measured arterial levels. In patients with central cyanosis, the _aver-_ _age_ amount of _arterial_ deoxyhemoglobin is 3.48 ± 0.55 g/dL (or 5.35 g/dL in the capillaries and small venules). The _minimal_ amount of _arterial_ deoxyhemoglobin causing cyanosis is 2.38 g/dL (or 4.25 g/dL in the capillaries and small venules). <sup>4,</sup> Because cyanosis relies on the absolute quantity of deoxyhemoglobin, not the relative amount, the appearance of cyanosis depends on the patient’s total hemoglobin concentration (i.e., 5 g/dL of capillary deoxyhemoglobin represents a higher percent of oxygen desaturation for anemic patients, who have less total hemoglobin, than it does for polycythemic patients). Table 9.1 displays this relationship: cyanosis may appear in polycythemic patients (hemoglobin = 20 g/dL) with only mild hypoxemia (i.e., oxygen saturation [SaO2] = 88% or pO2 = 56 mm Hg), yet anemic patients (hemoglobin = 8 g/dL) do not develop the finding until hypoxemia is severe (i.e., SaO2 = 70% or pO2 = 36 mm Hg). <sup>†</sup>"
+    },
+    {
+      "id": "ch_009_m03",
+      "index": 3,
+      "title": "B. PERIPHERAL CYANOSIS",
+      "word_count": 244,
+      "read_minutes": 2,
+      "markdown": "In peripheral cyanosis, blood leaving the heart is red, but because of increased extraction of oxygen by peripheral tissues, enough deoxyhemoglobin accumulates to render it blue in the subepidermal blood vessels of the feet and hands. The clinician can easily demonstrate peripheral cyanosis by wrapping a rubber band around their own finger and watching the distal digit turn blue as oxygen continues to be extracted from the stagnant blood.\n\n- Capillary deoxyhemoglobin is 1.87 g/dL more than arterial levels, based on three assumptions: (1) the\ndifference in oxygen content between the arteries and veins is 5 mL of oxygen/dL blood; (2) the amount of deoxyhemoglobin in the capillaries is midway between that of the arteries and vein; and (3) 1.34 mL of oxygen binds to 1 g of saturated hemoglobin. Therefore (5) ∕ (2 × 1.34) = 1.87.\n\n- These figures are calculated as follows: for the polycythemic patient (hemoglobin = 20  g/dL), 2.38  g/dL of\n\narterial deoxyhemoglobin indicates that there is 20−2.38 or 17.62  g/dL of arterial oxyhemoglobin. Oxygen saturation, therefore, is (17.62)∕(20) = 0.88, or 88%. For the anemic patient, the calculation is (8−2.38) ∕(8) \n\n0 7 70% t ti\n\n### III. Finding\n\nCyanosis is best appreciated in areas where the overlying epidermis is thin and subepidermal vessels are abundant, such as the lips, nose, cheeks, ears, hands, feet, and mucous membranes of the oral cavity. <sup>1,6</sup> Cyanosis is detected more easily with fluorescent lighting than with incandescent lighting or daylight. <sup>4</sup>"
+    },
+    {
+      "id": "ch_009_m04",
+      "index": 4,
+      "title": "A. CENTRAL CYANOSIS",
+      "word_count": 223,
+      "read_minutes": 2,
+      "markdown": "Patients with central cyanosis have blue discoloration of the lips, tongue, and sublingual tissues, as well as the hands and feet. The correlation between severity of oxygen desaturation and depth of cyanotic color is best appreciated examining the patient’s lips and buccal mucosa. <sup>7,8</sup> Some patients with longstanding central cyanosis have associated clubbing (see Chapter 28).\n\nWhen central cyanosis is suspected yet administration of oxygen fails to diminish the blue color, the clinician should suspect sulfhemoglobinemia or methemoglobinemia (often caused by toxins and medications such as topical anesthetic sprays, dapsone, and others). <sup>9</sup> The color of patients with methemoglobinemia often has a characteristic brownish hue (so-called **chocolate cyanosis** ). <sup>10</sup>\n\nBecause cyanosis depends on blue blood being present in the underlying blood vessels, maneuvers that express blood out of the vessels (e.g., pressure on the skin) make the blue color temporarily disappear.\n\n### B. PERIPHERAL CYANOSIS\n\nPeripheral cyanosis causes blue hands and feet, although the mucous membranes of the mouth are pink. Warming the skin of the patient’s limb often diminishes peripheral cyanosis because blood flow to the involved area improves, whereas the color of central cyanosis is unchanged or deepens after warming of the skin.\n\n### C. PSEUDOCYANOSIS\n\nIn patients with pseudocyanosis, the mucous membranes of the mouth are pink and pressure on the skin fails to blanch the abnormal color. <sup>6</sup>"
+    },
+    {
+      "id": "ch_009_m05",
+      "index": 5,
+      "title": "D. CYANOSIS AND OXIMETRY",
+      "word_count": 110,
+      "read_minutes": 1,
+      "markdown": "Cyanosis affects co-oximetry (i.e., blood gas analysis in the laboratory) differently than pulse oximetry (i.e., equipment used at the bedside; see Chapter 20). Because co-oximetry can distinguish deoxyhemoglobin from other abnormal hemoglobins, it indicates hypoxemia only in patients with central cyanosis (i.e., co-oximetry samples _arterial_ blood and therefore indicates normal oxygen levels in peripheral cyanosis). Pulse oximetry, in contrast, detects the _color_ of the pulsatile waveform in the digit. Although it also indicates hypoxemia in patients with central cyanosis, pulse oximetry may falsely indicate arterial hypoxemia in patients with peripheral cyanosis or with an abnormal hemoglobin (see Chapter 20). Both co-oximetry and pulse oximetry indicate normal oxygen levels in pseudocyanosis."
+    },
+    {
+      "id": "ch_009_m06",
+      "index": 6,
+      "title": "A. CENTRAL CYANOSIS",
+      "word_count": 191,
+      "read_minutes": 2,
+      "markdown": "Any disorder causing hypoxemia may generate sufficient deoxyhemoglobin in the blood leaving the heart to produce central cyanosis. Typical etiologies are pulmonary edema, pneumonia, hi\n\n![](images/ch_009/image_003.webp)\n\nhypoxemia (likelihood ratio [LR] = 7.4; see EBM Box 9.1). In these studies, hypoxemia is defined as an arterial deoxyhemoglobin level ≥2.38 g/dL, corresponding to SaO2 ≤80% and pO2 ≤45 mm Hg in patients with normal amounts of hemoglobin (see Table 9.1). The absence of central cyanosis decreases the likelihood of hypoxemia this severe (LR = 0.2).\n\nIn patients with chronic liver disease, the finding of cyanosis increases the probability of hepatopulmonary syndrome (LR = 4.4; see Chapter 8). In patients with syncope (after excluding seizures), bystander-observed cyanosis _decreases_ probability of vasovagal syncope and _increases_ probability of a serious cardiac disorder (e.g., complete heart block, ventricular tachycardia, aortic stenosis; LR = 6.2). <sup>11</sup>\n\n### B. PERIPHERAL CYANOSIS\n\nIn clinical practice, common causes of peripheral cyanosis are low cardiac output, arterial obstruction (e.g., Raynaud disease), and venous disease.\n\n### C. PSEUDOCYANOSIS\n\nPseudocyanosis may occur after exposure to metals ( _argyria_ from topical silver compounds; _chrysi-_ _asis_ of gold therapy) or drugs (amiodarone, minocycline, chloroquine, or phenothiazines). <sup>12,13</sup>"
+    }
+  ],
+  "references_md": "1. Lundsgaard C, Van Slyke DD. Cyanosis. _Medicine_ . 1923;2:1–76.\n2. Goss GA, Hayes JA, Burdon JGW. Deoxyhaemoglobin concentrations in the detection of central cyano\nsis. _Thorax_ . 1988;43(3):212–213.\n\n3. Martin L, Khalil H. How much reduced hemoglobin in necessary to generate central cyanosis? _Chest_ .\n\n1990;97(1):182–185.\n4. Barnett HB, Holland JG, Josenhans WT. When does central cyanosis become detectable? _Clin Invest_\n\n_Med_ . 1982;5(1):39–43.\n5. Lewis T. _The blood vessels of the human skin and their responses_ . Shaw and sons; 1927.\n6. Carpenter KD. A comprehensive review of cyanosis. _Crit Care Nurs_ . 1993;13(4):66–72.\n7. Kelman GR, Nunn JF. Clinical recognition of hypoxaemia under fluorescent lamps. _Lancet_ . 1966;1:\n\n1400–1403.\n8. Medd WE, French EB, Wyllie VM. Cyanosis as a guide to arterial oxygen desaturation. _Thorax_ .\n\n1959;14:247–250.\n9. Rangan A, Savedra ME, Dergam-Larson C, Swanson KC, Szuberski J, Go RS, et al. Interpreting sulf\nhemoglobin and methemoglobin in patients with cyanosis: An overview of patients with M-hemoglobin variants. _Int J Lab Hematol_ . 2021;43(4):837–844.\n10. Wright RO, Lewander WJ, Woolf AD. Methemoglobinemia: Etiology, pharmacology, and clinical man\nagement. _Ann Emerg Med_ . 1999;34(5):646–656.\n11. Sheldon R, Rose S, Connolly S, Ritchie D, Koshman ML, Frenneaux M. Diagnostic criteria for vasovagal\n\nsyncope based on a quantitative history. _Eur Heart J_ . 2006;27(3):344–350.\n12. Baernstein A, Smith KM, Elmore JG. Singing the Blues: Is it really cyanosis? _Resp Care_ . 2008;53(8):\n\n1081–1084.\n13. Weatherald J, Marrie TJ. Pseudocyanosis: Drug-induced skin hyperpigmentation can mimic cyanosis.\n\n_Am J Med_ . 2008;121(5):385–386."
+}

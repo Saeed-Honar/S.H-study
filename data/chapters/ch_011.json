@@ -1,0 +1,38 @@
+{
+  "id": "ch_011",
+  "number": 11,
+  "title": "Hypovolemia",
+  "part_id": "part_03",
+  "part_title": "General Appearance of the Patient",
+  "key_points": [
+    "In elderly patients with acute illness, four physical findings accurately detect hypovolemia: dry axilla, sunken eyes, abnormal skin turgor (subclavicular space), and dry tongue.",
+    "The absence of tongue furrows and the presence of normal skin turgor decrease the probability of hypovolemia."
+  ],
+  "micro_lessons": [
+    {
+      "id": "ch_011_m01",
+      "index": 1,
+      "title": "I. Introduction",
+      "word_count": 103,
+      "read_minutes": 1,
+      "markdown": "![](images/ch_011/image_001.webp)\n\n### I. Introduction\n\nThe term _hypovolemia_ refers to two distinct disorders: (1) **volume depletion**, which describes the loss of sodium from the extracellular space (i.e., intravascular and interstitial fluid) that occurs from gastrointestinal hemorrhage, vomiting, diarrhea, and diuresis; and (2) **dehydration**, which refers to the loss of intracellular water (and total body water) that ultimately causes cellular desiccation and elevates the plasma sodium concentration and osmolality. <sup>1,2</sup> Chapter 17 discusses the accuracy of abnormal vital signs in patients with volume depletion. Chapter 70 discusses the assessment of peripheral perfusion in patients admitted to the intensive care unit. This chapter discusses assorted additional findings."
+    },
+    {
+      "id": "ch_011_m02",
+      "index": 2,
+      "title": "II. Findings and Their Pathogenesis",
+      "word_count": 136,
+      "read_minutes": 1,
+      "markdown": "Many traditional signs of hypovolemia—dry mucous membranes, sunken eyes, shriveled skin, poor skin turgor, and confusion—were originally described in patients with cholera near vascular collapse. <sup>3</sup> Presumably, cellular dehydration, interstitial space dehydration, and poor perfusion contribute to these signs.\n\nPoor skin turgor refers to the slow return of skin to its normal position after being pinched between the examiner’s thumb and forefinger. <sup>4,5</sup> In one study, the persistence of skin tenting 3 or more seconds after 3 seconds of pinching was defined as abnormal. <sup>6</sup> The protein elastin is responsible for the recoil of skin, and in vitro experiments show that its recoil time increases 40-fold after loss of as little as 3.4% of its wet weight. <sup>4</sup> Elastin also deteriorates with age, however, suggesting that the specificity of poor skin turgor diminishes as patients age."
+    },
+    {
+      "id": "ch_011_m03",
+      "index": 3,
+      "title": "III. Clinical Significance",
+      "word_count": 230,
+      "read_minutes": 2,
+      "markdown": "EBM Box 11.1 presents clinical studies comparing traditional signs to laboratory tests of hypovolemia (i.e., increased serum urea-to-creatinine, serum osmolarity, or serum sodium levels). These studies enrolled mostly elderly patients presenting to emergency departments with vomiting, decreased oral intake, or diarrhea. Few if any were as desperately hypovolemic as patients with classic cholera.\n\n![](images/ch_011/image_002.webp)\n\nThese studies indicate that the presence of dry axilla (likelihood ratio [LR] = 3.8; see EBM Box 11.1), sunken eyes (LR = 3.7), abnormal skin turgor (tested in the subclavicular area, LR = 3.5), dry tongue (LR = 3), and dry mucous membranes (LR = 2.8) _increase_ the probability of hypovolemia. Testing skin turgor over the thighs, sternum, or subclavicular area was more accurate than skin over the forearms. <sup>6</sup> The _absence_ of tongue furrows and the presence of normal skin turgor _decrease_ the probability of hypovolemia (LR = 0.3 for both findings). The presence or absence of confusion, weakness, or abnormal speech had little diagnostic value in these studies.\n\nIn another study from Bangladesh of over 2000 patients with acute diarrhea, poor skin turgor (“skin pinch very slow,” LR = 4.1) and absent radial pulse (LR = 4.3) increased the probability of hypovolemia (defined as >11% weight gain after fluid resuscitation). <sup>12</sup> In contrast, the _decreased_ (but present) radial pulse was unhelpful (LR = 1.3).\n\nPoor capillary refill time is discussed in Chapters 54 and 70."
+    }
+  ],
+  "references_md": "1. Mange K, Matsuura D, Cizman B, Soto H, Ziyadeh FN, Goldfarb S, Neilson EG. Language guiding\n\ntherapy: The case of dehydration versus volume depletion. _Ann Intern Med_ . 1997;127:848–853.\n2. Asim M, Alkadi MM, Asim H, Ghaffar A. Dehydration and volume depletion: How to handle the\n\nmisconceptions. _World J Nephrol_ . 2019;8(1):23–32.\n3. Osler W. _The principles and practice of medicine (facsimile by Classics of Medicine library)_ . D. Appleton and\n\nCo.; 1892.\n4. Dorrington KL. Skin turgor: Do we understand the clinical sign? _Lancet_ . 1981;1:264–265.\n5. Aquilar OM, Albertal M. Images in clinical medicine. Poor skin turgor. _N Engl J Med_ . 1998;338(1):25.\n6. Chassagne P, Druesne L, Capet C, Menard JF, Bercoff E. Clinical presentation of hypernatremia in\n\nelderly patients: A case control study. _J Am Geriatr Soc_ . 2006;54:1225–1230.\n7. Eaton D, Bannister P, Mulley GP, Connolly MJ. Axillary sweating in clinical assessment of dehydration\n\nin ill elderly patients. _Br Med J_ . 1994;308:1271.\n8. Kinoshita K, Hattori K, Ota Y, Kanai T, Shimizu M, Kobayashi H, Tokuda Y. The measurement of\n\naxillary moisture for the assessment of dehydration among older patients: A pilot study. _Experimental_ _Gerontol_ . 2013;48:255–258.\n9. Guastaferro R, Rosi IM, Milos R, Messina E, Cerra A, Bonetti L. Development of a screening tool\n\nto assess dehydration in hospitalized older population: A diagnostic, observational study. _Prof Inferm_ . 2018;71(3):178–187.\n10. Rosi IM, Milos R, Cortinovis I, Laquintana D, Bonetti L. Sensitivity and specificity of the new Geriatric\n\nDehydration Screening Tool: An observational diagnostic study. _Nutrition_ . 2022;101:111695.\n11. Gross CR, Lindquist RD, Woolley AC, Granieri R, Allard K, Webster B. Clinical indicators of dehydra\ntion severity in elderly patients. _J Emerg Med_ . 1992;10:267–274.\n12. Barry MA, Qu K, Gainey M, Schmid CH, Garbern SC, Nasrin S, et al. Derivation and internal valida\ntion of a score to predict dehydration severity in patients over 5 years with acute diarrhea. _Am J Trop Med_ _Hyg_ . 2021;105(5):1368–1375."
+}

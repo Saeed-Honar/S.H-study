@@ -1,0 +1,4441 @@
+{
+  "book_title": "McGee’s Evidence-Based Physical Diagnosis",
+  "subtitle": "Micro-Lesson Study Companion",
+  "total_parts": 15,
+  "total_chapters": 71,
+  "total_micro_lessons": 709,
+  "total_words": 193673,
+  "parts": [
+    {
+      "id": "part_01",
+      "index": 1,
+      "title": "Introduction",
+      "chapters": [
+        {
+          "id": "ch_001",
+          "number": 1,
+          "title": "What is Evidence-Based Physical Diagnosis?",
+          "micro_count": 3,
+          "word_count": 992,
+          "read_minutes": 6,
+          "has_key_points": false,
+          "micro_titles": [
+            {
+              "id": "ch_001_m01",
+              "title": "What is Evidence-Based Physical Diagnosis? (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_001_m02",
+              "title": "What is Evidence-Based Physical Diagnosis? (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_001_m03",
+              "title": "What is Evidence-Based Physical Diagnosis? (Part 3)",
+              "read_minutes": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_02",
+      "index": 2,
+      "title": "Understanding the Evidence",
+      "chapters": [
+        {
+          "id": "ch_002",
+          "number": 2,
+          "title": "Diagnostic Accuracy of Physical Findings",
+          "micro_count": 14,
+          "word_count": 4899,
+          "read_minutes": 28,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_002_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_002_m02",
+              "title": "II. Pretest Probability",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m03",
+              "title": "A. DEFINITIONS",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_002_m04",
+              "title": "B. USING SENSITIVITY AND SPECIFICITY TO DETERMINE THE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_002_m05",
+              "title": "A. DEFINITION",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_002_m06",
+              "title": "B. USING LRS TO DETERMINE PROBABILITY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m07",
+              "title": "B. USING LRS TO DETERMINE PROBABILITY — b. Using the Graph to Determine Probability (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_002_m08",
+              "title": "B. USING LRS TO DETERMINE PROBABILITY — b. Using the Graph to Determine Probability (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_002_m09",
+              "title": "B. USING LRS TO DETERMINE PROBABILITY — 2. Approximating Probability",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m10",
+              "title": "B. USING LRS TO DETERMINE PROBABILITY — 3. Calculating Probability",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m11",
+              "title": "C. ADVANTAGES OF LIKELIHOOD RATIOS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m12",
+              "title": "C. ADVANTAGES OF LIKELIHOOD RATIOS — 3. Levels of Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m13",
+              "title": "C. ADVANTAGES OF LIKELIHOOD RATIOS — 4. Combining Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_002_m14",
+              "title": "C. ADVANTAGES OF LIKELIHOOD RATIOS — b. How to Combine Findings",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_003",
+          "number": 3,
+          "title": "Using the Tables in This Book",
+          "micro_count": 7,
+          "word_count": 1771,
+          "read_minutes": 10,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_003_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_003_m02",
+              "title": "B. PARTS OF THE TABLE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_003_m03",
+              "title": "C. INTERPRETATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_003_m04",
+              "title": "A. DEFINITION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_003_m05",
+              "title": "B. PARTS OF THE EBM BOX",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_003_m06",
+              "title": "C. INTERPRETATION OF EBM BOX",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_003_m07",
+              "title": "V. Summarizing Likelihood Ratios",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_004",
+          "number": 4,
+          "title": "Using the EBM Calculator (Elsevier ebooks+)",
+          "micro_count": 5,
+          "word_count": 1645,
+          "read_minutes": 10,
+          "has_key_points": false,
+          "micro_titles": [
+            {
+              "id": "ch_004_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_004_m02",
+              "title": "B. CALCULATING PROBABILITY FOR SPECIFIC CONDITION (Part 1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_004_m03",
+              "title": "B. CALCULATING PROBABILITY FOR SPECIFIC CONDITION (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_004_m04",
+              "title": "B. CALCULATING PROBABILITY FOR SPECIFIC CONDITION (Part 3)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_004_m05",
+              "title": "B. CALCULATING PROBABILITY FOR SPECIFIC CONDITION (Part 4)",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_005",
+          "number": 5,
+          "title": "Reliability of Physical Findings",
+          "micro_count": 8,
+          "word_count": 3376,
+          "read_minutes": 19,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_005_m01",
+              "title": "Reliability of Physical Findings (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m02",
+              "title": "Reliability of Physical Findings (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m03",
+              "title": "Reliability of Physical Findings (Part 3)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m04",
+              "title": "Reliability of Physical Findings (Part 4)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m05",
+              "title": "Reliability of Physical Findings (Part 5)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m06",
+              "title": "Reliability of Physical Findings (Part 6)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m07",
+              "title": "Reliability of Physical Findings (Part 7)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_005_m08",
+              "title": "Reliability of Physical Findings (Part 8)",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_03",
+      "index": 3,
+      "title": "General Appearance of the Patient",
+      "chapters": [
+        {
+          "id": "ch_006",
+          "number": 6,
+          "title": "Mental Status Examination",
+          "micro_count": 7,
+          "word_count": 1742,
+          "read_minutes": 10,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_006_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_006_m02",
+              "title": "A. TECHNIQUE AND SCORING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_006_m03",
+              "title": "A. TECHNIQUE AND SCORING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_006_m04",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_006_m05",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_006_m06",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_006_m07",
+              "title": "A. TECHNIQUE",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_007",
+          "number": 7,
+          "title": "Stance and Gait",
+          "micro_count": 17,
+          "word_count": 4580,
+          "read_minutes": 26,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_007_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m02",
+              "title": "II. Etiology of Gait Disorders",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m03",
+              "title": "A. PAINFUL GAIT (ANTALGIC GAIT)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_007_m04",
+              "title": "B. IMMOBILE JOINTS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m05",
+              "title": "C. WEAKNESS OF SPECIFIC MUSCLES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m06",
+              "title": "C. WEAKNESS OF SPECIFIC MUSCLES — b. Etiology of Trendelenburg Gait",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m07",
+              "title": "C. WEAKNESS OF SPECIFIC MUSCLES — d. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m08",
+              "title": "C. WEAKNESS OF SPECIFIC MUSCLES — 2. Gluteus Maximus Gait",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m09",
+              "title": "C. WEAKNESS OF SPECIFIC MUSCLES — 4. Foot Drop (Weak Tibialis Anterior and Toe Extensor Muscles)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m10",
+              "title": "D. SPASTICITY",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_007_m11",
+              "title": "E. RIGIDITY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m12",
+              "title": "F. ATAXIA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_007_m13",
+              "title": "G. FRONTAL GAIT DISORDER",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_007_m14",
+              "title": "IV. Evaluation of Gait Disorders",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m15",
+              "title": "A. OBSERVATIONAL GAIT ANALYSIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_007_m16",
+              "title": "B. PREDICTING FALLS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_007_m17",
+              "title": "V. Canes",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_008",
+          "number": 8,
+          "title": "Jaundice",
+          "micro_count": 11,
+          "word_count": 2625,
+          "read_minutes": 15,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_008_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_008_m02",
+              "title": "A. JAUNDICE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_008_m03",
+              "title": "B. ASSOCIATED FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_008_m04",
+              "title": "B. ASSOCIATED FINDINGS — b. Palmar Erythema",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_008_m05",
+              "title": "B. ASSOCIATED FINDINGS — e. Dilated Abdominal Veins",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_008_m06",
+              "title": "B. ASSOCIATED FINDINGS — f. Palpable Spleen",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_008_m07",
+              "title": "B. ASSOCIATED FINDINGS — h. Fetor Hepaticus",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_008_m08",
+              "title": "B. HEPATOCELLULAR VERSUS OBSTRUCTIVE JAUNDICE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_008_m09",
+              "title": "C. DIAGNOSIS OF CIRRHOSIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_008_m10",
+              "title": "E. DETECTING HEPATOPULMONARY SYNDROME",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_008_m11",
+              "title": "F. DETECTING PORTOPULMONARY HYPERTENSION",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_009",
+          "number": 9,
+          "title": "Cyanosis",
+          "micro_count": 6,
+          "word_count": 1230,
+          "read_minutes": 7,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_009_m01",
+              "title": "I. Definitions",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_009_m02",
+              "title": "A. THE BLUE COLOR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_009_m03",
+              "title": "B. PERIPHERAL CYANOSIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_009_m04",
+              "title": "A. CENTRAL CYANOSIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_009_m05",
+              "title": "D. CYANOSIS AND OXIMETRY",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_009_m06",
+              "title": "A. CENTRAL CYANOSIS",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_010",
+          "number": 10,
+          "title": "Anemia",
+          "micro_count": 2,
+          "word_count": 523,
+          "read_minutes": 3,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_010_m01",
+              "title": "II. Findings",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_010_m02",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_011",
+          "number": 11,
+          "title": "Hypovolemia",
+          "micro_count": 3,
+          "word_count": 469,
+          "read_minutes": 3,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_011_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_011_m02",
+              "title": "II. Findings and Their Pathogenesis",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_011_m03",
+              "title": "III. Clinical Significance",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_012",
+          "number": 12,
+          "title": "Protein-Energy Malnutrition and Weight Loss",
+          "micro_count": 5,
+          "word_count": 1076,
+          "read_minutes": 6,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_012_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_012_m02",
+              "title": "A. ARM MUSCLE CIRCUMFERENCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_012_m03",
+              "title": "B. GRIP STRENGTH",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_012_m04",
+              "title": "III. Clinical Significance",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_012_m05",
+              "title": "II. Clinical Significance",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_013",
+          "number": 13,
+          "title": "Obesity",
+          "micro_count": 4,
+          "word_count": 828,
+          "read_minutes": 5,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_013_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_013_m02",
+              "title": "A. BODY MASS INDEX",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_013_m03",
+              "title": "B. WAIST-TO-HIP RATIO",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_013_m04",
+              "title": "C. WAIST CIRCUMFERENCE",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_014",
+          "number": 14,
+          "title": "Cushing Syndrome",
+          "micro_count": 5,
+          "word_count": 1461,
+          "read_minutes": 9,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_014_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_014_m02",
+              "title": "A. BODY HABITUS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_014_m03",
+              "title": "C. SKIN FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_014_m04",
+              "title": "A. DIAGNOSTIC ACCURACY OF FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_014_m05",
+              "title": "B. ETIOLOGY OF CUSHING SYNDROME AND BEDSIDE FINDINGS",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_04",
+      "index": 4,
+      "title": "Vital Signs",
+      "chapters": [
+        {
+          "id": "ch_015",
+          "number": 15,
+          "title": "Pulse Rate and Contour",
+          "micro_count": 17,
+          "word_count": 4179,
+          "read_minutes": 24,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_015_m01",
+              "title": "I. INTRODUCTION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m02",
+              "title": "II. TECHNIQUE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_015_m03",
+              "title": "IV. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_015_m04",
+              "title": "A. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_015_m05",
+              "title": "B. TECHNIQUE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m06",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m07",
+              "title": "D. PATHOGENESIS",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_015_m08",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m09",
+              "title": "B. TECHNIQUE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_015_m10",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_015_m11",
+              "title": "C. CLINICAL SIGNIFICANCE — 2. Cardiac Tamponade Without Pulsus Paradoxus",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_015_m12",
+              "title": "C. CLINICAL SIGNIFICANCE — 4. Pulsus Paradoxus in Other Conditions",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m13",
+              "title": "D. PATHOGENESIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_015_m14",
+              "title": "A. FINDING AND TECHNIQUE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m15",
+              "title": "C. PATHOGENESIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_015_m16",
+              "title": "A. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_015_m17",
+              "title": "VII. PULSES AND HYPOVOLEMIC SHOCK",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_016",
+          "number": 16,
+          "title": "Abnormalities of Pulse Rhythm",
+          "micro_count": 13,
+          "word_count": 3349,
+          "read_minutes": 19,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_016_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_016_m02",
+              "title": "II. Technique",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_016_m03",
+              "title": "A. THE PAUSE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_016_m04",
+              "title": "A. THE PAUSE — 2. Basic Mechanism of the Pause",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_016_m05",
+              "title": "A. THE PAUSE — a. Premature Beat",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_016_m06",
+              "title": "A. THE PAUSE — b. Heart Block",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_016_m07",
+              "title": "A. THE PAUSE — 4. Atrial Versus Ventricular Premature Contractions",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_016_m08",
+              "title": "A. THE PAUSE — b. Cannon A Waves",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_016_m09",
+              "title": "B. REGULAR BRADYCARDIA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_016_m10",
+              "title": "C. REGULAR TACHYCARDIA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_016_m11",
+              "title": "C. REGULAR TACHYCARDIA — b. Response of Regular Tachycardias to Vagal Maneuvers",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_016_m12",
+              "title": "C. REGULAR TACHYCARDIA — 3. Flutter Waves in the Venous Pulse",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_016_m13",
+              "title": "E. IRREGULARLY IRREGULAR RHYTHM (CHAOTIC RHYTHM)",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_017",
+          "number": 17,
+          "title": "Blood Pressure",
+          "micro_count": 18,
+          "word_count": 5287,
+          "read_minutes": 30,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_017_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m02",
+              "title": "A. AUSCULTATORY VERSUS OSCILLOMETRIC METHODS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m03",
+              "title": "B. RECOMMENDED TECHNIQUE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m04",
+              "title": "C. KOROTKOFF SOUNDS (AUSCULTATORY METHOD)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m05",
+              "title": "D. MEASUREMENT USING PALPATION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_017_m06",
+              "title": "E. POSTURAL VITAL SIGNS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m07",
+              "title": "F. COMMON ERRORS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_017_m08",
+              "title": "F. COMMON ERRORS — b. Inappropriate Level of the Arm",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m09",
+              "title": "F. COMMON ERRORS — 2. Auscultatory Method Only",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m10",
+              "title": "A. HYPERTENSION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m11",
+              "title": "B. HYPOTENSION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m12",
+              "title": "C. DIFFERENCES IN PRESSURE BETWEEN THE ARMS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m13",
+              "title": "C. DIFFERENCES IN PRESSURE BETWEEN THE ARMS — 2. Aortic Dissection",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_017_m14",
+              "title": "D. DIFFERENCES IN PRESSURE BETWEEN ARMS AND LEGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_017_m15",
+              "title": "F. ABNORMAL PULSE PRESSURE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m16",
+              "title": "G. ORTHOSTATIC HYPOTENSION",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_017_m17",
+              "title": "H. BLOOD PRESSURE AND IMPAIRED CONSCIOUSNESS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_017_m18",
+              "title": "I. CAPILLARY FRAGILITY TEST (RUMPEL-LEEDE TEST)",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_018",
+          "number": 18,
+          "title": "Temperature",
+          "micro_count": 9,
+          "word_count": 2729,
+          "read_minutes": 16,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_018_m01",
+              "title": "A. SITE OF MEASUREMENT",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_018_m02",
+              "title": "B. VARIABLES AFFECTING THE TEMPERATURE MEASUREMENT",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_018_m03",
+              "title": "A. NORMAL TEMPERATURE AND FEVER",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_018_m04",
+              "title": "B. FEVER PATTERNS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_018_m05",
+              "title": "C. ASSOCIATED FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_018_m06",
+              "title": "B. PREDICTORS OF BACTEREMIA IN FEBRILE PATIENTS",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_018_m07",
+              "title": "C. EXTREME PYREXIA AND HYPOTHERMIA",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_018_m08",
+              "title": "D. FEVER PATTERNS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_018_m09",
+              "title": "E. RELATIVE BRADYCARDIA",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_019",
+          "number": 19,
+          "title": "Respiratory Rate and Abnormal Breathing Patterns",
+          "micro_count": 10,
+          "word_count": 3418,
+          "read_minutes": 19,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_019_m01",
+              "title": "II. Technique",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_019_m02",
+              "title": "A. TACHYPNEA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_019_m03",
+              "title": "B. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_019_m04",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_019_m05",
+              "title": "D. PATHOGENESIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_019_m06",
+              "title": "A. DEFINITION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_019_m07",
+              "title": "B. ABNORMAL ABDOMINAL MOVEMENTS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_019_m08",
+              "title": "V. Orthopnea, Trepopnea, Platypnea, and Bendopnea & A. ORTHOPNEA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_019_m09",
+              "title": "B. TREPOPNEA",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_019_m10",
+              "title": "C. PLATYPNEA",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_020",
+          "number": 20,
+          "title": "Pulse Oximetry",
+          "micro_count": 3,
+          "word_count": 815,
+          "read_minutes": 5,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_020_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_020_m02",
+              "title": "II. Finding",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_020_m03",
+              "title": "A. ADVANTAGES OF PULSE OXIMETRY",
+              "read_minutes": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_05",
+      "index": 5,
+      "title": "Head and Neck",
+      "chapters": [
+        {
+          "id": "ch_021",
+          "number": 21,
+          "title": "The Pupils",
+          "micro_count": 22,
+          "word_count": 6132,
+          "read_minutes": 35,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_021_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m02",
+              "title": "IV. Simple Anisocoria",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m03",
+              "title": "A. ANATOMY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m04",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m05",
+              "title": "B. FINDING",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m06",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m07",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m08",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m09",
+              "title": "A. DEFINITION & B. TECHNIQUE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m10",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m11",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — 1. Full Third Nerve Palsy: Associated Ptosis and Paralysis of Ocular",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m12",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — EBM BOX 21.1 Pupils and Anisocoria <sup>a</sup>",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m13",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — b. Posterior Communicating Artery Aneurysm",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m14",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — 2. The Tonic Pupil",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m15",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — c. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m16",
+              "title": "C. ABNORMAL PUPILLARY CONSTRICTOR MUSCLE — 3. Disorders of the Iris",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m17",
+              "title": "D. ABNORMAL PUPILLARY DILATOR",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_021_m18",
+              "title": "D. ABNORMAL PUPILLARY DILATOR — 3. Clinical Significance of Horner Syndrome",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m19",
+              "title": "D. ABNORMAL PUPILLARY DILATOR — b. Localizing the Lesion",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_021_m20",
+              "title": "E. INTRAOCULAR INFLAMMATION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m21",
+              "title": "V. Diabetes and the Pupil",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_021_m22",
+              "title": "VI. Pinpoint Pupils and Altered Mental Status",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_022",
+          "number": 22,
+          "title": "Diabetic Retinopathy",
+          "micro_count": 5,
+          "word_count": 1223,
+          "read_minutes": 7,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_022_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_022_m02",
+              "title": "II. Findings",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_022_m03",
+              "title": "B. PROLIFERATIVE RETINOPATHY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_022_m04",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_022_m05",
+              "title": "B. DIAGNOSTIC ACCURACY OF OPHTHALMOSCOPY",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_023",
+          "number": 23,
+          "title": "The Red Eye",
+          "micro_count": 5,
+          "word_count": 1603,
+          "read_minutes": 9,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_023_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_023_m02",
+              "title": "A. DISTINGUISHING SERIOUS FROM BENIGN DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_023_m03",
+              "title": "B. DISTINGUISHING BACTERIAL CONJUNCTIVITIS FROM",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_023_m04",
+              "title": "A. DISTINGUISHING SERIOUS FROM BENIGN DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_023_m05",
+              "title": "B. DISTINGUISHING BACTERIAL CONJUNCTIVITIS FROM",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_024",
+          "number": 24,
+          "title": "Hearing",
+          "micro_count": 8,
+          "word_count": 2172,
+          "read_minutes": 13,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_024_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_024_m02",
+              "title": "A. WHISPERED VOICE TEST",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_024_m03",
+              "title": "D. TUNING FORK TESTS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_024_m04",
+              "title": "D. TUNING FORK TESTS — 3. Method of Striking the Fork",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_024_m05",
+              "title": "D. TUNING FORK TESTS — 5. Rinne Test",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_024_m06",
+              "title": "A. SELF-REPORTED HEARING LOSS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_024_m07",
+              "title": "D. TICKING WATCH TEST",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_024_m08",
+              "title": "E. TUNING FORK TESTS",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_025",
+          "number": 25,
+          "title": "Thyroid and Its Disorders",
+          "micro_count": 19,
+          "word_count": 4713,
+          "read_minutes": 27,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_025_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m02",
+              "title": "II. Technique",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_025_m03",
+              "title": "B. EXAMINATION FOR GOITER",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_025_m04",
+              "title": "A. CERVICAL GOITER",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m05",
+              "title": "B. SUBSTERNAL AND RETROCLAVICULAR GOITERS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_025_m06",
+              "title": "D. PSEUDOGOITER",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m07",
+              "title": "E. THE DELPHIAN NODE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m08",
+              "title": "A. DETECTING GOITER",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m09",
+              "title": "B. ETIOLOGY OF GOITER",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m10",
+              "title": "II. Occult Nodules (“Incidentalomas”)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m11",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m12",
+              "title": "II. Findings and Their Pathogenesis",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m13",
+              "title": "B. THE ACHILLES REFLEX",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m14",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m15",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m16",
+              "title": "A. THE THYROID",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_025_m17",
+              "title": "B. EYE FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_025_m18",
+              "title": "C. CARDIOVASCULAR FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_025_m19",
+              "title": "E. NEUROMUSCULAR FINDINGS",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_026",
+          "number": 26,
+          "title": "Meninges",
+          "micro_count": 4,
+          "word_count": 1093,
+          "read_minutes": 7,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_026_m01",
+              "title": "A. NECK STIFFNESS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_026_m02",
+              "title": "II. Pathogenesis of Meningeal Signs",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_026_m03",
+              "title": "A. ACUTE BACTERIAL MENINGITIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_026_m04",
+              "title": "B. SUBARACHNOID HEMORRHAGE AND INTRACEREBRAL",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_027",
+          "number": 27,
+          "title": "Peripheral Lymphadenopathy",
+          "micro_count": 15,
+          "word_count": 3698,
+          "read_minutes": 21,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_027_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m02",
+              "title": "A. INTRODUCTION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m03",
+              "title": "B. REGIONAL LYMPH NODE GROUPS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m04",
+              "title": "B. REGIONAL LYMPH NODE GROUPS — 1. Cervical Nodes",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_027_m05",
+              "title": "B. REGIONAL LYMPH NODE GROUPS — 3. Epitrochlear Nodes",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m06",
+              "title": "B. REGIONAL LYMPH NODE GROUPS — 4. Axillary Nodes",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m07",
+              "title": "A. DESCRIBING ADENOPATHY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m08",
+              "title": "A. DEFINITION OF DISEASE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m09",
+              "title": "B. EXTRANODAL MIMICS OF LYMPH NODES",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m10",
+              "title": "C. INDIVIDUAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m11",
+              "title": "D. COMBINED FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m12",
+              "title": "E. LYMPH NODE SYNDROMES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_027_m13",
+              "title": "E. LYMPH NODE SYNDROMES — 2. Sore Throat and Adenopathy",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m14",
+              "title": "E. LYMPH NODE SYNDROMES — 3. Epitrochlear Adenopathy",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_027_m15",
+              "title": "E. LYMPH NODE SYNDROMES — 5. Fever of Unknown Origin",
+              "read_minutes": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_06",
+      "index": 6,
+      "title": "The Lungs",
+      "chapters": [
+        {
+          "id": "ch_028",
+          "number": 28,
+          "title": "Inspection of the Chest",
+          "micro_count": 14,
+          "word_count": 2525,
+          "read_minutes": 15,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_028_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m02",
+              "title": "B. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m03",
+              "title": "B. FINDING — 2. Hyponychial Angle",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m04",
+              "title": "B. FINDING — 3. Schamroth Sign",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m05",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m06",
+              "title": "D. PATHOGENESIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m07",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m08",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m09",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m10",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m11",
+              "title": "B. PATHOGENESIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m12",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_028_m13",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_028_m14",
+              "title": "B. PATHOGENESIS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_029",
+          "number": 29,
+          "title": "Palpation and Percussion of the Chest",
+          "micro_count": 14,
+          "word_count": 3188,
+          "read_minutes": 18,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_029_m01",
+              "title": "I. Chest Excursion",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m02",
+              "title": "B. TECHNIQUE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_029_m03",
+              "title": "C. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_029_m04",
+              "title": "A. CHEST EXCURSION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_029_m05",
+              "title": "C. CHEST WALL TENDERNESS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_029_m06",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m07",
+              "title": "B. TYPES OF PERCUSSION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_029_m08",
+              "title": "C. THE PERCUSSION BLOW",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_029_m09",
+              "title": "A. PERCUSSION SOUNDS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m10",
+              "title": "A. TOPOGRAPHIC PERCUSSION VERSUS CAGE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m11",
+              "title": "A. TOPOGRAPHIC PERCUSSION VERSUS CAGE — 1. Analysis of Sound Recordings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m12",
+              "title": "A. TOPOGRAPHIC PERCUSSION VERSUS CAGE — 3. The Strength of the Percussion Blow",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_029_m13",
+              "title": "B. AUSCULTATORY PERCUSSION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_029_m14",
+              "title": "A. COMPARATIVE PERCUSSION",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_030",
+          "number": 30,
+          "title": "Auscultation of the Lungs",
+          "micro_count": 13,
+          "word_count": 4689,
+          "read_minutes": 27,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_030_m01",
+              "title": "A. FINDING",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_030_m02",
+              "title": "B. PATHOGENESIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_030_m03",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_030_m04",
+              "title": "A. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_030_m05",
+              "title": "B. PATHOGENESIS",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_030_m06",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_030_m07",
+              "title": "A. INTRODUCTION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_030_m08",
+              "title": "B. FINDING",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_030_m09",
+              "title": "C. PATHOGENESIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_030_m10",
+              "title": "D. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_030_m11",
+              "title": "D. CLINICAL SIGNIFICANCE — EBM BOX 30.2 Crackles <sup>a</sup>",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_030_m12",
+              "title": "D. CLINICAL SIGNIFICANCE — b. Characteristics of Wheezing",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_030_m13",
+              "title": "D. CLINICAL SIGNIFICANCE — 3. Stridor",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_031",
+          "number": 31,
+          "title": "Ancillary Tests",
+          "micro_count": 3,
+          "word_count": 607,
+          "read_minutes": 4,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_031_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_031_m02",
+              "title": "A. TECHNIQUE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_031_m03",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_07",
+      "index": 7,
+      "title": "Selected Pulmonary Disorders",
+      "chapters": [
+        {
+          "id": "ch_032",
+          "number": 32,
+          "title": "Pneumonia",
+          "micro_count": 4,
+          "word_count": 1004,
+          "read_minutes": 6,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_032_m01",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_032_m02",
+              "title": "B. LAENNEC VERSUS MODERN STUDIES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_032_m03",
+              "title": "C. COMBINED FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_032_m04",
+              "title": "D. PNEUMONIA AND PROGNOSIS",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_033",
+          "number": 33,
+          "title": "Chronic Obstructive Lung Disease",
+          "micro_count": 4,
+          "word_count": 1158,
+          "read_minutes": 7,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_033_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_033_m02",
+              "title": "A. INSPECTION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_033_m03",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_033_m04",
+              "title": "B. PROGNOSIS IN COPD EXACERBATION (BAP-65 SCORE)",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_034",
+          "number": 34,
+          "title": "Pulmonary Embolism",
+          "micro_count": 5,
+          "word_count": 1257,
+          "read_minutes": 7,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_034_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_034_m02",
+              "title": "A. WELLS SCORE AND REVISED GENEVA SCORE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_034_m03",
+              "title": "B. PULMONARY EMBOLISM RULE-OUT CRITERIA (I.E., THE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_034_m04",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_034_m05",
+              "title": "B. WELLS SCORE AND REVISED GENEVA SCORE",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_035",
+          "number": 35,
+          "title": "Pleural Effusion",
+          "micro_count": 3,
+          "word_count": 389,
+          "read_minutes": 3,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_035_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_035_m02",
+              "title": "II. Findings",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_035_m03",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_08",
+      "index": 8,
+      "title": "The Heart",
+      "chapters": [
+        {
+          "id": "ch_036",
+          "number": 36,
+          "title": "Inspection of the Neck Veins",
+          "micro_count": 19,
+          "word_count": 4962,
+          "read_minutes": 28,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_036_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m02",
+              "title": "A. DEFINITIONS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m03",
+              "title": "A. DEFINITIONS — 2. Physiologic Zero Point",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m04",
+              "title": "A. DEFINITIONS — a. Sternal Angle",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m05",
+              "title": "A. DEFINITIONS — b. Phlebostatic Axis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_036_m06",
+              "title": "B. ELEVATED VENOUS PRESSURE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_036_m07",
+              "title": "C. BEDSIDE ESTIMATES OF VENOUS PRESSURE VERSUS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m08",
+              "title": "C. BEDSIDE ESTIMATES OF VENOUS PRESSURE VERSUS — 2. Why Clinicians Underestimate Measured Values",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_036_m09",
+              "title": "C. BEDSIDE ESTIMATES OF VENOUS PRESSURE VERSUS — EBM BOX 36.1 Inspection of the Neck Veins <sup>a</sup>",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_036_m10",
+              "title": "D. CLINICAL SIGNIFICANCE OF ELEVATED VENOUS PRESSURE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_036_m11",
+              "title": "F. USING HAND VEINS TO DETERMINE CENTRAL VENOUS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_036_m12",
+              "title": "A. FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_036_m13",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m14",
+              "title": "IV. Kussmaul Sign",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m15",
+              "title": "A. PATHOGENESIS OF ELEVATED VENOUS PRESSURE,",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_036_m16",
+              "title": "A. IDENTIFYING THE INTERNAL JUGULAR VEIN",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m17",
+              "title": "C. TIMING THE X′ AND Y DESCENTS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_036_m18",
+              "title": "D. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_036_m19",
+              "title": "D. CLINICAL SIGNIFICANCE — 2. Abnormally Prominent Outward Waves",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_037",
+          "number": 37,
+          "title": "Percussion of the Heart",
+          "micro_count": 2,
+          "word_count": 446,
+          "read_minutes": 3,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_037_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_037_m02",
+              "title": "II. Clinical Significance",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_038",
+          "number": 38,
+          "title": "Palpation of the Heart",
+          "micro_count": 11,
+          "word_count": 2872,
+          "read_minutes": 16,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_038_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_038_m02",
+              "title": "A. PATIENT POSITION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_038_m03",
+              "title": "B. LOCATION OF ABNORMAL MOVEMENTS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_038_m04",
+              "title": "C. MAKING PRECORDIAL MOVEMENTS MORE CONSPICUOUS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_038_m05",
+              "title": "A. NORMAL",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_038_m06",
+              "title": "A. APEX BEAT",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_038_m07",
+              "title": "A. APEX BEAT — 2. Diameter of the Apical Impulse",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_038_m08",
+              "title": "A. APEX BEAT — b. Sustained Apical Movements",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_038_m09",
+              "title": "B. LEFT LOWER PARASTERNAL MOVEMENTS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_038_m10",
+              "title": "C. ANEURYSMS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_038_m11",
+              "title": "G. PALPABLE THIRD AND FOURTH HEART SOUNDS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_039",
+          "number": 39,
+          "title": "Auscultation of the Heart: General Principles",
+          "micro_count": 8,
+          "word_count": 1864,
+          "read_minutes": 11,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_039_m01",
+              "title": "I. Characteristics of Heart Sounds and Murmurs",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_039_m02",
+              "title": "B. PERFORMANCE OF DIFFERENT STETHOSCOPES",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_039_m03",
+              "title": "B. BELL PRESSURE (ACOUSTIC STETHOSCOPES)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_039_m04",
+              "title": "C. PATIENT POSITION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_039_m05",
+              "title": "D. ORDER OF EXAMINATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_039_m06",
+              "title": "E. DESCRIBING THE LOCATION OF SOUNDS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_039_m07",
+              "title": "F. TECHNIQUE OF FOCUSING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_039_m08",
+              "title": "G. IDENTIFYING SYSTOLE AND DIASTOLE",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_040",
+          "number": 40,
+          "title": "The First and Second Heart Sounds",
+          "micro_count": 14,
+          "word_count": 3330,
+          "read_minutes": 19,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_040_m01",
+              "title": "The First and Second Heart Sounds",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m02",
+              "title": "B. INTENSITY OF S1",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m03",
+              "title": "A. LOUD S1",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m04",
+              "title": "B. FAINT OR ABSENT S1",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_040_m05",
+              "title": "C. VARYING INTENSITY OF S1",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m06",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_040_m07",
+              "title": "II. Normal Splitting of S2 A. THE FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_040_m08",
+              "title": "B. LOCATION OF SOUND",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m09",
+              "title": "D. PHYSIOLOGY OF SPLITTING",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_040_m10",
+              "title": "III. Abnormal Splitting of S2 A. THE FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_040_m11",
+              "title": "C. CLINICAL SIGNIFICANCE AND PATHOGENESIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m12",
+              "title": "C. CLINICAL SIGNIFICANCE AND PATHOGENESIS — 2. Wide and Fixed Splitting",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_040_m13",
+              "title": "C. CLINICAL SIGNIFICANCE AND PATHOGENESIS — 3. Paradoxic Splitting",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_040_m14",
+              "title": "IV. Intensity of S2",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_041",
+          "number": 41,
+          "title": "Third and Fourth Heart Sounds",
+          "micro_count": 13,
+          "word_count": 2575,
+          "read_minutes": 15,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_041_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m02",
+              "title": "B. THIRD HEART SOUND (S3)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m03",
+              "title": "D. SUMMATION GALLOP",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m04",
+              "title": "E. QUADRUPLE RHYTHM",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m05",
+              "title": "A. LOCATION OF SOUND AND USE OF STETHOSCOPE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m06",
+              "title": "C. DISTINGUISHING THE S4-S1 SOUND FROM OTHER SOUNDS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m07",
+              "title": "A. NORMAL VENTRICULAR FILLING CURVES",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m08",
+              "title": "B. VENTRICULAR FILLING AND SOUND",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m09",
+              "title": "C. THIRD HEART SOUND (S3)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m10",
+              "title": "E. SUMMATION GALLOP AND QUADRUPLE RHYTHM",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m11",
+              "title": "F. PHYSIOLOGIC S3",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_041_m12",
+              "title": "A. THIRD HEART SOUND",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_041_m13",
+              "title": "B. FOURTH HEART SOUND",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_042",
+          "number": 42,
+          "title": "Miscellaneous Heart Sounds",
+          "micro_count": 9,
+          "word_count": 1974,
+          "read_minutes": 11,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_042_m01",
+              "title": "I. Finding and Pathogenesis",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_042_m02",
+              "title": "II. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_042_m03",
+              "title": "I. Finding and Pathogenesis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_042_m04",
+              "title": "I. Finding and Pathogenesis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_042_m05",
+              "title": "II. Clinical Significance",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_042_m06",
+              "title": "PERICARDIAL KNOCK",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_042_m07",
+              "title": "TUMOR PLOP",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_042_m08",
+              "title": "A. OPENING AND CLOSING SOUNDS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_042_m09",
+              "title": "B. MURMURS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_043",
+          "number": 43,
+          "title": "Heart Murmurs: General Principles",
+          "micro_count": 14,
+          "word_count": 4689,
+          "read_minutes": 27,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_043_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m02",
+              "title": "A. BASIC CLASSIFICATION OF MURMURS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m03",
+              "title": "A. BASIC CLASSIFICATION OF MURMURS — b. Older Classifications of Systolic Murmurs: “Ejection” and “Regurgitation” Murmurs",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m04",
+              "title": "A. BASIC CLASSIFICATION OF MURMURS — 2. Diastolic Murmurs",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_043_m05",
+              "title": "B. LOCATION ON THE CHEST WALL",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m06",
+              "title": "C. SPECIFIC TIMING AND QUALITY OF MURMURS USING (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m07",
+              "title": "C. SPECIFIC TIMING AND QUALITY OF MURMURS USING (Part 2)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m08",
+              "title": "D. GRADING THE INTENSITY OF MURMURS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m09",
+              "title": "A. DETECTING VALVULAR HEART DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m10",
+              "title": "B. DIFFERENTIAL DIAGNOSIS OF SYSTOLIC MURMURS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m11",
+              "title": "B. DIFFERENTIAL DIAGNOSIS OF SYSTOLIC MURMURS — 2. Identifying the Cause of Systolic Murmurs",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_043_m12",
+              "title": "B. DIFFERENTIAL DIAGNOSIS OF SYSTOLIC MURMURS — b. Intensity of S1 and S2",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m13",
+              "title": "B. DIFFERENTIAL DIAGNOSIS OF SYSTOLIC MURMURS — e. Maneuvers",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_043_m14",
+              "title": "B. DIFFERENTIAL DIAGNOSIS OF SYSTOLIC MURMURS — EBM BOX 43.3 Systolic Murmurs and Maneuvers <sup>a</sup>",
+              "read_minutes": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_09",
+      "index": 9,
+      "title": "Selected Cardiac Disorders",
+      "chapters": [
+        {
+          "id": "ch_044",
+          "number": 44,
+          "title": "Aortic Stenosis",
+          "micro_count": 7,
+          "word_count": 1501,
+          "read_minutes": 9,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_044_m01",
+              "title": "A. THE MURMUR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_044_m02",
+              "title": "B. ASSOCIATED CARDIAC SIGNS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_044_m03",
+              "title": "A. DETECTING AORTIC STENOSIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_044_m04",
+              "title": "B. SEVERITY OF AORTIC STENOSIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_044_m05",
+              "title": "B. SEVERITY OF AORTIC STENOSIS — 1. Individual Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_044_m06",
+              "title": "B. SEVERITY OF AORTIC STENOSIS — 2. Why LRs for Presence of Classic Findings Are So Low",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_044_m07",
+              "title": "B. SEVERITY OF AORTIC STENOSIS — 3. Combined Findings",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_045",
+          "number": 45,
+          "title": "Aortic Regurgitation",
+          "micro_count": 9,
+          "word_count": 2557,
+          "read_minutes": 15,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_045_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_045_m02",
+              "title": "A. THE MURMUR(S)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_045_m03",
+              "title": "B. WATER HAMMER PULSE AND INCREASED PULSE PRESSURE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_045_m04",
+              "title": "C. ABNORMAL PULSATIONS OF OTHER STRUCTURES: THE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_045_m05",
+              "title": "E. AUSCULTATION OVER ARTERIES",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_045_m06",
+              "title": "B. DISTINGUISHING AORTIC VALVE DISEASE FROM AORTIC ROOT & C. DISTINGUISHING AORTIC REGURGITATION FROM PULMONARY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_045_m07",
+              "title": "D. SEVERITY OF AORTIC REGURGITATION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_045_m08",
+              "title": "E. ACUTE AORTIC REGURGITATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_045_m09",
+              "title": "F. DISTINGUISHING THE AUSTIN FLINT MURMUR FROM MITRAL",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_046",
+          "number": 46,
+          "title": "Miscellaneous Heart Murmurs",
+          "micro_count": 14,
+          "word_count": 3256,
+          "read_minutes": 19,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_046_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m02",
+              "title": "B. ASSOCIATED FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m03",
+              "title": "B. SEVERITY OF MITRAL REGURGITATION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_046_m04",
+              "title": "C. DISTINGUISHING ACUTE FROM CHRONIC MITRAL",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_046_m05",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m06",
+              "title": "C. RESPONSE OF MURMURS AND CLICKS TO MANEUVERS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m07",
+              "title": "III. Clinical Significance. Detection of Mitral Valve",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m08",
+              "title": "A. THE MURMUR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m09",
+              "title": "B. OTHER FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_046_m10",
+              "title": "C. ESTIMATING VENOUS PRESSURE IN TRICUSPID",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_046_m11",
+              "title": "A. HIGH-PRESSURE PULMONIC REGURGITATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m12",
+              "title": "A. THE MURMUR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m13",
+              "title": "A. THE MURMUR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_046_m14",
+              "title": "ARTERIOVENOUS FISTULAE: THE HEMODIALYSIS FISTULA",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_047",
+          "number": 47,
+          "title": "Disorders of the Pericardium",
+          "micro_count": 7,
+          "word_count": 1621,
+          "read_minutes": 10,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_047_m01",
+              "title": "II. Finding",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_047_m02",
+              "title": "A. RUB AND PERICARDITIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_047_m03",
+              "title": "E. THE RUB AND MYOCARDIAL INFARCTION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_047_m04",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_047_m05",
+              "title": "II. Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_047_m06",
+              "title": "A. NECK VEINS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_047_m07",
+              "title": "D. OTHER FINDINGS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_048",
+          "number": 48,
+          "title": "Congestive Heart Failure",
+          "micro_count": 10,
+          "word_count": 2638,
+          "read_minutes": 15,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_048_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m02",
+              "title": "A. BENDOPNEA TEST",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m03",
+              "title": "B. VALSALVA RESPONSE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m04",
+              "title": "B. VALSALVA RESPONSE — 3. Normal Valsalva Response",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m05",
+              "title": "B. VALSALVA RESPONSE — 4. Abnormal Valsalva Response",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m06",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_048_m07",
+              "title": "A. DETECTING ELEVATED LEFT HEART FILLING PRESSURE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_048_m08",
+              "title": "B. DETECTING REDUCED LEFT VENTRICULAR EJECTION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m09",
+              "title": "D. PHYSICAL SIGNS AND CONSENSUS DIAGNOSIS OF",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_048_m10",
+              "title": "E. PROGNOSIS IN HEART FAILURE",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_049",
+          "number": 49,
+          "title": "Coronary Artery Disease",
+          "micro_count": 9,
+          "word_count": 2282,
+          "read_minutes": 13,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_049_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_049_m02",
+              "title": "B. DESCRIPTION OF CHEST PAIN",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_049_m03",
+              "title": "C. HAND GESTURES DURING DESCRIPTION OF CHEST PAIN",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_049_m04",
+              "title": "D. PHYSICAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_049_m05",
+              "title": "E. GI COCKTAIL",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_049_m06",
+              "title": "A. DIAGNOSING CORONARY ARTERY DISEASE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_049_m07",
+              "title": "B. DIAGNOSING MYOCARDIAL INFARCTION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_049_m08",
+              "title": "D. RISK FACTORS AND CORONARY DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_049_m09",
+              "title": "E. GI COCKTAIL",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_10",
+      "index": 10,
+      "title": "Abdomen",
+      "chapters": [
+        {
+          "id": "ch_050",
+          "number": 50,
+          "title": "Inspection of the Abdomen",
+          "micro_count": 3,
+          "word_count": 786,
+          "read_minutes": 5,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_050_m01",
+              "title": "I. Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_050_m02",
+              "title": "II. Pathogenesis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_050_m03",
+              "title": "I. Finding",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_051",
+          "number": 51,
+          "title": "Palpation and Percussion of the Abdomen",
+          "micro_count": 15,
+          "word_count": 3561,
+          "read_minutes": 20,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_051_m01",
+              "title": "I. Introductory Comments on Technique",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m02",
+              "title": "A. LIVER SPAN",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_051_m03",
+              "title": "B. PALPABLE LIVER EDGE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_051_m04",
+              "title": "C. AUSCULTATORY PERCUSSION—SCRATCH TEST",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_051_m05",
+              "title": "A. PALPABLE SPLEEN",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_051_m06",
+              "title": "B. SPLENIC PERCUSSION SIGNS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_051_m07",
+              "title": "A. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m08",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m09",
+              "title": "C. PATHOGENESIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m10",
+              "title": "V. Bladder Volume",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m11",
+              "title": "A. FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_051_m12",
+              "title": "B. PATHOGENESIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m13",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_051_m14",
+              "title": "B. FINDING",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_051_m15",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_052",
+          "number": 52,
+          "title": "Abdominal Pain and Tenderness",
+          "micro_count": 9,
+          "word_count": 2704,
+          "read_minutes": 16,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_052_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_052_m02",
+              "title": "A. PERITONITIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_052_m03",
+              "title": "B. APPENDICITIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_052_m04",
+              "title": "C. CHOLECYSTITIS AND MURPHY SIGN",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_052_m05",
+              "title": "A. PERITONITIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_052_m06",
+              "title": "B. SPECIAL TESTS FOR APPENDICITIS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_052_m07",
+              "title": "C. CHOLECYSTITIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_052_m08",
+              "title": "D. SMALL BOWEL OBSTRUCTION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_052_m09",
+              "title": "CHRONIC ABDOMINAL PAIN",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_053",
+          "number": 53,
+          "title": "Auscultation of the Abdomen",
+          "micro_count": 5,
+          "word_count": 1004,
+          "read_minutes": 6,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_053_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_053_m02",
+              "title": "B. BRUITS IN RENOVASCULAR HYPERTENSION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m03",
+              "title": "C. OTHER DISORDERS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m04",
+              "title": "I. Finding",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m05",
+              "title": "II. Clinical Significance",
+              "read_minutes": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_11",
+      "index": 11,
+      "title": "Extremities",
+      "chapters": [
+        {
+          "id": "ch_054",
+          "number": 54,
+          "title": "Peripheral Vascular Disease",
+          "micro_count": 7,
+          "word_count": 1607,
+          "read_minutes": 9,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_054_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m02",
+              "title": "A. APPEARANCE OF THE FOOT",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_054_m03",
+              "title": "B. PULSES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m04",
+              "title": "D. ANCILLARY TESTS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_054_m05",
+              "title": "A. DIAGNOSIS OF PERIPHERAL VASCULAR DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m06",
+              "title": "B. DISTRIBUTION OF PERIPHERAL VASCULAR DISEASE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_054_m07",
+              "title": "C. COMPLICATIONS OF ARTERIAL PUNCTURE",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_055",
+          "number": 55,
+          "title": "Diabetic Foot",
+          "micro_count": 5,
+          "word_count": 1316,
+          "read_minutes": 8,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_055_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_055_m02",
+              "title": "B. DIABETIC NEUROPATHY AND SEMMES-WEINSTEIN",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_055_m03",
+              "title": "C. CHARCOT JOINT",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_055_m04",
+              "title": "A. DIABETIC NEUROPATHY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_055_m05",
+              "title": "C. PREDICTORS OF NONHEALING WOUNDS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_056",
+          "number": 56,
+          "title": "Edema and Deep Vein Thrombosis",
+          "micro_count": 8,
+          "word_count": 1803,
+          "read_minutes": 11,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_056_m01",
+              "title": "II. Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m02",
+              "title": "A. PITTING EDEMA",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_056_m03",
+              "title": "B. LYMPHEDEMA",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m04",
+              "title": "A. INSPECTION AND PALPATION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_056_m05",
+              "title": "B. HOMANS SIGN",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m06",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m07",
+              "title": "B. COMBINED FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m08",
+              "title": "C. DIAGNOSING UPPER EXTREMITY DEEP VENOUS THROMBOSIS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_057",
+          "number": 57,
+          "title": "Examination of the Musculoskeletal System",
+          "micro_count": 21,
+          "word_count": 7101,
+          "read_minutes": 40,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_057_m01",
+              "title": "Examination of the Musculoskeletal System",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m02",
+              "title": "I. Introduction (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m03",
+              "title": "I. Introduction (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m04",
+              "title": "A. IMPINGEMENT SIGNS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m05",
+              "title": "D. MUSCLE ATROPHY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m06",
+              "title": "F. DROPPED ARM TEST",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_057_m07",
+              "title": "G. PALPATING ROTATOR CUFF TEARS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m08",
+              "title": "H. CROSSED BODY ADDUCTION TEST (SCARF TEST)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m09",
+              "title": "B. ROTATOR CUFF TENDINITIS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_057_m10",
+              "title": "C. ROTATOR CUFF TEARS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m11",
+              "title": "II. Findings",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m12",
+              "title": "B. TESTS OF LIGAMENT INJURIES",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m13",
+              "title": "B. TESTS OF LIGAMENT INJURIES — 1. Anterior Cruciate Ligament",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m14",
+              "title": "B. TESTS OF LIGAMENT INJURIES — 2. Posterior Cruciate Ligament",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m15",
+              "title": "A. DETECTING OSTEOARTHRITIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m16",
+              "title": "B. DETECTING KNEE FRACTURE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m17",
+              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m18",
+              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES — 2. Posterior Cruciate Tear",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m19",
+              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES — 4. Collateral Ligaments",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m20",
+              "title": "A. OTTAWA ANKLE AND MIDFOOT RULES",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m21",
+              "title": "A. ANKLE AND MIDFOOT FRACTURES",
+              "read_minutes": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_12",
+      "index": 12,
+      "title": "Neurologic Examination",
+      "chapters": [
+        {
+          "id": "ch_058",
+          "number": 58,
+          "title": "Visual Field Testing",
+          "micro_count": 8,
+          "word_count": 1975,
+          "read_minutes": 11,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_058_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_058_m02",
+              "title": "III. Anatomy of the Visual Pathways",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_058_m03",
+              "title": "A. STATIC TECHNIQUE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_058_m04",
+              "title": "A. ANTERIOR OR PRECHIASMAL DEFECTS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_058_m05",
+              "title": "C. POSTCHIASMAL DEFECTS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_058_m06",
+              "title": "A. ETIOLOGY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_058_m07",
+              "title": "C. DIFFERENTIAL DIAGNOSIS OF POSTCHIASMAL DEFECTS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_058_m08",
+              "title": "D. IMPROVING DETECTION OF VISUAL FIELD DEFECTS",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_059",
+          "number": 59,
+          "title": "Nerves of the Eye Muscles (III, IV, and VI): Approach to Diplopia",
+          "micro_count": 16,
+          "word_count": 5256,
+          "read_minutes": 30,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_059_m01",
+              "title": "II. Definitions",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m02",
+              "title": "B. IDENTIFYING THE WEAK MUSCLE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m03",
+              "title": "B. IDENTIFYING THE WEAK MUSCLE — a. Simple Inspection of the Eyes",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m04",
+              "title": "B. IDENTIFYING THE WEAK MUSCLE — b. The Affected Eye Is the One with the Most Peripheral Image",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m05",
+              "title": "A. MONOCULAR DIPLOPIA",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m06",
+              "title": "B. BINOCULAR DIPLOPIA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m07",
+              "title": "B. BINOCULAR DIPLOPIA — a. Weak Superior Rectus Muscle",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m08",
+              "title": "B. BINOCULAR DIPLOPIA — c. Weak Medial Rectus",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m09",
+              "title": "B. BINOCULAR DIPLOPIA — d. Weak Lateral Rectus",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_059_m10",
+              "title": "C. ICE PACK TEST FOR MYASTHENIA GRAVIS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m11",
+              "title": "D. COMBINATIONS OF FINDINGS TO DIAGNOSE BINOCULAR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m12",
+              "title": "II. Rules for Diagnosing Ischemic Infarcts",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_059_m13",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_059_m14",
+              "title": "A. THE FINDING",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m15",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m16",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_060",
+          "number": 60,
+          "title": "Miscellaneous Cranial Nerves",
+          "micro_count": 13,
+          "word_count": 3429,
+          "read_minutes": 20,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_060_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m02",
+              "title": "A. ANOSMIA",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_060_m03",
+              "title": "A. MOTOR WEAKNESS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m04",
+              "title": "B. SENSORY LOSS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m05",
+              "title": "C. ABNORMAL CORNEAL REFLEX",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m06",
+              "title": "D. HERPES ZOSTER INFECTION AND THE NASOCILIARY BRANCH",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m07",
+              "title": "I. Finding",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m08",
+              "title": "A. CENTRAL VERSUS PERIPHERAL FACIAL WEAKNESS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m09",
+              "title": "B. PERIPHERAL NERVE LESIONS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_060_m10",
+              "title": "I. Finding",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m11",
+              "title": "A. BILATERAL CEREBRAL HEMISPHERIC LESIONS:",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m12",
+              "title": "B. BEDSIDE PREDICTORS OF RISK OF ASPIRATION AFTER",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_060_m13",
+              "title": "I. Finding",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_061",
+          "number": 61,
+          "title": "Examination of the Motor System: Approach to Weakness",
+          "micro_count": 22,
+          "word_count": 5413,
+          "read_minutes": 31,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_061_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m02",
+              "title": "B. FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_061_m03",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m04",
+              "title": "A. ATROPHY",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m05",
+              "title": "IV. Muscle Tone",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m06",
+              "title": "A. INCREASED MUSCLE TONE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m07",
+              "title": "A. INCREASED MUSCLE TONE — c. Clasp-Knife Phenomenon",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m08",
+              "title": "A. INCREASED MUSCLE TONE — d. Relationship of Spasticity to Weakness",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m09",
+              "title": "A. INCREASED MUSCLE TONE — 2. Rigidity",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m10",
+              "title": "A. INCREASED MUSCLE TONE — c. Clinical Significance",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m11",
+              "title": "B. DECREASED MUSCLE TONE: HYPOTONIA (FLACCIDITY)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m12",
+              "title": "B. MYOEDEMA",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m13",
+              "title": "I. Cause of Weakness",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m14",
+              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m15",
+              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 1. Associated Findings in the Weak Limb",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m16",
+              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 4. Distribution of Weakness",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m17",
+              "title": "B. DIAGNOSTIC PROCESS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m18",
+              "title": "B. DIAGNOSTIC PROCESS — 2. Lower Motor Neuron Weakness",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m19",
+              "title": "B. DIAGNOSTIC PROCESS — b. Amyotrophic Lateral Sclerosis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m20",
+              "title": "A. CLINICAL SYNDROMES ARE OFTEN INCOMPLETE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_061_m21",
+              "title": "C. SPECIAL TESTS FOR CEREBRAL HEMISPHERIC LESIONS ARE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_061_m22",
+              "title": "D. ADDITIONAL SIGNS DISTINGUISHING ANTERIOR FROM",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_062",
+          "number": 62,
+          "title": "Examination of the Sensory System",
+          "micro_count": 16,
+          "word_count": 3510,
+          "read_minutes": 20,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_062_m01",
+              "title": "I. Definitions",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m02",
+              "title": "II. Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m03",
+              "title": "B. PAIN AND TEMPERATURE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m04",
+              "title": "C. VIBRATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m05",
+              "title": "A. TOUCH, PAIN, AND TEMPERATURE SENSATION",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_062_m06",
+              "title": "II. Findings",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m07",
+              "title": "III. Clinical Significance",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_062_m08",
+              "title": "III. Clinical Significance",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m09",
+              "title": "II. Derivation of the Dermatomal Maps",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m10",
+              "title": "III. Findings",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m11",
+              "title": "A. SENSORY LEVEL IN SPINAL CORD DISEASE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m12",
+              "title": "B. DERMATOMAL LOSS IN RADICULOPATHY",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_062_m13",
+              "title": "C. IS THERE SENSORY DISSOCIATION?",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m14",
+              "title": "D. IS THERE SENSORY LOSS ON THE FACE?",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m15",
+              "title": "A. POLYNEUROPATHY",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_062_m16",
+              "title": "B. SPINAL CORD SYNDROMES",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_063",
+          "number": 63,
+          "title": "Examination of the Reflexes",
+          "micro_count": 19,
+          "word_count": 4672,
+          "read_minutes": 26,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_063_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_063_m02",
+              "title": "I. Definition",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m03",
+              "title": "C. REINFORCEMENT: THE JENDRASSIK MANEUVER",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_063_m04",
+              "title": "A. AMPLITUDE OF REFLEX",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m05",
+              "title": "B. LOCALIZING VALUE OF DIMINISHED REFLEXES",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m06",
+              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m07",
+              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT — 2. Jaw Jerk",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m08",
+              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT — 4. Irradiation of Reflexes",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_063_m09",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m10",
+              "title": "B. CLINICAL SIGNIFICANCE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m11",
+              "title": "I. Definition",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_063_m12",
+              "title": "II. Pathogenesis",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m13",
+              "title": "B. INTERPRETING THE RESPONSE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m14",
+              "title": "A. ASSOCIATED CONDITIONS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m15",
+              "title": "C. BABINSKI RESPONSE AND NECK PAIN: CERVICAL",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_063_m16",
+              "title": "A. PALMOMENTAL REFLEX",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m17",
+              "title": "B. GLABELLAR REFLEX",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_063_m18",
+              "title": "D. GRASP REFLEX",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_063_m19",
+              "title": "E. PRIMITIVE REFLEXES AND NORMAL AGING",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_064",
+          "number": 64,
+          "title": "Disorders of the Nerve Roots, Plexuses, and Peripheral Nerves",
+          "micro_count": 13,
+          "word_count": 4229,
+          "read_minutes": 24,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_064_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_064_m02",
+              "title": "B. NEUROLOGIC FINDINGS",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_064_m03",
+              "title": "B. NEUROLOGIC FINDINGS — b. Brachial Plexopathy",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m04",
+              "title": "B. NEUROLOGIC FINDINGS — 2. Sensory Findings",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_064_m05",
+              "title": "B. NEUROLOGIC FINDINGS — 4. Provocative Tests",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m06",
+              "title": "D. CLINICAL SIGNIFICANCE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_064_m07",
+              "title": "D. CLINICAL SIGNIFICANCE — 2. Localizing Cervical Radiculopathy",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m08",
+              "title": "D. CLINICAL SIGNIFICANCE — 3. Plexopathy in Cancer Patients",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m09",
+              "title": "B. NEUROLOGIC FINDINGS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m10",
+              "title": "B. NEUROLOGIC FINDINGS — b. Lumbosacral Plexopathy",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m11",
+              "title": "B. NEUROLOGIC FINDINGS — 2. Sensory Findings",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_064_m12",
+              "title": "B. NEUROLOGIC FINDINGS — 4. Provocative Tests",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m13",
+              "title": "C. CLINICAL SIGNIFICANCE",
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_065",
+          "number": 65,
+          "title": "Coordination and Cerebellar Testing",
+          "micro_count": 5,
+          "word_count": 1939,
+          "read_minutes": 11,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_065_m01",
+              "title": "A. ATAXIA",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_065_m02",
+              "title": "B. NYSTAGMUS",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_065_m03",
+              "title": "C. HYPOTONIA",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_065_m04",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m05",
+              "title": "B. CEREBELLAR SYNDROMES",
+              "read_minutes": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_13",
+      "index": 13,
+      "title": "Selected Neurologic Disorders",
+      "chapters": [
+        {
+          "id": "ch_066",
+          "number": 66,
+          "title": "Tremor and Parkinson Disease",
+          "micro_count": 7,
+          "word_count": 1389,
+          "read_minutes": 8,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_066_m01",
+              "title": "Overview & Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_066_m02",
+              "title": "A. TREMOR",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m03",
+              "title": "B. BRADYKINESIA",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_066_m04",
+              "title": "C. ATYPICAL FEATURES OF PARKINSON DISEASE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m05",
+              "title": "D. TANDEM GAIT TESTING (SEE ALSO CHAPTER 7)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_066_m06",
+              "title": "E. APPLAUSE SIGN (CLAPPING TEST)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_066_m07",
+              "title": "III. Clinical Significance: Diagnosing Parkinson",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_067",
+          "number": 67,
+          "title": "Hemorrhagic Versus Ischemic Stroke",
+          "micro_count": 3,
+          "word_count": 898,
+          "read_minutes": 5,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_067_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_067_m02",
+              "title": "II. Findings",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_067_m03",
+              "title": "B. INDIVIDUAL PHYSICAL FINDINGS",
+              "read_minutes": 2
+            }
+          ]
+        },
+        {
+          "id": "ch_068",
+          "number": 68,
+          "title": "Acute Vertigo and Imbalance",
+          "micro_count": 8,
+          "word_count": 2006,
+          "read_minutes": 12,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_068_m01",
+              "title": "I. Introduction",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_068_m02",
+              "title": "A. THE VESTIBULO-OCULAR REFLEX",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m03",
+              "title": "B. HEAD IMPULSE TEST",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m04",
+              "title": "C. SKEW DEVIATION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_068_m05",
+              "title": "E. DIRECTION-CHANGING NYSTAGMUS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_068_m06",
+              "title": "III. Clinical Significance",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_068_m07",
+              "title": "A. INDIVIDUAL FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_068_m08",
+              "title": "B. COMBINED FINDINGS",
+              "read_minutes": 1
+            }
+          ]
+        },
+        {
+          "id": "ch_069",
+          "number": 69,
+          "title": "Examination of Functional Neurological Disorders",
+          "micro_count": 6,
+          "word_count": 1460,
+          "read_minutes": 9,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_069_m01",
+              "title": "I. Traditional Physical Findings of Functional",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_069_m02",
+              "title": "A. FINDINGS WHOSE SEVERITY FLUCTUATES DURING THE",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_069_m03",
+              "title": "B. FINDINGS THAT DEFY NEUROANATOMICAL EXPLANATION",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_069_m04",
+              "title": "D. FINDINGS ELICITED DURING SPECIAL TESTS",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_069_m05",
+              "title": "A. DIAGNOSTIC ACCURACY",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_069_m06",
+              "title": "B. CAVEATS TO THE DIAGNOSIS OF FUNCTIONAL DISORDERS",
+              "read_minutes": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_14",
+      "index": 14,
+      "title": "Examination in the Intensive Care Unit",
+      "chapters": [
+        {
+          "id": "ch_070",
+          "number": 70,
+          "title": "Examination of Patients in the Intensive Care Unit",
+          "micro_count": 9,
+          "word_count": 1750,
+          "read_minutes": 10,
+          "has_key_points": true,
+          "micro_titles": [
+            {
+              "id": "ch_070_m01",
+              "title": "I. Introduction",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m02",
+              "title": "A. MODIFIED EARLY WARNING SCORE",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_070_m03",
+              "title": "B. ASSESSMENT OF PERIPHERAL PERFUSION IN THE ICU",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m04",
+              "title": "C. PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m05",
+              "title": "B. SEPTIC SHOCK AND CARDIOGENIC SHOCK",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_070_m06",
+              "title": "C. PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m07",
+              "title": "D. ASSESSMENT OF PERIPHERAL PERFUSION IN THE ICU",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m08",
+              "title": "E. LUNG FINDINGS",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_070_m09",
+              "title": "F. NEUROLOGICAL FINDINGS",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_15",
+      "index": 15,
+      "title": "Appendix",
+      "chapters": [
+        {
+          "id": "ch_071",
+          "number": 71,
+          "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability",
+          "micro_count": 40,
+          "word_count": 16853,
+          "read_minutes": 94,
+          "has_key_points": false,
+          "micro_titles": [
+            {
+              "id": "ch_071_m01",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m02",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m03",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 3)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m04",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 4)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m05",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 5)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m06",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 6)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m07",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 7)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m08",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 8)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m09",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 9)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m10",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 10)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m11",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 11)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m12",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 12)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m13",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 13)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m14",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 14)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m15",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 15)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m16",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 16)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m17",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 17)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m18",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 18)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m19",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 19)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m20",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 20)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m21",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 21)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m22",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 22)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m23",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 23)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m24",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 24)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m25",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 25)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m26",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 26)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m27",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 27)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m28",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 28)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m29",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 29)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m30",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 30)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m31",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 31)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m32",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 32)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m33",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 33)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m34",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 34)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m35",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 35)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m36",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 36)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m37",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 37)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m38",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 38)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m39",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 39)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m40",
+              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (Part 40)",
+              "read_minutes": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

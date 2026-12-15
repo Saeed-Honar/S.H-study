@@ -1,0 +1,11 @@
+{
+  "name": "McGee Ph/D — Micro-Lesson Study Companion",
+  "short_name": "McGee Study",
+  "description": "Gamified micro-lesson reader for McGee's Evidence-Based Physical Diagnosis",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "fa",
+  "dir": "rtl"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "ch_035",
+  "number": 35,
+  "title": "Pleural Effusion",
+  "part_id": "part_07",
+  "part_title": "Selected Pulmonary Disorders",
+  "key_points": [
+    "In patients with dyspnea, the following findings increase the probability of pleural ­effusion: abnormal auscultatory percussion, asymmetric chest expansion, diminished vocal resonance, reduced tactile fremitus, diminished breath sound intensity, and percussion dullness.",
+    "The presence of _normal_ breath sound intensity or _normal_ resonance during percussion decreases the possibility of underlying pleural effusion. In fact, the diagnosis of pleural effusion is one of the main reasons students should still learn how to percuss the chest."
+  ],
+  "micro_lessons": [
+    {
+      "id": "ch_035_m01",
+      "index": 1,
+      "title": "I. Introduction",
+      "word_count": 103,
+      "read_minutes": 1,
+      "markdown": "![](images/ch_035/image_001.webp)\n\n### I. Introduction\n\nAlthough ancient Greek physicians routinely recognized and treated empyema, the modern diagnostic signs of pleural effusion date to two physicians: Auenbrugger, who described the pathologic dullness and diminished chest expansion of effusions, <sup>1</sup> and Laennec, who described the uniform absence of breath sounds and, in some patients, the appearance of bronchial breath sounds and abnormal vocal resonance. <sup>2</sup> The introduction of percussion into 19th-century medicine allowed clinicians to approach patients with chronic respiratory complaints and confidently distinguish empyema from tuberculosis. <sup>3</sup>\n\nThe most common causes of pleural effusions in the United States are congestive heart failure, pneumonia, and cancer. <sup>4</sup>"
+    },
+    {
+      "id": "ch_035_m02",
+      "index": 2,
+      "title": "II. Findings",
+      "word_count": 151,
+      "read_minutes": 1,
+      "markdown": "Accumulation of pleural fluid, if large enough, expands the hemithorax (and collapses the underlying lung), which may create the appearance of an asymmetrically enlarged hemithorax with flattening or even bulging of the normally concave intercostal spaces. Because pleura fluid reduces transmission of low-frequency vibrations (see Fig. 30.2), tactile fremitus is diminished on the involved side. All patients have diminished breath sounds, especially in the lower chest, from the combined effects of reduced flow rates (the underlying lung is collapsed) and diminished transmission of the low-frequency vesicular breath sounds through the fluid.\n\nNonetheless, testing of vocal resonance (i.e., sound of the patient’s voice through the clinician’s stethoscope) may produce either of two distinct findings: (1) diminished or absent vocal resonance (the patient’s voice is muted compared to the uninvolved sign), or (2) “abnormal” vocal resonance with egophony, bronchophony, whispered pectoriloquy, and often, bronchial breath sounds. ­Chapter 30 discusses further these paradoxical findings."
+    },
+    {
+      "id": "ch_035_m03",
+      "index": 3,
+      "title": "III. Clinical Significance",
+      "word_count": 135,
+      "read_minutes": 1,
+      "markdown": "Several findings increase the probability of pleural effusion: abnormal auscultatory percussion (likelihood ratio [LR] = 8.3; EBM Box 35.1), asymmetric chest expansion (LR = 8.1), diminished vocal resonance (LR = 6.5), reduced tactile fremitus (LR = 5.7), diminished or absent breath sounds (LR = 5.2), and asymmetric percussion dullness (LR = 4.8). Findings that _decrease_ the probability of pleural effusion include normal breath sound intensity (LR = 0.1), normal ­percussion resonance (LR = 0.1), normal tactile fremitus (LR = 0.2), symmetric chest expansion (LR = 0.3), and normal vocal resonance (LR = 0.3).\n\n![](images/ch_035/image_002.webp)\n\nIn two studies of patients in the intensive care unit, most of whom were mechanically ventilated, the absence of breath sounds over a region of the chest increased the probability of underlying pleural fluid (sensitivity 34%–42%, specificity 84%–90%, LR = 3). <sup>7,8</sup>"
+    }
+  ],
+  "references_md": "1. Auenbrugger L. _On percussion of the chest (1761), being a translation of Auenbrugger's original treatise entitled_\n_“Inventum novum ex percussione thoracis humani, ut signo abstrusos interni pectoris morbos detegendi” (facsimile_ _edition by Johns Hopkins Press)_ . The Johns Hopkins Press; 1936.\n2. Laennec RTH. _A treatise on the diseases of the chest (facsimile edition by Classics of Medicine library)_ . T. and G.\nUnderwood; 1821.\n3. McGee S. Percussion and physical diagnosis: separating myth from science. _Disease-a-Month_ .\n1995;41(10):643–692.\n4. Feller-Kopman D, Light R. Pleural disease. _N Engl J Med_ . 2018;378(8):740–751.\n5. Kalantri S, Joshi R, Lokhande T, et al. Accuracy and reliability of physical signs in the diagnosis of pleural\neffusion. _Resp Med_ . 2007;101:431–438.\n6. Guarino JR, Guarino JC. Auscultatory percussion: a simple method to detect pleural effusion. _J Gen Intern_\n_Med_ . 1994;9:71–74.\n7. Lichtenstein D, Goldstein I, Mourgeon E, Cluzel P, Grenier P, Rouby JJ. Comparative diagnostic performance of auscultation, chest radiography, and lung ultrasonography in acute respiratory distress syndrome.\n_Anesthesiology_ . 2004;10(1):9–15.\n8. Inglis AJ, Nalos M, Sue KH, et al. Bedside lung ultrasound, mobile radiography and physical examination:\na comparative analysis of diagnostic tools in the critically ill. _Crit Care Resusc_ . 2016;18(2):124.\n\n![](images/ch_035/image_003.webp)"
+}

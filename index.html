@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>McGee Ph/D — میکرودرسنامه تعاملی</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btnHomeLogo" title="بازگشت به داشبورد">
+        <div class="brand-logo">Rx</div>
+        <div>
+          <div class="brand-title">McGee Ph/D Study</div>
+          <div class="brand-sub">میکرودرسنامه Evidence-Based Physical Diagnosis</div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <button class="hud-pill" id="btnUserCode" title="کد کاربری و بکاپ">
+          <span>👤</span>
+          <span id="hudUserCode">...</span>
+        </button>
+        <div class="hud-pill xp" id="hudLevelPill" title="امتیاز و سطح">
+          <span>⚡</span>
+          <span id="hudXpText">0 XP · Lv.1</span>
+        </div>
+        <div class="hud-pill streak" title="استریک مطالعه روزانه">
+          <span>🔥</span>
+          <span id="hudStreakText">0 روز</span>
+        </div>
+        <button class="hud-pill" id="btnTimer" title="تایمر مطالعه (شروع/توقف)">
+          <span>⏱️</span>
+          <span id="hudTimerText">00:00</span>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="تغییر تم روز/شب">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="appRoot">
+    <div class="empty-state">در حال بارگذاری محتوای McGee...</div>
+  </main>
+
+  <!-- User Code & Backup Modal -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">👤 کد کاربری و پشتیبان‌گیری</h3>
+        <button class="icon-btn" id="btnCloseUserModal">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+        تمام پیشرفت، تیک‌ها، یادداشت‌ها و امتیازهای شما روی دستگاه برای این کد ذخیره می‌شود. با خروجی فایل JSON می‌توانید آن را روی گوشی یا سیستم دیگر منتقل کنید.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input class="search-input" id="inputUserCode" placeholder="مثلاً: DR-2026" style="direction:ltr;text-align:left;" />
+        <button class="btn btn-primary" id="btnSwitchCode">تغییر / ورود</button>
+      </div>
+      <div class="level-box" style="margin-bottom:14px;font-size:12.5px;">
+        <div><strong>کد فعال:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
+        <div><strong>میکرودرسنامه‌های تکمیل‌شده:</strong> <span id="modalDoneCount">0</span></div>
+        <div><strong>دقایق مطالعه ثبت‌شده:</strong> <span id="modalMinutes">0</span> دقیقه</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn" id="btnExportBackup">⬇️ دانلود بکاپ (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          ⬆️ بازیابی بکاپ
+          <input type="file" id="inputImportBackup" accept=".json" hidden />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal-backdrop" id="imgModal">
+    <img class="lightbox-img" id="imgModalTarget" src="" alt="" />
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
