@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v4";
+const CACHE_NAME = "mcgee-study-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,13 @@ const APP_SHELL = [
   "./app.js",
   "./supabase-config.js",
   "./manifest.json",
-  "./data/index.json"
+  "./data/index.json",
+  "./fonts/IRANSansX-Regular.ttf",
+  "./fonts/IRANSansX-Medium.ttf",
+  "./fonts/IRANSansX-Bold.ttf",
+  "./fonts/Lato-Regular.ttf",
+  "./fonts/Lato-Italic.ttf",
+  "./fonts/Lato-Bold.ttf"
 ];
 
 self.addEventListener("install", (event) => {
@@ -26,7 +32,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  // Skip non-origin requests (e.g. Supabase API calls)
   if (url.origin !== self.location.origin) return;
 
   const isShell = url.pathname.endsWith("/") || /\.(html|js|css)$/.test(url.pathname);

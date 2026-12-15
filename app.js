@@ -285,8 +285,10 @@
     activeSlides: [],
     activeSlideIndex: 0,
     showFullMicro: false,
+    mobileStepperOpen: window.innerWidth > 960,
     keyPointsOpen: true,
     refsOpen: false,
+    bookSize: localStorage.getItem("sh_book_size") || "16px",
     timerRunning: false,
     timerSeconds: 0,
     timerInterval: null
@@ -639,6 +641,7 @@
   function setActiveMicro(microIdx, slideIdx = 0) {
     const ch = state.activeChapter;
     state.activeMicroIndex = Math.max(0, Math.min(microIdx, ch.micro_lessons.length - 1));
+    state.keyPointsOpen = state.activeMicroIndex === 0;
     const micro = ch.micro_lessons[state.activeMicroIndex];
     state.activeSlides = splitMarkdownIntoSlides(micro.markdown);
     state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
@@ -911,9 +914,17 @@
           <div style="font-size:12.5px;color:var(--text-muted);">
             آخرین ایستگاه: <strong style="color:var(--text-bright);direction:ltr;display:inline-block;">Ch.${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong>
           </div>
-          <button class="btn btn-primary" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
-            ▶ ادامه مطالعه
-          </button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="font-size-bar" title="اندازه فونت متن درسنامه">
+              <span style="font-size:11.5px;color:var(--text-muted);padding:0 6px;">Aa</span>
+              <button class="font-opt ${state.bookSize === "14.5px" ? "active" : ""}" data-font-size="14.5px">کوچک</button>
+              <button class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">استاندارد</button>
+              <button class="font-opt ${state.bookSize === "18px" ? "active" : ""}" data-font-size="18px">درشت</button>
+            </div>
+            <button class="btn btn-primary" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
+              ▶ ادامه مطالعه
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1077,27 +1088,32 @@
 
       <div class="reader-layout">
         <aside class="card stepper-panel">
-          <div style="font-weight:800;font-size:13.5px;color:var(--text-bright);">
-            ایستگاه‌های فصل (${ch.micro_lessons.length})
+          <div class="stepper-toggle-head" id="btnToggleStepper">
+            <span style="font-weight:800;font-size:13.5px;color:var(--text-bright);">
+              ایستگاه‌های فصل (${micro.index} از ${ch.micro_lessons.length})
+            </span>
+            <span style="font-size:12px;color:var(--text-muted);">${window.innerWidth > 960 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
           </div>
           <div class="progress-bar-wrap" style="height:6px;margin-top:8px;">
             <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
           </div>
-          <div class="stepper-list">
-            ${ch.micro_lessons.map((m, idx) => {
-              const done = Boolean(p.completed[m.id]);
-              const r = p.reviews?.[m.id] || 0;
-              return `
-                <button class="step-item ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
-                  <span class="step-left">
-                    <span class="step-status">${done ? "✓" : idx + 1}</span>
-                    <span class="step-title">${escapeHtml(m.title)}</span>
-                  </span>
-                  ${r > 0 ? `<span class="step-rev-badge">×${r}</span>` : ""}
-                </button>
-              `;
-            }).join("")}
-          </div>
+          ${(window.innerWidth > 960 || state.mobileStepperOpen) ? `
+            <div class="stepper-list">
+              ${ch.micro_lessons.map((m, idx) => {
+                const done = Boolean(p.completed[m.id]);
+                const r = p.reviews?.[m.id] || 0;
+                return `
+                  <button class="step-item ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
+                    <span class="step-left">
+                      <span class="step-status">${done ? "✓" : idx + 1}</span>
+                      <span class="step-title">${escapeHtml(m.title)}</span>
+                    </span>
+                    ${r > 0 ? `<span class="step-rev-badge">×${r}</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
         </aside>
 
         <div class="reader-main">
@@ -1124,6 +1140,7 @@
                 <span>•</span>
                 <span>${micro.word_count} words</span>
                 ${revCount > 0 ? `<span>•</span><span style="color:var(--accent);font-weight:700;">🔁 مرور شده: ${revCount} بار</span>` : ""}
+                ${Object.keys(p.savedChunks || {}).length > 0 ? `<span>•</span><span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته</span>` : ""}
               </div>
             </div>
 
@@ -1143,10 +1160,12 @@
               </button>
             </div>
 
-            <div class="dblclick-tip">
-              <span>💡 روی هر تکه جمله مهم <strong>Double-click</strong> کن تا کل همان نکته ذخیره شود.</span>
-              <span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته ذخیره شده</span>
-            </div>
+            ${Object.keys(p.savedChunks || {}).length === 0 ? `
+              <div class="dblclick-tip">
+                <span>💡 روی هر تکه جمله مهم <strong>Double-click</strong> کن تا کل همان نکته ذخیره شود.</span>
+                <span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 0 نکته</span>
+              </div>
+            ` : ""}
 
             <div class="book-body" id="lessonBody">
               ${renderMarkdown(contentToRender, chunkPrefix, true)}
@@ -1201,6 +1220,25 @@
             </div>
           ` : ""}
         </div>
+      </div>
+
+      <!-- Sticky Mobile Bottom Bar -->
+      <div class="mobile-bottom-bar">
+        <button class="btn" id="btnMobilePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"} style="padding:8px 13px;font-size:13px;">
+          → قبلی
+        </button>
+        <span style="font-size:12px;font-weight:700;color:var(--text-muted);">
+          ${state.showFullMicro ? `ایستگاه ${micro.index}/${ch.micro_lessons.length}` : `${sIdx + 1} / ${slides.length}`}
+        </span>
+        ${!state.showFullMicro && !isLastSlide ? `
+          <button class="btn btn-primary" id="btnMobileNext" style="padding:8px 16px;font-size:13px;">
+            Next ←
+          </button>
+        ` : `
+          <button class="btn ${isDone ? "btn-review" : "btn-primary"}" id="btnMobileComplete" style="padding:8px 14px;font-size:13px;">
+            ${isDone ? `🔁 مرور (+${PUZZLES_REVIEW} 🧩)` : `✅ اتمام (+${PUZZLES_COMPLETE} 🧩)`}
+          </button>
+        `}
       </div>
     `;
   }
@@ -1325,6 +1363,15 @@
     if (btnRes) btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
     const syncBadge = document.getElementById("hubSyncBadge");
     if (syncBadge) syncBadge.onclick = () => document.getElementById("btnUserCode").click();
+    document.querySelectorAll("[data-font-size]").forEach((btn) => {
+      btn.onclick = () => {
+        const sz = btn.dataset.fontSize;
+        state.bookSize = sz;
+        localStorage.setItem("sh_book_size", sz);
+        document.documentElement.style.setProperty("--book-size", sz);
+        render();
+      };
+    });
     document.querySelectorAll("[data-go]").forEach((card) => {
       card.onclick = () => {
         state.view = card.dataset.go;
@@ -1363,8 +1410,17 @@
     document.getElementById("btnBackHub").onclick = () => { state.view = "hub"; render(); };
     document.getElementById("btnBackRoadmap").onclick = () => { state.view = "roadmap"; render(); };
 
+    const toggleStepperBtn = document.getElementById("btnToggleStepper");
+    if (toggleStepperBtn && window.innerWidth <= 960) {
+      toggleStepperBtn.onclick = () => {
+        state.mobileStepperOpen = !state.mobileStepperOpen;
+        render();
+      };
+    }
+
     document.querySelectorAll("[data-step-idx]").forEach((btn) => {
       btn.onclick = async () => {
+        if (window.innerWidth <= 960) state.mobileStepperOpen = false;
         setActiveMicro(Number(btn.dataset.stepIdx), 0);
         await saveProfile(state.profile);
         render();
@@ -1442,12 +1498,18 @@
         }
         await saveProfile(state.profile);
         const badge = document.getElementById("readerSavedCountBadge");
-        if (badge) badge.textContent = `📌 ${Object.keys(state.profile.savedChunks || {}).length} نکته ذخیره شده`;
+        const totalSaved = Object.keys(state.profile.savedChunks || {}).length;
+        if (badge) badge.textContent = `📌 ${totalSaved} نکته`;
+        if (totalSaved === 1) {
+          // Hide tip banner cleanly after first saved chunk
+          const tip = document.querySelector(".dblclick-tip");
+          if (tip) tip.style.display = "none";
+        }
         updateHud();
       };
     }
 
-    document.getElementById("btnSlidePrev").onclick = async () => {
+    const handlePrev = async () => {
       if (!state.showFullMicro && state.activeSlideIndex > 0) {
         state.activeSlideIndex--;
         state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
@@ -1461,54 +1523,59 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
+    document.getElementById("btnSlidePrev").onclick = handlePrev;
+    const mPrev = document.getElementById("btnMobilePrev");
+    if (mPrev) mPrev.onclick = handlePrev;
 
-    const btnSlideNext = document.getElementById("btnSlideNext");
-    if (btnSlideNext) {
-      btnSlideNext.onclick = async () => {
-        if (state.activeSlideIndex < state.activeSlides.length - 1) {
-          state.activeSlideIndex++;
-          state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
-          await saveProfile(state.profile);
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      };
-    }
-
-    const btnComplete = document.getElementById("btnCompleteMicro");
-    if (btnComplete) {
-      btnComplete.onclick = async () => {
-        if (!state.profile.reviews) state.profile.reviews = {};
-        const firstTime = !state.profile.completed[micro.id];
-        touchStreak();
-
-        if (firstTime) {
-          state.profile.completed[micro.id] = Date.now();
-          state.profile.reviews[micro.id] = 1;
-          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
-          showToast(`+${PUZZLES_COMPLETE} 🧩 — ایستگاه تکمیل شد!`);
-        } else {
-          state.profile.reviews[micro.id] = (state.profile.reviews[micro.id] || 1) + 1;
-          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_REVIEW;
-          showToast(`+${PUZZLES_REVIEW} 🧩 — مرور بار ${state.profile.reviews[micro.id]}م ثبت شد!`);
-        }
-
-        if (ch.micro_lessons.every((m) => state.profile.completed[m.id]) && firstTime) {
-          spawnConfetti();
-        }
-
+    const handleNext = async () => {
+      if (state.activeSlideIndex < state.activeSlides.length - 1) {
+        state.activeSlideIndex++;
+        state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
         await saveProfile(state.profile);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    const btnSlideNext = document.getElementById("btnSlideNext");
+    if (btnSlideNext) btnSlideNext.onclick = handleNext;
+    const mNext = document.getElementById("btnMobileNext");
+    if (mNext) mNext.onclick = handleNext;
 
-        if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
-          setActiveMicro(state.activeMicroIndex + 1, 0);
-          await saveProfile(state.profile);
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          render();
-        }
-      };
-    }
+    const handleComplete = async () => {
+      if (!state.profile.reviews) state.profile.reviews = {};
+      const firstTime = !state.profile.completed[micro.id];
+      touchStreak();
+
+      if (firstTime) {
+        state.profile.completed[micro.id] = Date.now();
+        state.profile.reviews[micro.id] = 1;
+        state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+        showToast(`+${PUZZLES_COMPLETE} 🧩 — ایستگاه تکمیل شد!`);
+      } else {
+        state.profile.reviews[micro.id] = (state.profile.reviews[micro.id] || 1) + 1;
+        state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_REVIEW;
+        showToast(`+${PUZZLES_REVIEW} 🧩 — مرور بار ${state.profile.reviews[micro.id]}م ثبت شد!`);
+      }
+
+      if (ch.micro_lessons.every((m) => state.profile.completed[m.id]) && firstTime) {
+        spawnConfetti();
+      }
+
+      await saveProfile(state.profile);
+
+      if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
+        setActiveMicro(state.activeMicroIndex + 1, 0);
+        await saveProfile(state.profile);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        render();
+      }
+    };
+    const btnComplete = document.getElementById("btnCompleteMicro");
+    if (btnComplete) btnComplete.onclick = handleComplete;
+    const mComplete = document.getElementById("btnMobileComplete");
+    if (mComplete) mComplete.onclick = handleComplete;
 
     const btnSkip = document.getElementById("btnSkipNextMicro");
     if (btnSkip) {
@@ -1566,6 +1633,7 @@
 
   /* ---------------- Global Init & Modals ---------------- */
   async function init() {
+    document.documentElement.style.setProperty("--book-size", state.bookSize);
     if (localStorage.getItem("mcgee_theme") === "light") {
       document.body.classList.add("theme-light");
       document.getElementById("btnTheme").textContent = "🌙";

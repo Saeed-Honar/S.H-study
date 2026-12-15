@@ -1,3 +1,51 @@
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX"), url("fonts/IRANSansX-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX Medium"), url("fonts/IRANSansX-Medium.ttf") format("truetype");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX Bold"), url("fonts/IRANSansX-Bold.ttf") format("truetype");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Regular"), local("Lato"), url("fonts/Lato-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Italic"), url("fonts/Lato-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Bold"), url("fonts/Lato-Bold.ttf") format("truetype");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #0d131f;
   --bg-elev: #131c2e;
@@ -15,10 +63,14 @@
   --amber-soft: rgba(251, 191, 36, 0.14);
   --rose: #fb7185;
   --rose-soft: rgba(251, 113, 133, 0.14);
+  --hl-bg: rgba(251, 191, 36, 0.09);
+  --hl-line: rgba(251, 191, 36, 0.34);
+  --hl-hover: rgba(79, 209, 197, 0.08);
   --shadow: 0 12px 32px rgba(4, 9, 20, 0.42);
   --radius: 16px;
-  --font-ui: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
-  --font-book: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, sans-serif;
+  --book-size: 16px;
+  --font-ui: "IRANSansX", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-book: "Lato", "IRANSansX", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 body.theme-light {
@@ -27,17 +79,20 @@ body.theme-light {
   --card: #fffdf9;
   --card-hover: #f2ede2;
   --border: #e3dccf;
-  --text: #27303f;
+  --text: #2a3342;
   --text-muted: #667387;
   --text-bright: #111827;
   --accent: #0f766e;
-  --accent-soft: rgba(15, 118, 110, 0.11);
+  --accent-soft: rgba(15, 118, 110, 0.10);
   --emerald: #059669;
-  --emerald-soft: rgba(5, 150, 105, 0.11);
+  --emerald-soft: rgba(5, 150, 105, 0.10);
   --amber: #b45309;
-  --amber-soft: rgba(180, 83, 9, 0.11);
+  --amber-soft: rgba(180, 83, 9, 0.10);
   --rose: #be123c;
-  --rose-soft: rgba(190, 18, 60, 0.1);
+  --rose-soft: rgba(190, 18, 60, 0.10);
+  --hl-bg: rgba(217, 155, 38, 0.11);
+  --hl-line: rgba(180, 120, 20, 0.30);
+  --hl-hover: rgba(15, 118, 110, 0.07);
   --shadow: 0 8px 24px rgba(42, 34, 20, 0.07);
 }
 
@@ -51,7 +106,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  line-height: 1.65;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -194,7 +249,7 @@ a {
 .container {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 20px 16px 72px;
+  padding: 20px 16px 84px;
 }
 
 .card {
@@ -368,6 +423,32 @@ a {
   color: var(--text-muted);
 }
 
+.font-size-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 5px;
+}
+
+.font-opt {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.font-opt.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .hub-modules-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -425,7 +506,7 @@ a {
   font-size: 13.5px;
   color: var(--text-muted);
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .module-foot {
@@ -668,7 +749,16 @@ a {
   .stepper-panel {
     position: static;
     max-height: none;
+    padding: 12px 14px;
   }
+}
+
+.stepper-toggle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
 }
 
 .stepper-list {
@@ -759,10 +849,10 @@ a {
 }
 
 .key-points-box {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--amber) 10%, var(--card)), var(--card));
-  border: 1px solid rgba(251, 191, 36, 0.32);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--amber) 9%, var(--card)), var(--card));
+  border: 1px solid rgba(251, 191, 36, 0.28);
   border-radius: var(--radius);
-  padding: 14px 18px;
+  padding: 13px 18px;
 }
 
 .key-points-header {
@@ -770,9 +860,9 @@ a {
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--amber);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .key-points-list {
@@ -818,9 +908,9 @@ a {
   margin: 4px 0 6px;
   font-family: var(--font-book);
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-bright);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .lesson-chips {
@@ -875,7 +965,7 @@ a {
   font-size: 12px;
   color: var(--text-muted);
   background: var(--accent-soft);
-  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 10px;
   padding: 7px 12px;
   margin-bottom: 14px;
@@ -890,21 +980,21 @@ a {
   direction: ltr;
   text-align: left;
   font-family: var(--font-book);
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: var(--book-size);
+  line-height: 1.85;
   color: var(--text);
-  max-width: 76ch;
+  max-width: 74ch;
   min-height: 130px;
 }
 
 .book-body h2, .book-body h3, .book-body h4 {
   color: var(--text-bright);
   margin: 1.1em 0 0.5em;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .book-body p {
-  margin: 0 0 1em;
+  margin: 0 0 1.05em;
 }
 
 .book-body ul, .book-body ol {
@@ -928,6 +1018,7 @@ a {
   margin-left: 1px;
 }
 
+/* Softer, translucent saved highlight */
 .info-chunk {
   border-radius: 6px;
   padding: 1px 3px;
@@ -938,14 +1029,13 @@ a {
 }
 
 .info-chunk:hover {
-  background: color-mix(in srgb, var(--accent) 13%, transparent);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--hl-hover);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .info-chunk.saved {
-  background: color-mix(in srgb, var(--amber) 22%, transparent);
-  box-shadow: inset 0 -2px 0 var(--amber);
-  color: var(--text-bright);
+  background: var(--hl-bg);
+  box-shadow: inset 0 -1px 0 var(--hl-line);
 }
 
 .book-body img {
@@ -999,6 +1089,30 @@ a {
   flex-wrap: wrap;
 }
 
+/* Sticky Mobile Bottom Bar for Paged Navigation */
+.mobile-bottom-bar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+  }
+}
+
 .lesson-actions {
   margin-top: 16px;
   padding-top: 14px;
@@ -1032,7 +1146,7 @@ a {
 .saved-part-head {
   font-family: var(--font-book);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
   direction: ltr;
   text-align: left;
@@ -1052,7 +1166,7 @@ a {
 .saved-ch-head {
   font-family: var(--font-book);
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-bright);
   direction: ltr;
   text-align: left;
@@ -1062,7 +1176,7 @@ a {
 .saved-tree-heading {
   margin-bottom: 10px;
   padding-left: 10px;
-  border-left: 3px solid var(--amber);
+  border-left: 3px solid var(--hl-line);
   direction: ltr;
   text-align: left;
 }
@@ -1083,7 +1197,7 @@ a {
   margin-bottom: 8px;
   font-family: var(--font-book);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--text);
 }
 
@@ -1134,7 +1248,7 @@ a {
 /* Floating Toast & Confetti */
 .toast-container {
   position: fixed;
-  bottom: 22px;
+  bottom: 72px;
   left: 22px;
   z-index: 95;
   display: flex;
