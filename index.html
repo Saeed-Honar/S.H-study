@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S.H Study — دستیار هوشمند مطالعه بالینی</title>
+  <title>S.H Study — دستیار مطالعه بالینی</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0d131f" />
   <link rel="stylesheet" href="styles.css" />
@@ -11,24 +11,25 @@
 <body>
   <header class="topbar" id="topbar" style="display:none;">
     <div class="topbar-inner">
-      <div class="brand" id="btnHomeLogo" title="صفحه اصلی داشبورد">
+      <div class="brand" id="btnHomeLogo" title="صفحه اصلی">
         <div class="brand-logo">SH</div>
         <div>
-          <div class="brand-title">S.H Study Hub</div>
-          <div class="brand-sub">پلتفرم میکرودرسنامه و مرور هوشمند</div>
+          <div class="brand-title">S.H Study</div>
+          <div class="brand-sub">میکرودرسنامه و مرور هوشمند</div>
         </div>
       </div>
 
       <div class="hud">
-        <button class="hud-pill" id="btnUserCode" title="تغییر کد کاربری / خروج / بکاپ">
+        <button class="hud-pill" id="btnUserCode" title="کد کاربری، سینک ابری و بکاپ">
           <span>👤</span>
           <span id="hudUserCode">...</span>
+          <span id="hudSyncDot" title="وضعیت همگام‌سازی ابری">⚪</span>
         </button>
-        <div class="hud-pill xp" id="hudLevelPill" title="امتیاز و سطح">
-          <span>⚡</span>
-          <span id="hudXpText">0 XP · Lv.1</span>
+        <div class="hud-pill puzzle" title="مجموع امتیاز شما">
+          <span>🧩</span>
+          <span id="hudPuzzleText">0</span>
         </div>
-        <div class="hud-pill streak" title="استریک مطالعه روزانه">
+        <div class="hud-pill streak" title="روزهای مطالعه پیاپی">
           <span>🔥</span>
           <span id="hudStreakText">0 روز</span>
         </div>
@@ -45,34 +46,52 @@
     <div class="empty-state">در حال آماده‌سازی...</div>
   </main>
 
-  <!-- User Code, Logout & Backup Modal -->
+  <!-- User Code, Supabase Cloud Sync & Backup Modal -->
   <div class="modal-backdrop" id="userModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">👤 حساب کاربری و پشتیبان‌گیری</h3>
+        <h3 style="margin:0;">👤 حساب کاربری و همگام‌سازی</h3>
         <button class="icon-btn" id="btnCloseUserModal">✕</button>
       </div>
-      <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
-        همه اطلاعات مطالعه (پیشرفت صفحات، تیک‌ها، نکات دابل‌کلیک، یادداشت‌ها و XP) جداگانه برای همین کد کاربری ذخیره می‌شوند.
-      </p>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input class="search-input" id="inputUserCode" placeholder="کد کاربری جدید (مثلاً SAEED-01)" style="direction:ltr;text-align:left;" />
-        <button class="btn btn-primary" id="btnSwitchCode">تغییر کد</button>
-      </div>
-      <div class="level-box" style="margin-bottom:14px;font-size:12.5px;">
+
+      <div class="level-box" style="margin-bottom:12px;font-size:12.5px;">
         <div><strong>کد فعال:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
         <div><strong>نام نمایشی:</strong> <span id="modalDisplayName">-</span></div>
-        <div><strong>میکرودرسنامه‌های تکمیل‌شده:</strong> <span id="modalDoneCount">0</span></div>
-        <div><strong>نکات ذخیره‌شده (دابل‌کلیک):</strong> <span id="modalSavedChunks">0</span></div>
+        <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> 🧩</div>
+        <div><strong>ایستگاه‌های خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
+        <div><strong>مجموع مرورها:</strong> <span id="modalReviewsCount">0</span> بار</div>
+        <div><strong>نکات ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span></div>
         <div><strong>دقایق مطالعه:</strong> <span id="modalMinutes">0</span> دقیقه</div>
       </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input class="search-input" id="inputUserCode" placeholder="تغییر به کد دیگر (مثلاً SAEED-01)" style="direction:ltr;text-align:left;" />
+        <button class="btn btn-primary" id="btnSwitchCode">تغییر کد</button>
+      </div>
+
+      <!-- Supabase Sync Box -->
+      <div class="level-box" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">☁️ همگام‌سازی ابری (Supabase)</strong>
+          <span id="modalSyncStatus" style="font-size:11.5px;color:var(--text-muted);">غیرفعال (محلی)</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <input class="search-input" id="inputSbUrl" placeholder="Supabase Project URL (https://xxx.supabase.co)" style="direction:ltr;text-align:left;font-size:12px;padding:7px 10px;" />
+          <input class="search-input" id="inputSbKey" placeholder="Supabase anon public key" style="direction:ltr;text-align:left;font-size:12px;padding:7px 10px;" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <button class="btn" id="btnSaveSupabase" style="padding:6px 12px;font-size:12px;">💾 ذخیره و اتصال</button>
+            <button class="btn" id="btnSyncNow" style="padding:6px 12px;font-size:12px;">🔄 همگام‌سازی الان</button>
+          </div>
+        </div>
+      </div>
+
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button class="btn" id="btnExportBackup">⬇️ دانلود بکاپ (.json)</button>
         <label class="btn" style="cursor:pointer;">
           ⬆️ بازیابی بکاپ
           <input type="file" id="inputImportBackup" accept=".json" hidden />
         </label>
-        <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);border-color:rgba(251,113,133,0.35);">🚪 خروج به صفحه ورود</button>
+        <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);border-color:rgba(251,113,133,0.35);">🚪 خروج</button>
       </div>
     </div>
   </div>
@@ -82,9 +101,9 @@
     <img class="lightbox-img" id="imgModalTarget" src="" alt="" />
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

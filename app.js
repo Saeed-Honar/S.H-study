@@ -1,13 +1,9 @@
-/* S.H Study Hub — McGee Ph/D Gamified Micro-Lesson Web App (v2) */
+/* S.H Study — Clean Micro-Lesson & Supabase Sync App (v3) */
 (() => {
   "use strict";
 
-  const DAILY_GOAL_DEFAULT = 5;
-  const XP_PER_MICRO = 15;
-  const XP_CHAPTER_BONUS = 50;
-  const XP_NOTE_BONUS = 10;
-  const XP_HIGHLIGHT_BONUS = 5;
-  const XP_MINUTE_BONUS = 2;
+  const PUZZLES_COMPLETE = 10;
+  const PUZZLES_REVIEW = 5;
 
   const PART_COLORS = [
     "#4fd1c5", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa",
@@ -15,43 +11,134 @@
     "#4ade80", "#facc15", "#c084fc", "#38bdf8", "#94a3b8"
   ];
 
-  const LEVELS = [
-    { level: 1, minXp: 0, title: "Medical Student" },
-    { level: 2, minXp: 100, title: "Clinical Extern" },
-    { level: 3, minXp: 280, title: "Junior Intern" },
-    { level: 4, minXp: 550, title: "Senior Intern" },
-    { level: 5, minXp: 950, title: "PGY-1 Resident" },
-    { level: 6, minXp: 1500, title: "Chief Resident" },
-    { level: 7, minXp: 2300, title: "Clinical Fellow" },
-    { level: 8, minXp: 3400, title: "Attending Physician" },
-    { level: 9, minXp: 4800, title: "Master Diagnostician" },
-    { level: 10, minXp: 6800, title: "Sir William Osler" }
-  ];
+  /* ---------------- Supabase Config & Cloud Sync ---------------- */
+  function getSupabaseConfig() {
+    const lsUrl = (localStorage.getItem("sh_supabase_url") || "").trim().replace(/\/+$/, "");
+    const lsKey = (localStorage.getItem("sh_supabase_key") || "").trim();
+    const fileCfg = window.SH_SUPABASE_CONFIG || {};
+    const url = lsUrl || (fileCfg.url || "").trim().replace(/\/+$/, "");
+    const anonKey = lsKey || (fileCfg.anonKey || "").trim();
+    return { url, anonKey, enabled: Boolean(url && anonKey) };
+  }
 
-  const BADGES = [
-    { id: "first_step", icon: "🩺", name: "اولین معاینه", desc: "تکمیل اولین میکرودرسنامه", check: (p) => Object.keys(p.completed).length >= 1 },
-    { id: "ten_micro", icon: "⚡", name: "شروع پرقدرت", desc: "تکمیل ۱۰ میکرودرسنامه", check: (p) => Object.keys(p.completed).length >= 10 },
-    { id: "fifty_micro", icon: "🔥", name: "ریتم بالینی", desc: "تکمیل ۵۰ میکرودرسنامه", check: (p) => Object.keys(p.completed).length >= 50 },
-    { id: "hundred_micro", icon: "💯", name: "باشگاه ۱۰۰تایی", desc: "تکمیل ۱۰۰ میکرودرسنامه", check: (p) => Object.keys(p.completed).length >= 100 },
-    { id: "chunk_saver", icon: "📌", name: "نکته‌چین دقیق", desc: "ذخیره ۵ نکته با دابل‌کلیک", check: (p) => Object.keys(p.savedChunks || {}).length >= 5 },
-    { id: "first_chapter", icon: "📘", name: "فتح یک فصل", desc: "اتمام کامل یک فصل از کتاب", check: (p) => Object.keys(p.chapterBonuses).length >= 1 },
-    { id: "five_chapters", icon: "📚", name: "فصل‌شکن", desc: "اتمام کامل ۵ فصل", check: (p) => Object.keys(p.chapterBonuses).length >= 5 },
-    { id: "streak_3", icon: "🕯️", name: "استمرار ۳ روزه", desc: "۳ روز مطالعه پیاپی", check: (p) => (p.streak?.count || 0) >= 3 },
-    { id: "streak_7", icon: "🏆", name: "هفته طلایی", desc: "۷ روز مطالعه پیاپی", check: (p) => (p.streak?.count || 0) >= 7 },
-    { id: "note_taker", icon: "📝", name: "یادداشت‌بردار", desc: "ثبت ۵ یادداشت شخصی", check: (p) => Object.values(p.notes).filter((v) => v && v.trim()).length >= 5 },
-    { id: "cardiac_pro", icon: "❤️", name: "متخصص قلب", desc: "اتمام یکی از فصل‌های بخش قلب", check: (p, idx) => hasPartChapterDone(p, idx, ["part_08", "part_09"]) }
-  ];
+  let syncState = "local"; // "local" | "syncing" | "synced" | "error"
+  let syncTimer = null;
 
-  function hasPartChapterDone(profile, indexData, partIds) {
-    if (!indexData) return false;
-    for (const part of indexData.parts) {
-      if (partIds.includes(part.id)) {
-        for (const ch of part.chapters) {
-          if (profile.chapterBonuses[ch.id]) return true;
-        }
+  async function supabaseFetchProfile(code) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled) return null;
+    const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=*`;
+    const resp = await fetch(endpoint, {
+      headers: {
+        apikey: cfg.anonKey,
+        Authorization: `Bearer ${cfg.anonKey}`
       }
+    });
+    if (!resp.ok) throw new Error(`Supabase GET ${resp.status}`);
+    const rows = await resp.json();
+    return rows && rows.length ? rows[0] : null;
+  }
+
+  async function supabaseUpsertProfile(profile) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled) return false;
+    const endpoint = `${cfg.url}/rest/v1/study_profiles?on_conflict=code`;
+    const body = {
+      code: profile.code,
+      display_name: profile.displayName || profile.code,
+      puzzles: profile.puzzles || 0,
+      data: profile,
+      updated_at: profile.updatedAt || new Date().toISOString()
+    };
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.anonKey,
+        Authorization: `Bearer ${cfg.anonKey}`,
+        Prefer: "resolution=merge-duplicates"
+      },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);
+    return true;
+  }
+
+  function mergeProfiles(localP, remoteData) {
+    if (!remoteData) return localP;
+    const remoteP = { ...defaultProfile(localP.code, localP.displayName), ...remoteData };
+    const localTime = Date.parse(localP.updatedAt || 0) || 0;
+    const remoteTime = Date.parse(remoteP.updatedAt || 0) || 0;
+    const newer = remoteTime > localTime ? remoteP : localP;
+
+    const mergedCompleted = { ...localP.completed, ...remoteP.completed };
+    const mergedReviews = { ...localP.reviews };
+    for (const [k, v] of Object.entries(remoteP.reviews || {})) {
+      mergedReviews[k] = Math.max(mergedReviews[k] || 0, v || 0);
     }
-    return false;
+    const mergedChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
+    const mergedNotes = remoteTime > localTime
+      ? { ...(localP.notes || {}), ...(remoteP.notes || {}) }
+      : { ...(remoteP.notes || {}), ...(localP.notes || {}) };
+    const mergedBookmarks = { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) };
+
+    return {
+      ...newer,
+      code: localP.code,
+      displayName: newer.displayName || localP.displayName || localP.code,
+      puzzles: Math.max(localP.puzzles || 0, remoteP.puzzles || 0),
+      completed: mergedCompleted,
+      reviews: mergedReviews,
+      savedChunks: mergedChunks,
+      notes: mergedNotes,
+      bookmarks: mergedBookmarks,
+      totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
+      streak: (remoteP.streak?.count || 0) > (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
+      updatedAt: new Date(Math.max(localTime, remoteTime)).toISOString()
+    };
+  }
+
+  async function syncWithSupabase(quiet = true) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled || !state.profile) {
+      syncState = "local";
+      updateHud();
+      return;
+    }
+    try {
+      syncState = "syncing";
+      updateHud();
+      const row = await supabaseFetchProfile(state.profile.code);
+      if (row && row.data) {
+        state.profile = mergeProfiles(state.profile, row.data);
+        await saveLocalOnly(state.profile);
+      }
+      await supabaseUpsertProfile(state.profile);
+      syncState = "synced";
+      updateHud();
+      if (!quiet) showToast("همگام‌سازی ابری با موفقیت انجام شد ☁️");
+    } catch (_) {
+      syncState = "error";
+      updateHud();
+      if (!quiet) showToast("خطا در اتصال به Supabase (تنظیمات یا اینترنت را چک کنید)");
+    }
+  }
+
+  function scheduleCloudPush() {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled || !state.profile) return;
+    syncState = "syncing";
+    updateHud();
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        await supabaseUpsertProfile(state.profile);
+        syncState = "synced";
+      } catch (_) {
+        syncState = "error";
+      }
+      updateHud();
+    }, 700);
   }
 
   /* ---------------- IndexedDB + LocalStorage Persistence ---------------- */
@@ -83,20 +170,31 @@
     return {
       code,
       displayName: displayName || code,
-      xp: 0,
+      puzzles: 0,
       completed: {},
-      confidence: {},
+      reviews: {}, // { microId: count }
       bookmarks: {},
       notes: {},
-      savedChunks: {}, // { chunkId: { id, text, partId, partTitle, chapterId, chapterNum, chapterTitle, microId, microTitle, slideIdx, savedAt } }
-      daily: {},
+      savedChunks: {},
       totalMinutes: 0,
-      lastPosition: null, // { chapterId, microId, slideIdx }
+      lastPosition: null,
       streak: { count: 0, lastDate: null },
-      chapterBonuses: {},
-      unlockedBadges: {},
       updatedAt: new Date().toISOString()
     };
+  }
+
+  function normalizeProfile(raw, code, displayName = "") {
+    const p = { ...defaultProfile(code, displayName), ...raw };
+    if (displayName && !raw.displayName) p.displayName = displayName;
+    // Migrate legacy profiles cleanly
+    if (!p.reviews) p.reviews = {};
+    for (const mid of Object.keys(p.completed || {})) {
+      if (!p.reviews[mid]) p.reviews[mid] = 1;
+    }
+    if (typeof p.puzzles !== "number") {
+      p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
+    }
+    return p;
   }
 
   async function loadProfile(code, displayName = "") {
@@ -108,25 +206,24 @@
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => resolve(null);
       });
-      if (fromDb) {
-        const merged = { ...defaultProfile(code, displayName), ...fromDb };
-        if (displayName && !fromDb.displayName) merged.displayName = displayName;
-        return merged;
-      }
+      if (fromDb) return normalizeProfile(fromDb, code, displayName);
     }
     try {
       const raw = localStorage.getItem(`mcgee_profile_${code}`);
-      if (raw) return { ...defaultProfile(code, displayName), ...JSON.parse(raw) };
+      if (raw) return normalizeProfile(JSON.parse(raw), code, displayName);
     } catch (_) {}
     return defaultProfile(code, displayName);
   }
 
-  async function saveProfile(profile) {
-    profile.updatedAt = new Date().toISOString();
+  async function saveLocalOnly(profile) {
     try {
       localStorage.setItem(`mcgee_profile_${profile.code}`, JSON.stringify(profile));
       const known = JSON.parse(localStorage.getItem("mcgee_known_codes") || "[]");
-      const entry = { code: profile.code, displayName: profile.displayName || profile.code, xp: profile.xp || 0 };
+      const entry = {
+        code: profile.code,
+        displayName: profile.displayName || profile.code,
+        puzzles: profile.puzzles || 0
+      };
       const nextKnown = [entry, ...known.filter((k) => k.code !== profile.code)].slice(0, 8);
       localStorage.setItem("mcgee_known_codes", JSON.stringify(nextKnown));
     } catch (_) {}
@@ -142,17 +239,26 @@
     }
   }
 
+  async function saveProfile(profile) {
+    profile.updatedAt = new Date().toISOString();
+    await saveLocalOnly(profile);
+    scheduleCloudPush();
+  }
+
   function getKnownProfiles() {
     try {
       const known = JSON.parse(localStorage.getItem("mcgee_known_codes") || "[]");
-      // Also pick up any legacy profile keys in localStorage
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("mcgee_profile_")) {
           const code = k.replace("mcgee_profile_", "");
           if (!known.some((x) => x.code === code)) {
             const parsed = JSON.parse(localStorage.getItem(k) || "{}");
-            known.push({ code, displayName: parsed.displayName || code, xp: parsed.xp || 0 });
+            known.push({
+              code,
+              displayName: parsed.displayName || code,
+              puzzles: parsed.puzzles ?? (Object.keys(parsed.completed || {}).length * PUZZLES_COMPLETE)
+            });
           }
         }
       }
@@ -170,7 +276,7 @@
     isAuthenticated: Boolean(localStorage.getItem("mcgee_logged_in_code")),
     userCode: localStorage.getItem("mcgee_logged_in_code") || "",
     profile: null,
-    view: "hub", // "login" | "hub" | "roadmap" | "reader" | "saved" | "review" | "analytics"
+    view: "hub", // "login" | "hub" | "roadmap" | "reader" | "saved"
     searchQuery: "",
     savedSearch: "",
     openParts: new Set(["part_01", "part_03"]),
@@ -186,7 +292,7 @@
     timerInterval: null
   };
 
-  /* ---------------- Date, XP & Badges Helpers ---------------- */
+  /* ---------------- Helpers ---------------- */
   function todayKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -197,19 +303,14 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function getLevelInfo(xp) {
-    let curr = LEVELS[0];
-    let next = LEVELS[1];
-    for (let i = 0; i < LEVELS.length; i++) {
-      if (xp >= LEVELS[i].minXp) {
-        curr = LEVELS[i];
-        next = LEVELS[i + 1] || null;
-      }
-    }
-    const pct = next
-      ? Math.min(100, Math.round(((xp - curr.minXp) / (next.minXp - curr.minXp)) * 100))
-      : 100;
-    return { curr, next, pct };
+  function touchStreak() {
+    const today = todayKey();
+    const yest = yesterdayKey();
+    const p = state.profile;
+    if (p.streak.lastDate === today) return;
+    if (p.streak.lastDate === yest) p.streak.count = (p.streak.count || 0) + 1;
+    else p.streak.count = 1;
+    p.streak.lastDate = today;
   }
 
   function showToast(msg) {
@@ -222,8 +323,8 @@
   }
 
   function spawnConfetti() {
-    const colors = ["#4fd1c5", "#34d399", "#fbbf24", "#fb7185", "#a78bfa"];
-    for (let i = 0; i < 24; i++) {
+    const colors = ["#4fd1c5", "#34d399", "#fbbf24", "#60a5fa"];
+    for (let i = 0; i < 20; i++) {
       const p = document.createElement("div");
       p.className = "confetti-piece";
       p.style.left = `${15 + Math.random() * 70}vw`;
@@ -231,59 +332,16 @@
       p.style.background = colors[i % colors.length];
       p.style.animationDelay = `${Math.random() * 0.25}s`;
       document.body.appendChild(p);
-      setTimeout(() => p.remove(), 1600);
+      setTimeout(() => p.remove(), 1500);
     }
   }
 
-  function touchDailyActivity(xpDelta, microDelta = 0, minDelta = 0) {
-    const today = todayKey();
-    const yest = yesterdayKey();
-    const p = state.profile;
-    if (!p.daily[today]) p.daily[today] = { microCount: 0, minutes: 0, xp: 0 };
-    p.daily[today].xp += xpDelta;
-    p.daily[today].microCount += microDelta;
-    p.daily[today].minutes += minDelta;
-
-    if (microDelta > 0 || minDelta > 0) {
-      if (p.streak.lastDate === today) {
-        // already counted today
-      } else if (p.streak.lastDate === yest) {
-        p.streak.count = (p.streak.count || 0) + 1;
-        p.streak.lastDate = today;
-      } else {
-        p.streak.count = 1;
-        p.streak.lastDate = today;
-      }
-    }
+  function totalReviewsCount(profile) {
+    return Object.values(profile.reviews || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
   }
 
-  function addXp(amount, reason, microDelta = 0, minDelta = 0) {
-    const prevLvl = getLevelInfo(state.profile.xp).curr.level;
-    state.profile.xp += amount;
-    touchDailyActivity(amount, microDelta, minDelta);
-    const newLvl = getLevelInfo(state.profile.xp).curr;
-    if (amount > 0) showToast(`+${amount} XP — ${reason}`);
-    if (newLvl.level > prevLvl) {
-      spawnConfetti();
-      showToast(`🎉 ارتقا به سطح ${newLvl.level}: ${newLvl.title}`);
-    }
-    checkBadges();
-  }
-
-  function checkBadges() {
-    const p = state.profile;
-    for (const b of BADGES) {
-      if (!p.unlockedBadges[b.id] && b.check(p, state.index)) {
-        p.unlockedBadges[b.id] = Date.now();
-        spawnConfetti();
-        showToast(`🏆 نشان جدید باز شد: ${b.name}`);
-      }
-    }
-  }
-
-  /* ---------------- Smart Information-Unit Chunker (for Double-Click Save) ---------------- */
+  /* ---------------- Smart Information-Unit Chunker (Double-Click Save) ---------------- */
   function protectTextForSentenceSplit(text) {
-    // Protect medical abbreviations, decimals, subheadings (**a.**, **1.**), initials, and parentheses
     return text
       .replace(/(\*\*[a-z0-9]{1,3})\./gi, "$1\u0001")
       .replace(/\b(e\.g|i\.e|vs|Fig|Figs|et al|Dr|Mr|Mrs|Prof|approx|ca|No|Ch|St|Inc|Ltd|U\.S)\./gi, (m) => m.replace(/\./g, "\u0001"))
@@ -296,14 +354,12 @@
     const trimmed = plainText.trim();
     if (!trimmed) return [];
 
-    // 1. Split into sentences safely
     const safe = protectTextForSentenceSplit(trimmed);
     const rawSentences = safe
       .split(/(?<=[.!?])\s+(?=[A-Z0-9(“"']|\*\*)/)
       .map((s) => s.replace(/\u0001/g, ".").trim())
       .filter(Boolean);
 
-    // 2. Refine overly dense sentences (>38 words) by splitting on semicolons or major clause markers
     const refined = [];
     for (const sent of rawSentences) {
       const wc = sent.split(/\s+/).length;
@@ -318,7 +374,6 @@
       }
     }
 
-    // 3. Group tiny adjacent sentences (<11 words) so chunks carry real information density (~12-36 words)
     const chunks = [];
     let buf = "";
     for (const piece of refined) {
@@ -339,7 +394,6 @@
 
   function renderChunkedInline(rawText, chunkBaseId, enableChunks) {
     if (!enableChunks) return formatInline(rawText);
-    // Do not chunk standalone images or pure short headings
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(rawText.trim())) return formatInline(rawText);
 
     const chunks = splitIntoInfoChunks(rawText);
@@ -353,7 +407,7 @@
       .join(" ");
   }
 
-  /* ---------------- Paged Slide Splitter (Page-by-Page inside Micro-Lesson) ---------------- */
+  /* ---------------- Paged Slide Splitter ---------------- */
   function splitMarkdownIntoSlides(md) {
     if (!md) return [""];
     const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -362,53 +416,37 @@
 
     while (i < lines.length) {
       const trimmed = lines[i].trim();
-      if (!trimmed) {
-        i++;
-        continue;
-      }
-      // Heading: attach with the following block when possible
+      if (!trimmed) { i++; continue; }
+
       if (/^#{1,4}\s+/.test(trimmed)) {
         const hLine = lines[i];
         i++;
         while (i < lines.length && !lines[i].trim()) i++;
         const nextLines = [hLine, ""];
         if (i < lines.length) {
-          // Consume one block after heading
           if (lines[i].trim().startsWith("|")) {
-            while (i < lines.length && lines[i].trim().startsWith("|")) {
-              nextLines.push(lines[i]);
-              i++;
-            }
+            while (i < lines.length && lines[i].trim().startsWith("|")) { nextLines.push(lines[i]); i++; }
           } else {
-            while (i < lines.length && lines[i].trim()) {
-              nextLines.push(lines[i]);
-              i++;
-            }
+            while (i < lines.length && lines[i].trim()) { nextLines.push(lines[i]); i++; }
           }
         }
         blocks.push({ text: nextLines.join("\n"), isTableOrImg: false });
         continue;
       }
 
-      // Table
       if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
         const tLines = [];
-        while (i < lines.length && lines[i].trim().startsWith("|")) {
-          tLines.push(lines[i]);
-          i++;
-        }
+        while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i]); i++; }
         blocks.push({ text: tLines.join("\n"), isTableOrImg: true });
         continue;
       }
 
-      // Image
       if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
         blocks.push({ text: trimmed, isTableOrImg: true });
         i++;
         continue;
       }
 
-      // List or Paragraph
       const bLines = [];
       const isList = /^([-*+]|\d+\.)\s+/.test(trimmed);
       while (i < lines.length && lines[i].trim()) {
@@ -421,7 +459,6 @@
 
     if (!blocks.length) return [md];
 
-    // Group blocks into comfortable slides (~95 to 145 words per page)
     const slides = [];
     let buf = [];
     let bufWords = 0;
@@ -445,7 +482,7 @@
     return slides.length ? slides : [md];
   }
 
-  /* ---------------- Safe Textbook Markdown Renderer ---------------- */
+  /* ---------------- Safe Markdown Renderer ---------------- */
   function escapeHtml(str) {
     return str
       .replace(/&/g, "&amp;")
@@ -484,13 +521,8 @@
     let blockCounter = 0;
 
     while (i < lines.length) {
-      const line = lines[i];
-      const trimmed = line.trim();
-
-      if (!trimmed) {
-        i++;
-        continue;
-      }
+      const trimmed = lines[i].trim();
+      if (!trimmed) { i++; continue; }
 
       const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
       if (hMatch) {
@@ -513,9 +545,7 @@
         tbl += "</tr></thead><tbody>";
         for (const r of rows) {
           tbl += "<tr>";
-          for (let c = 0; c < headers.length; c++) {
-            tbl += `<td>${formatInline(r[c] || "")}</td>`;
-          }
+          for (let c = 0; c < headers.length; c++) tbl += `<td>${formatInline(r[c] || "")}</td>`;
           tbl += "</tr>";
         }
         tbl += "</tbody></table></div>";
@@ -527,8 +557,7 @@
         html.push("<ul>");
         while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) {
           blockCounter++;
-          const liText = lines[i].trim().replace(/^[-*+]\s+/, "");
-          html.push(`<li>${renderChunkedInline(liText, `${chunkPrefix}_b${blockCounter}`, enableChunks)}</li>`);
+          html.push(`<li>${renderChunkedInline(lines[i].trim().replace(/^[-*+]\s+/, ""), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</li>`);
           i++;
         }
         html.push("</ul>");
@@ -539,8 +568,7 @@
         html.push("<ol>");
         while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
           blockCounter++;
-          const liText = lines[i].trim().replace(/^\d+\.\s+/, "");
-          html.push(`<li>${renderChunkedInline(liText, `${chunkPrefix}_b${blockCounter}`, enableChunks)}</li>`);
+          html.push(`<li>${renderChunkedInline(lines[i].trim().replace(/^\d+\.\s+/, ""), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</li>`);
           i++;
         }
         html.push("</ol>");
@@ -576,8 +604,7 @@
       }
       if (pLines.length) {
         blockCounter++;
-        const pText = pLines.join(" ");
-        html.push(`<p>${renderChunkedInline(pText, `${chunkPrefix}_b${blockCounter}`, enableChunks)}</p>`);
+        html.push(`<p>${renderChunkedInline(pLines.join(" "), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</p>`);
       }
     }
 
@@ -626,10 +653,7 @@
     let ch = state.chapterCache.get(chId);
     if (!ch) {
       const resp = await fetch(`data/chapters/${chId}.json`);
-      if (!resp.ok) {
-        showToast("خطا در بارگذاری فصل");
-        return;
-      }
+      if (!resp.ok) { showToast("خطا در بارگذاری فصل"); return; }
       ch = await resp.json();
       state.chapterCache.set(chId, ch);
     }
@@ -664,10 +688,20 @@
     }
     topbar.style.display = "";
     const p = state.profile;
-    const lvl = getLevelInfo(p.xp);
     document.getElementById("hudUserCode").textContent = p.code;
-    document.getElementById("hudXpText").textContent = `${p.xp} XP · Lv.${lvl.curr.level}`;
+    document.getElementById("hudPuzzleText").textContent = `${p.puzzles || 0}`;
     document.getElementById("hudStreakText").textContent = `${p.streak?.count || 0} روز`;
+
+    const dotMap = { local: "⚪", syncing: "🟡", synced: "🟢", error: "🔴" };
+    const dotTitle = {
+      local: "ذخیره محلی (برای سینک ابری روی دکمه کد کاربری بزن)",
+      syncing: "در حال همگام‌سازی ابری...",
+      synced: "همگام‌سازی ابری متصل و به‌روز",
+      error: "خطا در همگام‌سازی ابری"
+    };
+    const dotEl = document.getElementById("hudSyncDot");
+    dotEl.textContent = dotMap[syncState] || "⚪";
+    dotEl.title = dotTitle[syncState] || "";
 
     const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
     const secs = String(state.timerSeconds % 60).padStart(2, "0");
@@ -688,9 +722,9 @@
       state.timerSeconds++;
       if (state.timerSeconds % 60 === 0 && state.profile) {
         state.profile.totalMinutes = (state.profile.totalMinutes || 0) + 1;
-        addXp(XP_MINUTE_BONUS, "۱ دقیقه مطالعه متمرکز", 0, 1);
+        touchStreak();
         await saveProfile(state.profile);
-        if (state.view === "hub" || state.view === "analytics") render();
+        if (state.view === "hub") render();
       }
       updateHud();
     }, 1000);
@@ -729,14 +763,6 @@
         root.innerHTML = renderSavedHighlights();
         bindSavedEvents();
         break;
-      case "review":
-        root.innerHTML = renderReviewQueue();
-        bindReviewEvents();
-        break;
-      case "analytics":
-        root.innerHTML = renderAnalytics();
-        bindAnalyticsEvents();
-        break;
       case "hub":
       default:
         root.innerHTML = renderHub();
@@ -745,7 +771,7 @@
     }
   }
 
-  /* ---------------- 1. Login Gate View ---------------- */
+  /* ---------------- 1. Login Gate ---------------- */
   function renderLogin() {
     const known = getKnownProfiles();
     return `
@@ -755,25 +781,25 @@
             <div class="brand-logo" style="width:48px;height:48px;font-size:18px;">SH</div>
             <div>
               <h1 style="margin:0;font-size:20px;color:var(--text-bright);">ورود به دستیار مطالعه S.H</h1>
-              <div style="font-size:12.5px;color:var(--text-muted);">پلتفرم میکرودرسنامه و مرور هوشمند پزشکی</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">میکرودرسنامه بالینی با همگام‌سازی کد کاربری</div>
             </div>
           </div>
 
           <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px;">
-            کد کاربری اختصاصی خودت را وارد کن تا پیشرفت مطالعه، استریک، نکات دابل‌کلیک و یادداشت‌ها دقیقاً با همان کد ثبت و نگهداری شوند.
+            کد کاربری اختصاصی خودت را وارد کن تا امتیازهای 🧩، تعداد مرورها، پیشرفت صفحات و نکات دابل‌کلیک دقیقاً برای همان کد ثبت شوند.
           </p>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div>
               <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">کد کاربری (User Code)</label>
-              <input class="search-input" id="loginCodeInput" placeholder="مثلاً: SAEED-01 یا DR-2026" value="${escapeHtml(localStorage.getItem("mcgee_last_code") || "SAEED-01")}" style="direction:ltr;text-align:left;" />
+              <input class="search-input" id="loginCodeInput" placeholder="مثلاً: SAEED-01" value="${escapeHtml(localStorage.getItem("mcgee_last_code") || "SAEED-01")}" style="direction:ltr;text-align:left;" />
             </div>
             <div>
               <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">نام نمایشی (اختیاری)</label>
               <input class="search-input" id="loginNameInput" placeholder="مثلاً: سعید" />
             </div>
             <div style="display:flex;gap:8px;margin-top:4px;">
-              <button class="btn btn-primary" id="btnLoginSubmit" style="flex:1;">ورود به داشبورد ←</button>
+              <button class="btn btn-primary" id="btnLoginSubmit" style="flex:1;">ورود ←</button>
               <button class="btn" id="btnGenCode" title="ساخت کد جدید">🎲 کد تصادفی</button>
             </div>
           </div>
@@ -786,7 +812,7 @@
                   <button class="profile-chip" data-quick-code="${escapeHtml(k.code)}" data-quick-name="${escapeHtml(k.displayName || k.code)}">
                     <span>👤</span>
                     <span style="direction:ltr;">${escapeHtml(k.code)}</span>
-                    <span style="color:var(--amber);font-size:11px;">(${k.xp || 0} XP)</span>
+                    <span style="color:var(--accent);font-size:11px;">(${k.puzzles || 0} 🧩)</span>
                   </button>
                 `).join("")}
               </div>
@@ -797,7 +823,7 @@
     `;
   }
 
-  /* ---------------- 2. Medofast-Style Home Hub ---------------- */
+  /* ---------------- 2. Clean Medofast-Style Home Hub ---------------- */
   function getContinueTarget() {
     const lp = state.profile.lastPosition;
     if (lp && state.microLookup.has(lp.microId)) {
@@ -821,113 +847,81 @@
     const idx = state.index;
     const doneTotal = Object.keys(p.completed).length;
     const overallPct = Math.round((doneTotal / idx.total_micro_lessons) * 100);
-    const today = p.daily[todayKey()] || { microCount: 0, minutes: 0, xp: 0 };
-    const dailyPct = Math.min(100, Math.round((today.microCount / DAILY_GOAL_DEFAULT) * 100));
-    const dashOffset = 176 - (176 * dailyPct) / 100;
-    const lvl = getLevelInfo(p.xp);
-    const cont = getContinueTarget();
-
+    const totalRevs = totalReviewsCount(p);
     const savedCount = Object.keys(p.savedChunks || {}).length;
-    const reviewCount = Object.values(p.confidence).filter((c) => c === "review" || c === "hard").length;
-    const badgeCount = Object.keys(p.unlockedBadges).length;
+    const cont = getContinueTarget();
+    const cfg = getSupabaseConfig();
 
     return `
-      <section class="hub-welcome">
-        <div class="card hub-banner">
+      <section class="card hub-banner">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <span class="pill-sm" style="background:var(--accent-soft);color:var(--accent);border-color:transparent;">
-                👋 سلام ${escapeHtml(p.displayName || p.code)} · کد: <span style="direction:ltr;">${escapeHtml(p.code)}</span>
-              </span>
-              <span style="font-size:12px;color:var(--text-muted);">سطح ${lvl.curr.level}: ${lvl.curr.title}</span>
-            </div>
-            <h1 style="margin:10px 0 4px;font-size:21px;color:var(--text-bright);">داشبورد مطالعه بالینی</h1>
-            <p style="margin:0;font-size:13px;color:var(--text-muted);">
-              از اینجا بخش مورد نظرت رو انتخاب کن یا مستقیماً ادامه آخرین ایستگاه مطالعه‌ات رو باز کن.
-            </p>
+            <span class="pill-sm" style="background:var(--accent-soft);color:var(--accent);border-color:transparent;">
+              👋 سلام ${escapeHtml(p.displayName || p.code)} · کد: <span style="direction:ltr;">${escapeHtml(p.code)}</span>
+            </span>
           </div>
+          <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;">
+            ${cfg.enabled ? (syncState === "synced" ? "🟢 همگام‌سازی ابری فعال" : "☁️ اتصال ابری آماده") : "⚪ ذخیره محلی (تنظیم Supabase)"}
+          </span>
+        </div>
 
-          <div class="hub-stats-grid">
-            <div class="mini-stat">
-              <div class="mini-stat-val">${doneTotal}</div>
-              <div class="mini-stat-lbl">ایستگاه تکمیل‌شده</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-val">${savedCount}</div>
-              <div class="mini-stat-lbl">نکته ذخیره‌شده</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-val">${p.totalMinutes || 0}</div>
-              <div class="mini-stat-lbl">دقیقه مطالعه</div>
-            </div>
+        <div>
+          <h1 style="margin:0 0 4px;font-size:21px;color:var(--text-bright);">پنل مطالعه بالینی</h1>
+          <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
+            با اتمام هر میکرودرسنامه <strong style="color:var(--accent);">۱۰ 🧩</strong> و با هر مرور مجدد <strong style="color:var(--accent);">۵ 🧩</strong> بگیر.
+          </p>
+        </div>
+
+        <div class="hub-stats-grid">
+          <div class="mini-stat">
+            <div class="mini-stat-val" style="color:var(--accent);">${p.puzzles || 0} 🧩</div>
+            <div class="mini-stat-lbl">امتیاز کل</div>
           </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-            <div style="font-size:12.5px;color:var(--text-muted);">
-              آخرین ایستگاه: <strong style="color:var(--text-bright);direction:ltr;display:inline-block;">Ch.${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong>
-            </div>
-            <button class="btn btn-primary" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
-              ▶ ادامه مطالعه
-            </button>
+          <div class="mini-stat">
+            <div class="mini-stat-val">${doneTotal} / ${idx.total_micro_lessons}</div>
+            <div class="mini-stat-lbl">ایستگاه خوانده‌شده</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val">${totalRevs}</div>
+            <div class="mini-stat-lbl">مجموع مرورها</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val">${savedCount}</div>
+            <div class="mini-stat-lbl">نکات ذخیره‌شده</div>
           </div>
         </div>
 
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-          <div class="quest-row">
-            <div>
-              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">🎯 هدف روزانه امروز</div>
-              <div style="font-size:18px;font-weight:800;color:var(--text-bright);margin-top:2px;">
-                ${today.microCount} از ${DAILY_GOAL_DEFAULT} میکرودرسنامه
-              </div>
-              <div style="font-size:12.5px;color:var(--text-muted);">
-                امروز: ${today.xp} XP · ${today.minutes} دقیقه · 🔥 استریک ${p.streak?.count || 0} روز
-              </div>
-            </div>
-            <div class="ring-wrap">
-              <svg width="68" height="68" viewBox="0 0 68 68">
-                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--border)" stroke-width="6"></circle>
-                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--emerald)" stroke-width="6"
-                  stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="${dashOffset}"
-                  transform="rotate(-90 34 34)"></circle>
-              </svg>
-              <div class="ring-text">${dailyPct}%</div>
-            </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <span>پیشرفت کل درسنامه McGee</span>
+            <strong>${overallPct}%</strong>
           </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:${overallPct}%"></div>
+          </div>
+        </div>
 
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
-              <span>پیشرفت کل McGee Ph/D</span>
-              <strong>${overallPct}% (${doneTotal}/${idx.total_micro_lessons})</strong>
-            </div>
-            <div class="progress-bar-wrap">
-              <div class="progress-bar-fill" style="width:${overallPct}%"></div>
-            </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:12.5px;color:var(--text-muted);">
+            آخرین ایستگاه: <strong style="color:var(--text-bright);direction:ltr;display:inline-block;">Ch.${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong>
           </div>
-
-          <div class="level-box">
-            <div class="level-top">
-              <span>⚡ ${p.xp} XP کل</span>
-              <span style="color:var(--amber);">${lvl.next ? `تا سطح بعدی: ${lvl.next.minXp - p.xp} XP` : "MAX"}</span>
-            </div>
-            <div class="progress-bar-wrap" style="height:7px;">
-              <div class="progress-bar-fill" style="width:${lvl.pct}%;background:linear-gradient(90deg,var(--amber),#f59e0b);"></div>
-            </div>
-          </div>
+          <button class="btn btn-primary" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
+            ▶ ادامه مطالعه
+          </button>
         </div>
       </section>
 
-      <h2 style="font-size:16px;margin:0 0 12px;color:var(--text-bright);">ماژول‌های آموزشی</h2>
       <section class="hub-modules-grid">
         <div class="hub-module-card primary-module" data-go="roadmap">
           <div>
             <div class="module-icon-badge" style="background:var(--accent-soft);color:var(--accent);">🗺️</div>
-            <h3 class="module-title" style="margin-top:12px;">نقشه راه درسنامه McGee</h3>
+            <h2 class="module-title" style="margin-top:14px;">نقشه راه درسنامه McGee</h2>
             <p class="module-desc">
-              مسیر مرحله‌به‌مرحله ۷۱ فصل و ۷۰۹ میکرودرسنامه به شکل Road Map، همراه با مطالعه صفحه‌به‌صفحه.
+              مسیر مرحله‌به‌مرحله ۱۵ بخش و ۷۱ فصل با مطالعه صفحه‌به‌صفحه و ثبت خودکار تعداد مرور هر درس.
             </p>
           </div>
           <div class="module-foot">
-            <span>${idx.total_parts} بخش · ${overallPct}% تکمیل</span>
+            <span>${overallPct}% تکمیل‌شده</span>
             <span>ورود به نقشه ←</span>
           </div>
         </div>
@@ -935,56 +929,14 @@
         <div class="hub-module-card" data-go="saved">
           <div>
             <div class="module-icon-badge" style="background:var(--amber-soft);color:var(--amber);">📌</div>
-            <h3 class="module-title" style="margin-top:12px;">بانک نکات ذخیره‌شده</h3>
+            <h2 class="module-title" style="margin-top:14px;">بانک نکات ذخیره‌شده</h2>
             <p class="module-desc">
-              جملات و نکات مهمی که با دابل‌کلیک ذخیره کردی، مرتب‌شده دقیقاً زیر نام فصل و سرفصل مربوطه.
+              نکات مهمی که با دابل‌کلیک ذخیره کردی، دسته‌بندی‌شده دقیقاً زیر نام فصل و سرفصل مربوطه.
             </p>
           </div>
           <div class="module-foot" style="color:var(--amber);">
             <span>${savedCount} نکته ذخیره شده</span>
             <span>مشاهده نکات ←</span>
-          </div>
-        </div>
-
-        <div class="hub-module-card" data-go="review">
-          <div>
-            <div class="module-icon-badge" style="background:var(--rose-soft);color:var(--rose);">🔁</div>
-            <h3 class="module-title" style="margin-top:12px;">دستیار مرور هوشمند</h3>
-            <p class="module-desc">
-              مرور ایستگاه‌هایی که برچسب «🟡 نیاز به مرور» یا «🔴 سخت» خورده‌اند برای تثبیت حافظه.
-            </p>
-          </div>
-          <div class="module-foot" style="color:var(--rose);">
-            <span>${reviewCount} ایستگاه در صف مرور</span>
-            <span>شروع مرور ←</span>
-          </div>
-        </div>
-
-        <div class="hub-module-card" data-go="analytics">
-          <div>
-            <div class="module-icon-badge" style="background:var(--lavender-soft);color:var(--lavender);">🏆</div>
-            <h3 class="module-title" style="margin-top:12px;">گزارش عملکرد و دستاوردها</h3>
-            <p class="module-desc">
-              نمودار فعالیت ۷ روز اخیر، وضعیت نشان‌های دریافت‌شده (${badgeCount}/${BADGES.length}) و آمار یادداشت‌ها.
-            </p>
-          </div>
-          <div class="module-foot" style="color:var(--lavender);">
-            <span>${badgeCount} نشان باز شده</span>
-            <span>مشاهده آمار ←</span>
-          </div>
-        </div>
-
-        <div class="hub-module-card soon-module">
-          <div>
-            <div class="module-icon-badge" style="background:var(--emerald-soft);color:var(--emerald);">📝</div>
-            <h3 class="module-title" style="margin-top:12px;">بانک تست و آزمون‌ساز (نسخه بعدی)</h3>
-            <p class="module-desc">
-              تست‌های طبقه‌بندی‌شده به همراه پاسخ‌نامه کوتاه و لینک مستقیم به درسنامه کامل همان مبحث.
-            </p>
-          </div>
-          <div class="module-foot" style="color:var(--text-muted);">
-            <span>آماده برای فاز دوم</span>
-            <span>🔒 به‌زودی</span>
           </div>
         </div>
       </section>
@@ -1021,7 +973,7 @@
               <div>
                 <div class="part-title-en">Part ${part.index} · ${escapeHtml(part.title)}</div>
                 <div style="font-size:12px;color:var(--text-muted);text-align:right;margin-top:2px;">
-                  ${part.chapters.length} فصل · ${partDoneMicro} از ${partTotalMicro} ایستگاه تکمیل شده
+                  ${part.chapters.length} فصل · ${partDoneMicro} از ${partTotalMicro} ایستگاه خوانده شده
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:10px;">
@@ -1036,6 +988,7 @@
               <div class="roadmap-chapters-path">
                 ${matchedChapters.map((ch) => {
                   const chDone = ch.micro_titles.filter((m) => state.profile.completed[m.id]).length;
+                  const chReviews = ch.micro_titles.reduce((acc, m) => acc + (state.profile.reviews?.[m.id] || 0), 0);
                   const fullDone = chDone === ch.micro_count;
                   const isCurr = ch.id === lastChId;
                   return `
@@ -1047,14 +1000,13 @@
                           <span class="pill-sm ${fullDone ? "done" : ""}">${chDone}/${ch.micro_count}</span>
                         </div>
                         <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                          ${ch.micro_count} میکرودرسنامه · ~${ch.read_minutes} دقیقه ${isCurr ? "· 📍 آخرین موقعیت" : ""}
+                          ${ch.micro_count} میکرودرسنامه · ~${ch.read_minutes} دقیقه ${chReviews ? `· 🔁 ${chReviews} مرور` : ""} ${isCurr ? "· 📍 آخرین موقعیت" : ""}
                         </div>
-                        <div class="micro-dots" title="وضعیت ایستگاه‌های فصل">
+                        <div class="micro-dots">
                           ${ch.micro_titles.map((m) => {
-                            const done = Boolean(state.profile.completed[m.id]);
-                            const conf = state.profile.confidence[m.id];
-                            const cls = done ? "done" : (conf === "hard" ? "hard" : (conf === "review" ? "review" : ""));
-                            return `<span class="micro-dot ${cls}" title="${escapeHtml(m.title)}"></span>`;
+                            const rev = state.profile.reviews?.[m.id] || 0;
+                            const cls = rev >= 2 ? "reviewed" : (state.profile.completed[m.id] ? "done" : "");
+                            return `<span class="micro-dot ${cls}" title="${escapeHtml(m.title)}${rev ? ` (مرور: ${rev} بار)` : ""}"></span>`;
                           }).join("")}
                         </div>
                       </div>
@@ -1074,7 +1026,7 @@
           <button class="btn" id="btnGoHub">→ داشبورد اصلی</button>
           <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🗺️ نقشه راه McGee Ph/D</h2>
         </div>
-        <div style="display:flex;gap:8px;flex:1;max-width:360px;">
+        <div style="display:flex;gap:8px;flex:1;max-width:340px;">
           <input class="search-input" id="searchInput" placeholder="🔍 جستجو در فصل‌ها و مباحث..." value="${escapeHtml(state.searchQuery)}" />
         </div>
       </div>
@@ -1092,8 +1044,8 @@
     const micro = ch.micro_lessons[state.activeMicroIndex];
     const p = state.profile;
     const chDone = ch.micro_lessons.filter((m) => p.completed[m.id]).length;
+    const revCount = p.reviews?.[micro.id] || 0;
     const isDone = Boolean(p.completed[micro.id]);
-    const conf = p.confidence[micro.id] || "";
     const isBm = Boolean(p.bookmarks[micro.id]);
     const noteVal = p.notes[micro.id] || "";
 
@@ -1128,12 +1080,14 @@
           <div class="stepper-list">
             ${ch.micro_lessons.map((m, idx) => {
               const done = Boolean(p.completed[m.id]);
-              const c = p.confidence[m.id];
-              const icon = done ? "✓" : (c === "hard" ? "!" : idx + 1);
+              const r = p.reviews?.[m.id] || 0;
               return `
                 <button class="step-item ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
-                  <span class="step-status">${icon}</span>
-                  <span class="step-title">${escapeHtml(m.title)}</span>
+                  <span class="step-left">
+                    <span class="step-status">${done ? "✓" : idx + 1}</span>
+                    <span class="step-title">${escapeHtml(m.title)}</span>
+                  </span>
+                  ${r > 0 ? `<span class="step-rev-badge">×${r}</span>` : ""}
                 </button>
               `;
             }).join("")}
@@ -1163,7 +1117,7 @@
                 <span>⏱️ ~${micro.read_minutes} min total</span>
                 <span>•</span>
                 <span>${micro.word_count} words</span>
-                ${isDone ? `<span>•</span><span style="color:var(--emerald);font-weight:700;">✅ Completed</span>` : ""}
+                ${revCount > 0 ? `<span>•</span><span style="color:var(--accent);font-weight:700;">🔁 مرور شده: ${revCount} بار</span>` : ""}
               </div>
             </div>
 
@@ -1179,12 +1133,12 @@
                 </div>
               ` : ""}
               <button class="pill-sm" id="btnToggleFullMicro" style="cursor:pointer;">
-                ${state.showFullMicro ? "📑 بازگشت به حالت صفحه‌به‌صفحه" : "📄 نمایش یکجا"}
+                ${state.showFullMicro ? "📑 حالت صفحه‌به‌صفحه" : "📄 نمایش یکجا"}
               </button>
             </div>
 
             <div class="dblclick-tip">
-              <span>💡 روی هر تکه جمله یا نکته مهم **Double-click (دابل‌کلیک)** کنی، کل اون تیکه اطلاعات با اسم فصل و سرفصلش ذخیره می‌شه!</span>
+              <span>💡 روی هر تکه جمله مهم <strong>Double-click</strong> کن تا کل همان نکته ذخیره شود.</span>
               <span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته ذخیره شده</span>
             </div>
 
@@ -1192,7 +1146,7 @@
               ${renderMarkdown(contentToRender, chunkPrefix, true)}
             </div>
 
-            <!-- Paged / Next Navigation -->
+            <!-- Paged / Next / Complete / Re-Review Navigation -->
             <div class="paged-nav-row">
               <button class="btn" id="btnSlidePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"}>
                 → ${!state.showFullMicro && sIdx > 0 ? "صفحه قبل" : "ایستگاه قبلی"}
@@ -1203,31 +1157,31 @@
                   Next · صفحه بعد (${sIdx + 2}/${slides.length}) ←
                 </button>
               ` : `
-                <button class="btn ${isDone ? "btn-success" : "btn-primary"}" id="btnCompleteMicro">
-                  ${isDone ? "✅ ایستگاه تکمیل شده (ایستگاه بعدی ←)" : `✅ تکمیل ایستگاه و دریافت +${XP_PER_MICRO} XP`}
-                </button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${isDone ? `
+                    <button class="btn btn-review" id="btnCompleteMicro">
+                      🔁 ثبت مرور مجدد (+${PUZZLES_REVIEW} 🧩 · بار ${revCount + 1}م)
+                    </button>
+                    <button class="btn" id="btnSkipNextMicro" ${state.activeMicroIndex >= ch.micro_lessons.length - 1 ? "disabled" : ""}>
+                      بعدی ←
+                    </button>
+                  ` : `
+                    <button class="btn btn-primary" id="btnCompleteMicro">
+                      ✅ اتمام ایستگاه (+${PUZZLES_COMPLETE} 🧩)
+                    </button>
+                  `}
+                </div>
               `}
             </div>
 
             <div class="lesson-actions">
-              <div class="action-row">
-                <div class="conf-group">
-                  <button class="conf-btn ${conf === "mastered" ? "active-mastered" : ""}" data-conf="mastered">🟢 مسلط</button>
-                  <button class="conf-btn ${conf === "review" ? "active-review" : ""}" data-conf="review">🟡 مرور لازم</button>
-                  <button class="conf-btn ${conf === "hard" ? "active-hard" : ""}" data-conf="hard">🔴 سخت</button>
-                  <button class="conf-btn" id="btnBookmarkMicro" style="${isBm ? "border-color:var(--amber);color:var(--amber);" : ""}">
-                    ${isBm ? "⭐ نشان‌دار شد" : "☆ نشان‌دار"}
-                  </button>
-                </div>
-                <button class="btn btn-ghost" id="btnSkipNextMicro" ${state.activeMicroIndex >= ch.micro_lessons.length - 1 ? "disabled" : ""}>
-                  پرش به ایستگاه بعدی ⏭️
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:12.5px;color:var(--text-muted);">📝 یادداشت شخصی (ذخیره خودکار):</span>
+                <button class="pill-sm" id="btnBookmarkMicro" style="cursor:pointer;${isBm ? "border-color:var(--amber);color:var(--amber);" : ""}">
+                  ${isBm ? "⭐ نشان‌دار شد" : "☆ نشان‌دار"}
                 </button>
               </div>
-
-              <div>
-                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px;">📝 یادداشت شخصی روی این ایستگاه:</div>
-                <textarea class="note-box" id="noteInput" placeholder="نکته یا جمع‌بندی خودت رو اینجا بنویس...">${escapeHtml(noteVal)}</textarea>
-              </div>
+              <textarea class="note-box" id="noteInput" placeholder="نکته یا جمع‌بندی خودت رو اینجا بنویس...">${escapeHtml(noteVal)}</textarea>
             </div>
           </article>
 
@@ -1259,13 +1213,10 @@
       );
     });
 
-    // Group strictly by Part -> Chapter -> MicroLesson Heading
     const tree = new Map();
     for (const item of filtered) {
       const pKey = item.partId || "part_00";
-      if (!tree.has(pKey)) {
-        tree.set(pKey, { partTitle: item.partTitle || "Book Part", chapters: new Map() });
-      }
+      if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || "Book Part", chapters: new Map() });
       const pNode = tree.get(pKey);
       const cKey = item.chapterId || "ch_000";
       if (!pNode.chapters.has(cKey)) {
@@ -1277,9 +1228,7 @@
       }
       const cNode = pNode.chapters.get(cKey);
       const mKey = item.microId || "m_00";
-      if (!cNode.micros.has(mKey)) {
-        cNode.micros.set(mKey, { microTitle: item.microTitle || "Section", items: [] });
-      }
+      if (!cNode.micros.has(mKey)) cNode.micros.set(mKey, { microTitle: item.microTitle || "Section", items: [] });
       cNode.micros.get(mKey).items.push(item);
     }
 
@@ -1299,7 +1248,7 @@
       ${!sortedParts.length ? `
         <div class="card empty-state">
           هنوز نکته‌ای ذخیره نشده است.<br>
-          <small>وقتی داخل درسنامه‌ها هستی، روی هر تیکه جمله مهم **Double-click** کن تا با نام فصل و سرفصلش اینجا ذخیره شود.</small>
+          <small>وقتی داخل درسنامه‌ها هستی، روی هر تیکه جمله مهم <strong>Double-click</strong> کن تا با نام فصل و سرفصلش اینجا ذخیره شود.</small>
         </div>
       ` : sortedParts.map(([, pNode]) => {
         const sortedChs = [...pNode.chapters.entries()].sort((a, b) => a[1].chapterNum - b[1].chapterNum);
@@ -1335,97 +1284,6 @@
     `;
   }
 
-  /* ---------------- 6. Review Queue & Analytics ---------------- */
-  function renderReviewQueue() {
-    const items = Object.entries(state.profile.confidence)
-      .filter(([, v]) => v === "review" || v === "hard")
-      .map(([mid, v]) => ({ mid, status: v, meta: state.microLookup.get(mid) }))
-      .filter((x) => x.meta);
-
-    return `
-      <div class="subpage-bar">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button class="btn" id="btnGoHub">→ داشبورد اصلی</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🔁 دستیار مرور هوشمند (${items.length})</h2>
-        </div>
-      </div>
-
-      ${!items.length ? `
-        <div class="card empty-state">صف مرور فعلاً خالی است! هنگام مطالعه ایستگاه‌ها می‌توانی دکمه «🟡 مرور لازم» یا «🔴 سخت» را بزنی تا اینجا لیست شوند.</div>
-      ` : `
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
-          ${items.map((it) => `
-            <div class="ch-node" data-open-mid="${it.mid}">
-              <div class="ch-node-badge">${it.status === "hard" ? "🔴" : "🟡"}</div>
-              <div class="ch-node-body">
-                <div class="ch-node-title">${escapeHtml(it.meta.microTitle)}</div>
-                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
-                  Ch.${it.meta.chNum} · ${escapeHtml(it.meta.chTitle)}
-                </div>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `}
-    `;
-  }
-
-  function renderAnalytics() {
-    const p = state.profile;
-    const days = [];
-    for (let d = 6; d >= 0; d--) {
-      const dt = new Date(Date.now() - d * 86400000);
-      const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-      const info = p.daily[key] || { microCount: 0, minutes: 0, xp: 0 };
-      days.push({ label: `${dt.getMonth() + 1}/${dt.getDate()}`, xp: info.xp, count: info.microCount });
-    }
-    const maxXp = Math.max(20, ...days.map((x) => x.xp));
-
-    return `
-      <div class="subpage-bar">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button class="btn" id="btnGoHub">→ داشبورد اصلی</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🏆 گزارش عملکرد و دستاوردها</h2>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;">
-        <h3 style="margin:0 0 8px;font-size:15px;">📊 روند کسب امتیاز (XP) در ۷ روز اخیر</h3>
-        <div class="bar-chart">
-          ${days.map((d) => {
-            const h = Math.max(6, Math.round((d.xp / maxXp) * 86));
-            return `
-              <div class="bar-col" title="${d.xp} XP · ${d.count} ایستگاه">
-                <span style="font-size:10.5px;color:var(--text-muted);">${d.xp}</span>
-                <div class="bar-fill" style="height:${h}px;"></div>
-                <span class="bar-lbl">${d.label}</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-
-      <h3 style="margin:0 0 12px;font-size:15.5px;">نشان‌ها و دستاوردها</h3>
-      <div class="badges-grid">
-        ${BADGES.map((b) => {
-          const unlocked = Boolean(p.unlockedBadges[b.id]);
-          return `
-            <div class="badge-card ${unlocked ? "unlocked" : ""}">
-              <div class="badge-icon">${b.icon}</div>
-              <div>
-                <div style="font-weight:800;font-size:14px;color:var(--text-bright);">${b.name}</div>
-                <div style="font-size:12px;color:var(--text-muted);">${b.desc}</div>
-                <div style="font-size:11px;margin-top:4px;color:${unlocked ? "var(--emerald)" : "var(--text-muted)"};font-weight:700;">
-                  ${unlocked ? "✅ دریافت شده" : "🔒 قفل"}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `;
-  }
-
   /* ---------------- Event Binders ---------------- */
   function bindLoginEvents() {
     const codeInput = document.getElementById("loginCodeInput");
@@ -1433,29 +1291,24 @@
 
     const doLogin = async (code, name = "") => {
       const cleanCode = code.trim();
-      if (!cleanCode) {
-        showToast("لطفاً یک کد کاربری وارد کن");
-        return;
-      }
+      if (!cleanCode) { showToast("لطفاً یک کد کاربری وارد کن"); return; }
       state.userCode = cleanCode;
       state.isAuthenticated = true;
       localStorage.setItem("mcgee_logged_in_code", cleanCode);
       localStorage.setItem("mcgee_last_code", cleanCode);
       state.profile = await loadProfile(cleanCode, name.trim());
-      await saveProfile(state.profile);
+      await saveLocalOnly(state.profile);
       await fetchIndex();
       state.view = "hub";
       render();
+      syncWithSupabase(true).then(() => { if (state.view === "hub") render(); });
     };
 
     document.getElementById("btnLoginSubmit").onclick = () => doLogin(codeInput.value, nameInput.value);
     codeInput.onkeydown = (e) => { if (e.key === "Enter") doLogin(codeInput.value, nameInput.value); };
-
     document.getElementById("btnGenCode").onclick = () => {
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      codeInput.value = `SH-${rand}`;
+      codeInput.value = `SH-${Math.floor(1000 + Math.random() * 9000)}`;
     };
-
     document.querySelectorAll("[data-quick-code]").forEach((btn) => {
       btn.onclick = () => doLogin(btn.dataset.quickCode, btn.dataset.quickName);
     });
@@ -1463,9 +1316,9 @@
 
   function bindHubEvents() {
     const btnRes = document.getElementById("btnHubResume");
-    if (btnRes) {
-      btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
-    }
+    if (btnRes) btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
+    const syncBadge = document.getElementById("hubSyncBadge");
+    if (syncBadge) syncBadge.onclick = () => document.getElementById("btnUserCode").click();
     document.querySelectorAll("[data-go]").forEach((card) => {
       card.onclick = () => {
         state.view = card.dataset.go;
@@ -1476,10 +1329,7 @@
   }
 
   function bindRoadmapEvents() {
-    document.getElementById("btnGoHub").onclick = () => {
-      state.view = "hub";
-      render();
-    };
+    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(); };
     const search = document.getElementById("searchInput");
     if (search) {
       search.oninput = () => {
@@ -1487,10 +1337,7 @@
         const pos = search.selectionStart;
         render();
         const fresh = document.getElementById("searchInput");
-        if (fresh) {
-          fresh.focus();
-          fresh.setSelectionRange(pos, pos);
-        }
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); }
       };
     }
     document.querySelectorAll("[data-toggle-part]").forEach((btn) => {
@@ -1544,7 +1391,6 @@
     const refBtn = document.getElementById("btnToggleRefs");
     if (refBtn) refBtn.onclick = () => { state.refsOpen = !state.refsOpen; render(); };
 
-    // Lightbox for images
     document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
       img.onclick = () => {
         document.getElementById("imgModalTarget").src = img.dataset.zoom;
@@ -1555,7 +1401,6 @@
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
 
-    // Smart Double-Click Chunk Saver
     const lessonBody = document.getElementById("lessonBody");
     if (lessonBody) {
       lessonBody.ondblclick = async (e) => {
@@ -1587,7 +1432,7 @@
             savedAt: Date.now()
           };
           chunkEl.classList.add("saved");
-          addXp(XP_HIGHLIGHT_BONUS, "ذخیره نکته مهم");
+          showToast("📌 نکته مهم ذخیره شد");
         }
         await saveProfile(state.profile);
         const badge = document.getElementById("readerSavedCountBadge");
@@ -1596,7 +1441,6 @@
       };
     }
 
-    // Paged Slide Prev / Next / Complete
     document.getElementById("btnSlidePrev").onclick = async () => {
       if (!state.showFullMicro && state.activeSlideIndex > 0) {
         state.activeSlideIndex--;
@@ -1628,17 +1472,27 @@
     const btnComplete = document.getElementById("btnCompleteMicro");
     if (btnComplete) {
       btnComplete.onclick = async () => {
-        if (!state.profile.completed[micro.id]) {
+        if (!state.profile.reviews) state.profile.reviews = {};
+        const firstTime = !state.profile.completed[micro.id];
+        touchStreak();
+
+        if (firstTime) {
           state.profile.completed[micro.id] = Date.now();
-          addXp(XP_PER_MICRO, "تکمیل میکرودرسنامه", 1, 0);
-          const allDone = ch.micro_lessons.every((m) => state.profile.completed[m.id]);
-          if (allDone && !state.profile.chapterBonuses[ch.id]) {
-            state.profile.chapterBonuses[ch.id] = true;
-            addXp(XP_CHAPTER_BONUS, `اتمام کامل فصل ${ch.number}!`);
-            spawnConfetti();
-          }
-          await saveProfile(state.profile);
+          state.profile.reviews[micro.id] = 1;
+          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+          showToast(`+${PUZZLES_COMPLETE} 🧩 — ایستگاه تکمیل شد!`);
+        } else {
+          state.profile.reviews[micro.id] = (state.profile.reviews[micro.id] || 1) + 1;
+          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_REVIEW;
+          showToast(`+${PUZZLES_REVIEW} 🧩 — مرور بار ${state.profile.reviews[micro.id]}م ثبت شد!`);
         }
+
+        if (ch.micro_lessons.every((m) => state.profile.completed[m.id]) && firstTime) {
+          spawnConfetti();
+        }
+
+        await saveProfile(state.profile);
+
         if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
           setActiveMicro(state.activeMicroIndex + 1, 0);
           await saveProfile(state.profile);
@@ -1650,23 +1504,17 @@
       };
     }
 
-    document.getElementById("btnSkipNextMicro").onclick = async () => {
-      if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
-        setActiveMicro(state.activeMicroIndex + 1, 0);
-        await saveProfile(state.profile);
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    };
-
-    document.querySelectorAll("[data-conf]").forEach((btn) => {
-      btn.onclick = async () => {
-        const val = btn.dataset.conf;
-        state.profile.confidence[micro.id] = state.profile.confidence[micro.id] === val ? "" : val;
-        await saveProfile(state.profile);
-        render();
+    const btnSkip = document.getElementById("btnSkipNextMicro");
+    if (btnSkip) {
+      btnSkip.onclick = async () => {
+        if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
+          setActiveMicro(state.activeMicroIndex + 1, 0);
+          await saveProfile(state.profile);
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
-    });
+    }
 
     document.getElementById("btnBookmarkMicro").onclick = async () => {
       if (state.profile.bookmarks[micro.id]) delete state.profile.bookmarks[micro.id];
@@ -1680,16 +1528,8 @@
     noteInput.oninput = () => {
       clearTimeout(noteTimer);
       noteTimer = setTimeout(async () => {
-        const hadNote = Boolean((state.profile.notes[micro.id] || "").trim());
-        const nowText = noteInput.value;
-        state.profile.notes[micro.id] = nowText;
-        if (!hadNote && nowText.trim().length >= 5) {
-          addXp(XP_NOTE_BONUS, "ثبت یادداشت بالینی");
-        }
+        state.profile.notes[micro.id] = noteInput.value;
         await saveProfile(state.profile);
-        const badge = document.getElementById("readerSavedCountBadge");
-        if (badge) badge.textContent = `📌 ${Object.keys(state.profile.savedChunks || {}).length} نکته ذخیره شده`;
-        updateHud();
       }, 450);
     };
   }
@@ -1718,17 +1558,6 @@
     });
   }
 
-  function bindReviewEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(); };
-    document.querySelectorAll("[data-open-mid]").forEach((el) => {
-      el.onclick = () => openMicroById(el.dataset.openMid, 0);
-    });
-  }
-
-  function bindAnalyticsEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(); };
-  }
-
   /* ---------------- Global Init & Modals ---------------- */
   async function init() {
     if (localStorage.getItem("mcgee_theme") === "light") {
@@ -1743,26 +1572,45 @@
     };
 
     document.getElementById("btnHomeLogo").onclick = () => {
-      if (state.isAuthenticated) {
-        state.view = "hub";
-        render();
-      }
+      if (state.isAuthenticated) { state.view = "hub"; render(); }
     };
 
     document.getElementById("btnTimer").onclick = toggleTimer;
 
     const userModal = document.getElementById("userModal");
     document.getElementById("btnUserCode").onclick = () => {
+      const cfg = getSupabaseConfig();
       document.getElementById("inputUserCode").value = state.userCode;
       document.getElementById("modalActiveCode").textContent = state.profile.code;
       document.getElementById("modalDisplayName").textContent = state.profile.displayName || state.profile.code;
+      document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
       document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed).length;
+      document.getElementById("modalReviewsCount").textContent = totalReviewsCount(state.profile);
       document.getElementById("modalSavedChunks").textContent = Object.keys(state.profile.savedChunks || {}).length;
       document.getElementById("modalMinutes").textContent = state.profile.totalMinutes || 0;
+      document.getElementById("inputSbUrl").value = cfg.url;
+      document.getElementById("inputSbKey").value = cfg.anonKey;
+      document.getElementById("modalSyncStatus").textContent = cfg.enabled
+        ? (syncState === "synced" ? "🟢 متصل" : (syncState === "error" ? "🔴 خطا" : "🟡 آماده"))
+        : "⚪ غیرفعال (محلی)";
       userModal.classList.add("open");
     };
     document.getElementById("btnCloseUserModal").onclick = () => userModal.classList.remove("open");
     userModal.onclick = (e) => { if (e.target === userModal) userModal.classList.remove("open"); };
+
+    document.getElementById("btnSaveSupabase").onclick = async () => {
+      const url = document.getElementById("inputSbUrl").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("inputSbKey").value.trim();
+      localStorage.setItem("sh_supabase_url", url);
+      localStorage.setItem("sh_supabase_key", key);
+      await syncWithSupabase(false);
+      render();
+    };
+
+    document.getElementById("btnSyncNow").onclick = async () => {
+      await syncWithSupabase(false);
+      render();
+    };
 
     document.getElementById("btnSwitchCode").onclick = async () => {
       const code = document.getElementById("inputUserCode").value.trim();
@@ -1771,9 +1619,10 @@
       localStorage.setItem("mcgee_logged_in_code", code);
       localStorage.setItem("mcgee_last_code", code);
       state.profile = await loadProfile(code);
-      await saveProfile(state.profile);
+      await saveLocalOnly(state.profile);
       userModal.classList.remove("open");
       showToast(`کد کاربری به ${code} تغییر کرد`);
+      await syncWithSupabase(true);
       render();
     };
 
@@ -1802,7 +1651,7 @@
         state.userCode = targetCode;
         state.isAuthenticated = true;
         localStorage.setItem("mcgee_logged_in_code", targetCode);
-        state.profile = { ...defaultProfile(targetCode), ...parsed };
+        state.profile = normalizeProfile(parsed, targetCode);
         await saveProfile(state.profile);
         userModal.classList.remove("open");
         showToast("بکاپ با موفقیت بازیابی شد ✅");
@@ -1822,10 +1671,12 @@
       state.profile = await loadProfile(state.userCode);
       await fetchIndex();
       state.view = "hub";
+      render();
+      syncWithSupabase(true).then(() => { if (state.view === "hub") render(); });
     } else {
       state.view = "login";
+      render();
     }
-    render();
   }
 
   init().catch((err) => {

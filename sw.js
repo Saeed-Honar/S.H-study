@@ -1,9 +1,10 @@
-const CACHE_NAME = "mcgee-study-v3";
+const CACHE_NAME = "mcgee-study-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./supabase-config.js",
   "./manifest.json",
   "./data/index.json"
 ];
@@ -25,10 +26,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  const isShell = url.pathname.endsWith("/") || /\.(html|js|css)$/.test(url.pathname);
+  // Skip non-origin requests (e.g. Supabase API calls)
+  if (url.origin !== self.location.origin) return;
 
+  const isShell = url.pathname.endsWith("/") || /\.(html|js|css)$/.test(url.pathname);
   if (isShell) {
-    // Network-first for app shell so updates arrive immediately when online
     event.respondWith(
       fetch(event.request).then((resp) => {
         if (resp && resp.status === 200 && resp.type === "basic") {
@@ -41,7 +43,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for data JSONs and WebP images (fast + offline)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
