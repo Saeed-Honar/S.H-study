@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v2";
+const CACHE_NAME = "mcgee-study-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,6 +24,24 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isShell = url.pathname.endsWith("/") || /\.(html|js|css)$/.test(url.pathname);
+
+  if (isShell) {
+    // Network-first for app shell so updates arrive immediately when online
+    event.respondWith(
+      fetch(event.request).then((resp) => {
+        if (resp && resp.status === 200 && resp.type === "basic") {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for data JSONs and WebP images (fast + offline)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

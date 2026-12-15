@@ -283,8 +283,9 @@
 
   /* ---------------- Smart Information-Unit Chunker (for Double-Click Save) ---------------- */
   function protectTextForSentenceSplit(text) {
-    // Protect common medical/academic abbreviations, decimals, initials, and parentheses
+    // Protect medical abbreviations, decimals, subheadings (**a.**, **1.**), initials, and parentheses
     return text
+      .replace(/(\*\*[a-z0-9]{1,3})\./gi, "$1\u0001")
       .replace(/\b(e\.g|i\.e|vs|Fig|Figs|et al|Dr|Mr|Mrs|Prof|approx|ca|No|Ch|St|Inc|Ltd|U\.S)\./gi, (m) => m.replace(/\./g, "\u0001"))
       .replace(/(\d)\.(\d)/g, "$1\u0001$2")
       .replace(/\b([A-Z])\.([A-Z])\./g, "$1\u0001$2\u0001")
@@ -1184,7 +1185,7 @@
 
             <div class="dblclick-tip">
               <span>💡 روی هر تکه جمله یا نکته مهم **Double-click (دابل‌کلیک)** کنی، کل اون تیکه اطلاعات با اسم فصل و سرفصلش ذخیره می‌شه!</span>
-              <span style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته ذخیره شده</span>
+              <span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته ذخیره شده</span>
             </div>
 
             <div class="book-body" id="lessonBody">
@@ -1589,6 +1590,8 @@
           addXp(XP_HIGHLIGHT_BONUS, "ذخیره نکته مهم");
         }
         await saveProfile(state.profile);
+        const badge = document.getElementById("readerSavedCountBadge");
+        if (badge) badge.textContent = `📌 ${Object.keys(state.profile.savedChunks || {}).length} نکته ذخیره شده`;
         updateHud();
       };
     }
@@ -1684,6 +1687,8 @@
           addXp(XP_NOTE_BONUS, "ثبت یادداشت بالینی");
         }
         await saveProfile(state.profile);
+        const badge = document.getElementById("readerSavedCountBadge");
+        if (badge) badge.textContent = `📌 ${Object.keys(state.profile.savedChunks || {}).length} نکته ذخیره شده`;
         updateHud();
       }, 450);
     };
