@@ -13,12 +13,21 @@
 
   /* ---------------- Supabase Config & Cloud Sync ---------------- */
   function getSupabaseConfig() {
-    const lsUrl = (localStorage.getItem("sh_supabase_url") || "").trim().replace(/\/+$/, "");
+    const cleanBase = (u) => (u || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+    const lsUrl = cleanBase(localStorage.getItem("sh_supabase_url"));
     const lsKey = (localStorage.getItem("sh_supabase_key") || "").trim();
     const fileCfg = window.SH_SUPABASE_CONFIG || {};
-    const url = lsUrl || (fileCfg.url || "").trim().replace(/\/+$/, "");
+    const url = lsUrl || cleanBase(fileCfg.url);
     const anonKey = lsKey || (fileCfg.anonKey || "").trim();
     return { url, anonKey, enabled: Boolean(url && anonKey) };
+  }
+
+  function supabaseHeaders(anonKey, extra = {}) {
+    const h = { apikey: anonKey, ...extra };
+    if (!anonKey.startsWith("sb_publishable_")) {
+      h.Authorization = `Bearer ${anonKey}`;
+    }
+    return h;
   }
 
   let syncState = "local"; // "local" | "syncing" | "synced" | "error"
@@ -29,10 +38,7 @@
     if (!cfg.enabled) return null;
     const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=*`;
     const resp = await fetch(endpoint, {
-      headers: {
-        apikey: cfg.anonKey,
-        Authorization: `Bearer ${cfg.anonKey}`
-      }
+      headers: supabaseHeaders(cfg.anonKey)
     });
     if (!resp.ok) throw new Error(`Supabase GET ${resp.status}`);
     const rows = await resp.json();
@@ -52,12 +58,10 @@
     };
     const resp = await fetch(endpoint, {
       method: "POST",
-      headers: {
+      headers: supabaseHeaders(cfg.anonKey, {
         "Content-Type": "application/json",
-        apikey: cfg.anonKey,
-        Authorization: `Bearer ${cfg.anonKey}`,
         Prefer: "resolution=merge-duplicates"
-      },
+      }),
       body: JSON.stringify(body)
     });
     if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);

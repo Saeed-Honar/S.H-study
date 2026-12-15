@@ -1,7 +1,5 @@
-// Supabase Cloud Sync configuration (leave empty to use local storage until connected)
-// To enable cross-device sync, paste your Supabase Project URL and public anon key below,
-// or set them inside the User modal in the app.
+// Supabase Cloud Sync configuration for S.H Study
 window.SH_SUPABASE_CONFIG = {
-  url: "",
-  anonKey: ""
+  url: "https://bowklsxqnykdmzwlyyoo.supabase.co",
+  anonKey: "sb_publishable_8CWEH2JsBiGfx4edBYun7A_f8Sb-iu1"
 };
