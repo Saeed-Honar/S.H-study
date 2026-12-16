@@ -1,4 +1,4 @@
-/* S.H Study — Clinical Telemetry Roadmap, Auto Cloud Sync & Bilingual Micro-Lesson Reader */
+/* Elite MD — Amorphous Clinical Roadmap, Graduated Cylinders, Full-Viewport Reader & Auto Sync */
 (() => {
   "use strict";
 
@@ -28,7 +28,7 @@
     });
   }
 
-  /* ---------------- Supabase Config & Zero-Click Auto Cloud Sync ---------------- */
+  /* ---------------- Supabase Config & Non-Blocking Auto Cloud Sync ---------------- */
   function getSupabaseConfig() {
     const cleanBase = (u) => (u || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
     const lsUrl = cleanBase(localStorage.getItem("sh_supabase_url"));
@@ -47,7 +47,7 @@
     return h;
   }
 
-  let syncState = "local"; // "local" | "syncing" | "synced" | "error"
+  let syncState = "local";
   let lastKnownRemoteUpdatedAt = "";
   let syncInFlight = false;
   let pushRunning = false;
@@ -108,16 +108,12 @@
     const newer = remoteTime >= localTime ? remoteP : localP;
 
     const mergedCompleted = { ...(localP.completed || {}), ...(remoteP.completed || {}) };
-
-    // Merge saved chunks honoring deleted tombstones
     const mergedDeleted = { ...(localP.deletedChunks || {}), ...(remoteP.deletedChunks || {}) };
     const rawChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
     const mergedChunks = {};
     for (const [cid, chunk] of Object.entries(rawChunks)) {
       const delAt = mergedDeleted[cid] || 0;
-      if ((chunk.savedAt || 0) > delAt) {
-        mergedChunks[cid] = chunk;
-      }
+      if ((chunk.savedAt || 0) > delAt) mergedChunks[cid] = chunk;
     }
 
     const mergedNotes = remoteTime >= localTime
@@ -143,6 +139,7 @@
       notes: mergedNotes,
       bookmarks: mergedBookmarks,
       slideProgress: mergedSlideProg,
+      tourDone: Boolean(localP.tourDone || remoteP.tourDone),
       totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
       streak: (remoteP.streak?.count || 0) >= (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
       updatedAt: new Date(Math.max(localTime, remoteTime)).toISOString()
@@ -181,6 +178,7 @@
           s: Object.keys(p.savedChunks || {}).length,
           p: p.puzzles,
           m: p.totalMinutes,
+          t: p.tourDone,
           n: p.notes,
           lp: p.lastPosition
         });
@@ -195,7 +193,7 @@
 
       syncState = "synced";
       updateChrome();
-      if (changed) render(false);
+      if (changed) render(false, false);
       if (!quiet) showToast("همگام‌سازی خودکار با سرور کامل شد");
       return changed;
     } catch (_) {
@@ -275,6 +273,7 @@
       savedChunks: {},
       deletedChunks: {},
       slideProgress: {},
+      tourDone: false,
       totalMinutes: 0,
       lastPosition: null,
       streak: { count: 0, lastDate: null },
@@ -286,6 +285,7 @@
     const p = { ...defaultProfile(code), ...raw };
     if (!p.deletedChunks) p.deletedChunks = {};
     if (!p.slideProgress) p.slideProgress = {};
+    if (typeof p.tourDone !== "boolean") p.tourDone = false;
     if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;
     if (typeof p.puzzles !== "number") {
       p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
@@ -343,22 +343,22 @@
     profile: null,
     view: "hub", // "login" | "hub" | "roadmap" | "reader" | "saved"
     searchQuery: "",
+    roadmapFilter: "all", // "all" | "incomplete" | "done"
     savedSearch: "",
-    openParts: new Set(["part_01", "part_03"]),
+    openParts: new Set(),
+    openPartsInitialized: false,
     activeChapter: null,
     activeMicroIndex: 0,
     activeSlides: [],
     activeSlideIndex: 0,
     showFullMicro: false,
     mobileStepperOpen: window.innerWidth > 1024,
-    keyPointsOpen: true,
-    advisingOpen: false,
-    tipDismissed: localStorage.getItem("sh_dblclick_tip_dismissed") === "1",
     bookSize: localStorage.getItem("sh_book_size") || "16px",
-    timerRunning: true, // Auto-active when studying!
+    timerRunning: true,
     timerPausedByUser: false,
     timerSecondsBuf: 0,
-    timerInterval: null
+    timerInterval: null,
+    tourStep: 0
   };
 
   /* ---------------- Hash / History Router ---------------- */
@@ -459,7 +459,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  /* ---------------- Smart Double-Click Information Chunker (EN & FA) ---------------- */
+  /* ---------------- Smart Double-Click Information Chunker ---------------- */
   function protectTextForSentenceSplit(text) {
     return text
       .replace(/(\*\*[a-z0-9]{1,3})\./gi, "$1\u0001")
@@ -498,7 +498,7 @@
       const pWords = piece.split(/\s+/).length;
       const bWords = buf ? buf.split(/\s+/).length : 0;
       if (!buf) buf = piece;
-      else if ((bWords < 10 || pWords < 9) && bWords + pWords <= 34) buf = `${buf} ${piece}`;
+      else if ((bWords < 10 || pWords < 9) && bWords + pWords <= 32) buf = `${buf} ${piece}`;
       else { chunks.push(buf); buf = piece; }
     }
     if (buf) chunks.push(buf);
@@ -520,7 +520,7 @@
       .join(" ");
   }
 
-  /* ---------------- Paged Slide Splitter & Callout-Safe Chunking ---------------- */
+  /* ---------------- Viewport-Fit Slide Splitter ---------------- */
   function stripDecorativeChapterBanner(md, isFirstMicro) {
     if (!md) return "";
     if (!isFirstMicro) return md;
@@ -551,26 +551,26 @@
             while (i < lines.length && lines[i].trim() && lines[i].trim() !== "---") { nextLines.push(lines[i]); i++; }
           }
         }
-        blocks.push({ text: nextLines.join("\n"), isTableOrImg: false });
+        blocks.push({ text: nextLines.join("\n"), heavy: /\|/.test(nextLines.join("\n")) });
         continue;
       }
 
       if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
         const tLines = [];
         while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i]); i++; }
-        blocks.push({ text: tLines.join("\n"), isTableOrImg: true });
+        blocks.push({ text: tLines.join("\n"), heavy: true });
         continue;
       }
 
       if (trimmed.startsWith(">")) {
         const qLines = [];
         while (i < lines.length && lines[i].trim().startsWith(">")) { qLines.push(lines[i]); i++; }
-        blocks.push({ text: qLines.join("\n"), isTableOrImg: true });
+        blocks.push({ text: qLines.join("\n"), heavy: true });
         continue;
       }
 
       if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
-        blocks.push({ text: trimmed, isTableOrImg: true });
+        blocks.push({ text: trimmed, heavy: true });
         i++;
         continue;
       }
@@ -582,21 +582,24 @@
         bLines.push(lines[i]);
         i++;
       }
-      blocks.push({ text: bLines.join("\n"), isTableOrImg: false });
+      blocks.push({ text: bLines.join("\n"), heavy: false });
     }
 
     if (!blocks.length) return [md];
 
+    // Tighter target (~95 words per slide) so slides fill one viewport cleanly without vertical scrolling
+    const maxWords = window.innerWidth <= 640 ? 78 : 98;
     const slides = [];
     let buf = [];
     let bufWords = 0;
+
     for (const blk of blocks) {
       const wc = blk.text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").split(/\s+/).filter(Boolean).length;
-      if (blk.isTableOrImg && buf.length > 0 && bufWords > 65) {
+      if (blk.heavy && buf.length > 0 && bufWords > 35) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
-      } else if (buf.length > 0 && bufWords + wc > 155) {
+      } else if (buf.length > 0 && bufWords + wc > maxWords) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
@@ -609,7 +612,7 @@
     return slides.length ? slides : [md];
   }
 
-  /* ---------------- Safe Markdown + Persian Callout Renderer ---------------- */
+  /* ---------------- Markdown & Callouts Renderer ---------------- */
   function formatInline(text) {
     const tokens = [];
     const safe = text.replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
@@ -621,7 +624,7 @@
     let out = escapeHtml(safe);
     out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
       const cleanUrl = url.replace(/"/g, "%22");
-      return `<div class="figure-frame"><img src="${cleanUrl}" alt="${alt}" loading="lazy" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی روی تصویر کلیک کنید</div></div>`;
+      return `<div class="figure-frame"><img src="${cleanUrl}" alt="${alt}" loading="lazy" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></div>`;
     });
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -634,10 +637,10 @@
 
   const CALLOUT_LABELS = {
     INTUITION: { title: "بینش بالینی", cls: "callout-intuition" },
-    PEARL: { title: "مروارید تشخیصی", cls: "callout-pearl" },
+    PEARL: { title: "نکته تشخیصی", cls: "callout-pearl" },
     STEPS: { title: "گام‌های معاینه", cls: "callout-steps" },
     CASE: { title: "سناریوی بالینی", cls: "callout-case" },
-    GOLD: { title: "نکات طلایی و امتحانی", cls: "callout-gold" },
+    GOLD: { title: "نکات طلایی", cls: "callout-gold" },
     SUMMARY: { title: "جمع‌بندی یکپارچه", cls: "callout-intuition" }
   };
 
@@ -651,7 +654,7 @@
     while (i < lines.length) {
       const trimmed = lines[i].trim();
       if (!trimmed) { i++; continue; }
-      if (trimmed === "---") { html.push('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">'); i++; continue; }
+      if (trimmed === "---") { html.push('<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">'); i++; continue; }
 
       const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
       if (hMatch) {
@@ -765,7 +768,6 @@
           state.microLookup.set(m.id, {
             chId: ch.id,
             chTitle: ch.title_fa || ch.title,
-            chTitleRaw: ch.title,
             chNum: ch.number,
             microTitle: m.title,
             readMinutes: m.read_minutes,
@@ -780,7 +782,6 @@
   function setActiveMicro(microIdx, slideIdx = 0) {
     const ch = state.activeChapter;
     state.activeMicroIndex = Math.max(0, Math.min(microIdx, ch.micro_lessons.length - 1));
-    state.keyPointsOpen = state.activeMicroIndex === 0;
     const micro = ch.micro_lessons[state.activeMicroIndex];
     const cleanMd = stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
     state.activeSlides = splitMarkdownIntoSlides(cleanMd);
@@ -835,26 +836,23 @@
     const rail = document.getElementById("sideRail");
     const topbar = document.getElementById("topbar");
     const mNav = document.getElementById("mobileNav");
+    const root = document.getElementById("appRoot");
 
     if (!state.isAuthenticated || !state.profile || state.view === "login") {
       if (rail) rail.style.display = "none";
       if (topbar) topbar.style.display = "none";
       if (mNav) mNav.style.display = "none";
+      if (root) root.className = "container";
       return;
     }
 
     if (rail) rail.style.display = "";
     if (topbar) topbar.style.display = "";
     if (mNav) mNav.style.display = state.view === "reader" ? "none" : "";
+    if (root) root.className = state.view === "reader" ? "container reader-container" : "container";
 
     const p = state.profile;
     const savedCount = Object.keys(p.savedChunks || {}).length;
-    const railBadge = document.getElementById("railSavedBadge");
-    if (railBadge) {
-      railBadge.style.display = savedCount > 0 ? "grid" : "none";
-      railBadge.textContent = savedCount;
-    }
-
     const mCode = document.getElementById("hudUserCodeMobile");
     if (mCode) mCode.textContent = p.code;
 
@@ -870,7 +868,6 @@
     if (elPuzzle) elPuzzle.textContent = `${p.puzzles || 0}`;
     if (elStreak) elStreak.textContent = `${p.streak?.count || 0}`;
 
-    // Timer strictly renders total studied minutes as e.g. "61min"
     const elTimer = document.getElementById("hudTimerText");
     const btnTimer = document.getElementById("btnTimer");
     const totalMins = p.totalMinutes || 0;
@@ -884,13 +881,13 @@
     if (ctxLabel) {
       if (state.view === "reader" && state.activeChapter) {
         const chName = state.activeChapter.title_fa || state.activeChapter.title;
-        ctxLabel.textContent = `CH ${state.activeChapter.number} · ${chName}`;
+        ctxLabel.textContent = `فصل ${state.activeChapter.number} · ${chName}`;
       } else if (state.view === "roadmap") {
-        ctxLabel.textContent = "نقشه راه بالینی McGee";
+        ctxLabel.textContent = "Elite MD · نقشه راه بالینی";
       } else if (state.view === "saved") {
-        ctxLabel.textContent = `بانک نکات (${savedCount})`;
+        ctxLabel.textContent = `بانک مباحث مهم (${savedCount})`;
       } else {
-        ctxLabel.textContent = `S.H Study · ${p.code}`;
+        ctxLabel.textContent = `Elite MD · ${p.code}`;
       }
     }
 
@@ -970,6 +967,9 @@
       default:
         root.innerHTML = renderHub();
         bindHubEvents();
+        if (!state.profile.tourDone) {
+          openTourModal();
+        }
         break;
     }
 
@@ -977,7 +977,7 @@
     if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ---------------- 1. Iranian Architectural Login Gate ---------------- */
+  /* ---------------- 1. Login Gate ---------------- */
   function renderLogin() {
     return `
       <div class="login-shell">
@@ -985,32 +985,26 @@
           <div class="login-hero-stage">
             <div class="login-girih-ring">${Ico("loginHeroEmblem")}</div>
             <div class="login-emblem">
-              <img src="${getActiveLogoSrc()}" alt="S.H Study" />
+              <img src="${getActiveLogoSrc()}" alt="Elite MD" />
             </div>
           </div>
-          <h1 style="margin:0 0 6px;font-size:22px;color:var(--text-bright);">خوش آمدی به S.H Study</h1>
+          <h1 style="margin:0 0 6px;font-size:22px;color:var(--text-bright);">خوش آمدی به Elite MD</h1>
           <p style="margin:0 0 22px;font-size:13.5px;color:var(--text-muted);line-height:1.75;">
-            یک شناسه کاربری منحصربه‌فرد بنویس. پیشرفت مطالعه، نکات و زمان مطالعه روی تمام دستگاه‌هایت به‌صورت خودکار یکپارچه می‌ماند.
+            شناسه کاربری اختصاصی خودت را وارد کن تا پیشرفت و مباحث مهم در همه دستگاه‌ها به‌صورت خودکار ذخیره بماند.
           </p>
 
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <input class="search-input" id="loginCodeInput" placeholder="نام یا کد اختصاصی خودت را بنویس..." autocomplete="username" style="direction:ltr;text-align:center;font-size:15px;padding:13px 16px;" />
+            <input class="search-input" id="loginCodeInput" placeholder="نام یا کد کاربری..." autocomplete="username" style="direction:ltr;text-align:center;font-size:15px;padding:13px 16px;" />
             <button type="button" class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:48px;font-size:15px;">
-              ورود به فضای مطالعه ←
+              ورود به Elite MD ←
             </button>
-          </div>
-
-          <div class="login-pillars">
-            <span class="login-pillar-chip">مطالعه صفحه‌به‌صفحه</span>
-            <span class="login-pillar-chip">هایلایت دابل‌کلیک</span>
-            <span class="login-pillar-chip">همگام‌سازی خودکار</span>
           </div>
         </div>
       </div>
     `;
   }
 
-  /* ---------------- 2. Home Hub ---------------- */
+  /* ---------------- 2. Compact, Icon-Only Home Hub ---------------- */
   function getContinueTarget() {
     const lp = state.profile.lastPosition;
     if (lp && state.microLookup.has(lp.microId)) {
@@ -1029,6 +1023,11 @@
     return { ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
   }
 
+  function shortenPartTitle(part) {
+    const t = part.title_fa || part.title || "";
+    return t.replace(/^بخش\s*[۰-۹0-9]+\s*:\s*/, "").trim();
+  }
+
   function renderHub() {
     const p = state.profile;
     const idx = state.index;
@@ -1039,128 +1038,83 @@
     const rank = window.SH_ICONS ? window.SH_ICONS.getMasteryRank(doneTotal, idx.total_micro_lessons) : { title: "کارورز بالینی", color: "#2dd4bf" };
     const syncLabel = syncState === "synced"
       ? "همگام‌سازی خودکار فعال"
-      : (syncState === "syncing" ? "در حال همگام‌سازی..." : (syncState === "error" ? "تلاش مجدد خودکار" : "ذخیره محلی آماده"));
+      : (syncState === "syncing" ? "در حال همگام‌سازی..." : "آماده");
 
     return `
       <section class="card hub-banner">
-        <div class="hub-hero-head">
+        <div class="hub-top-strip">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="pill-sm" style="background:var(--turquoise-soft);color:var(--turquoise-glow);border-color:transparent;">
-              <span>سلام</span>
               <strong style="direction:ltr;display:inline-block;">${escapeHtml(p.code)}</strong>
             </span>
             <span class="hub-rank-badge" style="color:${rank.color};">
               <span class="ico-slot-xs">${Ico("stethoscope")}</span>
               <span>${escapeHtml(rank.title)}</span>
             </span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            ${deferredInstallPrompt ? `<button type="button" class="pill-sm" id="btnInstallHub" style="cursor:pointer;background:var(--amber-soft);color:var(--amber);border-color:transparent;">نصب وب‌اپ</button>` : ""}
-            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;" title="همگام‌سازی خودکار فعال است">
+            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;">
               <span class="sync-dot-inline ${syncState}"></span>
               <span>${syncLabel}</span>
             </span>
           </div>
-        </div>
 
-        <div>
-          <h1 style="margin:0 0 4px;font-size:21px;color:var(--text-bright);">داشبورد مطالعه بالینی McGee</h1>
-          <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
-            ایستگاه‌های کتاب در ۱۵ بخش و ۷۱ فصل با کپسول‌های پیشرفت اختصاصی چیده شده‌اند و با اتمام هر درس <strong style="color:var(--amber);">۱۰ امتیاز</strong> می‌گیری.
-          </p>
-        </div>
-
-        <div class="hub-stats-grid">
-          <div class="mini-stat">
-            <div class="mini-stat-val" style="color:var(--amber);">${p.puzzles || 0}</div>
-            <div class="mini-stat-lbl">امتیاز کل</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-stat-val">${doneTotal} / ${idx.total_micro_lessons}</div>
-            <div class="mini-stat-lbl">ایستگاه تکمیل‌شده</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-stat-val" style="color:var(--turquoise-glow);">${savedCount}</div>
-            <div class="mini-stat-lbl">نکات ذخیره‌شده</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-stat-val" id="hubMinutesVal" style="direction:ltr;">${p.totalMinutes || 0}min</div>
-            <div class="mini-stat-lbl">زمان کل مطالعه</div>
-          </div>
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-            <span>پیشرفت کل درسنامه McGee</span>
-            <strong>${overallPct}%</strong>
-          </div>
-          <div class="progress-bar-wrap">
-            <div class="progress-bar-fill" style="width:${overallPct}%"></div>
-          </div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);">
-            <img class="inline-sys-ico" src="${PART_WEB_ICONS[cont.partId] || "icons/systems/intro.webp"}" alt="" />
-            <span>آخرین ایستگاه: <strong style="color:var(--text-bright);">فصل ${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong></span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div class="font-size-bar" title="اندازه فونت متن درسنامه">
-              <span style="font-size:11.5px;color:var(--text-muted);padding:0 6px;">Aa</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="font-size-bar" title="اندازه فونت">
+              <span style="font-size:11px;color:var(--text-muted);padding:0 5px;">Aa</span>
               <button type="button" class="font-opt ${state.bookSize === "14.5px" ? "active" : ""}" data-font-size="14.5px">کوچک</button>
-              <button type="button" class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">استاندارد</button>
+              <button type="button" class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">عادی</button>
               <button type="button" class="font-opt ${state.bookSize === "18px" ? "active" : ""}" data-font-size="18px">درشت</button>
             </div>
-            <button type="button" class="btn btn-amber" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
+            <button type="button" class="btn btn-amber" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}" style="padding:8px 16px;">
               ادامه مطالعه ←
             </button>
           </div>
         </div>
+
+        <div class="hub-action-row">
+          <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+              <span>پیشرفت کل Elite MD (${doneTotal}/${idx.total_micro_lessons})</span>
+              <strong style="color:var(--amber);font-variant-numeric:tabular-nums;">${overallPct}% · <span id="hubMinutesVal" style="direction:ltr;display:inline-block;">${p.totalMinutes || 0}min</span></strong>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:${overallPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Dedicated Highlights Vault Entry on Home Hub ONLY -->
+          <div class="hub-vault-tile" data-go="saved" tabindex="0" role="button" aria-label="بانک مباحث مهم">
+            <div class="hub-vault-left">
+              <div class="hub-vault-icon">${Ico("highlightsVault")}</div>
+              <div>
+                <div style="font-weight:800;font-size:14.5px;color:var(--text-bright);">مباحث مهم</div>
+                <div style="font-size:12px;color:var(--amber);font-weight:700;">${savedCount} مورد</div>
+              </div>
+            </div>
+            <span style="color:var(--amber);font-weight:800;">←</span>
+          </div>
+        </div>
       </section>
 
-      <section class="hub-modules-grid">
-        <div class="hub-module-card primary-module" data-go="roadmap" tabindex="0" role="button">
-          <div>
-            <div class="module-scene-row">
-              <div class="module-icon-badge">
-                <img src="icons/systems/intro.webp" alt="McGee Roadmap" style="width:100%;height:100%;object-fit:cover;" />
+      <!-- Compact Icon-Only Parts Grid (Zero descriptions, instant access!) -->
+      <section class="hub-parts-grid">
+        ${idx.parts.map((part) => {
+          const accent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "#2dd4bf";
+          const shortTitle = shortenPartTitle(part);
+          return `
+            <div class="hub-part-tile" data-hub-part="${part.id}" style="--part-accent:${accent};" tabindex="0" role="button">
+              <div class="hub-part-thumb">
+                <img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="${escapeHtml(shortTitle)}" loading="lazy" />
               </div>
-              <div class="module-scene-art">${Ico("hubRoadmapScene")}</div>
+              <div class="hub-part-num">بخش ${part.index}</div>
+              <div class="hub-part-name">${escapeHtml(shortTitle)}</div>
             </div>
-            <h2 class="module-title" style="margin-top:12px;">نقشه راه بالینی McGee</h2>
-            <p class="module-desc">
-              مسیر دوخطی تله‌متری ۱۵ بخش و ۷۱ فصل با کپسول‌های هشت‌ضلعی، پرشدن محفظه‌به‌محفظه و مطالعه صفحه‌به‌صفحه.
-            </p>
-          </div>
-          <div class="module-foot">
-            <span>${overallPct}% تکمیل‌شده</span>
-            <span>ورود به نقشه ←</span>
-          </div>
-        </div>
-
-        <div class="hub-module-card" data-go="saved" tabindex="0" role="button">
-          <div>
-            <div class="module-scene-row">
-              <div class="module-icon-badge">
-                <img src="icons/systems/evidence.webp" alt="Saved Highlights" style="width:100%;height:100%;object-fit:cover;" />
-              </div>
-              <div class="module-scene-art">${Ico("hubSavedScene")}</div>
-            </div>
-            <h2 class="module-title" style="margin-top:12px;">بانک نکات ذخیره‌شده</h2>
-            <p class="module-desc">
-              نکات مهمی که با دابل‌کلیک ذخیره کردی، دسته‌بندی‌شده زیر نام بخش، فصل و سرفصل مربوطه.
-            </p>
-          </div>
-          <div class="module-foot" style="color:var(--amber);">
-            <span>${savedCount} نکته ذخیره شده</span>
-            <span>مشاهده نکات ←</span>
-          </div>
-        </div>
+          `;
+        }).join("")}
       </section>
     `;
   }
 
-  /* ---------------- 3. Bespoke Clinical Telemetry Roadmap & Station Pods ---------------- */
+  /* ---------------- 3. Roadmap: Default Last Part Open + Filter + Amorphous & Water Cylinder ---------------- */
   const PART_WEB_ICONS = {
     part_01: "icons/systems/intro.webp",
     part_02: "icons/systems/evidence.webp",
@@ -1179,16 +1133,18 @@
     part_15: "icons/systems/appendix.webp"
   };
 
-  function renderPartSystemIcon(partId, forPod = false) {
-    const src = PART_WEB_ICONS[partId] || "icons/systems/intro.webp";
-    return `<img class="${forPod ? "pod-sys-img" : ""}" src="${src}" alt="${partId}" loading="lazy" />`;
+  function ensureDefaultOpenPart() {
+    if (state.openPartsInitialized || !state.index || !state.profile) return;
+    const cont = getContinueTarget();
+    state.openParts = new Set([cont.partId || "part_01"]);
+    state.openPartsInitialized = true;
   }
 
-  function buildWindingPathSvg(chapters, offsets) {
+  function buildWindingPathSvg(chapters, offsets, accentColor) {
     if (chapters.length < 2) return "";
-    const rowHeight = 102;
-    const gap = 30;
-    const centerX = 340; // center of 680px viewBox
+    const rowHeight = 104;
+    const gap = 28;
+    const centerX = 350;
     const totalH = chapters.length * rowHeight + (chapters.length - 1) * gap + 36;
     const segs = [];
 
@@ -1203,25 +1159,32 @@
       const chStarted = chCurr.micro_titles.some((m) => state.profile.completed?.[m.id]);
 
       const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-      // Outer recessed conduit channel
-      segs.push(`<path d="${d}" fill="none" stroke="rgba(26, 48, 86, 0.72)" stroke-width="10" stroke-linecap="round" />`);
-      // Inner illuminated trace
-      const innerColor = chDone ? "#34d399" : (chStarted ? "#14b8a6" : "#2b4674");
+      segs.push(`<path d="${d}" fill="none" stroke="rgba(22, 43, 77, 0.72)" stroke-width="9" stroke-linecap="round" />`);
+      const innerColor = chDone ? "#34d399" : (chStarted ? accentColor : "#2b4674");
       const dash = chDone ? "" : (chStarted ? 'stroke-dasharray="10 6"' : 'stroke-dasharray="4 9"');
-      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 3.5 : 2.5}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.9 : 0.75}" />`);
+      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 3.5 : 2.5}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.92 : 0.78}" />`);
     }
-    return `<svg class="winding-svg" viewBox="0 0 680 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
+    return `<svg class="winding-svg" viewBox="0 0 700 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
   }
 
   function renderRoadmapPartsHtml(q) {
+    ensureDefaultOpenPart();
     const cont = getContinueTarget();
     const activeChId = cont.chId;
-    const isNarrow = window.innerWidth <= 560;
-    const sinPattern = isNarrow ? [0, 14, 20, 14, 0, -14, -20, -14] : [0, 56, 82, 56, 0, -56, -82, -56];
+    const isNarrow = window.innerWidth <= 580;
+    const sinPattern = isNarrow ? [0, 12, 18, 12, 0, -12, -18, -12] : [0, 56, 82, 56, 0, -56, -82, -56];
+    const filter = state.roadmapFilter;
 
     return state.index.parts.map((part) => {
       const partDisplayTitle = part.title_fa || part.title;
+      const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "#2dd4bf";
+
       const matched = part.chapters.filter((ch) => {
+        const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
+        const fullDone = doneCnt === ch.micro_count;
+        if (filter === "incomplete" && fullDone) return false;
+        if (filter === "done" && !fullDone) return false;
+
         if (!q) return true;
         const tAll = `${ch.title} ${ch.title_fa || ""} ${part.title} ${part.title_fa || ""}`.toLowerCase();
         if (tAll.includes(q)) return true;
@@ -1232,16 +1195,16 @@
       const partChDone = part.chapters.filter(
         (c) => c.micro_titles.every((m) => state.profile.completed?.[m.id])
       ).length;
-      const isOpen = q.length > 0 || state.openParts.has(part.id);
+      const isOpen = q.length > 0 || filter !== "all" || state.openParts.has(part.id);
       const offsets = matched.map((_, i) => sinPattern[i % sinPattern.length]);
 
       return `
-        <section class="part-section">
-          <button type="button" class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}">
+        <section class="part-section" id="partSection_${part.id}">
+          <button type="button" class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}" style="--part-accent:${partAccent};">
             <div class="part-banner-left">
-              <div class="part-sys-icon">${renderPartSystemIcon(part.id, false)}</div>
+              <div class="part-sys-icon"><img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="" loading="lazy" /></div>
               <div>
-                <div class="part-pill-tag">PART ${part.index} · Ch ${part.chapters[0].number}${part.chapters.length > 1 ? `–${part.chapters[part.chapters.length - 1].number}` : ""}</div>
+                <div class="part-pill-tag">بخش ${part.index} · فصل ${part.chapters[0].number}${part.chapters.length > 1 ? ` تا ${part.chapters[part.chapters.length - 1].number}` : ""}</div>
                 <div class="part-pill-title">${escapeHtml(partDisplayTitle)}</div>
               </div>
             </div>
@@ -1253,47 +1216,40 @@
 
           ${isOpen ? `
             <div class="winding-stage">
-              ${buildWindingPathSvg(matched, offsets)}
+              ${buildWindingPathSvg(matched, offsets, partAccent)}
               <div class="winding-nodes">
                 ${matched.map((ch, idx) => {
-                  const completedFlags = ch.micro_titles.map((m) => Boolean(state.profile.completed?.[m.id]));
-                  const doneCnt = completedFlags.filter(Boolean).length;
+                  const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
                   const fullDone = doneCnt === ch.micro_count;
                   const isCurr = ch.id === activeChId && !fullDone;
-                  const pct = ch.micro_count ? Math.round((doneCnt / ch.micro_count) * 100) : 0;
                   const ox = offsets[idx];
                   const labelSide = ox >= 0 ? "on-left" : "on-right";
-                  const podState = fullDone ? "done" : (isCurr ? "current" : (doneCnt > 0 ? "started" : "untouched"));
-                  const dockCls = fullDone ? "done" : (isCurr ? "current" : (doneCnt > 0 ? "partial" : ""));
-                  const dockLabel = fullDone
-                    ? "100%"
-                    : (isCurr ? `فعال · ${doneCnt}/${ch.micro_count}` : (doneCnt > 0 ? `${doneCnt}/${ch.micro_count}` : `Ch.${ch.number}`));
+                  const nodeState = fullDone ? "done" : (isCurr ? "current" : (doneCnt > 0 ? "started" : "untouched"));
                   const chTitleText = ch.title_fa || ch.title;
+                  const imgSrc = PART_WEB_ICONS[part.id] || "icons/systems/intro.webp";
 
-                  const chambersSvg = window.SH_ICONS
-                    ? window.SH_ICONS.buildStationChamberRingSvg(ch.micro_count, completedFlags, isCurr, fullDone)
+                  const amoSvg = window.SH_ICONS
+                    ? window.SH_ICONS.buildAmorphousNodeHtml(ch.number + idx, imgSrc, partAccent, nodeState, ch.id)
+                    : "";
+                  const cylSvg = window.SH_ICONS
+                    ? window.SH_ICONS.buildWaterCylinderHtml(ch.micro_count, doneCnt, isCurr, fullDone, partAccent, ch.id)
                     : "";
 
                   return `
                     <div class="path-node-row">
                       <div class="node-anchor" style="--offset-x:${ox}px;">
-                        <div class="station-pod-wrap" data-open-ch="${ch.id}" tabindex="0" role="button" aria-label="Chapter ${ch.number}: ${escapeHtml(chTitleText)}">
-                          ${chambersSvg}
-                          <div class="station-pod ${podState}">
-                            ${pct > 0 ? `<div class="pod-vital-fill" style="height:${pct}%"></div>` : ""}
-                            ${renderPartSystemIcon(part.id, true)}
+                        <div class="amorphous-station" data-open-ch="${ch.id}" tabindex="0" role="button" aria-label="فصل ${ch.number}: ${escapeHtml(chTitleText)}">
+                          <div class="amorphous-wrap">
+                            ${amoSvg}
+                            ${isCurr ? `<span class="active-beacon-tag">ادامه</span>` : ""}
                           </div>
-                          ${fullDone ? `<div class="pod-seal-badge">${Ico("sealBadge")}</div>` : (isCurr ? `<div class="pod-seal-badge">${Ico("beaconDiamond")}</div>` : "")}
-                          <div class="pod-dock-pill ${dockCls}">${dockLabel}</div>
+                          ${cylSvg}
                         </div>
 
                         <div class="node-label ${labelSide}" data-open-ch="${ch.id}">
-                          <div class="node-ch-kicker">CHAPTER ${ch.number}</div>
-                          <div class="node-ch-title" style="${hasPersian(chTitleText) ? "font-family:var(--font-ui);" : ""}">${escapeHtml(chTitleText)}</div>
-                          ${fullDone
-                            ? `<span class="mastered-chip">تکمیل شده</span>`
-                            : `<div class="node-ch-meta">${doneCnt > 0 ? `${doneCnt} از ${ch.micro_count} بخش` : `${ch.micro_count} بخش`} · ~${ch.read_minutes} min</div>`
-                          }
+                          <div class="node-ch-kicker" style="color:${partAccent};">فصل ${ch.number}</div>
+                          <div class="node-ch-title">${escapeHtml(chTitleText)}</div>
+                          <div class="node-ch-meta">${ch.micro_count} پارت · ~${ch.read_minutes} min</div>
                         </div>
                       </div>
                     </div>
@@ -1314,21 +1270,27 @@
     return `
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" class="btn" id="btnGoHub">→ داشبورد</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">نقشه راه بالینی McGee</h2>
+          <button type="button" class="btn" id="btnGoHub">→ صفحه اصلی</button>
+          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">نقشه راه بالینی Elite MD</h2>
         </div>
         <div style="flex:1;max-width:340px;">
           <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها..." value="${escapeHtml(state.searchQuery)}" />
         </div>
       </div>
 
+      <div class="roadmap-filter-bar" role="group" aria-label="فیلتر مبحثی">
+        <button type="button" class="filter-pill ${state.roadmapFilter === "all" ? "active" : ""}" data-rm-filter="all">همه فصل‌ها</button>
+        <button type="button" class="filter-pill ${state.roadmapFilter === "incomplete" ? "active" : ""}" data-rm-filter="incomplete">در حال مطالعه / ناتمام</button>
+        <button type="button" class="filter-pill ${state.roadmapFilter === "done" ? "active" : ""}" data-rm-filter="done">تکمیل‌شده</button>
+      </div>
+
       <div id="roadmapPartsContainer">
-        ${partsHtml || `<div class="card empty-state">فصلی با این عبارت پیدا نشد.</div>`}
+        ${partsHtml || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`}
       </div>
     `;
   }
 
-  /* ---------------- 4. Clean Bilingual Reader ---------------- */
+  /* ---------------- 4. Full-Viewport Reader (Green Next / Red Prev, Corner Toggle, Lock Copy) ---------------- */
   function renderReader() {
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
@@ -1336,7 +1298,6 @@
     const chDone = ch.micro_lessons.filter((m) => p.completed?.[m.id]).length;
     const isDone = Boolean(p.completed?.[micro.id]);
     const hasNote = Boolean((p.notes?.[micro.id] || "").trim());
-    const savedCount = Object.keys(p.savedChunks || {}).length;
 
     const slides = state.activeSlides.length ? state.activeSlides : [micro.markdown];
     const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
@@ -1345,35 +1306,36 @@
     const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
     const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
     const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
-    const hasNextLesson = state.activeMicroIndex < ch.micro_lessons.length - 1 || Boolean(findNextChapterId(ch.id));
     const chDisplayTitle = ch.title_fa || ch.title;
 
+    const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
+
     return `
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div class="reader-top-strip">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="btnBackHub">
+          <button type="button" class="btn" id="btnBackHub" style="padding:7px 14px;">
             <span class="ico-slot-xs">${Ico("hub")}</span>
             <span>صفحه اصلی</span>
           </button>
-          <button type="button" class="btn" id="btnBackRoadmap">
+          <button type="button" class="btn" id="btnBackRoadmap" style="padding:7px 14px;">
             <span class="ico-slot-xs">${Ico("roadmap")}</span>
             <span>نقشه راه</span>
           </button>
         </div>
         <div class="pill-sm">
-          پیشرفت فصل: ${chDone} / ${ch.micro_lessons.length}
+          پارت ${chDone} / ${ch.micro_lessons.length}
         </div>
       </div>
 
       <div class="reader-layout">
         <aside class="card stepper-panel">
           <div class="stepper-toggle-head" id="btnToggleStepper">
-            <span style="font-weight:800;font-size:13.5px;color:var(--text-bright);">
-              ایستگاه‌های فصل (${micro.index} از ${ch.micro_lessons.length})
+            <span style="font-weight:800;font-size:13px;color:var(--text-bright);">
+              پارت‌های فصل (${micro.index} از ${ch.micro_lessons.length})
             </span>
             <span style="font-size:12px;color:var(--text-muted);">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
           </div>
-          <div class="progress-bar-wrap" style="height:6px;margin-top:8px;">
+          <div class="progress-bar-wrap" style="height:5px;margin-top:7px;">
             <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
           </div>
           ${(window.innerWidth > 1024 || state.mobileStepperOpen) ? `
@@ -1392,57 +1354,23 @@
           ` : ""}
         </aside>
 
-        <div class="reader-main">
-          ${ch.key_points && ch.key_points.length ? `
-            <div class="key-points-box">
-              <div class="key-points-header" id="btnToggleKeyPoints">
-                <span class="key-points-title-wrap">
-                  <span class="ico-slot-sm">${Ico("pearl")}</span>
-                  <span>نکات کلیدی و اهداف فصل</span>
-                </span>
-                <span>${state.keyPointsOpen ? "▲" : "▼"}</span>
-              </div>
-              ${state.keyPointsOpen ? `
-                <ul class="key-points-list ${ch.key_points.some(hasPersian) ? "rtl-list" : ""}">
-                  ${ch.key_points.map((kp) => `<li>${formatInline(kp)}</li>`).join("")}
-                </ul>
-              ` : ""}
-            </div>
-          ` : ""}
+        <article class="card lesson-card ${state.showFullMicro ? "full-scroll-mode" : ""}">
+          <!-- Small Top-Left Corner Toggle (subtle tone close to background) -->
+          <button type="button" class="btn-full-corner" id="btnToggleFullMicro">
+            ${state.showFullMicro ? "صفحه‌به‌صفحه" : "نمایش یکجا"}
+          </button>
 
-          ${ch.advising && (ch.advising.high_yield || ch.advising.clinical) ? `
-            <div class="key-points-box" style="border-color:color-mix(in srgb, var(--turquoise) 38%, transparent);background:linear-gradient(135deg, color-mix(in srgb, var(--turquoise) 8%, var(--card)), var(--card));">
-              <div class="key-points-header" id="btnToggleAdvising" style="color:var(--turquoise-glow);">
-                <span class="key-points-title-wrap">
-                  <span class="ico-slot-sm">${Ico("stethoscope")}</span>
-                  <span>مشاوره بالینی و نکات امتحانی فصل</span>
-                </span>
-                <span>${state.advisingOpen ? "▲" : "▼"}</span>
-              </div>
-              ${state.advisingOpen ? `
-                <div style="font-size:13.5px;margin-top:10px;line-height:1.85;color:var(--text);">
-                  ${ch.advising.high_yield ? `<p style="margin:0 0 8px;"><strong>پرتکرار امتحانی:</strong> ${formatInline(ch.advising.high_yield)}</p>` : ""}
-                  ${ch.advising.clinical ? `<p style="margin:0;"><strong>کاربرد کنار تخت:</strong> ${formatInline(ch.advising.clinical)}</p>` : ""}
-                </div>
-              ` : ""}
-            </div>
-          ` : ""}
-
-          <article class="card lesson-card">
+          <div>
             <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
               <div>
-                <div class="lesson-kicker" style="display:flex;align-items:center;gap:8px;${isPersianContent ? "font-family:var(--font-ui);" : ""}">
+                <div class="lesson-kicker" style="${isPersianContent ? "font-family:var(--font-ui);" : ""}">
                   <img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" />
-                  <span>فصل ${ch.number} · ${escapeHtml(chDisplayTitle)} · بخش ${micro.index} از ${ch.micro_lessons.length}</span>
+                  <span>فصل ${ch.number} · ${escapeHtml(chDisplayTitle)}</span>
                 </div>
                 <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
                 <div class="lesson-chips">
                   <span>~${micro.read_minutes} min</span>
-                  <span>•</span>
-                  <span>${micro.word_count} کلمه</span>
-                  ${ch.lang !== "fa" ? `<span>•</span><span style="color:var(--amber);">نسخه انگلیسی</span>` : ""}
-                  ${isDone ? `<span>•</span><span style="color:var(--emerald);font-weight:700;">تکمیل شد</span>` : ""}
-                  ${savedCount > 0 ? `<span>•</span><span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">${savedCount} ذخیره</span>` : ""}
+                  ${isDone ? `<span>•</span><span style="color:var(--emerald-bright);font-weight:700;">تکمیل شد</span>` : ""}
                 </div>
               </div>
               <div class="lesson-header-tools">
@@ -1453,59 +1381,43 @@
               </div>
             </div>
 
-            <div class="slide-bar">
-              <div style="font-size:12.5px;font-weight:700;color:var(--text-bright);">
-                ${state.showFullMicro ? "نمایش یکجا" : `صفحه ${sIdx + 1} از ${slides.length}`}
-              </div>
+            <div class="book-body ${isPersianContent ? "rtl-body" : ""}" id="lessonBody">
+              ${renderMarkdown(contentToRender, chunkPrefix, true)}
+            </div>
+          </div>
+
+          <!-- Clean Bottom Controls: Red قبلی | Center Slide Progress | Green بعدی -->
+          <div class="paged-nav-row">
+            <button type="button" class="btn nav-action-btn btn-prev-red" id="btnSlidePrev" ${canPrev ? "" : "disabled"}>
+              قبلی
+            </button>
+
+            <div class="paged-center-bar">
               ${!state.showFullMicro && slides.length > 1 ? `
                 <div class="slide-dots">
                   ${slides.map((_, idx) => `
                     <span class="slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}" data-jump-slide="${idx}" title="صفحه ${idx + 1}"></span>
                   `).join("")}
                 </div>
-              ` : ""}
-              <button type="button" class="pill-sm" id="btnToggleFullMicro" style="cursor:pointer;">
-                ${state.showFullMicro ? "حالت صفحه‌به‌صفحه" : "نمایش یکجا"}
+                <div class="slide-count-lbl">${sIdx + 1} / ${slides.length}</div>
+              ` : `<div class="slide-count-lbl">${state.showFullMicro ? "نمای کامل" : "1 / 1"}</div>`}
+            </div>
+
+            ${!state.showFullMicro && !isLastSlide ? `
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnSlideNext">
+                بعدی
               </button>
-            </div>
-
-            ${savedCount === 0 && !state.tipDismissed ? `
-              <div class="dblclick-tip" id="dblClickTipBox">
-                <span>روی هر تکه جمله مهم <strong>Double-click</strong> کن تا با تیتر فصلش ذخیره شود.</span>
-                <button type="button" id="btnDismissTip" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-weight:800;">✕</button>
-              </div>
-            ` : ""}
-
-            <div class="book-body ${isPersianContent ? "rtl-body" : ""}" id="lessonBody">
-              ${renderMarkdown(contentToRender, chunkPrefix, true)}
-            </div>
-
-            <div class="paged-nav-row">
-              <button type="button" class="btn nav-big-btn" id="btnSlidePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"}>
-                → ${!state.showFullMicro && sIdx > 0 ? "صفحه قبلی" : "درس قبلی"}
+            ` : (isDone ? `
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnNextLesson">
+                بعدی
               </button>
-
-              ${!state.showFullMicro && !isLastSlide ? `
-                <button type="button" class="btn btn-primary nav-big-btn" id="btnSlideNext">
-                  صفحه بعدی (${sIdx + 2}/${slides.length}) ←
-                </button>
-              ` : (isDone ? `
-                ${hasNextLesson ? `
-                  <button type="button" class="btn btn-primary nav-big-btn" id="btnNextLesson">
-                    ورود به درس بعدی ←
-                  </button>
-                ` : ""}
-                <button type="button" class="btn nav-big-btn" id="btnGoHomeAfter">
-                  برگشت به صفحه اصلی
-                </button>
-              ` : `
-                <button type="button" class="btn btn-amber nav-big-btn" id="btnCompleteMicro">
-                  اتمام و درس بعدی (+${PUZZLES_COMPLETE} امتیاز) ←
-                </button>
-              `)}
-            </div>
-          </article>
-        </div>
+            ` : `
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnCompleteMicro">
+                بعدی
+              </button>
+            `)}
+          </div>
+        </article>
       </div>
     `;
   }
@@ -1526,19 +1438,19 @@
     const tree = new Map();
     for (const item of filtered) {
       const pKey = item.partId || "part_00";
-      if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || "Book Part", chapters: new Map() });
+      if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || "بخش کتاب", chapters: new Map() });
       const pNode = tree.get(pKey);
       const cKey = item.chapterId || "ch_000";
       if (!pNode.chapters.has(cKey)) {
         pNode.chapters.set(cKey, {
           chapterNum: item.chapterNum || 0,
-          chapterTitle: item.chapterTitle || "Chapter",
+          chapterTitle: item.chapterTitle || "فصل",
           micros: new Map()
         });
       }
       const cNode = pNode.chapters.get(cKey);
       const mKey = item.microId || "m_00";
-      if (!cNode.micros.has(mKey)) cNode.micros.set(mKey, { microTitle: item.microTitle || "Section", items: [] });
+      if (!cNode.micros.has(mKey)) cNode.micros.set(mKey, { microTitle: item.microTitle || "پارت", items: [] });
       cNode.micros.get(mKey).items.push(item);
     }
 
@@ -1549,9 +1461,9 @@
         <div class="card empty-state">
           <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
           <div style="font-weight:700;color:var(--text-bright);margin-bottom:6px;">
-            ${allChunks.length ? "نکته‌ای با این عبارت پیدا نشد" : "هنوز نکته‌ای ذخیره نشده است"}
+            ${allChunks.length ? "موردی با این عبارت پیدا نشد" : "هنوز مبحث مهمی ذخیره نشده است"}
           </div>
-          <small>داخل درسنامه روی هر تکه جمله مهم <strong>Double-click</strong> کن تا زیر تیتر و فصلش اینجا ذخیره شود.</small>
+          <small>داخل درسنامه روی هر جمله مهم Double-click کن تا با تیتر و فصلش اینجا دسته‌بندی شود.</small>
         </div>
       `;
     }
@@ -1575,9 +1487,9 @@
                       <div>${escapeHtml(it.text)}</div>
                       <div class="saved-quote-actions">
                         <button type="button" class="pill-sm" data-jump-chunk-mid="${escapeHtml(mId)}" data-jump-chunk-sidx="${it.slideIdx || 0}" style="cursor:pointer;color:var(--indigo);">
-                          ↗ رفتن به همین صفحه
+                          ↗ رفتن به این صفحه
                         </button>
-                        <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose);">
+                        <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose-bright);">
                           <span class="ico-slot-xs">${Ico("trash")}</span>
                           <span>حذف</span>
                         </button>
@@ -1600,11 +1512,11 @@
     return `
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" class="btn" id="btnGoHub">→ داشبورد</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">بانک نکات ذخیره‌شده (${allChunks.length})</h2>
+          <button type="button" class="btn" id="btnGoHub">→ صفحه اصلی</button>
+          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">مباحث مهم ذخیره‌شده (${allChunks.length})</h2>
         </div>
         <div style="flex:1;max-width:340px;">
-          <input class="search-input" id="savedSearchInput" placeholder="جستجو در نکات..." value="${escapeHtml(state.savedSearch)}" />
+          <input class="search-input" id="savedSearchInput" placeholder="جستجو در مباحث مهم..." value="${escapeHtml(state.savedSearch)}" />
         </div>
       </div>
 
@@ -1614,6 +1526,51 @@
     `;
   }
 
+  /* ---------------- Onboarding Tour Modal ---------------- */
+  const TOUR_STEPS = [
+    {
+      title: "به Elite MD خوش آمدی",
+      body: "مسیر کل کتاب مک‌گی به‌صورت بخش‌به‌بخش با آیکون‌های آمورف و استوانه‌های مدرج آب چیده شده تا دقیق ببینی از هر فصل چند پارت کامل شده است."
+    },
+    {
+      title: "هایلایت و ذخیره فقط با Double-Click",
+      body: "در محیط مطالعه، انتخاب و کپی معمولی متن برای تمرکز بیشتر بسته شده است. روی هر جمله یا نکته مهم Double-click (یا دو بار لمس) کن تا بدون شلوغی، زیر تیتر و فصلش به «مباحث مهم» منتقل شود."
+    },
+    {
+      title: "صفحه‌به‌صفحه و همگام‌سازی خودکار",
+      body: "مطالب کوتاه و در قد یک صفحه نمایش داده می‌شوند؛ با «بعدی» (سبز) و «قبلی» (قرمز) جلو برو، زمان مطالعه دقیقه‌ای (`min`) و پیشرفتت خودکار در حساب کاربری‌ات سینک می‌شود."
+    }
+  ];
+
+  function renderTourModal() {
+    const step = TOUR_STEPS[state.tourStep] || TOUR_STEPS[0];
+    document.getElementById("tourStepBody").innerHTML = `
+      <div style="font-size:16px;font-weight:800;color:var(--turquoise-glow);margin-bottom:8px;">${step.title}</div>
+      <div style="font-size:13.5px;color:var(--text);">${step.body}</div>
+    `;
+    document.getElementById("tourDots").innerHTML = TOUR_STEPS.map(
+      (_, i) => `<span class="tour-dot ${i === state.tourStep ? "active" : ""}"></span>`
+    ).join("");
+    const prevBtn = document.getElementById("btnPrevTour");
+    const nextBtn = document.getElementById("btnNextTour");
+    prevBtn.style.display = state.tourStep === 0 ? "none" : "inline-flex";
+    nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? "شروع مطالعه ←" : "بعدی ←";
+  }
+
+  function openTourModal() {
+    state.tourStep = 0;
+    renderTourModal();
+    document.getElementById("tourModal").classList.add("open");
+  }
+
+  async function finishTourModal() {
+    document.getElementById("tourModal").classList.remove("open");
+    if (state.profile && !state.profile.tourDone) {
+      state.profile.tourDone = true;
+      await saveAndSync(state.profile);
+    }
+  }
+
   /* ---------------- Event Binders ---------------- */
   function bindLoginEvents() {
     const codeInput = document.getElementById("loginCodeInput");
@@ -1621,12 +1578,13 @@
 
     const doLogin = async () => {
       const cleanCode = codeInput.value.trim();
-      if (!cleanCode) { showToast("لطفاً یک نام یا کد بنویس"); codeInput.focus(); return; }
+      if (!cleanCode) { showToast("لطفاً شناسه کاربری بنویس"); codeInput.focus(); return; }
       btn.disabled = true;
-      btn.textContent = "در حال اتصال و بازیابی اطلاعات...";
+      btn.textContent = "در حال اتصال و بارگذاری...";
 
       state.userCode = cleanCode;
       state.isAuthenticated = true;
+      state.openPartsInitialized = false;
       localStorage.setItem(ACTIVE_USER_KEY, cleanCode);
 
       state.profile = await loadLocalProfile(cleanCode);
@@ -1646,8 +1604,6 @@
     if (btnRes) btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
     const syncBadge = document.getElementById("hubSyncBadge");
     if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
-    const instHub = document.getElementById("btnInstallHub");
-    if (instHub) instHub.onclick = triggerInstallPrompt;
 
     document.querySelectorAll("[data-font-size]").forEach((btn) => {
       btn.onclick = () => {
@@ -1664,6 +1620,23 @@
       card.onclick = go;
       card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
+
+    document.querySelectorAll("[data-hub-part]").forEach((tile) => {
+      const goPart = () => {
+        const pid = tile.dataset.hubPart;
+        state.openPartsInitialized = true;
+        state.openParts = new Set([pid]);
+        state.roadmapFilter = "all";
+        state.view = "roadmap";
+        render(false, true);
+        setTimeout(() => {
+          const sec = document.getElementById(`partSection_${pid}`);
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      };
+      tile.onclick = goPart;
+      tile.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goPart(); } };
+    });
   }
 
   function bindRoadmapPartsListeners() {
@@ -1674,7 +1647,7 @@
         const pid = btn.dataset.togglePart;
         if (state.openParts.has(pid)) state.openParts.delete(pid);
         else state.openParts.add(pid);
-        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این عبارت پیدا نشد.</div>`;
+        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
         bindRoadmapPartsListeners();
       };
     });
@@ -1693,11 +1666,22 @@
         state.searchQuery = search.value;
         const container = document.getElementById("roadmapPartsContainer");
         if (container) {
-          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این عبارت پیدا نشد.</div>`;
+          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
           bindRoadmapPartsListeners();
         }
       };
     }
+    document.querySelectorAll("[data-rm-filter]").forEach((pill) => {
+      pill.onclick = () => {
+        state.roadmapFilter = pill.dataset.rmFilter;
+        document.querySelectorAll("[data-rm-filter]").forEach((p) => p.classList.toggle("active", p === pill));
+        const container = document.getElementById("roadmapPartsContainer");
+        if (container) {
+          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
+          bindRoadmapPartsListeners();
+        }
+      };
+    });
     bindRoadmapPartsListeners();
   }
 
@@ -1722,14 +1706,7 @@
     document.querySelectorAll("[data-jump-slide]").forEach((dot) => {
       dot.onclick = () => {
         state.activeSlideIndex = Number(dot.dataset.jumpSlide);
-        const micro = state.activeChapter.micro_lessons[state.activeMicroIndex];
-        state.profile.lastPosition = {
-          chapterId: state.activeChapter.id,
-          microId: micro.id,
-          slideIdx: state.activeSlideIndex
-        };
-        if (!state.profile.slideProgress) state.profile.slideProgress = {};
-        state.profile.slideProgress[micro.id] = Math.max(state.profile.slideProgress[micro.id] || 0, state.activeSlideIndex + 1);
+        setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
         saveAndSync(state.profile);
         render(true, false);
       };
@@ -1739,22 +1716,6 @@
       state.showFullMicro = !state.showFullMicro;
       render(false, false);
     };
-
-    const kpBtn = document.getElementById("btnToggleKeyPoints");
-    if (kpBtn) kpBtn.onclick = () => { state.keyPointsOpen = !state.keyPointsOpen; render(false, false); };
-
-    const advBtn = document.getElementById("btnToggleAdvising");
-    if (advBtn) advBtn.onclick = () => { state.advisingOpen = !state.advisingOpen; render(false, false); };
-
-    const dismissTip = document.getElementById("btnDismissTip");
-    if (dismissTip) {
-      dismissTip.onclick = () => {
-        state.tipDismissed = true;
-        localStorage.setItem("sh_dblclick_tip_dismissed", "1");
-        const box = document.getElementById("dblClickTipBox");
-        if (box) box.style.display = "none";
-      };
-    }
 
     document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
       img.onclick = () => {
@@ -1767,7 +1728,7 @@
     const micro = ch.micro_lessons[state.activeMicroIndex];
 
     document.getElementById("btnOpenNote").onclick = () => {
-      document.getElementById("noteModalSubtitle").textContent = `Ch.${ch.number} · ${micro.title}`;
+      document.getElementById("noteModalSubtitle").textContent = `فصل ${ch.number} · ${micro.title}`;
       document.getElementById("modalNoteInput").value = state.profile.notes?.[micro.id] || "";
       document.getElementById("noteModal").classList.add("open");
     };
@@ -1780,11 +1741,10 @@
       };
     }
 
-    // Silent Double-Click Save (no distracting popup!)
+    // Lock selection/copy/right-click & enable ONLY double-click / double-tap highlight
     const lessonBody = document.getElementById("lessonBody");
     if (lessonBody) {
-      lessonBody.ondblclick = async (e) => {
-        const chunkEl = e.target.closest(".info-chunk");
+      const toggleChunkHighlight = async (chunkEl) => {
         if (!chunkEl) return;
         const sel = window.getSelection();
         if (sel) sel.removeAllRanges();
@@ -1816,21 +1776,43 @@
           chunkEl.classList.add("saved");
         }
 
-        const totalSaved = Object.keys(state.profile.savedChunks).length;
-        const badge = document.getElementById("readerSavedCountBadge");
-        if (badge) badge.textContent = `${totalSaved} ذخیره`;
-        const tip = document.getElementById("dblClickTipBox");
-        if (tip && totalSaved > 0) tip.style.display = "none";
-
         await saveAndSync(state.profile);
         updateChrome();
       };
+
+      ["copy", "cut", "contextmenu", "selectstart"].forEach((evt) => {
+        lessonBody.addEventListener(evt, (e) => e.preventDefault());
+      });
+
+      lessonBody.ondblclick = (e) => {
+        const chunkEl = e.target.closest(".info-chunk");
+        if (chunkEl) toggleChunkHighlight(chunkEl);
+      };
+
+      // Reliable touch double-tap support on mobile/tablet even with user-select: none
+      let lastTapTime = 0;
+      let lastTapCid = "";
+      lessonBody.addEventListener("touchend", (e) => {
+        const chunkEl = e.target.closest(".info-chunk");
+        if (!chunkEl) return;
+        const now = Date.now();
+        const cid = chunkEl.dataset.chunkId;
+        if (cid === lastTapCid && now - lastTapTime < 340) {
+          e.preventDefault();
+          lastTapTime = 0;
+          lastTapCid = "";
+          toggleChunkHighlight(chunkEl);
+        } else {
+          lastTapTime = now;
+          lastTapCid = cid;
+        }
+      }, { passive: false });
     }
 
     document.getElementById("btnSlidePrev").onclick = () => {
       if (!state.showFullMicro && state.activeSlideIndex > 0) {
         state.activeSlideIndex--;
-        state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
+        setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
         saveAndSync(state.profile);
         render(true, false);
       } else if (state.activeMicroIndex > 0) {
@@ -1882,8 +1864,6 @@
 
     const btnNextLesson = document.getElementById("btnNextLesson");
     if (btnNextLesson) btnNextLesson.onclick = advanceToNextLesson;
-    const btnGoHomeAfter = document.getElementById("btnGoHomeAfter");
-    if (btnGoHomeAfter) btnGoHomeAfter.onclick = () => { state.view = "hub"; render(true, true); };
   }
 
   function bindSavedTreeListeners() {
@@ -1922,7 +1902,7 @@
     bindSavedTreeListeners();
   }
 
-  /* ---------------- Global Init, Install, Keyboard & Modals ---------------- */
+  /* ---------------- Global Init, Install, Tour, Keyboard & Modals ---------------- */
   async function triggerInstallPrompt() {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
@@ -1951,9 +1931,9 @@
     document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
     document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed || {}).length;
     document.getElementById("modalSavedChunks").textContent = Object.keys(state.profile.savedChunks || {}).length;
-    document.getElementById("modalMinutes").textContent = state.profile.totalMinutes || 0;
+    document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
     document.getElementById("modalSyncStatus").textContent =
-      syncState === "synced" ? "همگام و به‌روز (خودکار)" : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطا در اتصال (تلاش مجدد خودکار)" : "محلی آماده"));
+      syncState === "synced" ? "همگام و به‌روز (خودکار)" : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطا در اتصال" : "محلی آماده"));
     syncSettingsUI();
     modal.classList.add("open");
   }
@@ -2004,10 +1984,23 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       updateChrome();
-      if (state.view === "hub") render(false, false);
     });
     document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
     document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
+
+    // Tour Modal handlers
+    document.getElementById("btnSkipTour").onclick = finishTourModal;
+    document.getElementById("btnPrevTour").onclick = () => {
+      if (state.tourStep > 0) { state.tourStep--; renderTourModal(); }
+    };
+    document.getElementById("btnNextTour").onclick = () => {
+      if (state.tourStep < TOUR_STEPS.length - 1) { state.tourStep++; renderTourModal(); }
+      else finishTourModal();
+    };
+    document.getElementById("btnReplayTour").onclick = () => {
+      document.getElementById("settingsModal").classList.remove("open");
+      openTourModal();
+    };
 
     document.getElementById("railSettingsBtn").onclick = openSettingsModal;
     document.getElementById("mobileSettingsBtn").onclick = openSettingsModal;
@@ -2024,6 +2017,7 @@
       const code = document.getElementById("inputUserCode").value.trim();
       if (!code) return;
       state.userCode = code;
+      state.openPartsInitialized = false;
       localStorage.setItem(ACTIVE_USER_KEY, code);
       lastKnownRemoteUpdatedAt = "";
       state.profile = await loadLocalProfile(code);
@@ -2038,6 +2032,7 @@
       localStorage.removeItem(ACTIVE_USER_KEY);
       lastKnownRemoteUpdatedAt = "";
       state.isAuthenticated = false;
+      state.openPartsInitialized = false;
       state.activeChapter = null;
       state.timerSecondsBuf = 0;
       state.view = "login";
@@ -2050,7 +2045,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `sh_study_${state.profile.code}_${todayKey()}.json`;
+      a.download = `elitemd_${state.profile.code}_${todayKey()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
@@ -2136,7 +2131,7 @@
 
     document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");
 
-    // Keyboard ergonomics: Esc closes modals, Ctrl+K / "/" opens search, arrows step slides
+    // Keyboard ergonomics
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { closeAllModals(); return; }
       const tag = (e.target && e.target.tagName) || "";
@@ -2157,11 +2152,8 @@
       }
     });
 
-    window.addEventListener("popstate", () => {
-      applyHashRoute(location.hash);
-    });
+    window.addEventListener("popstate", () => applyHashRoute(location.hash));
 
-    // Zero-click Auto Sync on visibility, focus, online, and pagehide flush
     document.addEventListener("visibilitychange", () => {
       if (!state.isAuthenticated) return;
       if (document.visibilityState === "hidden") {

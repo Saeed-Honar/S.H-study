@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>انتخاب لوگو — ۱۸ طرح اختصاصی S.H Study</title>
+  <title>Elite MD — گالری انتخاب لوگوی #۱۱ و طرح‌های اختصاصی</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
     .logo-gallery-wrap { max-width: 1120px; margin: 0 auto; padding: 26px 18px 64px; }
-    .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+    .section-head-bar { margin: 22px 0 10px; font-size: 16px; font-weight: 800; color: var(--amber); }
+    .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(226px, 1fr)); gap: 16px; margin-top: 12px; }
     .logo-pick-card {
-      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px; transition: transform 0.15s, border-color 0.15s;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 15px;
+      display: flex; flex-direction: column; gap: 11px; transition: transform 0.15s, border-color 0.15s;
       box-shadow: var(--shadow);
     }
     .logo-pick-card:hover { transform: translateY(-3px); border-color: var(--turquoise); }
-    .logo-pick-card.selected { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 184, 65, 0.25); }
+    .logo-pick-card.selected { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 184, 65, 0.28); }
     .logo-preview-stage { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .logo-main-thumb { width: 108px; height: 108px; border-radius: 24px; object-fit: cover; border: 1.5px solid var(--border); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+    .logo-main-thumb { width: 104px; height: 104px; border-radius: 24px; object-fit: cover; border: 1.5px solid var(--border); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
     .logo-size-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .logo-rail-thumb { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1px solid var(--border); }
     .logo-mini-thumb { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
@@ -28,88 +29,90 @@
     <div class="card hub-banner" style="margin-bottom:18px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <div>
-          <h1 style="margin:0 0 6px;font-size:21px;color:var(--text-bright);">گالری ۱۸ لوگوی اختصاصی S.H Study</h1>
+          <h1 style="margin:0 0 6px;font-size:21px;color:var(--text-bright);">گالری اختصاصی Elite MD — خانواده‌های #11 و ۱۸ طرح پایه</h1>
           <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
-            هر کدوم رو می‌تونی هم در اندازه بزرگ (آیکون اپ) و هم در اندازه واقعی Rail ببینی، روی دستگاه خودت تست کنی و شماره دلخواهت رو بهم بگی تا به عنوان آیکون رسمی PWA تنظیم بشه.
+            بر اساس سلیقه شما روی طرح <strong>#11 (ستاره کاشی ایرانی + گوشی پزشکی)</strong>، ۹ واریانت اختصاصی جدید ساخته شد و مدل <strong>11-A</strong> به‌عنوان لوگوی پیش‌فرض جدید قرار گرفت. کد واریانت دلخواه را انتخاب و تست کنید.
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="./" class="btn btn-primary" style="text-decoration:none;">بازگشت به اپلیکیشن ←</a>
-          <button type="button" class="btn" id="btnResetLogo">بازگشت به پیش‌فرض</button>
+          <a href="./" class="btn btn-primary" style="text-decoration:none;">بازگشت به Elite MD ←</a>
+          <button type="button" class="btn" id="btnResetLogo">بازگشت به پیش‌فرض (11-A)</button>
         </div>
       </div>
     </div>
 
-    <div class="logo-grid" id="logoGrid"></div>
+    <div class="section-head-bar">۹ واریانت جدید و پیشرفته در سبک طرح #11</div>
+    <div class="logo-grid" id="v11Grid"></div>
+
+    <div class="section-head-bar" style="margin-top:34px;color:var(--turquoise-glow);">سایر ۱۸ طرح پایه قبلی</div>
+    <div class="logo-grid" id="baseGrid"></div>
   </div>
 
   <script>
-    const LOGOS = [
-      { id: "01", title: "شمسه فیروزه‌ای + گوشی پزشکی", desc: "نقش ستاره ایرانی نیشابور و بل گوشی معاینه" },
-      { id: "02", title: "سپر لاجوردی + نوار قلب", desc: "سپر کلاسیک پزشکی با خط طلایی ECG" },
-      { id: "03", title: "کتاب بالدار بالینی", desc: "صفحات باز کتاب و موج ضربان فیروزه‌ای" },
-      { id: "04", title: "اسطرلاب هشت‌ضلعی قلب", desc: "حلقه اسطرلاب برنجی دور قلب آناتومیک" },
-      { id: "05", title: "کادوسئوس زرین و فیروزه‌ای", desc: "نشان کلاسیک پزشکی با بال‌های طلایی" },
-      { id: "06", title: "مونوگرام SH با گوشی پزشکی", desc: "حروف S و H با لوله استتوسکوپ فیروزه‌ای" },
-      { id: "07", title: "نگین زمرد در طاق ایرانی", desc: "قوس معماری ایرانی با بلور زمردی" },
-      { id: "08", title: "قلم‌نی تشخیص و ضربان", desc: "نوک قلم دانایی همراه خط ECG" },
-      { id: "09", title: "قطب‌نمای هلالی بالینی", desc: "قطب‌نمای فیروزه‌ای با جرقه طلایی تشخیص" },
-      { id: "10", title: "ترنج زمرد و قلب آناتومیک", desc: "قوس اشک خوشنویسی سبز زمردی روی عاج" },
-      { id: "11", title: "کاشی‌کاری لاجورد + استتوسکوپ", desc: "گره کاشی لاجوردی و گوشی پزشک نقره‌ای" },
-      { id: "12", title: "لوزی فیروزه و رُزگلد ECG", desc: "موج نوار قلب رزگلد روی قاب فیروزه‌ای" },
-      { id: "13", title: "پَر سیمرغ قلم و صلیب طبی", desc: "ترکیب ادبیات ایرانی و دانش پزشکی روی فیروزه" },
-      { id: "14", title: "خورشید زرین بر اطلس پزشکی", desc: "طلوع دانش بالینی بر کتاب لاجوردی" },
-      { id: "15", title: "مُهر هشت‌ضلعی سرامیکی", desc: "نشان سفید-فیروزه‌ای نوار قلب و سپر" },
-      { id: "16", title: "گره مونوگرام SH زمردین", desc: "درهم‌تنیدگی هندسی SH به سبک تذهیب" },
-      { id: "17", title: "قطب‌نمای نورولوژی", desc: "عقربه راهنمای فیروزه‌ای-مرجانی به سوی مغز" },
-      { id: "18", title: "منشور شیشه‌ای فیروزه", desc: "بلور هندسی چندوجهی با نشان طلایی طبی" }
+    const VARIANTS_11 = [
+      { code: "11-A", src: "icons/candidates/logo_11_a.webp", title: "لاجورد شب + شمسه فیروزه‌طلایی (پیش‌فرض فعلی)", desc: "زمینه لاجوردی عمیق هماهنگ با تم جدید Elite MD" },
+      { code: "11-B", src: "icons/candidates/logo_11_b.webp", title: "کاشی فیروزه ملایم + استتوسکوپ سرمه‌ای", desc: "نسخه صیقلی و استودیویی طرح #11 اصلی" },
+      { code: "11-C", src: "icons/candidates/logo_11_c.webp", title: "عاج ترمه‌ای + زمرد و رزگلد", desc: "کاشی مرواریدی با گوشی رزگلد و نگین زمرد" },
+      { code: "11-D", src: "icons/candidates/logo_11_d.webp", title: "مدالیون دایره‌ای اصفهان", desc: "ستاره دایره‌ای لعابی با هد نقره‌ای گوشی در مرکز" },
+      { code: "11-E", src: "icons/candidates/logo_11_e.webp", title: "کریستال فیروزه‌ای فلت-سه‌بعدی", desc: "وجوه هندسی تراش‌خورده فیروزه روی لاجورد مات" },
+      { code: "11-F", src: "icons/candidates/logo_11_f.webp", title: "قوس محرابی ایرانی + بل طلایی", desc: "قاب دوگانه طاق ایرانی و بل طلایی گوشی در کانون" },
+      { code: "11-G", src: "icons/candidates/logo_11_g.webp", title: "شیشه‌ای مدرن (Glassmorphism)", desc: "کاشی نیمه‌شفاف روی فیروزه‌ای تیره" },
+      { code: "11-H", src: "icons/candidates/logo_11_h.webp", title: "آبی سلطنتی + چینی سفید و طلا", desc: "کنتراست بالای سفید چینی با خطوط طلایی و گوشی سرمه‌ای" },
+      { code: "11-I", src: "icons/candidates/logo_11_i.webp", title: "کاشی سفالی لاجورد و تراکوتا", desc: "ترکیب رنگ گرم آجری و فیروزه نیشابور روی کرم" }
     ];
 
-    const current = localStorage.getItem("sh_custom_logo") || "";
-    const grid = document.getElementById("logoGrid");
+    const BASE_LOGOS = Array.from({ length: 18 }, (_, i) => {
+      const id = String(i + 1).padStart(2, "0");
+      return { code: `#${id}`, src: `icons/candidates/logo_${id}.webp`, title: `طرح پایه #${id}`, desc: id === "11" ? "طرح مرجع #11 اصلی" : "طرح پایه کلکسیونی" };
+    });
 
-    function renderGallery() {
-      const sel = localStorage.getItem("sh_custom_logo") || "";
-      grid.innerHTML = LOGOS.map((l) => {
-        const src = `icons/candidates/logo_${l.id}.webp`;
-        const isSel = sel === src;
+    function renderList(containerId, list) {
+      const sel = localStorage.getItem("sh_custom_logo") || "icons/candidates/logo_11_a.webp";
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = list.map((l) => {
+        const isSel = sel === l.src;
         return `
           <div class="logo-pick-card ${isSel ? "selected" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="logo-num-badge">طرح #${l.id}</span>
-              ${isSel ? `<span class="pill-sm" style="color:var(--amber);border-color:var(--amber);">فعال برای پیش‌نمایش</span>` : ""}
+              <span class="logo-num-badge">${l.code}</span>
+              ${isSel ? `<span class="pill-sm" style="color:var(--amber);border-color:var(--amber);">فعال</span>` : ""}
             </div>
             <div class="logo-preview-stage">
-              <img class="logo-main-thumb" src="${src}" alt="Logo ${l.id}" loading="lazy" />
-              <div class="logo-size-stack" title="نمایش در اندازه واقعی منو">
-                <img class="logo-rail-thumb" src="${src}" alt="" />
-                <img class="logo-mini-thumb" src="${src}" alt="" />
+              <img class="logo-main-thumb" src="${l.src}" alt="${l.code}" loading="lazy" />
+              <div class="logo-size-stack">
+                <img class="logo-rail-thumb" src="${l.src}" alt="" />
+                <img class="logo-mini-thumb" src="${l.src}" alt="" />
               </div>
             </div>
             <div>
-              <div style="font-weight:800;font-size:14px;color:var(--text-bright);">${l.title}</div>
+              <div style="font-weight:800;font-size:13.5px;color:var(--text-bright);">${l.title}</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${l.desc}</div>
             </div>
-            <button type="button" class="btn ${isSel ? "btn-amber" : ""}" onclick="pickLogo('${src}')" style="width:100%;">
-              ${isSel ? "✓ فعال در اپ (کلیک برای مشاهده)" : "پیش‌نمایش زنده با این لوگو"}
+            <button type="button" class="btn ${isSel ? "btn-amber" : ""}" onclick="pickLogo('${l.src}')" style="width:100%;">
+              ${isSel ? "✓ فعال در اپ" : "پیش‌نمایش زنده"}
             </button>
           </div>
         `;
       }).join("");
     }
 
+    function renderAll() {
+      renderList("v11Grid", VARIANTS_11);
+      renderList("baseGrid", BASE_LOGOS);
+    }
+
     window.pickLogo = (src) => {
       localStorage.setItem("sh_custom_logo", src);
-      renderGallery();
+      renderAll();
       location.href = "./";
     };
 
     document.getElementById("btnResetLogo").onclick = () => {
       localStorage.removeItem("sh_custom_logo");
-      renderGallery();
+      renderAll();
     };
 
-    renderGallery();
+    renderAll();
   </script>
 </body>
 </html>

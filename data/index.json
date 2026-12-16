@@ -3,10 +3,10 @@
   "subtitle": "دستیار مطالعه بالینی — نسخه فارسی و دوزبانه",
   "total_parts": 15,
   "total_chapters": 71,
-  "persian_chapters": 52,
-  "english_fallback_chapters": 19,
-  "total_micro_lessons": 1048,
-  "total_words": 328898,
+  "persian_chapters": 71,
+  "english_fallback_chapters": 0,
+  "total_micro_lessons": 1254,
+  "total_words": 397180,
   "parts": [
     {
       "id": "part_01",
@@ -4825,37 +4825,77 @@
         {
           "id": "ch_053",
           "number": 53,
-          "lang": "en",
+          "lang": "fa",
           "title": "Auscultation of the Abdomen",
-          "title_fa": "",
-          "micro_count": 5,
-          "word_count": 1015,
-          "read_minutes": 6,
+          "title_fa": "سمع شکم",
+          "micro_count": 13,
+          "word_count": 4267,
+          "read_minutes": 27,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_053_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "سمع شکم",
+              "read_minutes": 2
             },
             {
               "id": "ch_053_m02",
-              "title": "B. BRUITS IN RENOVASCULAR HYPERTENSION",
+              "title": "بخش اول: بروئی‌های شکمی (Abdominal Bruits)",
               "read_minutes": 2
             },
             {
               "id": "ch_053_m03",
-              "title": "C. OTHER DISORDERS",
+              "title": "۲. اهمیت بالینی (Clinical Significance)",
               "read_minutes": 2
             },
             {
               "id": "ch_053_m04",
-              "title": "I. Finding",
-              "read_minutes": 2
+              "title": "ب) بروئی در پرفشاری خون عروقی-کلیوی (Bruits in Renovascular Hypertension)",
+              "read_minutes": 3
             },
             {
               "id": "ch_053_m05",
-              "title": "II. Clinical Significance",
+              "title": "ج) سایر اختلالات (Other Disorders)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_053_m06",
+              "title": "جعبه مبتنی بر شواهد ۵۳.۱ (`EBM Box 53.1`)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_053_m07",
+              "title": "بخش دوم: صدای سایش کبدی (Hepatic Rub)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m08",
+              "title": "بخش سوم: صداهای روده‌ای (Bowel Sounds)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_053_m09",
+              "title": "فیزیولوژی تولید صداهای روده",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m10",
+              "title": "ب) پریتونیت (`Peritonitis`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_053_m11",
+              "title": "مسیر تصمیم‌گیری بالینی در سمع شکم (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_053_m12",
+              "title": "مسیر تصمیم‌گیری بالینی در سمع شکم (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_053_m13",
+              "title": "مسیر تصمیم‌گیری بالینی در سمع شکم (3)",
               "read_minutes": 2
             }
           ]
@@ -4866,52 +4906,97 @@
       "id": "part_11",
       "index": 11,
       "title": "Extremities",
-      "title_fa": "بخش ۱۱: اندام‌ها",
+      "title_fa": "بخش ۱۱: معاینه اندام‌ها",
       "chapters": [
         {
           "id": "ch_054",
           "number": 54,
-          "lang": "en",
+          "lang": "fa",
           "title": "Peripheral Vascular Disease",
-          "title_fa": "",
-          "micro_count": 7,
-          "word_count": 1607,
-          "read_minutes": 9,
+          "title_fa": "بیماری عروق محیطی",
+          "micro_count": 16,
+          "word_count": 3939,
+          "read_minutes": 25,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_054_m01",
-              "title": "I. Introduction",
+              "title": "بیماری عروق محیطی",
               "read_minutes": 2
             },
             {
               "id": "ch_054_m02",
-              "title": "A. APPEARANCE OF THE FOOT",
-              "read_minutes": 1
+              "title": "۱. مقدمه و چهارچوب آناتومیک (Introduction)",
+              "read_minutes": 4
             },
             {
               "id": "ch_054_m03",
-              "title": "B. PULSES",
+              "title": "۲. یافته‌های بالینی (Findings)",
               "read_minutes": 2
             },
             {
               "id": "ch_054_m04",
-              "title": "D. ANCILLARY TESTS",
-              "read_minutes": 3
-            },
-            {
-              "id": "ch_054_m05",
-              "title": "A. DIAGNOSIS OF PERIPHERAL VASCULAR DISEASE",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_054_m06",
-              "title": "B. DISTRIBUTION OF PERIPHERAL VASCULAR DISEASE",
+              "title": "ب) معاینه نبض‌ها (Pulses)",
               "read_minutes": 1
             },
             {
+              "id": "ch_054_m05",
+              "title": "ج) بروئی‌ها (Bruits)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_054_m06",
+              "title": "۱. زمان پرشدگی وریدی (`Venous Filling Time`)",
+              "read_minutes": 2
+            },
+            {
               "id": "ch_054_m07",
-              "title": "C. COMPLICATIONS OF ARTERIAL PUNCTURE",
+              "title": "۳. آزمون برگر (`Buerger Test`)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_054_m08",
+              "title": "۳. اهمیت بالینی و داده‌های مبتنی بر شواهد (Clinical Significance)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m09",
+              "title": "۱. راز نبض پایی حفظ‌شده و آزمون ورزش",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_054_m10",
+              "title": "۲. یافته‌های بی‌ارزش و افسانه‌های سنتی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m11",
+              "title": "ب) تعیین توزیع و شدت بیماری عروق محیطی (Distribution of PVD)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m12",
+              "title": "ج) عوارض سوراخ‌کردن شریان فمورال (Complications of Arterial Puncture)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m13",
+              "title": "سناریوهای بالینی و استدلال مبتنی بر شواهد",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_054_m14",
+              "title": "مسیر تصمیم‌گیری بالینی در مواجهه با شک به بیماری عروق محیطی (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_054_m15",
+              "title": "مسیر تصمیم‌گیری بالینی در مواجهه با شک به بیماری عروق محیطی (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_054_m16",
+              "title": "مسیر تصمیم‌گیری بالینی در مواجهه با شک به بیماری عروق محیطی (3)",
               "read_minutes": 1
             }
           ]
@@ -4919,214 +5004,354 @@
         {
           "id": "ch_055",
           "number": 55,
-          "lang": "en",
+          "lang": "fa",
           "title": "Diabetic Foot",
-          "title_fa": "",
-          "micro_count": 5,
-          "word_count": 1316,
-          "read_minutes": 8,
+          "title_fa": "پای دیابتی",
+          "micro_count": 12,
+          "word_count": 3777,
+          "read_minutes": 24,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_055_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "پای دیابتی",
+              "read_minutes": 2
             },
             {
               "id": "ch_055_m02",
-              "title": "B. \u0007DIABETIC NEUROPATHY AND SEMMES-WEINSTEIN",
-              "read_minutes": 3
+              "title": "۲. یافته‌های بالینی (Findings)",
+              "read_minutes": 4
             },
             {
               "id": "ch_055_m03",
-              "title": "C. CHARCOT JOINT",
+              "title": "نگاهی کوتاه به پیشینه و نقد علمی عدد ۵/۰۷",
               "read_minutes": 2
             },
             {
               "id": "ch_055_m04",
-              "title": "A. DIABETIC NEUROPATHY",
-              "read_minutes": 2
+              "title": "ج) مفصل شارکو (Charcot Joint)",
+              "read_minutes": 3
             },
             {
               "id": "ch_055_m05",
-              "title": "C. PREDICTORS OF NONHEALING WOUNDS",
+              "title": "د) استئومیلیت (Osteomyelitis)",
               "read_minutes": 1
+            },
+            {
+              "id": "ch_055_m06",
+              "title": "۳. اهمیت بالینی و داده‌های پزشکی مبتنی بر شواهد (Clinical Significance) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_055_m07",
+              "title": "۳. اهمیت بالینی و داده‌های پزشکی مبتنی بر شواهد (Clinical Significance) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_055_m08",
+              "title": "اگر مونوفیلامان در دسترس نباشد چه کنیم؟ (آزمون لمس ایپسویچ — Ipswich Touch Test)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_055_m09",
+              "title": "۲. رفلکس‌های تاندونی عمقی (Deep Tendon Reflexes)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_055_m10",
+              "title": "ج) پیش‌بینی‌کننده‌های زخم‌های غیربهبودیابنده (Predictors of Nonhealing Wounds)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_055_m11",
+              "title": "۴. سناریوهای بالینی و تمرین استدلال EBM",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_055_m12",
+              "title": "۵. مرور سریع و جمع‌بندی نهایی",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_056",
           "number": 56,
-          "lang": "en",
+          "lang": "fa",
           "title": "Edema and Deep Vein Thrombosis",
-          "title_fa": "",
-          "micro_count": 9,
-          "word_count": 1812,
-          "read_minutes": 11,
+          "title_fa": "ادم و ترومبوز ورید عمقی",
+          "micro_count": 14,
+          "word_count": 4872,
+          "read_minutes": 31,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_056_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "ادم و ترومبوز ورید عمقی",
+              "read_minutes": 2
             },
             {
               "id": "ch_056_m02",
-              "title": "II. Findings",
+              "title": "بخش اول: ادم (`Edema`)",
               "read_minutes": 2
             },
             {
               "id": "ch_056_m03",
-              "title": "A. PITTING EDEMA",
+              "title": "لنف‌ادم (`Lymphedema`)",
               "read_minutes": 1
             },
             {
               "id": "ch_056_m04",
-              "title": "B. LYMPHEDEMA",
-              "read_minutes": 2
+              "title": "لیپ‌ادم (`Lipedema`)",
+              "read_minutes": 4
             },
             {
               "id": "ch_056_m05",
-              "title": "A. INSPECTION AND PALPATION",
-              "read_minutes": 1
+              "title": "ب) لنف‌ادم (`Lymphedema`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_056_m06",
-              "title": "B. HOMANS SIGN",
+              "title": "بخش دوم: ترومبوز ورید عمقی (`Deep Vein Thrombosis`)",
               "read_minutes": 2
             },
             {
               "id": "ch_056_m07",
-              "title": "A. INDIVIDUAL FINDINGS",
+              "title": "ب) نشانه‌ی هومانس (`Homans Sign`)",
               "read_minutes": 2
             },
             {
               "id": "ch_056_m08",
-              "title": "B. COMBINED FINDINGS",
-              "read_minutes": 2
+              "title": "پ) ترومبوفلبیت کاذب (`Pseudothrombophlebitis`) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_056_m09",
-              "title": "C. DIAGNOSING UPPER EXTREMITY DEEP VENOUS THROMBOSIS",
-              "read_minutes": 1
+              "title": "پ) ترومبوفلبیت کاذب (`Pseudothrombophlebitis`) (2)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_056_m10",
+              "title": "ب) ترکیب یافته‌ها (`Combined Findings`) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_056_m11",
+              "title": "ب) ترکیب یافته‌ها (`Combined Findings`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_056_m12",
+              "title": "ب) ترکیب یافته‌ها (`Combined Findings`) (3)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_056_m13",
+              "title": "پ) تشخیص ترومبوز ورید عمقی اندام فوقانی (`Diagnosing Upper Extremity DVT`) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_056_m14",
+              "title": "پ) تشخیص ترومبوز ورید عمقی اندام فوقانی (`Diagnosing Upper Extremity DVT`) (2)",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_057",
           "number": 57,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of the Musculoskeletal System",
-          "title_fa": "",
-          "micro_count": 21,
-          "word_count": 7109,
-          "read_minutes": 40,
+          "title_fa": "معاینه‌ی دستگاه اسکلتی-عضلانی",
+          "micro_count": 37,
+          "word_count": 13035,
+          "read_minutes": 82,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_057_m01",
-              "title": "Examination of the Musculoskeletal System",
+              "title": "معاینه‌ی دستگاه اسکلتی-عضلانی",
               "read_minutes": 3
             },
             {
               "id": "ch_057_m02",
-              "title": "I. Introduction (1)",
+              "title": "اصول پایه‌ی معاینه‌ی مفاصل (`General Principles`)",
               "read_minutes": 3
             },
             {
               "id": "ch_057_m03",
-              "title": "I. Introduction (2)",
-              "read_minutes": 3
+              "title": "افتراق بیماری داخل‌مفصلی از خارج‌مفصلی",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m04",
-              "title": "A. IMPINGEMENT SIGNS",
+              "title": "تعاریف انحراف و تغییر شکل مفاصل",
               "read_minutes": 3
             },
             {
               "id": "ch_057_m05",
-              "title": "D. MUSCLE ATROPHY",
-              "read_minutes": 2
+              "title": "جدول ۵۷.۲: یافته‌های غیرطبیعی مفصلی و تشخیص‌های دلالت‌شده (`Abnormal Articular Findings and Implied Diagnosis`)ᵃ",
+              "read_minutes": 6
             },
             {
               "id": "ch_057_m06",
-              "title": "F. DROPPED ARM TEST",
-              "read_minutes": 1
+              "title": "جدول ۵۷.۲: یافته‌های غیرطبیعی مفصلی و تشخیص‌های دلالت‌شده (`Abnormal Articular Findings and Implied Diagnosis`)ᵃ (2)",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m07",
-              "title": "G. PALPATING ROTATOR CUFF TEARS",
-              "read_minutes": 2
+              "title": "جدول ۵۷.۳: سندرم‌های درد شانه (`Shoulder Syndromes`)",
+              "read_minutes": 3
             },
             {
               "id": "ch_057_m08",
-              "title": "H. CROSSED BODY ADDUCTION TEST (SCARF TEST)",
-              "read_minutes": 2
+              "title": "۲. یافته‌های معاینه در شانه (`Findings`)",
+              "read_minutes": 3
             },
             {
               "id": "ch_057_m09",
-              "title": "B. ROTATOR CUFF TENDINITIS",
-              "read_minutes": 1
+              "title": "ب) نشانه‌ی یرگاسون (`Yergason Sign`) و پ) آزمون اسپید (`Speed Test`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m10",
-              "title": "C. ROTATOR CUFF TEARS",
+              "title": "ت) آتروفی عضلانی (`Muscle Atrophy`)",
               "read_minutes": 2
             },
             {
               "id": "ch_057_m11",
-              "title": "II. Findings",
-              "read_minutes": 3
+              "title": "ج) آزمون افتادن بازو (`Dropped Arm Test`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m12",
-              "title": "B. TESTS OF LIGAMENT INJURIES",
-              "read_minutes": 3
+              "title": "چ) لمس مستقیم پارگی روتاتور کاف (`Palpating Rotator Cuff Tears`) و ح) آزمون اداکشن در عرض بدن (`Crossed Body Adduction / Scarf Test`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m13",
-              "title": "B. TESTS OF LIGAMENT INJURIES — 1. Anterior Cruciate Ligament",
+              "title": "۳. اهمیت بالینی در شانه (`Clinical Significance`)",
               "read_minutes": 2
             },
             {
               "id": "ch_057_m14",
-              "title": "B. TESTS OF LIGAMENT INJURIES — 2. Posterior Cruciate Ligament",
+              "title": "پ) پارگی روتاتور کاف (`Rotator Cuff Tears`) (1)",
               "read_minutes": 2
             },
             {
               "id": "ch_057_m15",
-              "title": "A. DETECTING OSTEOARTHRITIS",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_057_m16",
-              "title": "B. DETECTING KNEE FRACTURE",
+              "title": "پ) پارگی روتاتور کاف (`Rotator Cuff Tears`) (2)",
               "read_minutes": 3
             },
             {
-              "id": "ch_057_m17",
-              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES",
+              "id": "ch_057_m16",
+              "title": "پ) پارگی روتاتور کاف (`Rotator Cuff Tears`) (3)",
               "read_minutes": 2
             },
             {
+              "id": "ch_057_m17",
+              "title": "بخش اول: شانه (`The Shoulder`) — ۲. یافته‌های ترکیبی (امتیازهای `Murrell` و `Park`):",
+              "read_minutes": 4
+            },
+            {
               "id": "ch_057_m18",
-              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES — 2. Posterior Cruciate Tear",
+              "title": "بخش دوم: مفصل ران (`The Hip`)",
               "read_minutes": 2
             },
             {
               "id": "ch_057_m19",
-              "title": "C. DETECTING LIGAMENT AND MENISCAL INJURIES — 4. Collateral Ligaments",
-              "read_minutes": 2
+              "title": "۳. اهمیت بالینی در مفصل ران (`Clinical Significance`)",
+              "read_minutes": 4
             },
             {
               "id": "ch_057_m20",
-              "title": "A. OTTAWA ANKLE AND MIDFOOT RULES",
-              "read_minutes": 3
+              "title": "بخش سوم: زانو (`The Knee`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_057_m21",
-              "title": "A. ANKLE AND MIDFOOT FRACTURES",
+              "title": "جدول ۵۷.۴: قاعده‌ی اتاوا برای شکستگی زانو (`Ottawa Rule for Knee Fracture`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m22",
+              "title": "ب) آزمون‌های آسیب رباطی (`Tests of Ligament Injuries`) (1)",
               "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m23",
+              "title": "ب) آزمون‌های آسیب رباطی (`Tests of Ligament Injuries`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m24",
+              "title": "ب) آزمون‌های آسیب رباطی (`Tests of Ligament Injuries`) (3)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m25",
+              "title": "پ) آزمون‌های آسیب منیسک: آزمون مک‌موری (`McMurray Test`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m26",
+              "title": "۳. اهمیت بالینی در زانو (`Clinical Significance`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m27",
+              "title": "ب) کشف شکستگی زانو (`Detecting Knee Fracture`)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_057_m28",
+              "title": "پ) کشف آسیب‌های رباطی و منیسکی (`Detecting Ligament and Meniscal Injuries`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m29",
+              "title": "بخش سوم: زانو (`The Knee`) — ۲. پارگی رباط صلیبی خلفی (`PCL`):",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m30",
+              "title": "بخش سوم: زانو (`The Knee`) — ۴. رباط‌های طرفی (`Collateral Ligaments`): (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m31",
+              "title": "بخش سوم: زانو (`The Knee`) — ۴. رباط‌های طرفی (`Collateral Ligaments`): (2)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_057_m32",
+              "title": "بخش چهارم: مچ پا و پا (`The Ankle`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m33",
+              "title": "ب) پارگی تاندون آشیل (`Achilles Tendon Rupture`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m34",
+              "title": "۳. اهمیت بالینی در مچ پا و پا (`Clinical Significance`)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_057_m35",
+              "title": "ب) پارگی تاندون آشیل (`Achilles Tendon Rupture`) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m36",
+              "title": "ب) پارگی تاندون آشیل (`Achilles Tendon Rupture`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_057_m37",
+              "title": "ب) پارگی تاندون آشیل (`Achilles Tendon Rupture`) (3)",
+              "read_minutes": 1
             }
           ]
         }
@@ -5141,52 +5366,72 @@
         {
           "id": "ch_058",
           "number": 58,
-          "lang": "en",
+          "lang": "fa",
           "title": "Visual Field Testing",
-          "title_fa": "",
-          "micro_count": 8,
-          "word_count": 1975,
-          "read_minutes": 11,
+          "title_fa": "بررسی میدان بینایی (Visual Field Testing)",
+          "micro_count": 12,
+          "word_count": 4712,
+          "read_minutes": 30,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_058_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_058_m02",
-              "title": "III. Anatomy of the Visual Pathways",
+              "title": "بررسی میدان بینایی (Visual Field Testing)",
               "read_minutes": 3
             },
             {
-              "id": "ch_058_m03",
-              "title": "A. STATIC TECHNIQUE",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_058_m04",
-              "title": "A. ANTERIOR OR PRECHIASMAL DEFECTS",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_058_m05",
-              "title": "C. POSTCHIASMAL DEFECTS",
+              "id": "ch_058_m02",
+              "title": "۲. تعاریف پایه (Definition)",
               "read_minutes": 1
             },
             {
+              "id": "ch_058_m03",
+              "title": "۳. آناتومی مسیرهای بینایی (Anatomy of the Visual Pathways) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_058_m04",
+              "title": "۳. آناتومی مسیرهای بینایی (Anatomy of the Visual Pathways) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_058_m05",
+              "title": "۴. تکنیک معاینه در کنار تخت (Technique)",
+              "read_minutes": 3
+            },
+            {
               "id": "ch_058_m06",
-              "title": "A. ETIOLOGY",
-              "read_minutes": 2
+              "title": "۵. یافته‌های بالینی و طبقه‌بندی نقص‌ها (Findings)",
+              "read_minutes": 4
             },
             {
               "id": "ch_058_m07",
-              "title": "C. DIFFERENTIAL DIAGNOSIS OF POSTCHIASMAL DEFECTS",
-              "read_minutes": 2
+              "title": "۶. اهمیت بالینی و پزشکی مبتنی بر شواهد (Clinical Significance)",
+              "read_minutes": 1
             },
             {
               "id": "ch_058_m08",
-              "title": "D. IMPROVING DETECTION OF VISUAL FIELD DEFECTS",
+              "title": "ب. دقت تشخیصی آزمون تقابل (Diagnostic Accuracy)",
+              "read_minutes": 5
+            },
+            {
+              "id": "ch_058_m09",
+              "title": "ج. تشخیص افتراقی نقص‌های پس‌کیاسمایی (Differential Diagnosis of Postchiasmal Defects)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_058_m10",
+              "title": "د. بهبود تشخیص نقص‌های میدان بینایی (Improving Detection of Visual Field Defects)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_058_m11",
+              "title": "مقایسه دقت تشخیصی روش‌ها (جعبه EBM ۵۸.۲)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_058_m12",
+              "title": "مرور پایانی و جمع‌بندی",
               "read_minutes": 3
             }
           ]
@@ -5194,175 +5439,250 @@
         {
           "id": "ch_059",
           "number": 59,
-          "lang": "en",
+          "lang": "fa",
           "title": "Nerves of the Eye Muscles (III, IV, and VI): Approach to Diplopia",
-          "title_fa": "",
-          "micro_count": 17,
-          "word_count": 5277,
-          "read_minutes": 30,
+          "title_fa": "اعصاب عضلات چشم (III، IV و VI): رویکرد بالینی به دوبینی",
+          "micro_count": 23,
+          "word_count": 8019,
+          "read_minutes": 51,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_059_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "اعصاب عضلات چشم (III، IV و VI): رویکرد بالینی به دوبینی",
+              "read_minutes": 2
             },
             {
               "id": "ch_059_m02",
-              "title": "II. Definitions",
+              "title": "بخش اول: دوبینی (Diplopia)",
               "read_minutes": 2
             },
             {
               "id": "ch_059_m03",
-              "title": "B. IDENTIFYING THE WEAK MUSCLE",
+              "title": "۲. تعاریف پایه و واژه‌شناسی بالینی",
               "read_minutes": 2
             },
             {
               "id": "ch_059_m04",
-              "title": "B. IDENTIFYING THE WEAK MUSCLE — a. Simple Inspection of the Eyes",
+              "title": "۳. تکنیک معاینه (Technique)",
               "read_minutes": 3
             },
             {
               "id": "ch_059_m05",
-              "title": "B. IDENTIFYING THE WEAK MUSCLE — b. The Affected Eye Is the One with the Most Peripheral Image",
-              "read_minutes": 2
+              "title": "ب) شناسایی عضله ضعیف (Identifying the Weak Muscle) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_059_m06",
-              "title": "A. MONOCULAR DIPLOPIA",
-              "read_minutes": 2
+              "title": "ب) شناسایی عضله ضعیف (Identifying the Weak Muscle) (2)",
+              "read_minutes": 4
             },
             {
               "id": "ch_059_m07",
-              "title": "B. BINOCULAR DIPLOPIA",
-              "read_minutes": 3
+              "title": "ب) شناسایی عضله ضعیف (Identifying the Weak Muscle) (3)",
+              "read_minutes": 2
             },
             {
               "id": "ch_059_m08",
-              "title": "B. BINOCULAR DIPLOPIA — a. Weak Superior Rectus Muscle",
-              "read_minutes": 3
+              "title": "۴. اهمیت بالینی یافته‌ها (Clinical Significance)",
+              "read_minutes": 2
             },
             {
               "id": "ch_059_m09",
-              "title": "B. BINOCULAR DIPLOPIA — c. Weak Medial Rectus",
-              "read_minutes": 2
+              "title": "ب) دوبینی دوچشمی (Binocular Diplopia) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_059_m10",
-              "title": "B. BINOCULAR DIPLOPIA — d. Weak Lateral Rectus",
-              "read_minutes": 4
+              "title": "ب) دوبینی دوچشمی (Binocular Diplopia) (2)",
+              "read_minutes": 2
             },
             {
               "id": "ch_059_m11",
-              "title": "C. ICE PACK TEST FOR MYASTHENIA GRAVIS",
-              "read_minutes": 2
+              "title": "ب) دوبینی دوچشمی (Binocular Diplopia) (3)",
+              "read_minutes": 3
             },
             {
               "id": "ch_059_m12",
-              "title": "D. COMBINATIONS OF FINDINGS TO DIAGNOSE BINOCULAR",
-              "read_minutes": 2
+              "title": "ب) دوبینی دوچشمی (Binocular Diplopia) (4)",
+              "read_minutes": 3
             },
             {
               "id": "ch_059_m13",
-              "title": "II. Rules for Diagnosing Ischemic Infarcts",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_059_m14",
-              "title": "B. CLINICAL SIGNIFICANCE",
+              "title": "ج) آزمون کیسه یخ برای میاستنی گراویس (Ice Pack Test)",
               "read_minutes": 4
             },
             {
+              "id": "ch_059_m14",
+              "title": "د) ترکیب یافته‌ها برای تشخیص دوبینی دوچشمی (الگوریتم ادینبرو)",
+              "read_minutes": 2
+            },
+            {
               "id": "ch_059_m15",
-              "title": "A. THE FINDING",
+              "title": "بخش دوم: اختلالات اعصاب کرانیال III، IV و VI",
               "read_minutes": 2
             },
             {
               "id": "ch_059_m16",
-              "title": "B. CLINICAL SIGNIFICANCE",
-              "read_minutes": 3
+              "title": "جدول ۵۹.۱: اتیولوژی فلج‌های ایزوله اعصاب کرانیال III، IV و VI (Table 59.1)",
+              "read_minutes": 2
             },
             {
               "id": "ch_059_m17",
-              "title": "B. CLINICAL SIGNIFICANCE",
+              "title": "۳. عصب حرکتی چشمی (Oculomotor Nerve — `CN III`)",
               "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m18",
+              "title": "ب) اهمیت بالینی",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_059_m19",
+              "title": "۴. عصب قرقره‌ای (Trochlear Nerve — `CN IV`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m20",
+              "title": "ب) اهمیت بالینی",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m21",
+              "title": "۵. عصب دورکننده (Abducens Nerve — `CN VI`) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_059_m22",
+              "title": "۵. عصب دورکننده (Abducens Nerve — `CN VI`) (2)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_059_m23",
+              "title": "۵. عصب دورکننده (Abducens Nerve — `CN VI`) (3)",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_060",
           "number": 60,
-          "lang": "en",
+          "lang": "fa",
           "title": "Miscellaneous Cranial Nerves",
-          "title_fa": "",
-          "micro_count": 13,
-          "word_count": 3457,
-          "read_minutes": 20,
+          "title_fa": "سایر اعصاب جمجمه‌ای (I، V، VII و IX تا XII)",
+          "micro_count": 22,
+          "word_count": 6212,
+          "read_minutes": 39,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_060_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "سایر اعصاب جمجمه‌ای (I، V، VII و IX تا XII)",
+              "read_minutes": 3
             },
             {
               "id": "ch_060_m02",
-              "title": "A. ANOSMIA",
-              "read_minutes": 4
+              "title": "جدول ۶۰-۱: دوازده عصب جمجمه‌ای (`The Twelve Cranial Nerves`)",
+              "read_minutes": 3
             },
             {
               "id": "ch_060_m03",
-              "title": "A. MOTOR WEAKNESS",
-              "read_minutes": 2
+              "title": "۱. عصب بویایی (`Olfactory Nerve — I`)",
+              "read_minutes": 4
             },
             {
               "id": "ch_060_m04",
-              "title": "B. SENSORY LOSS",
+              "title": "۲. عصب سه‌قلو (`Trigeminal Nerve — V`)",
               "read_minutes": 2
             },
             {
               "id": "ch_060_m05",
-              "title": "C. ABNORMAL CORNEAL REFLEX",
+              "title": "ب) کاهش حس (`Sensory Loss`)",
               "read_minutes": 1
             },
             {
               "id": "ch_060_m06",
-              "title": "D. \u0007HERPES ZOSTER INFECTION AND THE NASOCILIARY BRANCH",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_060_m07",
-              "title": "I. Finding",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_060_m08",
-              "title": "A. CENTRAL VERSUS PERIPHERAL FACIAL WEAKNESS",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_060_m09",
-              "title": "B. PERIPHERAL NERVE LESIONS",
+              "title": "اهمیت بالینی (`Clinical Significance`)",
               "read_minutes": 3
             },
             {
-              "id": "ch_060_m10",
-              "title": "I. Finding",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_060_m11",
-              "title": "A. \u0007BILATERAL CEREBRAL HEMISPHERIC LESIONS:",
+              "id": "ch_060_m07",
+              "title": "ج) رفلکس قرنیه غیرطبیعی (`Abnormal Corneal Reflex`)",
               "read_minutes": 2
             },
             {
+              "id": "ch_060_m08",
+              "title": "د) عفونت هرپس زوستر و شاخه نازوسیلیاری («نشانه هاچینسون» / `Hutchinson Sign`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m09",
+              "title": "۳. عصب صورتی (`Facial Nerve — VII`)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m10",
+              "title": "اهمیت بالینی (`Clinical Significance`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m11",
+              "title": "ب) ضایعات محیطی عصب صورتی (`Peripheral Nerve Lesions`)",
+              "read_minutes": 3
+            },
+            {
               "id": "ch_060_m12",
-              "title": "B. \u0007BEDSIDE PREDICTORS OF RISK OF ASPIRATION AFTER",
-              "read_minutes": 4
+              "title": "۴. اعصاب زبانی-حلقی (`Glossopharyngeal — IX`) و واگ (`Vagus — X`)",
+              "read_minutes": 1
             },
             {
               "id": "ch_060_m13",
-              "title": "I. Finding",
+              "title": "اهمیت بالینی (`Clinical Significance`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m14",
+              "title": "ب) پیش‌بینی‌کننده‌های کنار تخت خطر آسپیراسیون پس از سکته مغزی (`Bedside Predictors of Aspiration After Stroke`) (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m15",
+              "title": "ب) پیش‌بینی‌کننده‌های کنار تخت خطر آسپیراسیون پس از سکته مغزی (`Bedside Predictors of Aspiration After Stroke`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_060_m16",
+              "title": "ب) پیش‌بینی‌کننده‌های کنار تخت خطر آسپیراسیون پس از سکته مغزی (`Bedside Predictors of Aspiration After Stroke`) (3)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m17",
+              "title": "ج) ضایعات ساقه مغز هم‌طرف یا عصب محیطی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_060_m18",
+              "title": "۵. عصب فرعی شوکی (`Spinal Accessory Nerve — XI`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_060_m19",
+              "title": "۶. عصب زیرزبانی (`Hypoglossal Nerve — XII`)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m20",
+              "title": "ب) ضایعه ساقه مغز (`Brainstem`) (1)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_060_m21",
+              "title": "ب) ضایعه ساقه مغز (`Brainstem`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_060_m22",
+              "title": "ب) ضایعه ساقه مغز (`Brainstem`) (3)",
               "read_minutes": 2
             }
           ]
@@ -5370,225 +5690,230 @@
         {
           "id": "ch_061",
           "number": 61,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of the Motor System: Approach to Weakness",
-          "title_fa": "",
+          "title_fa": "معاینه سیستم حرکتی: رویکرد بالینی به ضعف عضلانی",
           "micro_count": 23,
-          "word_count": 5417,
-          "read_minutes": 31,
+          "word_count": 8108,
+          "read_minutes": 51,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_061_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_061_m02",
-              "title": "B. FINDINGS",
+              "title": "معاینه سیستم حرکتی: رویکرد بالینی به ضعف عضلانی",
               "read_minutes": 3
             },
             {
-              "id": "ch_061_m03",
-              "title": "C. CLINICAL SIGNIFICANCE",
+              "id": "ch_061_m02",
+              "title": "بخش اول: معاینه سیستم حرکتی (`The Motor Examination`)",
               "read_minutes": 2
             },
             {
+              "id": "ch_061_m03",
+              "title": "ب) یافته‌ها و تکنیک معاینه (1)",
+              "read_minutes": 3
+            },
+            {
               "id": "ch_061_m04",
-              "title": "A. ATROPHY",
+              "title": "ب) یافته‌ها و تکنیک معاینه (2)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m05",
-              "title": "IV. Muscle Tone",
-              "read_minutes": 1
+              "title": "ب) یافته‌ها و تکنیک معاینه (3)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m06",
-              "title": "A. INCREASED MUSCLE TONE",
+              "title": "۲. آتروفی و هیپرتروفی (`Atrophy and Hypertrophy`)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m07",
-              "title": "A. INCREASED MUSCLE TONE — c. Clasp-Knife Phenomenon",
+              "title": "ب) هیپرتروفی (`Hypertrophy`)",
               "read_minutes": 1
             },
             {
               "id": "ch_061_m08",
-              "title": "A. INCREASED MUSCLE TONE — d. Relationship of Spasticity to Weakness",
-              "read_minutes": 2
+              "title": "۴. تون عضلانی (`Muscle Tone`) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m09",
-              "title": "A. INCREASED MUSCLE TONE — 2. Rigidity",
-              "read_minutes": 2
+              "title": "۴. تون عضلانی (`Muscle Tone`) (2)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m10",
-              "title": "A. INCREASED MUSCLE TONE — c. Clinical Significance",
-              "read_minutes": 2
+              "title": "۴. تون عضلانی (`Muscle Tone`) (3)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m11",
-              "title": "A. INCREASED MUSCLE TONE — c. Clinical Significance",
+              "title": "ب) کاهش تون عضلانی: هیپوتونی یا شلی (`Hypotonia / Flaccidity`)",
               "read_minutes": 1
             },
             {
               "id": "ch_061_m12",
-              "title": "B. DECREASED MUSCLE TONE: HYPOTONIA (FLACCIDITY)",
+              "title": "الف) میوتونی دقی (`Percussion Myotonia`)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m13",
-              "title": "B. MYOEDEMA",
-              "read_minutes": 1
+              "title": "بخش دوم: رویکرد بالینی به ضعف (`Approach to Weakness`)",
+              "read_minutes": 5
             },
             {
               "id": "ch_061_m14",
-              "title": "I. Cause of Weakness",
-              "read_minutes": 1
+              "title": "۲. یافته‌های افتراقی در بررسی ضعف",
+              "read_minutes": 5
             },
             {
               "id": "ch_061_m15",
-              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS",
-              "read_minutes": 2
+              "title": "ب) فرآیند گام‌به‌گام تشخیص محل ضایعه (`Diagnostic Process`) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m16",
-              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 1. Associated Findings in the Weak Limb",
-              "read_minutes": 1
+              "title": "ب) فرآیند گام‌به‌گام تشخیص محل ضایعه (`Diagnostic Process`) (2)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m17",
-              "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 4. Distribution of Weakness",
+              "title": "ب) فرآیند گام‌به‌گام تشخیص محل ضایعه (`Diagnostic Process`) (3)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m18",
-              "title": "B. DIAGNOSTIC PROCESS",
+              "title": "۳. اهمیت بالینی و شواهد مبتنی بر شواهد (`Clinical Significance & EBM`)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m19",
-              "title": "B. DIAGNOSTIC PROCESS — 2. Lower Motor Neuron Weakness",
-              "read_minutes": 2
+              "title": "ب) ضعف پروگزیمال نشانه بیماری عضلانی است (`Proximal Weakness Indicates Muscle Disease`)",
+              "read_minutes": 4
             },
             {
               "id": "ch_061_m20",
-              "title": "B. DIAGNOSTIC PROCESS — b. Amyotrophic Lateral Sclerosis",
-              "read_minutes": 2
+              "title": "د) نشانه‌های افتراق‌دهنده سکته مغزی گردش خون قدامی از خلفی (`EBM Box 61.2`) (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_061_m21",
-              "title": "A. CLINICAL SYNDROMES ARE OFTEN INCOMPLETE",
+              "title": "د) نشانه‌های افتراق‌دهنده سکته مغزی گردش خون قدامی از خلفی (`EBM Box 61.2`) (2)",
               "read_minutes": 2
             },
             {
               "id": "ch_061_m22",
-              "title": "C. \u0007SPECIAL TESTS FOR CEREBRAL HEMISPHERIC LESIONS ARE",
-              "read_minutes": 1
+              "title": "سناریوی بالینی کنار تخت (`Clinical Vignette`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_061_m23",
-              "title": "D. \u0007ADDITIONAL SIGNS DISTINGUISHING ANTERIOR FROM",
-              "read_minutes": 3
+              "title": "جمع‌بندی و نکات طلایی امتحان و کشیک",
+              "read_minutes": 4
             }
           ]
         },
         {
           "id": "ch_062",
           "number": 62,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of the Sensory System",
-          "title_fa": "",
-          "micro_count": 17,
-          "word_count": 3525,
-          "read_minutes": 20,
+          "title_fa": "معاینه دستگاه حسی",
+          "micro_count": 18,
+          "word_count": 6090,
+          "read_minutes": 39,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_062_m01",
-              "title": "I. Definitions",
-              "read_minutes": 1
+              "title": "معاینه دستگاه حسی",
+              "read_minutes": 2
             },
             {
               "id": "ch_062_m02",
-              "title": "II. Findings",
+              "title": "بخش ۱: حس‌های ساده (Simple Sensations)",
               "read_minutes": 2
             },
             {
               "id": "ch_062_m03",
-              "title": "B. PAIN AND TEMPERATURE",
-              "read_minutes": 1
+              "title": "۲. روش‌های معاینه کنار تخت (Findings)",
+              "read_minutes": 4
             },
             {
               "id": "ch_062_m04",
-              "title": "C. VIBRATION",
+              "title": "۳. اهمیت بالینی (Clinical Significance)",
               "read_minutes": 2
             },
             {
               "id": "ch_062_m05",
-              "title": "A. TOUCH, PAIN, AND TEMPERATURE SENSATION",
+              "title": "ب) حس ارتعاش",
               "read_minutes": 1
             },
             {
               "id": "ch_062_m06",
-              "title": "B. VIBRATORY SENSATION",
-              "read_minutes": 2
+              "title": "بخش ۲: حس عمقی (Proprioception)",
+              "read_minutes": 3
             },
             {
               "id": "ch_062_m07",
-              "title": "II. Findings",
-              "read_minutes": 2
+              "title": "بخش ۳: حس‌های قشری (Cortical Sensations)",
+              "read_minutes": 3
             },
             {
               "id": "ch_062_m08",
-              "title": "III. Clinical Significance",
-              "read_minutes": 3
+              "title": "بخش ۴: درماتوم‌ها (Dermatomes)",
+              "read_minutes": 2
             },
             {
               "id": "ch_062_m09",
-              "title": "III. Clinical Significance",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_062_m10",
-              "title": "II. Derivation of the Dermatomal Maps",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_062_m11",
-              "title": "III. Findings",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_062_m12",
-              "title": "A. SENSORY LEVEL IN SPINAL CORD DISEASE",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_062_m13",
-              "title": "B. DERMATOMAL LOSS IN RADICULOPATHY",
+              "title": "۲. اصول کاربردی و مناطق امضایی (Signature Zones)",
               "read_minutes": 3
             },
             {
+              "id": "ch_062_m10",
+              "title": "جدول ۶۲-۱: درماتوم‌ها و مناطق امضایی آن‌ها (Dermatomes and Their Signature Zones)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m11",
+              "title": "۳. اهمیت بالینی درماتوم‌ها: تله «سطح حسی کاذب» در بیماری‌های نخاع",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m12",
+              "title": "بخش ۵: سندرم‌های حسی (Sensory Syndromes)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_062_m13",
+              "title": "۱. الگوریتم پنج‌پرسشی برای موضع‌یابی سندرم‌های حسی",
+              "read_minutes": 4
+            },
+            {
               "id": "ch_062_m14",
-              "title": "C. IS THERE SENSORY DISSOCIATION?",
-              "read_minutes": 1
+              "title": "۲. تعریف و جزئیات بالینی سندرم‌های حسی",
+              "read_minutes": 2
             },
             {
               "id": "ch_062_m15",
-              "title": "D. IS THERE SENSORY LOSS ON THE FACE?",
-              "read_minutes": 1
+              "title": "ب) سندرم‌های طناب نخاعی (Spinal Cord Syndromes)",
+              "read_minutes": 2
             },
             {
               "id": "ch_062_m16",
-              "title": "A. POLYNEUROPATHY",
-              "read_minutes": 1
+              "title": "ج) انفارکتوس جانبی بصل‌النخاع (سندرم والنبرگ / Wallenberg Syndrome)",
+              "read_minutes": 3
             },
             {
               "id": "ch_062_m17",
-              "title": "B. SPINAL CORD SYNDROMES",
+              "title": "بخش ۶: تمرین بالینی کنار تخت (Clinical Vignettes) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_062_m18",
+              "title": "بخش ۶: تمرین بالینی کنار تخت (Clinical Vignettes) (2)",
               "read_minutes": 3
             }
           ]
@@ -5596,229 +5921,364 @@
         {
           "id": "ch_063",
           "number": 63,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of the Reflexes",
-          "title_fa": "",
-          "micro_count": 20,
-          "word_count": 4686,
-          "read_minutes": 27,
+          "title_fa": "معاینه رفلکس‌ها (Examination of the Reflexes)",
+          "micro_count": 24,
+          "word_count": 7484,
+          "read_minutes": 47,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_063_m01",
-              "title": "Overview & Introduction",
+              "title": "معاینه رفلکس‌ها (Examination of the Reflexes)",
               "read_minutes": 3
             },
             {
               "id": "ch_063_m02",
-              "title": "I. Definition",
-              "read_minutes": 2
+              "title": "۱. چکش‌های معاینه رفلکس (Reflex Hammers)",
+              "read_minutes": 3
             },
             {
               "id": "ch_063_m03",
-              "title": "C. REINFORCEMENT: THE JENDRASSIK MANEUVER",
+              "title": "۲. رفلکس‌های کششی عضلانی (Muscle Stretch Reflexes)",
               "read_minutes": 1
             },
             {
               "id": "ch_063_m04",
-              "title": "A. AMPLITUDE OF REFLEX",
+              "title": "جدول ۶۳.۱: رفلکس‌های کششی عضلانی شایع (Common Muscle Stretch Reflexes)",
               "read_minutes": 2
             },
             {
               "id": "ch_063_m05",
-              "title": "B. LOCALIZING VALUE OF DIMINISHED REFLEXES",
+              "title": "۲. درجه‌بندی دامنه رفلکس (Grading Reflex Amplitude)",
               "read_minutes": 2
             },
             {
               "id": "ch_063_m06",
-              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT",
+              "title": "۳. تقویت رفلکس: مانور جندراسیک (Reinforcement: The Jendrassik Maneuver)",
               "read_minutes": 2
             },
             {
               "id": "ch_063_m07",
-              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT — 2. Jaw Jerk",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_063_m08",
-              "title": "D. ADDITIONAL FINDINGS IN THE HYPERREFLEXIC PATIENT — 4. Irradiation of Reflexes",
+              "title": "پ. اهمیت بالینی رفلکس‌های کششی عضلانی",
               "read_minutes": 3
             },
             {
-              "id": "ch_063_m09",
-              "title": "B. CLINICAL SIGNIFICANCE",
+              "id": "ch_063_m08",
+              "title": "۲. ارزش موضعی‌سازی رفلکس‌های کاهش‌یافته در رادیکولوپاتی‌ها",
               "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m09",
+              "title": "۳. رفلکس‌ها و نوروپاتی محیطی دیابتی (جعبه EBM ۶۳.۱)",
+              "read_minutes": 3
             },
             {
               "id": "ch_063_m10",
-              "title": "B. CLINICAL SIGNIFICANCE",
-              "read_minutes": 2
+              "title": "۴. یافته‌های تکمیلی در بیمار مبتلا به هایپررفلکسی (1)",
+              "read_minutes": 3
             },
             {
               "id": "ch_063_m11",
-              "title": "I. Definition",
-              "read_minutes": 1
+              "title": "۴. یافته‌های تکمیلی در بیمار مبتلا به هایپررفلکسی (2)",
+              "read_minutes": 3
             },
             {
               "id": "ch_063_m12",
-              "title": "II. Pathogenesis",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_063_m13",
-              "title": "B. INTERPRETING THE RESPONSE",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_063_m14",
-              "title": "A. ASSOCIATED CONDITIONS",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_063_m15",
-              "title": "C. \u0007BABINSKI RESPONSE AND NECK PAIN: CERVICAL",
+              "title": "۴. یافته‌های تکمیلی در بیمار مبتلا به هایپررفلکسی (3)",
               "read_minutes": 1
             },
             {
-              "id": "ch_063_m16",
-              "title": "A. PALMOMENTAL REFLEX",
+              "id": "ch_063_m13",
+              "title": "۳. رفلکس‌های پوستی یا سطحی (Cutaneous / Superficial Reflexes)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_063_m14",
+              "title": "۴. پاسخ بابینسکی (Babinski Response)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_063_m15",
+              "title": "ب. تکنیک صحیح برانگیختن و تفسیر پاسخ مشکوک",
               "read_minutes": 2
             },
             {
+              "id": "ch_063_m16",
+              "title": "۲. چهار معیار طلایی برای تفسیر پاسخ‌های مشکوک (Equivocal Toe)",
+              "read_minutes": 3
+            },
+            {
               "id": "ch_063_m17",
-              "title": "B. GLABELLAR REFLEX",
+              "title": "پ. اهمیت بالینی پاسخ بابینسکی",
               "read_minutes": 2
             },
             {
               "id": "ch_063_m18",
-              "title": "B. PALMOMENTAL REFLEX",
+              "title": "۳. پاسخ بابینسکی و گردن‌درد: تشخیص میلوپاتی گردنی (جعبه EBM ۶۳.۲)",
               "read_minutes": 1
             },
             {
               "id": "ch_063_m19",
-              "title": "D. GRASP REFLEX",
-              "read_minutes": 1
+              "title": "جعبه شواهد بالینی ۶۳.۲: میلوپاتی گردنی (EBM BOX 63.2: Cervical Myelopathy) ^a",
+              "read_minutes": 4
             },
             {
               "id": "ch_063_m20",
-              "title": "E. PRIMITIVE REFLEXES AND NORMAL AGING",
-              "read_minutes": 1
+              "title": "۵. رفلکس‌های اولیه یا رهاسازی (Primitive / Release Reflexes)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m21",
+              "title": "۲. رفلکس گلابلار (Glabellar Reflex)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m22",
+              "title": "پ. اهمیت بالینی رفلکس‌های اولیه و افتراق از سالمندی طبیعی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m23",
+              "title": "رفلکس‌های اولیه و پیری طبیعی (Normal Aging)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_063_m24",
+              "title": "مرور پایانی و جمع‌بندی",
+              "read_minutes": 4
             }
           ]
         },
         {
           "id": "ch_064",
           "number": 64,
-          "lang": "en",
+          "lang": "fa",
           "title": "Disorders of the Nerve Roots, Plexuses, and Peripheral Nerves",
-          "title_fa": "",
-          "micro_count": 13,
-          "word_count": 4229,
-          "read_minutes": 24,
+          "title_fa": "اختلالات ریشه‌های عصبی، شبکه‌های عصبی و اعصاب محیطی",
+          "micro_count": 26,
+          "word_count": 9059,
+          "read_minutes": 57,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_064_m01",
-              "title": "I. Introduction",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_064_m02",
-              "title": "B. NEUROLOGIC FINDINGS",
+              "title": "اختلالات ریشه‌های عصبی، شبکه‌های عصبی و اعصاب محیطی",
               "read_minutes": 4
             },
             {
+              "id": "ch_064_m02",
+              "title": "بخش ۱: اندام فوقانی (Arm) (1)",
+              "read_minutes": 2
+            },
+            {
               "id": "ch_064_m03",
-              "title": "B. NEUROLOGIC FINDINGS — b. Brachial Plexopathy",
+              "title": "بخش ۱: اندام فوقانی (Arm) (2)",
               "read_minutes": 3
             },
             {
               "id": "ch_064_m04",
-              "title": "B. NEUROLOGIC FINDINGS — 2. Sensory Findings",
-              "read_minutes": 1
+              "title": "بخش ۱: اندام فوقانی (Arm) (3)",
+              "read_minutes": 3
             },
             {
               "id": "ch_064_m05",
-              "title": "B. NEUROLOGIC FINDINGS — 4. Provocative Tests",
+              "title": "بخش ۱: اندام فوقانی (Arm) (4)",
               "read_minutes": 3
             },
             {
               "id": "ch_064_m06",
-              "title": "D. CLINICAL SIGNIFICANCE",
-              "read_minutes": 1
+              "title": "ب) یافته‌های حسی (Sensory Findings)",
+              "read_minutes": 3
             },
             {
               "id": "ch_064_m07",
-              "title": "D. CLINICAL SIGNIFICANCE — 2. Localizing Cervical Radiculopathy",
-              "read_minutes": 2
+              "title": "ج) رفلکس‌های وتری (Reflexes)",
+              "read_minutes": 1
             },
             {
               "id": "ch_064_m08",
-              "title": "D. CLINICAL SIGNIFICANCE — 3. Plexopathy in Cancer Patients",
+              "title": "د) آزمون‌های تحریکی (Provocative Tests) و دیاگرام دست کاتز",
               "read_minutes": 2
             },
             {
               "id": "ch_064_m09",
-              "title": "B. NEUROLOGIC FINDINGS",
-              "read_minutes": 3
+              "title": "۳. سرنخ‌های تشخیصی تکمیلی در اندام فوقانی",
+              "read_minutes": 5
             },
             {
               "id": "ch_064_m10",
-              "title": "B. NEUROLOGIC FINDINGS — b. Lumbosacral Plexopathy",
-              "read_minutes": 2
+              "title": "ب) تعیین سطح رادیکولوپاتی گردنی (`Localizing Cervical Radiculopathy`)",
+              "read_minutes": 5
             },
             {
               "id": "ch_064_m11",
-              "title": "B. NEUROLOGIC FINDINGS — 2. Sensory Findings",
-              "read_minutes": 1
-            },
-            {
-              "id": "ch_064_m12",
-              "title": "B. NEUROLOGIC FINDINGS — 4. Provocative Tests",
+              "title": "ج) پلکسوپاتی بازویی در بیماران سرطانی: متاستاز در برابر آسیب رادیاسیون",
               "read_minutes": 2
             },
             {
-              "id": "ch_064_m13",
-              "title": "C. CLINICAL SIGNIFICANCE",
+              "id": "ch_064_m12",
+              "title": "د) آسیب عصب محیطی: تشخیص سندرم تونل کارپال (`Carpal Tunnel Syndrome`) (1)",
               "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m13",
+              "title": "د) آسیب عصب محیطی: تشخیص سندرم تونل کارپال (`Carpal Tunnel Syndrome`) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m14",
+              "title": "بخش ۲: اندام تحتانی (Leg) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m15",
+              "title": "بخش ۲: اندام تحتانی (Leg) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m16",
+              "title": "بخش ۲: اندام تحتانی (Leg) (3)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_064_m17",
+              "title": "ب) یافته‌های حسی (Sensory Findings)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m18",
+              "title": "ج) رفلکس‌های اندام تحتانی (Reflexes)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m19",
+              "title": "۳. اهمیت بالینی و ارزش تشخیصی شواهد در اندام تحتانی (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m20",
+              "title": "۳. اهمیت بالینی و ارزش تشخیصی شواهد در اندام تحتانی (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_064_m21",
+              "title": "۳. اهمیت بالینی و ارزش تشخیصی شواهد در اندام تحتانی (3)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m22",
+              "title": "ب) پلکسوپاتی کمری-خاجی (`Lumbosacral Plexopathy`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m23",
+              "title": "بخش ۳: سناریوهای بالینی کنار تخت (`Clinical Vignettes`) (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m24",
+              "title": "بخش ۳: سناریوهای بالینی کنار تخت (`Clinical Vignettes`) (2)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_064_m25",
+              "title": "بخش ۳: سناریوهای بالینی کنار تخت (`Clinical Vignettes`) (3)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_064_m26",
+              "title": "بخش ۳: سناریوهای بالینی کنار تخت (`Clinical Vignettes`) (4)",
+              "read_minutes": 2
             }
           ]
         },
         {
           "id": "ch_065",
           "number": 65,
-          "lang": "en",
+          "lang": "fa",
           "title": "Coordination and Cerebellar Testing",
-          "title_fa": "",
-          "micro_count": 5,
-          "word_count": 1939,
-          "read_minutes": 11,
+          "title_fa": "معاینه هماهنگی حرکات و بررسی مخچه",
+          "micro_count": 15,
+          "word_count": 4358,
+          "read_minutes": 28,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_065_m01",
-              "title": "A. ATAXIA",
+              "title": "معاینه هماهنگی حرکات و بررسی مخچه",
               "read_minutes": 3
             },
             {
               "id": "ch_065_m02",
-              "title": "B. NYSTAGMUS",
-              "read_minutes": 3
+              "title": "II. یافته‌های معاینه (`Findings`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_065_m03",
-              "title": "C. HYPOTONIA",
-              "read_minutes": 1
+              "title": "۱. آزمون انگشت-بینی-انگشت (`Finger-Nose-Finger Test`)",
+              "read_minutes": 3
             },
             {
               "id": "ch_065_m04",
-              "title": "A. INDIVIDUAL FINDINGS",
+              "title": "۲. آزمون پاشنه-زانو-ساق (`Heel-Knee-Shin Test`)",
               "read_minutes": 2
             },
             {
               "id": "ch_065_m05",
-              "title": "B. CEREBELLAR SYNDROMES",
+              "title": "۳. حرکات متناوب سریع (`Rapid Alternating Movements`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m06",
+              "title": "۲. الگوهای نیستاگموس (`Patterns of Nystagmus`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m07",
+              "title": "۳. اثر تثبیت شبکیه (`Effect of Retinal Fixation`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m08",
+              "title": "ج. هیپوتونی (`Hypotonia`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m09",
+              "title": "د. دیزآرتری (`Dysarthria`)",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_065_m10",
+              "title": "III. اهمیت بالینی (`Clinical Significance`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m11",
+              "title": "۳. دیزآرتری",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_065_m12",
+              "title": "۲. دژنراسیون قدامی مخچه / سندرم ورمیس فوقانی (`Anterior Cerebellar Degeneration / Rostral Vermis Syndrome`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_065_m13",
+              "title": "جدول ۶۵-۲: مقایسه جامع چهار سندرم مخچه‌ای در بزرگسالان (1)",
               "read_minutes": 3
+            },
+            {
+              "id": "ch_065_m14",
+              "title": "جدول ۶۵-۲: مقایسه جامع چهار سندرم مخچه‌ای در بزرگسالان (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_065_m15",
+              "title": "جدول ۶۵-۲: مقایسه جامع چهار سندرم مخچه‌ای در بزرگسالان (3)",
+              "read_minutes": 2
             }
           ]
         }
@@ -5828,177 +6288,312 @@
       "id": "part_13",
       "index": 13,
       "title": "Selected Neurologic Disorders",
-      "title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژی",
+      "title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژیک",
       "chapters": [
         {
           "id": "ch_066",
           "number": 66,
-          "lang": "en",
+          "lang": "fa",
           "title": "Tremor and Parkinson Disease",
-          "title_fa": "",
-          "micro_count": 7,
-          "word_count": 1389,
-          "read_minutes": 8,
+          "title_fa": "لرزش (ترمور) و بیماری پارکینسون",
+          "micro_count": 17,
+          "word_count": 5000,
+          "read_minutes": 32,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_066_m01",
-              "title": "Overview & Introduction",
-              "read_minutes": 1
+              "title": "لرزش (ترمور) و بیماری پارکینسون",
+              "read_minutes": 2
             },
             {
               "id": "ch_066_m02",
-              "title": "A. TREMOR",
+              "title": "۱. مقدمه و نگاه تاریخی (`Introduction`)",
               "read_minutes": 2
             },
             {
               "id": "ch_066_m03",
-              "title": "B. BRADYKINESIA",
-              "read_minutes": 1
+              "title": "۲. یافته‌های بالینی (`Findings`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_066_m04",
-              "title": "C. ATYPICAL FEATURES OF PARKINSON DISEASE",
+              "title": "یک دام تشخیصی مهم: ترمور وضعیتی مقاوم در برابر ترمور استراحتی واقعی",
               "read_minutes": 2
             },
             {
               "id": "ch_066_m05",
-              "title": "D. TANDEM GAIT TESTING (SEE ALSO CHAPTER 7)",
-              "read_minutes": 1
+              "title": "مقایسه دو لرزش شایع: لرزش اساسی (`Essential Tremor`) در برابر ترمور استراحتی پارکینسونی",
+              "read_minutes": 3
             },
             {
               "id": "ch_066_m06",
-              "title": "E. APPLAUSE SIGN (CLAPPING TEST)",
-              "read_minutes": 1
+              "title": "ب. کندی حرکت یا برادیکینزی (`Bradykinesia`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_066_m07",
-              "title": "III. \u0007Clinical Significance: Diagnosing Parkinson",
+              "title": "ج. ویژگی‌های غیرمعمول یا آتیپیک بیماری پارکینسون (`Atypical Features of Parkinson Disease`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_066_m08",
+              "title": "د. آزمون راه‌رفتن خطی یا تندم (`Tandem Gait Testing`) و نشانه دوچرخه (`Bicycle Sign`)",
               "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m09",
+              "title": "هـ. نشانه کف‌زدن (`Applause Sign / Clapping Test`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m10",
+              "title": "۳. اهمیت بالینی: تشخیص بیماری پارکینسون بر پایه شواهد (`Clinical Significance`)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m11",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m12",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_066_m13",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (3)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m14",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (4)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_066_m15",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (5)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_066_m16",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (6)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_066_m17",
+              "title": "ج. یافته‌های افتراقی برای تشخیص سندرم‌های پارکینسون-پلاس (7)",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_067",
           "number": 67,
-          "lang": "en",
+          "lang": "fa",
           "title": "Hemorrhagic Versus Ischemic Stroke",
-          "title_fa": "",
-          "micro_count": 3,
-          "word_count": 898,
-          "read_minutes": 5,
+          "title_fa": "سکته مغزی هموراژیک در برابر ایسکمیک",
+          "micro_count": 11,
+          "word_count": 4254,
+          "read_minutes": 27,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_067_m01",
-              "title": "I. Introduction",
-              "read_minutes": 1
+              "title": "سکته مغزی هموراژیک در برابر ایسکمیک",
+              "read_minutes": 2
             },
             {
               "id": "ch_067_m02",
-              "title": "II. Findings",
+              "title": "۱. مقدمه و چشم‌انداز بالینی (Introduction)",
               "read_minutes": 3
             },
             {
               "id": "ch_067_m03",
-              "title": "B. INDIVIDUAL PHYSICAL FINDINGS",
+              "title": "۲. یافته‌های بالینی و مکانیسم پاتوفیزیولوژیک (Findings)",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_067_m04",
+              "title": "امتیاز سکته سیریراج (Siriraj Stroke Score)",
+              "read_minutes": 5
+            },
+            {
+              "id": "ch_067_m05",
+              "title": "۳. اهمیت بالینی و شواهد مبتنی بر پزشکی (Clinical Significance)",
               "read_minutes": 2
+            },
+            {
+              "id": "ch_067_m06",
+              "title": "ب) یافته‌های منفرد معاینه فیزیکی (Individual Physical Findings) (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_067_m07",
+              "title": "ب) یافته‌های منفرد معاینه فیزیکی (Individual Physical Findings) (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_067_m08",
+              "title": "ب) یافته‌های منفرد معاینه فیزیکی (Individual Physical Findings) (3)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_067_m09",
+              "title": "ب) یافته‌های منفرد معاینه فیزیکی (Individual Physical Findings) (4)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_067_m10",
+              "title": "ج) یافته‌های ترکیبی: امتیاز سکته سیریراج (Combined Findings: Siriraj Stroke Score) (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_067_m11",
+              "title": "ج) یافته‌های ترکیبی: امتیاز سکته سیریراج (Combined Findings: Siriraj Stroke Score) (2)",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_068",
           "number": 68,
-          "lang": "en",
+          "lang": "fa",
           "title": "Acute Vertigo and Imbalance",
-          "title_fa": "",
-          "micro_count": 8,
-          "word_count": 2006,
-          "read_minutes": 12,
+          "title_fa": "سرگیجه‌ی حاد و عدم تعادل",
+          "micro_count": 14,
+          "word_count": 4840,
+          "read_minutes": 31,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_068_m01",
-              "title": "I. Introduction",
-              "read_minutes": 1
+              "title": "سرگیجه‌ی حاد و عدم تعادل",
+              "read_minutes": 2
             },
             {
               "id": "ch_068_m02",
-              "title": "A. THE VESTIBULO-OCULAR REFLEX",
-              "read_minutes": 3
+              "title": "۱. مقدمه: سندرم دهلیزی حاد و چالش تشخیصی",
+              "read_minutes": 2
             },
             {
               "id": "ch_068_m03",
-              "title": "B. HEAD IMPULSE TEST",
+              "title": "۲. یافته‌های معاینه‌ی فیزیکی (Findings) (1)",
               "read_minutes": 3
             },
             {
               "id": "ch_068_m04",
-              "title": "C. SKEW DEVIATION",
-              "read_minutes": 1
+              "title": "۲. یافته‌های معاینه‌ی فیزیکی (Findings) (2)",
+              "read_minutes": 3
             },
             {
               "id": "ch_068_m05",
-              "title": "E. DIRECTION-CHANGING NYSTAGMUS",
-              "read_minutes": 1
+              "title": "ب. آزمون تکانه‌ی سر (Head Impulse Test)",
+              "read_minutes": 4
             },
             {
               "id": "ch_068_m06",
-              "title": "III. Clinical Significance",
+              "title": "ارزش تشخیصی آزمون تکانه‌ی سر و نکته‌ی ایمنی",
               "read_minutes": 2
             },
             {
               "id": "ch_068_m07",
-              "title": "A. INDIVIDUAL FINDINGS",
-              "read_minutes": 1
+              "title": "ج. انحراف اسکیو (Skew Deviation)",
+              "read_minutes": 2
             },
             {
               "id": "ch_068_m08",
-              "title": "B. COMBINED FINDINGS",
-              "read_minutes": 1
+              "title": "هـ. نیستاگموس تغییرجهت‌دهنده (Direction-Changing Nystagmus)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m09",
+              "title": "۳. اهمیت بالینی و داده‌های پزشکی مبتنی بر شواهد (Clinical Significance)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_068_m10",
+              "title": "الف. یافته‌های منفرد کنار تخت (Individual Findings)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m11",
+              "title": "جعبه‌ی پزشکی مبتنی بر شواهد ۶۸-۱ (`EBM Box 68.1`): سرگیجه‌ی حاد، تشخیص سکته‌ی ایسکمیک ᵃ",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m12",
+              "title": "۴. مسیر تصمیم‌گیری و سناریوهای بالینی کنار تخت (1)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_068_m13",
+              "title": "۴. مسیر تصمیم‌گیری و سناریوهای بالینی کنار تخت (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_068_m14",
+              "title": "۴. مسیر تصمیم‌گیری و سناریوهای بالینی کنار تخت (3)",
+              "read_minutes": 3
             }
           ]
         },
         {
           "id": "ch_069",
           "number": 69,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of Functional Neurological Disorders",
-          "title_fa": "",
-          "micro_count": 6,
-          "word_count": 1460,
-          "read_minutes": 9,
+          "title_fa": "معاینه در اختلالات نورولوژیک کارکردی",
+          "micro_count": 9,
+          "word_count": 3627,
+          "read_minutes": 23,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_069_m01",
-              "title": "I. \u0007Traditional Physical Findings of Functional",
-              "read_minutes": 1
+              "title": "معاینه در اختلالات نورولوژیک کارکردی",
+              "read_minutes": 2
             },
             {
               "id": "ch_069_m02",
-              "title": "A. \u0007FINDINGS WHOSE SEVERITY FLUCTUATES DURING THE",
-              "read_minutes": 2
+              "title": "۱. یافته‌های فیزیکی سنتی در بیماری نورولوژیک کارکردی",
+              "read_minutes": 4
             },
             {
               "id": "ch_069_m03",
-              "title": "B. FINDINGS THAT DEFY NEUROANATOMICAL EXPLANATION",
-              "read_minutes": 1
+              "title": "ب. یافته‌هایی که با نوروآناتومی قابل توضیح نیستند (`Findings That Defy Neuroanatomical Explanation`)",
+              "read_minutes": 2
             },
             {
               "id": "ch_069_m04",
-              "title": "D. FINDINGS ELICITED DURING SPECIAL TESTS",
-              "read_minutes": 2
-            },
-            {
-              "id": "ch_069_m05",
-              "title": "A. DIAGNOSTIC ACCURACY",
+              "title": "ج. حرکات غیرمعمول که به‌طور طبیعی در بیماری ارگانیک دیده نمی‌شوند (`Bizarre Movements Not Normally Seen in Organic Disease`)",
               "read_minutes": 3
             },
             {
-              "id": "ch_069_m06",
-              "title": "B. CAVEATS TO THE DIAGNOSIS OF FUNCTIONAL DISORDERS",
+              "id": "ch_069_m05",
+              "title": "۲. اهمیت بالینی (`Clinical Significance`)",
               "read_minutes": 2
+            },
+            {
+              "id": "ch_069_m06",
+              "title": "شکل ۶۹.۳: نشانه هوور در فلج کارکردی (`Fig. 69.3 Hoover sign of functional paralysis`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_069_m07",
+              "title": "جعبه پزشکی مبتنی بر شواهد ۶۹.۱ (`EBM BOX 69.1`): بیماری نورولوژیک کارکردی ᵃ",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_069_m08",
+              "title": "ب. ملاحظات و هشدارها در تشخیص اختلالات کارکردی (`Caveats to the Diagnosis of Functional Disorders`)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_069_m09",
+              "title": "سناریوی بالینی کنار تخت (`Clinical Vignette`)",
+              "read_minutes": 4
             }
           ]
         }
@@ -6013,58 +6608,93 @@
         {
           "id": "ch_070",
           "number": 70,
-          "lang": "en",
+          "lang": "fa",
           "title": "Examination of Patients in the Intensive Care Unit",
-          "title_fa": "",
-          "micro_count": 9,
-          "word_count": 1759,
-          "read_minutes": 10,
+          "title_fa": "معاینه بیماران در بخش مراقبت‌های ویژه (ICU)",
+          "micro_count": 16,
+          "word_count": 5124,
+          "read_minutes": 33,
           "has_key_points": true,
           "micro_titles": [
             {
               "id": "ch_070_m01",
-              "title": "I. Introduction",
+              "title": "معاینه بیماران در بخش مراقبت‌های ویژه (ICU)",
               "read_minutes": 2
             },
             {
               "id": "ch_070_m02",
-              "title": "A. MODIFIED EARLY WARNING SCORE",
-              "read_minutes": 1
+              "title": "۱. مقدمه *(Introduction)*",
+              "read_minutes": 2
             },
             {
               "id": "ch_070_m03",
-              "title": "B. ASSESSMENT OF PERIPHERAL PERFUSION IN THE ICU",
+              "title": "۲. یافته‌ها و روش معاینه *(Findings)*",
               "read_minutes": 2
             },
             {
               "id": "ch_070_m04",
-              "title": "C. \u0007PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
+              "title": "جدول ۷۰.۱: امتیاز هشدار زودهنگام تعدیل‌شده *(Modified Early Warning Score)* ᵃ",
               "read_minutes": 2
             },
             {
               "id": "ch_070_m05",
-              "title": "B. SEPTIC SHOCK AND CARDIOGENIC SHOCK",
-              "read_minutes": 1
+              "title": "ب. ارزیابی پرفیوژن محیطی در `ICU` *(Assessment of Peripheral Perfusion)*",
+              "read_minutes": 3
             },
             {
               "id": "ch_070_m06",
-              "title": "C. \u0007PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
-              "read_minutes": 2
+              "title": "ج. تغییرات فشار نبض با بالا آوردن غیرفعال پاها *(Pulse Pressure Changes with Passive Leg Elevation — Hypovolemia)*",
+              "read_minutes": 3
             },
             {
               "id": "ch_070_m07",
-              "title": "D. ASSESSMENT OF PERIPHERAL PERFUSION IN THE ICU",
+              "title": "۳. اهمیت بالینی و شواهد تشخیصی *(Clinical Significance)*",
               "read_minutes": 2
             },
             {
               "id": "ch_070_m08",
-              "title": "E. LUNG FINDINGS",
-              "read_minutes": 1
+              "title": "ج. تغییرات فشار نبض با بالا آوردن غیرفعال پاها *(هیپوولمی)*",
+              "read_minutes": 3
             },
             {
               "id": "ch_070_m09",
-              "title": "F. NEUROLOGICAL FINDINGS",
-              "read_minutes": 1
+              "title": "جعبه EBM ۷۰.۱: معاینه بیماران در بخش مراقبت‌های ویژه (`ICU`) ᵃ (1)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_070_m10",
+              "title": "جعبه EBM ۷۰.۱: معاینه بیماران در بخش مراقبت‌های ویژه (`ICU`) ᵃ (2)",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_070_m11",
+              "title": "د. ارزیابی پرفیوژن محیطی در `ICU` *(Assessment of Peripheral Perfusion in the ICU)*",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_070_m12",
+              "title": "جعبه EBM ۷۰.۲: پرفیوژن محیطی بیماران `ICU` — سردی اندام‌ها، زمان پرشدگی مجدد مویرگی (`CRT`) و لکه‌دار شدن پوست ᵃ",
+              "read_minutes": 4
+            },
+            {
+              "id": "ch_070_m13",
+              "title": "هـ. یافته‌های ریوی در `ICU` *(Lung Findings)*",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m14",
+              "title": "و. یافته‌های نورولوژیک در `ICU` *(Neurological Findings)*",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_070_m15",
+              "title": "۴. سناریوهای بالینی کنار تخت *(Clinical Vignettes)*",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_070_m16",
+              "title": "۵. جمع‌بندی و مرور امتحانی فصل ۷۰",
+              "read_minutes": 3
             }
           ]
         }
@@ -6074,218 +6704,618 @@
       "id": "part_15",
       "index": 15,
       "title": "Appendix",
-      "title_fa": "بخش ۱۵: پیوست جداول شواهد",
+      "title_fa": "بخش ۱۵: ضمیمه",
       "chapters": [
         {
           "id": "ch_071",
           "number": 71,
-          "lang": "en",
+          "lang": "fa",
           "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability",
-          "title_fa": "",
-          "micro_count": 40,
-          "word_count": 16852,
-          "read_minutes": 94,
+          "title_fa": "ضمیمه: نسبت‌های درست‌نمایی، فواصل اطمینان و احتمال پیش‌آزمون",
+          "micro_count": 120,
+          "word_count": 29233,
+          "read_minutes": 183,
           "has_key_points": false,
           "micro_titles": [
             {
               "id": "ch_071_m01",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (1)",
-              "read_minutes": 3
+              "title": "ضمیمه: نسبت‌های درست‌نمایی، فواصل اطمینان و احتمال پیش‌آزمون",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m02",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (2)",
-              "read_minutes": 3
+              "title": "جدول ضمیمه ۷۱.۱: نسبت‌های درست‌نمایی، فواصل اطمینان و احتمال پیش‌آزمون (Appendix Table 71.1)",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m03",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (3)",
-              "read_minutes": 3
+              "title": "فصل ۷: وضعیت ایستادن و راه‌رفتن (سابقه سقوط در ۶ تا ۲۴ ماه گذشته)",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m04",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (4)",
+              "title": "جدول EBM 7.1: ناهنجاری‌های راه‌رفتن",
               "read_minutes": 2
             },
             {
               "id": "ch_071_m05",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (5)",
-              "read_minutes": 3
+              "title": "فصل ۸: زردی (یرقان)",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m06",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (6)",
-              "read_minutes": 3
+              "title": "جدول EBM 8.1: زردی هپاتوسلولار",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m07",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (7)",
+              "title": "جدول EBM 8.2: سیروز",
               "read_minutes": 2
             },
             {
               "id": "ch_071_m08",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (8)",
-              "read_minutes": 3
+              "title": "جدول EBM 8.3: سندرم هپاتوپولمونری",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m09",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (9)",
+              "title": "فصل ۹: سیانوز",
               "read_minutes": 2
             },
             {
               "id": "ch_071_m10",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (10)",
-              "read_minutes": 3
+              "title": "فصل ۱۱: هیپوولمی",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m11",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (11)",
-              "read_minutes": 3
+              "title": "فصل ۱۲: سوءتغذیه و کاهش وزن",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m12",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (12)",
-              "read_minutes": 3
+              "title": "جدول EBM 12.1: سوءتغذیه و عوارض",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m13",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (13)",
-              "read_minutes": 3
+              "title": "جدول EBM 14.1: سندرم کوشینگ",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m14",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (14)",
+              "title": "فصل ۱۵: تعداد و نمای نبض",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m15",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (15)",
-              "read_minutes": 3
+              "title": "جدول EBM 15.2: نبض پارادوکس و آسم",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m16",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (16)",
-              "read_minutes": 3
+              "title": "فصل ۱۶: اختلالات ریتم نبض",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m17",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (17)",
+              "title": "جدول EBM 16.2: فیبریلاسیون دهلیزی",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m18",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (18)",
-              "read_minutes": 3
+              "title": "جدول EBM 17.1: افت فشار خون و پیش‌آگهی",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m19",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (19)",
-              "read_minutes": 3
+              "title": "جدول EBM 17.2: دایسکسیون آئورت",
+              "read_minutes": 1
             },
             {
               "id": "ch_071_m20",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (20)",
+              "title": "جدول EBM 17.3: فشار خون سیستولیک و اختلال هوشیاری",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m21",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (21)",
-              "read_minutes": 3
+              "title": "جدول EBM 18.1: دمای بدن، برای تشخیص عفونت",
+              "read_minutes": 1
             },
             {
               "id": "ch_071_m22",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (22)",
-              "read_minutes": 3
+              "title": "جدول EBM 18.3: تشخیص باکتریمی",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m23",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (23)",
+              "title": "جدول EBM 18.4: مقادیر حدی دما",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m24",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (24)",
-              "read_minutes": 2
+              "title": "جدول EBM 19.1: تاکی‌پنه",
+              "read_minutes": 1
             },
             {
               "id": "ch_071_m25",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (25)",
-              "read_minutes": 3
+              "title": "جدول EBM 19.2: تنفس شین-استوکس",
+              "read_minutes": 1
             },
             {
               "id": "ch_071_m26",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (26)",
-              "read_minutes": 3
-            },
-            {
-              "id": "ch_071_m27",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (27)",
-              "read_minutes": 3
-            },
-            {
-              "id": "ch_071_m28",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (28)",
-              "read_minutes": 3
-            },
-            {
-              "id": "ch_071_m29",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (29)",
+              "title": "فصل 21: مردمک‌ها",
               "read_minutes": 2
             },
             {
+              "id": "ch_071_m27",
+              "title": "جدول EBM 21.1: مردمک‌ها و آنیزوکوریا",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m28",
+              "title": "جدول EBM 21.2: سندرم هورنر، آزمون‌های قطره چشمی",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m29",
+              "title": "فصل 22: رتینوپاتی دیابتی",
+              "read_minutes": 1
+            },
+            {
               "id": "ch_071_m30",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (30)",
-              "read_minutes": 3
+              "title": "فصل 23: چشم قرمز",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m31",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (31)",
-              "read_minutes": 3
+              "title": "جدول EBM 23.1: بیماری جدی چشم",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m32",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (32)",
-              "read_minutes": 3
+              "title": "جدول EBM 24.1: آزمون‌های شنوایی",
+              "read_minutes": 1
             },
             {
               "id": "ch_071_m33",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (33)",
+              "title": "فصل 25: بیماری‌های تیروئید",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m34",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (34)",
+              "title": "جدول EBM 25.3: کم‌کاری تیروئید",
               "read_minutes": 2
             },
             {
               "id": "ch_071_m35",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (35)",
-              "read_minutes": 3
+              "title": "جدول EBM 25.4: پرکاری تیروئید",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m36",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (36)",
+              "title": "فصل 26: مننژها",
               "read_minutes": 2
             },
             {
               "id": "ch_071_m37",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (37)",
-              "read_minutes": 3
+              "title": "جدول EBM 26.2: خونریزی داخل جمجمه‌ای",
+              "read_minutes": 2
             },
             {
               "id": "ch_071_m38",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (38)",
+              "title": "جدول EBM 27.1: لنفادنوپاتی",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m39",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (39)",
+              "title": "فصل 28: مشاهده قفسه سینه",
               "read_minutes": 3
             },
             {
               "id": "ch_071_m40",
-              "title": "Appendix: Likelihood Ratios, Confidence Intervals, and Pretest Probability (40)",
+              "title": "جدول EBM 29.1: لمس قفسه سینه",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m41",
+              "title": "جدول EBM 29.2: دق قفسه سینه",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m42",
+              "title": "فصل 30: سمع ریه‌ها",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m43",
+              "title": "جدول EBM 30.2: کراکل‌ها",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m44",
+              "title": "جدول EBM 30.3: ویزینگ، صدای سایش (راب) و اسکواک",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m45",
+              "title": "فصل 31: آزمون‌های کمکی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m46",
+              "title": "فصل 32: پنومونی",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m47",
+              "title": "جدول EBM 32.2: پنومونی و مرگ‌ومیر",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m48",
+              "title": "فصل 33: بیماری انسدادی مزمن ریه",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m49",
+              "title": "جدول EBM 33.2: پیش‌آگهی COPD",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m50",
+              "title": "جدول EBM 34.1: آمبولی ریه",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m51",
+              "title": "فصل 35: افیوژن پلور",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m52",
+              "title": "فصل 36: معاینه وریدهای گردن",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m53",
+              "title": "جدول EBM 36.1: معاینه وریدهای گردن",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m54",
+              "title": "جدول EBM 37.1: دق قلب",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m55",
+              "title": "جدول EBM 38.1: اندازه و موقعیت ضربه نوک قلب",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m56",
+              "title": "جدول EBM 38.2: حرکات قابل لمس غیرطبیعی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m57",
+              "title": "جدول EBM 40.1: صداهای اول و دوم قلب",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m58",
+              "title": "فصل 41: صداهای سوم و چهارم قلب",
               "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m59",
+              "title": "جدول EBM 41.1: صداهای سوم و چهارم قلب",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m60",
+              "title": "فصل 42: صداهای متفرقه قلب",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m61",
+              "title": "جدول EBM 43.2: تشخیص افتراقی سوفل‌های سیستولیک در بزرگسالان (تشخیص تنگی آئورت)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m62",
+              "title": "جدول EBM 43.2: تشخیص افتراقی سوفل‌های سیستولیک در بزرگسالان (تشخیص تنگی آئورت) (تشخیص میترال متوسط یا شدید) (نارسایی)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m63",
+              "title": "جدول EBM 43.2: تشخیص افتراقی سوفل‌های سیستولیک در بزرگسالان (تشخیص تنگی آئورت) (تشخیص میترال متوسط یا شدید) (نارسایی) (تشخیص تریکوسپید متوسط یا شدید) (نارسایی)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m64",
+              "title": "جدول EBM 43.3: سوفل‌های سیستولیک و مانورها",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m65",
+              "title": "فصل 44: تنگی آئورت",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m66",
+              "title": "جدول EBM 44.1: سوفل تنگی آئورت",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m67",
+              "title": "فصل 45: نارسایی آئورت",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m68",
+              "title": "جدول EBM 45.1: نارسایی آئورت",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m69",
+              "title": "فصل 46: سوفل‌های متفرقه قلبی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m70",
+              "title": "جدول EBM 46.2: سایر یافته‌ها در تنگی میترال",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m71",
+              "title": "فصل 48: نارسایی احتقانی قلب",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m72",
+              "title": "جدول EBM 48.1: تشخیص افزایش فشار پرشدگی قلب چپ",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m73",
+              "title": "جدول EBM 48.2: تشخیص کاهش کسر جهشی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m74",
+              "title": "فصل 49: بیماری شریان کرونر",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m75",
+              "title": "جدول EBM 49.1: بیماری شریان کرونر",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m76",
+              "title": "جدول EBM 49.2: انفارکتوس میوکارد",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m77",
+              "title": "فصل 51: لمس و دق شکم",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m78",
+              "title": "جدول EBM 51.2: لمس کبد و طحال",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m79",
+              "title": "جدول EBM 51.3: لمس کیسه صفرا، مثانه و آئورت",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m80",
+              "title": "فصل 52: درد و تندرنس شکمی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m81",
+              "title": "جدول EBM 52.1: درد حاد شکمی، تشخیص پریتونیت",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m82",
+              "title": "جدول EBM 52.2: درد حاد شکمی، تشخیص آپاندیسیت",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m83",
+              "title": "جدول EBM 52.3: تندرنس ربع فوقانی راست (RUQ)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m84",
+              "title": "جدول EBM 52.5: درد مزمن فوقانی شکم",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m85",
+              "title": "جدول EBM 53.1: سمع شکم",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m86",
+              "title": "جدول EBM 54.1: بیماری عروق محیطی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m87",
+              "title": "فصل 55: پای دیابتی",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m88",
+              "title": "فصل 56: ادم و ترومبوز ورید عمقی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m89",
+              "title": "جدول EBM 56.1: DVT اندام تحتانی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m90",
+              "title": "جدول EBM 56.2: DVT اندام تحتانی",
+              "read_minutes": 1
+            },
+            {
+              "id": "ch_071_m91",
+              "title": "فصل 57: معاینه دستگاه اسکلتی-عضلانی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m92",
+              "title": "جدول EBM 57.1: درد شانه (تشخیص درد مفصل آکرومیوکلاویکولار)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m93",
+              "title": "جدول EBM 57.1: درد شانه (تشخیص درد مفصل آکرومیوکلاویکولار) (تشخیص تاندونیت روتاتور کاف) (تشخیص پارگی روتاتور کاف)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m94",
+              "title": "جدول EBM 57.2: پارگی روتاتور کاف",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m95",
+              "title": "جدول EBM 57.4: استئوآرتریت زانو",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m96",
+              "title": "جدول EBM 57.6: آسیب‌های رباطی و مینیسکی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m97",
+              "title": "جدول EBM 57.7: شکستگی مچ پا و میانه پا (تشخیص شکستگی مچ پا)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m98",
+              "title": "جدول EBM 57.8: پارگی تاندون آشیل",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m99",
+              "title": "جدول EBM 58.2: نقایص میدان بینایی",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m100",
+              "title": "جدول EBM 59.1: آزمون کیسه یخ برای میاستنی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m101",
+              "title": "جدول EBM 60.1: آسپیراسیون پس از سکته مغزی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m102",
+              "title": "فصل 61: معاینه دستگاه حرکتی: رویکرد به ضعف عضلانی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m103",
+              "title": "جدول EBM 61.2: موضعی‌یابی سکته مغزی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m104",
+              "title": "فصل 62: معاینه دستگاه حسی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m105",
+              "title": "جدول EBM 63.1: نوروپاتی دیابتی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m106",
+              "title": "فصل 64: اختلالات ریشه‌های عصبی، شبکه‌ها و اعصاب محیطی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m107",
+              "title": "جدول EBM 64.1: تشخیص رادیکولوپاتی گردنی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m108",
+              "title": "جدول EBM 64.2: موضعی‌یابی رادیکولوپاتی گردنی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m109",
+              "title": "جدول EBM 64.3: سندرم تونل کارپال",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m110",
+              "title": "جدول EBM 64.4: تشخیص رادیکولوپاتی کمری-خاجی",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m111",
+              "title": "فصل 66: ترمور و بیماری پارکینسون",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m112",
+              "title": "جدول EBM 66.1: شک به بیماری پارکینسون (تشخیص بیماری پارکینسون) (تشخیص آتروفی چندسیستمی (MSA))",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m113",
+              "title": "جدول EBM 66.1: شک به بیماری پارکینسون (تشخیص بیماری پارکینسون) (تشخیص آتروفی چندسیستمی (MSA)) (تشخیص فلج فوق‌هسته‌ای پیشرونده (PSP)) (تشخیص پارکینسونیسم عروقی)",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m114",
+              "title": "جدول EBM 67.1: سکته مغزی هموراژیک",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m115",
+              "title": "جدول EBM 67.2: سکته مغزی هموراژیک",
+              "read_minutes": 3
+            },
+            {
+              "id": "ch_071_m116",
+              "title": "جدول EBM 68.1: سرگیجه حاد، تشخیص سکته مغزی ایسکمیک",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m117",
+              "title": "جدول EBM 69.1: بیماری نورولوژیک عملکردی",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m118",
+              "title": "جدول EBM 70.1: معاینه در ICU",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m119",
+              "title": "جدول EBM 70.2: هیپوپرفیوژن در بیماران ICU",
+              "read_minutes": 2
+            },
+            {
+              "id": "ch_071_m120",
+              "title": "راهنمای اختصارات جدول ضمیمه ۷۱.۱ (Abbreviations)",
+              "read_minutes": 2
             }
           ]
         }

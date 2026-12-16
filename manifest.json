@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "S.H Study — دستیار مطالعه بالینی",
-  "short_name": "S.H Study",
+  "name": "Elite MD — دستیار مطالعه بالینی",
+  "short_name": "Elite MD",
   "description": "میکرودرسنامه بالینی و نقشه راه مطالعه پزشکی با همگام‌سازی ابری",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f111a",
-  "theme_color": "#0f111a",
+  "background_color": "#0c182c",
+  "theme_color": "#0c182c",
   "lang": "fa",
   "dir": "rtl",
   "icons": [
