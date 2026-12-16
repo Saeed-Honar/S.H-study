@@ -27,6 +27,8 @@
   let syncState = "local"; // "local" | "syncing" | "synced" | "error"
   let lastKnownRemoteUpdatedAt = "";
   let syncInFlight = false;
+  let pushChain = Promise.resolve();
+  let pendingPush = false;
 
   async function supabaseFetchProfile(code) {
     const cfg = getSupabaseConfig();
@@ -183,15 +185,21 @@
       updateChrome();
       return;
     }
-    try {
-      syncState = "syncing";
+    if (pendingPush) return;
+    pendingPush = true;
+    pushChain = pushChain.then(async () => {
+      pendingPush = false;
+      try {
+        syncState = "syncing";
+        updateChrome();
+        await supabaseUpsertProfile(state.profile);
+        syncState = "synced";
+      } catch (_) {
+        syncState = "error";
+      }
       updateChrome();
-      await supabaseUpsertProfile(state.profile);
-      syncState = "synced";
-    } catch (_) {
-      syncState = "error";
-    }
-    updateChrome();
+    });
+    return pushChain;
   }
 
   /* ---------------- IndexedDB + LocalStorage Persistence ---------------- */
