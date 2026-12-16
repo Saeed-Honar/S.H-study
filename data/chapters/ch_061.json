@@ -1,23 +1,27 @@
 {
   "id": "ch_061",
   "number": 61,
+  "lang": "en",
   "title": "Examination of the Motor System: Approach to Weakness",
+  "title_fa": "",
   "part_id": "part_12",
   "part_title": "Neurologic Examination",
+  "part_title_fa": "بخش ۱۲: معاینه نورولوژیک",
   "key_points": [
     "Neuromuscular weakness can have any of four causes: upper neuron disease (central weakness), lower motor neuron disease (peripheral weakness), neuromuscular junction disorders, or muscle disease. Each of these disorders is associated with distinct physical signs, neuroanatomy, and etiologies.",
     "The combination of both upper and lower motor neuron findings indicates disease of the spinal cord, the only anatomic location where both segments reside.",
     "Special tests such as pronator drift, forearm rolling test, and finger tapping test can accurately detect contralateral cerebral hemispheric disease, even when muscle power is largely preserved.",
     "In patients with stroke, the presence of aphasia or conjugate eye deviation accurately localizes the stroke to the anterior circulation (i.e., distribution of the internal carotid artery). In contrast, a posterior circulation stroke (i.e., distribution of the vertebral and basilar arteries) is more likely if there is Horner syndrome, crossed sensory or crossed motor findings, nystagmus, heterotropia, or ataxia."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_061_m01",
       "index": 1,
       "title": "Overview & Introduction",
-      "word_count": 138,
+      "word_count": 147,
       "read_minutes": 1,
-      "markdown": "![](images/ch_061/image_001.webp)\n\n### THE MOTOR EXAMINATION\n\nExamination of the muscles includes inspection (for atrophy, hypertrophy, fasciculations, and tremor), percussion (for myotonia), palpation (for abnormal tone), full flexion and extension of the elbows and knees (for abnormal tone and nonneurologic restrictions to movement such as contractures or joint disease), and tests of muscle strength.\n\n### A. DEFINITIONS\n\n**Paralysis** refers to loss of power of any degree, from mild weakness to complete loss. The suffixes **plegia** and **paresis** also indicate paralysis (e.g., hemiplegia), although the term paresis is usually used to indicate incomplete paralysis. <sup>1</sup> **Tetraparesis** indicates weakness of all four limbs (specialists in spinal cord disorders prefer this term over _quadriparesis_ ). <sup>2</sup> **Paraparesis** indicates weakness of both legs; **hemiparesis**, weakness of an arm and leg on one side of the body; and **monoparesis**, weakness of just one arm or leg."
+      "markdown": "![](images/ch_061/image_001.webp)\n\n### Examination of the Motor System: Approach to Weakness\n\n### THE MOTOR EXAMINATION\n\nExamination of the muscles includes inspection (for atrophy, hypertrophy, fasciculations, and tremor), percussion (for myotonia), palpation (for abnormal tone), full flexion and extension of the elbows and knees (for abnormal tone and nonneurologic restrictions to movement such as contractures or joint disease), and tests of muscle strength.\n\n### A. DEFINITIONS\n\n**Paralysis** refers to loss of power of any degree, from mild weakness to complete loss. The suffixes **plegia** and **paresis** also indicate paralysis (e.g., hemiplegia), although the term paresis is usually used to indicate incomplete paralysis. <sup>1</sup> **Tetraparesis** indicates weakness of all four limbs (specialists in spinal cord disorders prefer this term over _quadriparesis_ ). <sup>2</sup> **Paraparesis** indicates weakness of both legs; **hemiparesis**, weakness of an arm and leg on one side of the body; and **monoparesis**, weakness of just one arm or leg."
     },
     {
       "id": "ch_061_m02",
@@ -87,102 +91,110 @@
       "id": "ch_061_m10",
       "index": 10,
       "title": "A. INCREASED MUSCLE TONE — c. Clinical Significance",
-      "word_count": 295,
+      "word_count": 195,
       "read_minutes": 2,
-      "markdown": "**c. Clinical Significance** Rigidity is a common finding of extrapyramidal disease, the most common example of which is Parkinson disease (see Chapter 66).\n\n**3. Paratonia**\n\n**a. Definition** Paratonia is excess muscle tension that is _not present at rest_ but develops when the patient’s limb _contacts_ another object, as if such contact makes the patient unable to relax. There are two forms: **oppositional paratonia** ( **gegenhalten** ) and **facilitatory paratonia** ( **mitgehen** ). In patients with oppositional paratonia, the clinician feels a stiffening of the limb with every applied movement, but unlike rigidity the stiffening depends entirely on contact and its force is proportional and opposite to the examiner’s movements. Patients with facilitatory paratonia, in contrast, actively aid movements guided by the examiner.\n\n**b. Technique** One simple test of facilitatory paratonia is to take the arm of the seated patient and bend the elbow back and forth three times, from full flexion to 90 degrees extension. The clinician then releases the arm at the patient’s lap and scores any further movement, 0 being no movement, 4 full flexion or more, and 1 to 3 intermediate movements. <sup>27</sup>\n\nConsensus criteria for oppositional paratonia have been developed. <sup>28</sup>\n\n### A. INCREASED MUSCLE TONE — c. Clinical Significance\n\n**c. Clinical Significance** Both oppositional and facilitatory paratonia are associated with extensive frontal lobe disease and often appear in dementing illnesses. <sup>27,29</sup> Among patients with dementia, the severity of oppositional or facilitatory paratonia (including the score for the paratonia test described in the previous section) correlates inversely with the Folstein mini-mental status score ( _r_ = −0.5 to −0.7, _P_ < .05). <sup>27</sup>\n\n- Robert Wartenberg, who wrote many popular neurology textbooks in the 1950s, was an ardent opponent of\n\neponyms and called his test the  _test for pendulousness of the legs_ ."
+      "markdown": "**c. Clinical Significance** Rigidity is a common finding of extrapyramidal disease, the most common example of which is Parkinson disease (see Chapter 66).\n\n**3. Paratonia**\n\n**a. Definition** Paratonia is excess muscle tension that is _not present at rest_ but develops when the patient’s limb _contacts_ another object, as if such contact makes the patient unable to relax. There are two forms: **oppositional paratonia** ( **gegenhalten** ) and **facilitatory paratonia** ( **mitgehen** ). In patients with oppositional paratonia, the clinician feels a stiffening of the limb with every applied movement, but unlike rigidity the stiffening depends entirely on contact and its force is proportional and opposite to the examiner’s movements. Patients with facilitatory paratonia, in contrast, actively aid movements guided by the examiner.\n\n**b. Technique** One simple test of facilitatory paratonia is to take the arm of the seated patient and bend the elbow back and forth three times, from full flexion to 90 degrees extension. The clinician then releases the arm at the patient’s lap and scores any further movement, 0 being no movement, 4 full flexion or more, and 1 to 3 intermediate movements. <sup>27</sup>\n\nConsensus criteria for oppositional paratonia have been developed. <sup>28</sup>"
     },
     {
       "id": "ch_061_m11",
       "index": 11,
+      "title": "A. INCREASED MUSCLE TONE — c. Clinical Significance",
+      "word_count": 91,
+      "read_minutes": 1,
+      "markdown": "**c. Clinical Significance** Both oppositional and facilitatory paratonia are associated with extensive frontal lobe disease and often appear in dementing illnesses. <sup>27,29</sup> Among patients with dementia, the severity of oppositional or facilitatory paratonia (including the score for the paratonia test described in the previous section) correlates inversely with the Folstein mini-mental status score ( _r_ = −0.5 to −0.7, _P_ < .05). <sup>27</sup>\n\n- Robert Wartenberg, who wrote many popular neurology textbooks in the 1950s, was an ardent opponent of\n\neponyms and called his test the  _test for pendulousness of the legs_ ."
+    },
+    {
+      "id": "ch_061_m12",
+      "index": 12,
       "title": "B. DECREASED MUSCLE TONE: HYPOTONIA (FLACCIDITY)",
       "word_count": 227,
       "read_minutes": 2,
       "markdown": "**1. Definition**\n\nHypotonia refers to reduced or absent muscle tension.\n\n**2. Technique**\n\nThere are many ways to detect the flaccid muscle: the limb feels “like a rag doll,” the muscles feel soft and flabby, the outstretched arm when tapped demonstrates wider than normal excursions, or the knee jerks are abnormally pendular. The original definition of abnormally pendular knee jerks—more than three back-and-forth swings of the patient’s leg during testing of the knee jerk—should be revised, however, because many normal individuals have this finding. <sup>30</sup>\n\n**3. Clinical Significance**\n\nHypotonia is a feature of lower motor neuron disease and cerebellar disease.\n\n**4. Pathogenesis**\n\nThere is some evidence that “normal” muscle tone consists of tiny muscle contractions that assist the clinician in moving the extremity (even though the patient is trying to relax). <sup>31</sup> Clinicians perceive reduced muscle tension in hypotonic limbs because these contractions are absent.\n\n### V. Muscle Percussion\n\nStriking the muscle with a reflex hammer may elicit two abnormal findings, percussion myotonia and myoedema.\n\n### A. PERCUSSION MYOTONIA\n\n**1. Finding**\n\nPercussion myotonia is a prolonged muscle contraction that lasts several seconds and causes a sustained dimple to appear on the skin. Percussion myotonia of the thenar eminence may draw the thumb into sustained opposition with the fingers.\n\n**2. Clinical Significance**\n\nPercussion myotonia is a feature of some myotonic syndromes, such as myotonia congenita and myotonic dystrophy. <sup>32</sup>"
     },
     {
-      "id": "ch_061_m12",
-      "index": 12,
-      "title": "B. MYOEDEMA",
-      "word_count": 153,
-      "read_minutes": 1,
-      "markdown": "**1. Finding**\n\nMyoedema is a focal mounding of muscle lasting seconds at the point of percussion. Unlike myotonia, myoedema causes a lump instead of a dimple, and the lump may be oriented crosswise or diagonal to the direction of muscle fibers. <sup>33</sup> Videos of myoedema are available in references 34, 35, and 36. Graves and Stokes originally described myoedema in 1830.\n\n**2. Clinical Significance**\n\nMyoedema is a normal physiological response and does not necessarily indicate disease. <sup>37</sup> Its historical association with undernourished patients simply reflects the ease with which the response appears when there is no intervening subcutaneous fat. <sup>33,37</sup> Myoedema is frequently described in hypothyroidism, where the finding correlates with severity of disease. In one study, myoedema\n\nwas elicited in 13% of patients with mild hypothyrodism (thyroid stimulating hormone 50–100 mIU/L), 29% of those with moderate disease (TSH 100–150 mIU/L), and 62% of those with severe disease (TSH > 150 mIU/L). <sup>38</sup>"
-    },
-    {
       "id": "ch_061_m13",
       "index": 13,
+      "title": "B. MYOEDEMA",
+      "word_count": 157,
+      "read_minutes": 1,
+      "markdown": "**1. Finding**\n\nMyoedema is a focal mounding of muscle lasting seconds at the point of percussion. Unlike myotonia, myoedema causes a lump instead of a dimple, and the lump may be oriented crosswise or diagonal to the direction of muscle fibers. <sup>33</sup> Videos of myoedema are available in references 34, 35, and 36. Graves and Stokes originally described myoedema in 1830.\n\n**2. Clinical Significance**\n\nMyoedema is a normal physiological response and does not necessarily indicate disease. <sup>37</sup> Its historical association with undernourished patients simply reflects the ease with which the response appears when there is no intervening subcutaneous fat. <sup>33,37</sup> Myoedema is frequently described in hypothyroidism, where the finding correlates with severity of disease. In one study, myoedema\n\nwas elicited in 13% of patients with mild hypothyrodism (thyroid stimulating hormone 50–100 mIU/L), 29% of those with moderate disease (TSH 100–150 mIU/L), and 62% of those with severe disease (TSH > 150 mIU/L). <sup>38</sup>\n\n### APPROACH TO WEAKNESS"
+    },
+    {
+      "id": "ch_061_m14",
+      "index": 14,
       "title": "I. Cause of Weakness",
       "word_count": 152,
       "read_minutes": 1,
       "markdown": "Neuromuscular weakness has four principal causes: (1) upper motor neuron disease ( _pyramidal_ _tract disease_ or _central weakness_ ), (2) lower motor neuron disease ( _denervation disease_ or _peripheral_ _weakness_ ), (3) neuromuscular junction disorders, and (4) muscle disease. Each disorder is associated with distinct physical signs (Table 61.2), neuroanatomy (Fig. 61.2), and etiologies (Table 61.3).\n\nMost patients with weakness have disorders of the upper or lower motor neuron lesions. Clinicians should consider muscle disease in any patient with _symmetric_ weakness of the _proximal_ muscles of the arms and legs (sometimes associated with muscle pain, dysphagia, and weakness of the neck muscles). Disorders of the neuromuscular junction should be considered in patients whose weakness _varies_ during the day or who have _ptosis_ or _diplopia_ . Associated abnormalities of sensation, tone, or reflexes of the weak limb exclude muscle or neuromuscular junction disease and argue instead for upper or lower motor neuron lesions."
     },
     {
-      "id": "ch_061_m14",
-      "index": 14,
+      "id": "ch_061_m15",
+      "index": 15,
       "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS",
       "word_count": 216,
       "read_minutes": 2,
       "markdown": "Both upper motor neuron weakness and lower motor neuron weakness tend to affect _distal_ muscles in either a symmetric or asymmetric pattern. The bedside findings that distinguish these two disorders are the accompanying neurologic findings in the weak limb, certain localizing signs of upper motor neuron disease, the Babinski sign, and the type of weakness produced.\n\nTABLE 61.2 n **Differential Diagnosis of Weakness** <sup>**a**</sup>\n\n![](images/ch_061/image_004.webp)\n\nCerebral hemisphere\n\nBrainstem\n\n![](images/ch_061/image_005.webp)\n\nSpinal cord\n\n**Fig. 61.2** Anatomy of upper motor and lower motor neurons. The figure illustrates the entire pathway of\nnerves responsible for movement, from cerebral cortex to muscle. _Upper motor neurons (solid line)_ extend from the cerebral cortex through the brainstem to the spinal cord. _Lower motor neurons (dotted line)_ originate in the spinal cord and travel to muscles within peripheral nerves. Because the upper motor neurons cross to the contralateral side at the border between the brainstem and spinal cord (decussation of the pyramids), weakness of the upper motor neuron type may result from lesions in the _ipsilateral_ spinal cord, _contralateral_ brainstem, or _contralateral_ cerebral hemisphere. Lesions of the spinal cord, where both upper and lower motor neurons reside, may cause weakness of both types: of the _lower motor neuron_ type _at_ the level of the lesion and of the\n\nTABLE 61.3 n **Common Etiologies of Neuromuscular Weakness**\n\n![](images/ch_061/image_006.webp)"
     },
     {
-      "id": "ch_061_m15",
-      "index": 15,
+      "id": "ch_061_m16",
+      "index": 16,
       "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 1. Associated Findings in the Weak Limb",
       "word_count": 167,
       "read_minutes": 1,
       "markdown": "Spasticity and hyperreflexia indicate central weakness; hypotonia, atrophy, fasciculations, and absent muscle stretch reflexes indicate peripheral weakness (See Table 61.2). In patients with central weakness, sensory abnormalities vary from the isolated loss of cortical sensations in the distal limb to dense loss of all sensation throughout the limb; if sensory abnormalities occur in peripheral weakness, they follow the distribution of spinal segments or peripheral nerves (see Chapter 64).\n\n**2. Localizing Signs of Upper Motor Neuron Weakness**\n\nThe upper motor neuron pathway extends from the cerebral cortex down through the spinal cord (see Fig. 61.2), traveling in tight quarters with central neurons innervating other structures. Consequently, in addition to producing central weakness, lesions along this pathway cause characteristic additional physical signs (Table 61.4) that confirm the weakness is of the central type and pinpoint its location.\n\n**3. Babinski Sign**\n\nThe Babinski sign indicates central weakness (see Chapter 63). In the positive response, the great toe moves upward after a scratching stimulus to the sole of the patient’s foot."
     },
     {
-      "id": "ch_061_m16",
-      "index": 16,
+      "id": "ch_061_m17",
+      "index": 17,
       "title": "A. UPPER VERSUS LOWER MOTOR NEURON LESIONS — 4. Distribution of Weakness",
       "word_count": 341,
       "read_minutes": 2,
       "markdown": "**a. Limbs Affected** The findings of monoparesis, paraparesis, and tetraparesis are, by themselves, unhelpful because they may occur in either central or peripheral weakness. Only hemiparesis is specific, indicating a central lesion.\n\n**b. Movement Versus Muscle** Central lesions paralyze _movements_ ; peripheral lesions paralyze _muscles_ . This occurs because neurons from a single area of the cerebral cortex connect with many different spinal cord segments and muscles to accomplish a particular movement. A single muscle has many movements and thus receives information from many different upper segments, all of which converge on the single peripheral nerve traveling to the muscle. A lesion in that nerve, therefore obliterates a muscle’s entire repertoire of movement; a lesion in an upper segment eliminates only one of many possible movements. <sup>26</sup>\n\nTABLE 61.4 n **Localizing Signs in Upper Motor Neuron Weakness**\n\n**Anatomical Location** **Associated Finding**\n\nCerebral hemisphere Seizures Hemianopia Aphasia (right hemiparesis) Inattention to left body, apraxia (left hemiparesis) Cortical sensory loss <sup>a</sup>\n\nHyperactive jaw jerk\n\nBrainstem <mark>Crossed motor f</mark> i <mark>ndings</mark> <sup>b</sup>\n\nContralateral third nerve palsy (midbrain) Contralateral sixth nerve palsy (pons) Sensory loss on contralateral face <sup>a</sup>\n\nSpinal cord Sensory level <sup>a</sup>\n\nPain and temperature sensory loss on contralateral arm and leg <sup>a</sup>\n\nNo sensory or motor findings in face Additional lower motor neuron findings (atrophy, fasciculations)\n\naChapter 62 describes the different sensory syndromes.\n\nbCrossed motor findings refer to unilateral cranial nerve palsy opposite the side of weakness (an example is a _left_ cranial nerve III palsy in a patient with _right_ hemiparesis).\n\nOne example of this is the contrast between peripheral facial weakness (Bell palsy), which paralyzes all ipsilateral facial movements, and central facial weakness (e.g., strokes), which paralyzes voluntary movements but spares emotional ones (e.g., during laughing or crying; see Chapter 60). <sup>39</sup> Another example is the contrast between the peripheral paraparesis of GuillainBarre syndrome, which paralyzes all leg movements, and the central paraparesis of spinal cord injury, which eliminates volitional movements of the legs but allows the powerful flexor spasms induced by a mild scratching of the patient’s foot. <sup>21</sup>"
     },
     {
-      "id": "ch_061_m17",
-      "index": 17,
+      "id": "ch_061_m18",
+      "index": 18,
       "title": "B. DIAGNOSTIC PROCESS",
       "word_count": 254,
       "read_minutes": 2,
       "markdown": "**1. Upper Motor Neuron Weakness**\n\nIn patients with upper motor neuron weakness, associated neurologic findings indicate the _level_ of the lesion (see Table 61.4); the distribution of weakness indicates the _side_ of the lesion. For example, bilateral weakness (paraparesis or tetraparesis) indicates _bilateral_ lesions (in the thoracic cord or higher if paraparesis, and in the cervical cord or higher if tetraparesis). Monoparesis or hemiparesis indicates a _unilateral_ lesion, either in the _contralateral_ cerebral hemisphere or brainstem or the _ipsilateral_ spinal cord. <sup>§</sup>\n\nFig. 61.3 illustrates this diagnostic process in the analysis of central weakness. In the first column is the distribution of central weakness for hypothetical patients, which narrows the diagnostic possibilities to a smaller region of the central motor pathway (second column). The associated findings (third column) identify the level of the lesion within that region, thus pinpointing the lesion’s location (fourth column).\n\n§ It is the contralateral cerebral hemisphere and brainstem because the descending central motor pathways\n\noriginate in the contralateral hemisphere, but it is the ipsilateral spinal cord because these pathways cross just below the brainstem (see Fig. 61.2).\n\nSTEP ONE:\n\nDistribution of weakness:\n\nDiagnostic possibilities:\n\nSTEP TWO:\n\nAdditional finding: Location of lesion:\n\n![](images/ch_061/image_007.webp)\n\nLeft cerebral\n\nhemisphere\n\nLeft cerebral\n\nhemisphere\n\nLeft brainstem\n\n|Col1|Aphasia|\n|---|---|\n|Left cerebral<br>  hemisphere<br>Left brainstem<br>Right spinal<br>  cord|Left cerebral<br>  hemisphere<br>Left brainstem<br>Right spinal<br>  cord|\n\narm and leg;\n\nface spared\n\n![](images/ch_061/image_008.webp)\n\n![](images/ch_061/image_009.webp)\n\n**Fig. 61.3** Diagnostic approach to upper motor neuron weakness. The figure illustrates the sequential\nsteps in identifying the location of an upper motor neuron lesion. See the text."
     },
     {
-      "id": "ch_061_m18",
-      "index": 18,
+      "id": "ch_061_m19",
+      "index": 19,
       "title": "B. DIAGNOSTIC PROCESS — 2. Lower Motor Neuron Weakness",
       "word_count": 303,
       "read_minutes": 2,
       "markdown": "In patients with monoparesis of the lower motor neuron type, the clinician should determine whether the muscles affected are supplied by a single spinal segment ( **radiculopathy** ), peripheral nerve ( **peripheral neuropathy** ), or combination of the two ( **plexopathy** ). Further evaluation of these patients is discussed in Chapter 64.\n\nIn lower motor neuron weakness, the lesion is always _ipsilateral_ to the side of the weakness.\n\nTABLE 61.5 n **Segmental Innervation of Muscles** <sup>**a**</sup>\n\n![](images/ch_061/image_010.webp)\n\n**3. Combined Upper and Lower Motor Neuron Weakness**\n\nCombined upper and lower motor neuron findings indicate disease in the spinal cord, the only anatomic location where both segments reside. Common causes are myelopathy and amyotrophic lateral sclerosis.\n\n**a. Myelopathy** Myelopathy is a term describing a spinal cord lesion confined to a discrete level (e.g., trauma, tumor, disc disease). The lesion causes motor, sensory, and reflex abnormalities _at_ the level of the lesion and _below_ it. The weakness is of the peripheral type _at_ the level of the lesion (from damage to anterior horn cells and spinal roots) <sup>¶</sup>, and of the central type _below_ the level of the lesion (from damage to the descending upper motor neuron paths).\n\nIdentifying the level of the lesion requires knowledge of which spinal segments innervate which muscle. Table 61.5 presents the standardized segmental innervation used internationally by spinal cord specialists (Chapter 64 discusses the derivation of this table). For example, in a patient with a lesion involving the C7 segment of the spinal cord, there is peripheral weakness in the C7 muscles (i.e., atrophy and weakness of the elbow extensors) but central weakness of all the muscles below this level (hyperreflexia and increased tone of the hands, legs, and feet, and a positive Babinski sign). The muscles from segments above C7, the biceps and wrist extensors, are normal <sup>**</sup> ."
     },
     {
-      "id": "ch_061_m19",
-      "index": 19,
+      "id": "ch_061_m20",
+      "index": 20,
       "title": "B. DIAGNOSTIC PROCESS — b. Amyotrophic Lateral Sclerosis",
       "word_count": 259,
       "read_minutes": 2,
       "markdown": "**b. Amyotrophic Lateral Sclerosis** Amyotrophic lateral sclerosis is a degenerative disorder of descending motor tracts and motor nuclei of the spinal cord. The disorder causes both lower motor neuron findings (atrophy, fasciculations) and upper motor neuron findings (hyperreflexia). About half of patients have a Babinski\n\n- Exceptions to this are lesions at the foramen magnum and C3C4 level, which sometimes produce atrophy\n\nin the hands. <sup>40</sup>\n\n** By convention, the neurologic level in spinal cord injury refers to the most caudal level with  _normal_ function, rather than the first level with abnormal function. <sup>41</sup> The motor level for this hypothetical patient is therefore C6.\n\nresponse. <sup>18</sup> The disease may start in the arms (44%), legs (37%), or bulbar muscles (causing tongue fasciculations, change in voice, and difficulty swallowing, 19%). <sup>18</sup> There are no sensory findings.\n\nAmyotrophic lateral sclerosis and cervical myelopathy may be confused at the bedside, even by experienced neurologists. <sup>43</sup> In patients with both upper and lower motor neuron signs, findings that increase probability of amyotrophic lateral sclerosis are: (1) prominent fasciculations, (2) absence of sensory findings, and (3) signs of lower motor neuron degeneration affecting more than one level of the spinal cord simultaneously. <sup>44, 45</sup> <sup>††</sup>\n\n### III. Clinical Significance\n\nThe clinical significance of the motor examination cannot be tested in the conventional manner of this book, because bedside criteria alone are sufficient to diagnose many causes of weakness (e.g., cerebrovascular disease, amyotrophic lateral sclerosis, and peripheral nerve injuries are routinely diagnosed by bedside criteria; see Chapter 1).\n\nNonetheless, several investigations allow a few conclusions."
     },
     {
-      "id": "ch_061_m20",
-      "index": 20,
+      "id": "ch_061_m21",
+      "index": 21,
       "title": "A. CLINICAL SYNDROMES ARE OFTEN INCOMPLETE",
       "word_count": 282,
       "read_minutes": 2,
       "markdown": "Most studies show that the full lower motor or upper motor neuron syndromes, as depicted in Table 61.2, are often incomplete. In upper motor neuron weakness, up to 25% of patients lack exaggerated reflexes <sup>46,47</sup> and the absence of spasticity is common, especially in acute lesions (see earlier). Similarly, in many examples of lower motor weakness, the nerve affected does not even innervate a clinical reflex (e.g., median or ulnar neuropathy), and the reflexes of these limbs are thus preserved. Therefore in the evaluation of weak patients, the _absence_ of spasticity or hyperreflexia does _not_ argue against the presence of upper motor neuron disease, nor does the _absence_ of hypotonicity or hyporeflexia argue against the presence lower motor neuron disease.\n\nOn the other hand, the _presence_ of abnormal reflexes is very helpful: In one study of patients with weakness, 87% had abnormal reflexes and in every case, areflexia correctly predicted lower motor neuron disease and hyperreflexia correctly predicted upper motor neuron disease. <sup>47</sup>\n\nThe fact that syndromes are often incomplete emphasizes the importance of the complete neurologic examination. For example, in a patient with weakness of the fingertips, in whom the absence of sensory or reflex changes prevents classifying the weakness as peripheral or central using the criteria of Table 61.2, the discovery of any additional neurologic finding from Table 61.4 indicates the lesion is central and pinpoints its location precisely.\n\n### B. PROXIMAL WEAKNESS INDICATES MUSCLE DISEASE\n\nIf _proximal weakness_ is defined as strength of a limb’s proximal muscles being one MRC grade less than the distal muscles, proximal weakness appears in 92% of patients with muscle disease. <sup>47</sup> The _absence_ of proximal weakness, therefore decreases the probability of muscle disease."
     },
     {
-      "id": "ch_061_m21",
-      "index": 21,
-      "title": "C. SPECIAL TESTS FOR CEREBRAL HEMISPHERIC LESIONS ARE",
+      "id": "ch_061_m22",
+      "index": 22,
+      "title": "C. \u0007SPECIAL TESTS FOR CEREBRAL HEMISPHERIC LESIONS ARE",
       "word_count": 156,
       "read_minutes": 1,
       "markdown": "**ACCURATE**\n\nEBM Box 61.1 presents the diagnostic accuracy of various physical signs for detecting unilateral cerebral hemispheric lesions in patients undergoing computed tomography or magnetic resonance\n\n†† The four spinal cord levels are bulbar (jaw, face, tongue, larynx), cervical (neck, arm, hand, diaphragm), tho racic (back, abdomen), and lumbosacral (back, abdomen, leg, and foot).\n\n![](images/ch_061/image_011.webp)\n\nimaging (MRI) of the head. Most of the patients in these studies lacked motor weakness by conventional power testing, and the neuroimaging was performed to assess headaches, seizures, or other neurologic symptoms. In these patients, the findings that increase probability of _contralateral_ cerebral hemispheric lesions are a positive forearm rolling test (LR = 15.6), pronator drift (LR = 9.6), Babinski response (LR = 8.5), index finger rolling test (LR = 6), hyperreflexia (LR = 5.3), positive finger tapping test (LR = 4.7), and hemianopia (LR = 4.3). The _absence_ of pronator drift (LR = 0.3) diminishes the probability of contralateral cerebral disease.\n\n![](images/ch_061/image_012.webp)"
     },
     {
-      "id": "ch_061_m22",
-      "index": 22,
-      "title": "D. ADDITIONAL SIGNS DISTINGUISHING ANTERIOR FROM",
+      "id": "ch_061_m23",
+      "index": 23,
+      "title": "D. \u0007ADDITIONAL SIGNS DISTINGUISHING ANTERIOR FROM",
       "word_count": 471,
       "read_minutes": 3,
       "markdown": "**POSTERIOR CIRCULATION STROKES**\n\nFour arteries supply the brain: the right and left internal carotid arteries and the right and left vertebral arteries. The two internal carotid arteries supply most of the cerebral hemispheres (except the posterior occipital lobes) and collectively are called the **anterior circulation** . The two vertebral arteries unite to form the basilar artery; together, these arteries supply the brainstem, cerebellum, and posterior cerebrum (occipital cortex) and are called the **posterior circulation** . Strokes in the distribution of either circulation may produce hemiparesis, but because the anterior and posterior circulation also supply areas of the brain with unique functions, additional telltale findings localize the infarction more accurately. For example, the anterior circulation supplies the areas of the brain controlling language and conjugate eye movements (i.e., movement of both eyes in the same direction, such as to the right or left sides). The posterior circulation, in contrast, supplies areas essential to balance, pupillary function, and alignment of the eyes (i.e., keeping both eyes aligned in the same direction). Also, because descending motor tracts from the brain to the limbs _cross_ just below the brainstem, an injury on one side of the _brainstem_ (i.e., posterior circulation) may produce _ipsilateral_ cranial nerve findings but _contralateral_ limb findings (i.e., crossed motor or crossed sensory findings; see Fig. 61.2, Table 61.4, and Fig 62.2b).\n\nThese traditional teachings were confirmed in two studies of patients with strokes, all of whom underwent MRI to localize the injury to the anterior or posterior circulation. <sup>49,50</sup> In these patients, the following findings increase probability of _anterior_ circulation stroke: aphasia (LR = 12.1, EBM Box 61.2) and conjugate gaze palsy (i.e., difficulty moving _both_ eyes in an aligned fashion to the right or left; LR = 3.2). The probability of _posterior_ circulation stroke increases if the following findings are present: Horner syndrome (LR = 72), crossed sensory findings (LR = 54.7), crossed motor paresis (LR = 24), nystagmus (LR = 14), heterotropia (i.e., the eyes are not aligned; LR = 10), and ataxia (LR = 5.8). Some findings are diagnostically unhelpful, appearing just as often in anterior circulation stroke as in posterior circulation stroke: altered consciousness, hemiparesis, hemianopia, dysarthria, and seizures (LRs not significant or close to the value of 1).\n\nImportantly, the LR for the _absence_ of each of these findings is either not significant or close to the value of 1, which is unhelpful. For example, the _presence_ of crossed motor findings is pathognomonic for brainstem infarction (posterior circulation; LR = 24), but the _absence_ of crossed motor findings in a patient with stroke does not change at all the probability of posterior (or anterior) circulation stroke (LR = NS).\n\n### E. DIAGNOSIS OF PERIPHERAL NERVE DISORDERS\n\nChapter 64 discusses the clinical significance of muscle weakness and its localizing value to the diagnosis of peripheral nerve disorders."

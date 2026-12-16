@@ -1,23 +1,27 @@
 {
   "id": "ch_070",
   "number": 70,
+  "lang": "en",
   "title": "Examination of Patients in the Intensive Care Unit",
+  "title_fa": "",
   "part_id": "part_14",
   "part_title": "Examination in the Intensive Care Unit",
+  "part_title_fa": "بخش ۱۴: معاینه در بخش مراقبت‌های ویژه (ICU)",
   "key_points": [
     "Careful examination of the intensive care unit patient is essential because it is the only way (among many examples) to detect purulence around intravenous lines, warmth of infected joints, purpuric skin lesions of septic emboli, wheezing of bronchospasm, neck stiffness of meningitis, or absent doll’s eyes of cerebellar stroke.",
     "The modified early warning score accurately identifies the risk of hospital mortality.",
     "In patients with shock, several findings have diagnostic value. For example, the _absence_ of warm hands _decreases_ the probability of septic shock; the _presence_ of elevated venous pressure and crackles _increases_ the probability of cardiogenic shock; and the _presence_ of pulse pressure increment after passive leg elevation _increases_ the probability of hypovolemic shock.",
     "The findings of cool limbs, prolonged capillary refill times, and mottling of the limbs (i.e., blotchy or lacelike pattern of dusky discoloration) increase the probability of a reduced cardiac output and worse prognosis."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_070_m01",
       "index": 1,
       "title": "I. Introduction",
-      "word_count": 201,
+      "word_count": 210,
       "read_minutes": 2,
-      "markdown": "![](images/ch_070/image_001.webp)\n\n### I. Introduction\n\nThe traditional physical examination meets many challenges in the intensive care unit (ICU). First, it must compete with legions of additional sensory information, including continuous telemetry of vital signs, heart rhythm displays, ventilator parameters, and flow sheets of urine output, mental status, and intravenous medications. Second, there are many barriers to traditional inspection, palpation, percussion, and auscultation: central lines and dressings conceal neck veins, anasarca and infection control measures limit palpation, and cardiac leads and ventilator noise obscure heart and lung sounds. Even so, careful examination is essential because it is the only way, among many examples, to detect purulence around intravenous lines, warmth of an infected joint, purpuric skin lesions of septic emboli, wheezing of bronchospasm, neck stiffness of meningitis, or absent doll’s eyes of cerebellar stroke.\n\n### II. Findings\n\nOther chapters in this book discuss aspects of the physical examination relevant to critically ill patients, including vital signs (see Chapters 15 to 20), asynchronous breathing (see Chapter 19), anisocoria (see Chapter 21), and neck stiffness (see Chapters 26 and 67). This chapter reviews these findings and introduces additional findings: modified early warning score, signs of peripheral perfusion, and the diagnosis of septic, hypovolemic, and cardiogenic shock."
+      "markdown": "![](images/ch_070/image_001.webp)\n### Examination of Patients in the Intensive Care Unit\n\n### I. Introduction\n\nThe traditional physical examination meets many challenges in the intensive care unit (ICU). First, it must compete with legions of additional sensory information, including continuous telemetry of vital signs, heart rhythm displays, ventilator parameters, and flow sheets of urine output, mental status, and intravenous medications. Second, there are many barriers to traditional inspection, palpation, percussion, and auscultation: central lines and dressings conceal neck veins, anasarca and infection control measures limit palpation, and cardiac leads and ventilator noise obscure heart and lung sounds. Even so, careful examination is essential because it is the only way, among many examples, to detect purulence around intravenous lines, warmth of an infected joint, purpuric skin lesions of septic emboli, wheezing of bronchospasm, neck stiffness of meningitis, or absent doll’s eyes of cerebellar stroke.\n\n### II. Findings\n\nOther chapters in this book discuss aspects of the physical examination relevant to critically ill patients, including vital signs (see Chapters 15 to 20), asynchronous breathing (see Chapter 19), anisocoria (see Chapter 21), and neck stiffness (see Chapters 26 and 67). This chapter reviews these findings and introduces additional findings: modified early warning score, signs of peripheral perfusion, and the diagnosis of septic, hypovolemic, and cardiogenic shock."
     },
     {
       "id": "ch_070_m02",
@@ -38,7 +42,7 @@
     {
       "id": "ch_070_m04",
       "index": 4,
-      "title": "C. PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
+      "title": "C. \u0007PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
       "word_count": 321,
       "read_minutes": 2,
       "markdown": "**(HYPOVOLEMIA)**\n\nCritical care physicians have long sought ways to anticipate which patients with hypotension would benefit from intravascular saline infusions. Based on the hypothesis that pulse pressure reflects stroke volume (see Chapter 17) and the idea that passive elevation of the patient’s legs reversibly transfers blood from the legs to the thorax, clinicians have investigated whether changes in pulse pressure after passive leg elevation might predict volume responsiveness.\n\nTABLE 70.1 n **Modified Early Warning Score** <sup>**a**</sup>\n\n![](images/ch_070/image_002.webp)\n\nThe methods of this test are not standardized, but the procedures used in the studies from EBM Box 70.1 are as follows: The clinician measures baseline blood pressure with the patient’s legs horizontal on the bed. <sup>*</sup> After baseline measurements, the clinician lifts the patient’s legs to a 45-degree angle (the trunk is now supine). Both the baseline and postelevation blood pressure measurements are measured (four of five studies used intra-arterial catheters) and multiple readings over 1 to 4 minutes in both positions are averaged (after leg elevation, changes in blood pressure usually appear within 1 minute). An increase in mean pulse pressure of at least 9% to 12% after elevating the legs is _test positive_ . For example, if a patient’s average blood pressure is 100/54 at baseline and 114/61 after leg elevation, the pulse pressure has increased from 46 to 53, an increase of 15%. <sup>†</sup>\n\nPatients with deep venous thrombosis of either leg were excluded from these trials.\n\n### A. MODIFIED EARLY WARNING SCORE\n\nIn nine studies of over 6000 patients with acute medical illness (i.e., trauma excluded), a modified early warning score of 5 or more predicts increased risk of hospital death (LR = 4.4; see EBM Box 70.1; in these studies, overall mortality was 1%–31%). Patients with a score of 5 or more may benefit from more intensive monitoring. A score of 0 (i.e., all parameters within the gray-shaded area of Table 70.1) decreases risk of death (LR = 0.3)."
@@ -54,7 +58,7 @@
     {
       "id": "ch_070_m06",
       "index": 6,
-      "title": "C. PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
+      "title": "C. \u0007PULSE PRESSURE CHANGES WITH PASSIVE LEG ELEVATION",
       "word_count": 280,
       "read_minutes": 2,
       "markdown": "**(HYPOVOLEMIA)**\n\nAlthough many studies of passive leg elevation utilize technologic measures (e.g., pulse contour analysis) to assess the response to passive leg elevation, five studies of 263 critically ill hypotensive patients (most mechanically ventilated) focused on changes in the patient’s pulse pressure. In these studies, a pulse pressure increase (variably defined as at least 9%–12%) after passive leg elevation increased the probability of hypovolemic shock, which was defined as subsequent response to infusion of 500 mL of intravenous saline (or equivalent fluid; LR = 3.9). The absence of such an increment in pulse pressure was unhelpful (LR = 0.5).\n\n*The position of the trunk during baseline measurements was supine in three studies18,20,21 and elevated at a <u>45-degree angle in two others.</u> <sup>17,19</sup>\n\n†5346 <sup>=</sup> 1 15. = 115% = 100% + 15%.\n\n![](images/ch_070/image_003.webp)\n\n![](images/ch_070/image_004.webp)\n\nOne cause of a false-negative result (i.e., the patient is hypovolemic yet lacks a pulse pressure increment of at least 9%–12%) is intra-abdominal hypertension (i.e., bladder pressure more than 16 mm Hg). <sup>36,37</sup> Presumably, the high pressures within the abdomen of these patients interfere with the normal increment of central blood volume after leg elevation, thus producing negative results even if the patient is truly hypovolemic. To address the possibility that leg elevation fails to increase central volume, one investigator suggests restricting the interpretation of the test to just those patients whose CVP increases by 2 mm Hg or more during passive leg elevation. In these patients, the positive pulse pressure increment with leg elevation is more accurate than shown in EBM Box 70.1: a pulse pressure increment increases the probability of hypovolemia (LR = 9.3) and the absence of an increment decreases it (LR = 0.1). <sup>21</sup>"

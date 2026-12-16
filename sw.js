@@ -1,8 +1,9 @@
-const CACHE_NAME = "mcgee-study-v11";
+const CACHE_NAME = "mcgee-study-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
+  "./icons.js",
   "./app.js",
   "./supabase-config.js",
   "./manifest.json",

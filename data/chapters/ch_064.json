@@ -1,9 +1,12 @@
 {
   "id": "ch_064",
   "number": 64,
+  "lang": "en",
   "title": "Disorders of the Nerve Roots, Plexuses, and Peripheral Nerves",
+  "title_fa": "",
   "part_id": "part_12",
   "part_title": "Neurologic Examination",
+  "part_title_fa": "بخش ۱۲: معاینه نورولوژیک",
   "key_points": [
     "In patients with neck or arm pain, asymmetric reduction of any arm deep tendon reflex increases the probability of cervical radiculopathy. The ability to rotate the neck more than 60 degrees decreases the probability of cervical radiculopathy.",
     "In patients with cervical radiculopathy, the following findings indicate the level of injury: weak elbow flexion (C5); diminished biceps or brachioradialis reflex or sensory loss of the thumb (C6); weak elbow extension or diminished triceps reflex (C7); and weak finger flexion or sensory loss of the little finger (C8).",
@@ -11,6 +14,7 @@
     "In patients with lower back and leg pain, the presence of ipsilateral calf wasting, weak ankle dorsiflexion, or a positive _crossed_ straight leg raising maneuver all increase the probability of lumbosacral radiculopathy.",
     "In patients with lumbosacral radiculopathy, the following findings indicate the level of injury: diminished knee extension, diminished patellar reflex, or a positive femoral stretch test (L2–L4); asymmetric medial hamstring reflex or diminished sensation on the dorsum of the foot (L5); and ipsilateral calf wasting or a reduced Achilles reflex (S1)."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_064_m01",
@@ -58,7 +62,7 @@
       "title": "D. CLINICAL SIGNIFICANCE",
       "word_count": 170,
       "read_minutes": 1,
-      "markdown": "**1. Diagnosing Cervical Radiculopathy**\n\nEBM Box 64.1 presents the diagnostic accuracy of bedside examination for cervical radiculopathy, as applied to patients presenting with neck pain, arm pain, or both. In these patients, the findings that _increase_ the probability of radiculopathy the most are reduced biceps reflex (likelihood ratio\n\nEBM BOX 64.1 Diagnosing Cervical Radiculopathy in Patients with Neck and Arm Pain <sup>a</sup>\n\n![](images/ch_064/image_006.webp)\n\n[LR] = 9.1; see EBM Box 64.1), a positive Spurling test (LR = 4.4), and reduction of any arm reflex (i.e., biceps, brachioradialis, or triceps reflex; LR = 3.6). Findings that _decrease_ the probability of radiculopathy are normal rotation of the neck (i.e., can rotate to affected side >60 degrees; LR = 0.2) and the absence of arm muscle weakness (LR = 0.4).\n\nDespite its modest accuracy, the Spurling test should probably _not_ be performed. In other studies of cervical radiculopathy, its sensitivity is only 9% to 16%, <sup>30,31</sup> and in patients with rheumatoid arthritis, cervical malformations, or metastatic disease, the test risks serious injury to the spine."
+      "markdown": "**1. Diagnosing Cervical Radiculopathy**\n\nEBM Box 64.1 presents the diagnostic accuracy of bedside examination for cervical radiculopathy, as applied to patients presenting with neck pain, arm pain, or both. In these patients, the findings that _increase_ the probability of radiculopathy the most are reduced biceps reflex (likelihood ratio\n\nEBM BOX 64.1 \u0007Diagnosing Cervical Radiculopathy in Patients with Neck and Arm Pain <sup>a</sup>\n\n![](images/ch_064/image_006.webp)\n\n[LR] = 9.1; see EBM Box 64.1), a positive Spurling test (LR = 4.4), and reduction of any arm reflex (i.e., biceps, brachioradialis, or triceps reflex; LR = 3.6). Findings that _decrease_ the probability of radiculopathy are normal rotation of the neck (i.e., can rotate to affected side >60 degrees; LR = 0.2) and the absence of arm muscle weakness (LR = 0.4).\n\nDespite its modest accuracy, the Spurling test should probably _not_ be performed. In other studies of cervical radiculopathy, its sensitivity is only 9% to 16%, <sup>30,31</sup> and in patients with rheumatoid arthritis, cervical malformations, or metastatic disease, the test risks serious injury to the spine."
     },
     {
       "id": "ch_064_m07",

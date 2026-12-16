@@ -1,15 +1,19 @@
 {
   "id": "ch_058",
   "number": 58,
+  "lang": "en",
   "title": "Visual Field Testing",
+  "title_fa": "",
   "part_id": "part_12",
   "part_title": "Neurologic Examination",
+  "part_title_fa": "بخش ۱۲: معاینه نورولوژیک",
   "key_points": [
     "Bedside examination detects _posterior_ visual field defects (i.e., lesions in the optic chiasm, optic tracts, optic radiations, or occipital cortex) more accurately than _anterior_ defects (lesions in retina or optic nerves).",
     "Anterior defects affect the patient’s visual acuity and pupils; posterior defects spare visual acuity and the pupils.",
     "In patients with homonymous hemianopias (suggesting a contralateral postchiasmal lesion), associated hemiparesis or asymmetric optokinetic nystagmus indicates a parietal lobe lesion; absence of these findings indicates an occipital lobe lesion.",
     "Special bedside techniques may improve detection of visual field defects, including ­moving red targets or laser pointer projections against a wall or asking the patient to describe the clinician’s face (i.e., are any features missing?)."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_058_m01",

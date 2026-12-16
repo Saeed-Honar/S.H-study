@@ -1,15 +1,19 @@
 {
   "id": "ch_067",
   "number": 67,
+  "lang": "en",
   "title": "Hemorrhagic Versus Ischemic Stroke",
+  "title_fa": "",
   "part_id": "part_13",
   "part_title": "Selected Neurologic Disorders",
+  "part_title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژی",
   "key_points": [
     "Both ischemic and hemorrhagic strokes cause abrupt neurologic deficits such as hemiparesis, hemisensory deficit, aphasia, and hemianopia. Certain _additional_ findings, however, may distinguish hemorrhagic from ischemic stroke.",
     "In studies of patients with stroke, the findings that _increase_ the probability of hemorrhagic stroke include coma, neurologic deterioration during the first 3 hours, neck stiffness, ­systolic blood pressure greater than 220 mm Hg, and a Siriraj score of greater than 1.",
     "In patients with stroke, the findings that _decrease_ the probability of hemorrhagic stroke include cervical bruit, atrial fibrillation, and a Siriraj score of less than −1.",
     "Despite the value of these bedside findings, all patients with stroke require urgent ­neuroimaging to distinguish these subtypes and direct management."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_067_m01",

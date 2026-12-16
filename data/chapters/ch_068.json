@@ -1,14 +1,18 @@
 {
   "id": "ch_068",
   "number": 68,
+  "lang": "en",
   "title": "Acute Vertigo and Imbalance",
+  "title_fa": "",
   "part_id": "part_13",
   "part_title": "Selected Neurologic Disorders",
+  "part_title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژی",
   "key_points": [
     "Most patients with acute isolated dizziness have benign peripheral vestibular disease (e.g., vestibular neuronitis).",
     "The probability of stroke in patients with acute dizziness is low, only 2% to 5%. In most patients with dizziness from stroke, the diagnosis is obvious because of additional ­neurologic findings, such as dysarthria, ophthalmoparesis, visual field defect, dysmetria, or focal motor or sensory findings.",
     "Nonetheless, 5% to 17% of patients with dizziness from stroke have isolated acute dizziness. In patients with isolated dizziness, three neuro-ophthalmologic findings greatly decrease the probability of stroke: the combined presence of an _abnormal_ head impulse test, _no_ direction-changing nystagmus, and _no_ skew deviation."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_068_m01",

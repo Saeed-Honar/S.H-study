@@ -1,14 +1,18 @@
 {
   "id": "ch_065",
   "number": 65,
+  "lang": "en",
   "title": "Coordination and Cerebellar Testing",
+  "title_fa": "",
   "part_id": "part_12",
   "part_title": "Neurologic Examination",
+  "part_title_fa": "بخش ۱۲: معاینه نورولوژیک",
   "key_points": [
     "The four cardinal findings of cerebellar disease are ataxia, nystagmus, hypotonia, and dysarthria.",
     "Testing for cerebellar signs is only possible when motor power is preserved because the function of the cerebellum is to _administer_ movement (i.e., with diminished motor power, there is nothing for a cerebellum to administer).",
     "There are four cerebellar syndromes, each defined by the patient’s bedside findings: cerebellar hemisphere syndrome, anterior cerebellar syndrome, pancerebellar syndrome, and cerebellar infarction. Each syndrome implies distinct etiologies."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_065_m01",

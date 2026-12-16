@@ -1,14 +1,18 @@
 {
   "id": "ch_054",
   "number": 54,
+  "lang": "en",
   "title": "Peripheral Vascular Disease",
+  "title_fa": "",
   "part_id": "part_11",
   "part_title": "Extremities",
+  "part_title_fa": "بخش ۱۱: اندام‌ها",
   "key_points": [
     "By analysis of the patient’s symptoms, examination of pulses, and knowledge of the anatomy of peripheral vascular disease, clinicians can accurately diagnose the distribution and severity of peripheral vascular disease.",
     "Peripheral vascular disease affects three distinct anatomic segments: aortoiliac, femoropopliteal, and peroneotibial. Significant disease of a single segment causes claudication; disease of multiple segments causes rest pain and limb-threatening ischemia. Disease in the peroneotibial segment is uncommon except in diabetes or thromboangiitis obliterans.",
     "In patients with claudication, the following signs increase the probability of peripheral vascular disease: absence of both pedal pulses, absence of femoral pulse, or presence of foot wounds or sores, asymmetric coolness, or limb bruit."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_054_m01",

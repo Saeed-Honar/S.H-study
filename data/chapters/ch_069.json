@@ -1,27 +1,31 @@
 {
   "id": "ch_069",
   "number": 69,
+  "lang": "en",
   "title": "Examination of Functional Neurological Disorders",
+  "title_fa": "",
   "part_id": "part_13",
   "part_title": "Selected Neurologic Disorders",
+  "part_title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژی",
   "key_points": [
     "Traditional clues to functional neurological disorders are findings whose severity fluctuates during the examination, findings that defy neuroanatomic explanation, and bizarre movements not normally seen in organic disease.",
     "Of the many functional neurological signs, the best validated ones are the chair test (for gait disorders), the knee-lift test (for paraparesis), the drift-without-pronation test (for unilateral arm weakness), and the Hoover test (for unilateral leg weakness).",
     "Nonetheless, some patients with organic disease also have “functional” findings, rare disorders may trip up the unwary clinician, and some patients with “functional” findings later develop organic disease that accounts for their findings. For these reasons, confirmation of functional disease is best left to neurological specialists."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_069_m01",
       "index": 1,
-      "title": "I. Traditional Physical Findings of Functional",
+      "title": "I. \u0007Traditional Physical Findings of Functional",
       "word_count": 107,
       "read_minutes": 1,
-      "markdown": "![](images/ch_069/image_001.webp)\n\n### I. Traditional Physical Findings of Functional\n\nNeurological Disease\n\nFunctional neurological disorders are defined as disorders that affect a patient’s neurological function but lack a clear anatomic etiology. Older terms for these disorders—nonorganic disorders, hysterical disorders, psychogenic disorders—are no longer preferred. These disorders are common, accounting for up to 9% of admissions to a neurological service <sup>1</sup> and 16% to 30% of outpatient referrals to neurologists. <sup>2,3</sup> Of the many proposed findings of functional neurological disease, <sup>*</sup> the most prominent are findings whose severity fluctuates during the examination, findings that defy neuroanatomic explanation, bizarre movements not normally seen in organic disease, and findings elicited during special tests."
+      "markdown": "![](images/ch_069/image_001.webp)\n\n### I. \u0007Traditional Physical Findings of Functional\n\nNeurological Disease\n\nFunctional neurological disorders are defined as disorders that affect a patient’s neurological function but lack a clear anatomic etiology. Older terms for these disorders—nonorganic disorders, hysterical disorders, psychogenic disorders—are no longer preferred. These disorders are common, accounting for up to 9% of admissions to a neurological service <sup>1</sup> and 16% to 30% of outpatient referrals to neurologists. <sup>2,3</sup> Of the many proposed findings of functional neurological disease, <sup>*</sup> the most prominent are findings whose severity fluctuates during the examination, findings that defy neuroanatomic explanation, bizarre movements not normally seen in organic disease, and findings elicited during special tests."
     },
     {
       "id": "ch_069_m02",
       "index": 2,
-      "title": "A. FINDINGS WHOSE SEVERITY FLUCTUATES DURING THE",
+      "title": "A. \u0007FINDINGS WHOSE SEVERITY FLUCTUATES DURING THE",
       "word_count": 238,
       "read_minutes": 2,
       "markdown": "**EXAMINATION**\n\nExamples are the patient who falls suddenly while walking but catches themself with knees and hips flexed, a position that requires considerable strength, or the patient whose stance is unstable until distracted by asking the patient to perform the finger-nose test. <sup>7</sup>\n\nTwo examples of formal bedside tests designed to demonstrate fluctuating findings are the **knee-** **lift test** (Fig. 69.1) and **chair test** . The chair test is used in patients with gait disorders: The clinician\n\n- Review articles by Stone,4 Lanska,5 and Daum6 exhaustively review functional neurological signs.\n\n![](images/ch_069/image_002.webp)\n\nORGANIC PARALYSIS FUNCTIONAL PARALYSIS\n\n**Fig. 69.1** Knee-lift test for functional paraparesis. The knee-lift test is designed to test patients with leg\nweakness from suspected spinal cord lesions; it is interpretable only if the supine patient cannot lift their knees off the examination table. The clinician raises both of the patient’s knees ( _top_ ) and then gently releases the patient’s legs. Patients with organic paralysis cannot hold the knees upright (negative test, _lower left_ ). If the patient maintains the knees upright, the test is positive (for functional paralysis, _lower right_ ). <sup>8</sup>\n\nfirst asks the patient to walk 20 to 30 feet and back again and then places the patient in a wheeled swivel chair (with back) and asks the patient to propel themself over the same distance in the chair with their legs. Marked improvement when using the chair (compared with walking) is a positive test."
@@ -32,7 +36,7 @@
       "title": "B. FINDINGS THAT DEFY NEUROANATOMICAL EXPLANATION",
       "word_count": 145,
       "read_minutes": 1,
-      "markdown": "Findings that defy neuroanatomical explanation <sup>9,10</sup> include: **(1) functional hemianopia**, as in the patient who has right hemianopia with both eyes open or just the right eye open, but normal visual fields when just the left eye is open, <sup>11,12</sup> **(2) wrong-way tongue deviation**, which describes a tongue deviating _away_ from the hemiparetic side (in cerebral hemispheric disease, the tongue deviates toward the hemiparetic side, see Chapter 60), <sup>13</sup> and **(3) peripheral facial palsy and ipsi-** **lateral hemiparesis** (if a single lesion causes peripheral facial weakness and hemiparesis, the lesion is in the brainstem and the findings should be on opposite sides of the body). <sup>14</sup>\n\n### C. BIZARRE MOVEMENTS NOT NORMALLY SEEN IN ORGANIC\n\n**DISEASE**\n\nExamples are the patient who drags a hemiparetic leg after them as if it were an inanimate object <sup>7,15</sup> or the ataxic patient who sways dramatically without falling. <sup>12</sup>"
+      "markdown": "Findings that defy neuroanatomical explanation <sup>9,10</sup> include: **(1) functional hemianopia**, as in the patient who has right hemianopia with both eyes open or just the right eye open, but normal visual fields when just the left eye is open, <sup>11,12</sup> **(2) wrong-way tongue deviation**, which describes a tongue deviating _away_ from the hemiparetic side (in cerebral hemispheric disease, the tongue deviates toward the hemiparetic side, see Chapter 60), <sup>13</sup> and **(3) peripheral facial palsy and ipsi-** **lateral hemiparesis** (if a single lesion causes peripheral facial weakness and hemiparesis, the lesion is in the brainstem and the findings should be on opposite sides of the body). <sup>14</sup>\n\n### C. \u0007BIZARRE MOVEMENTS NOT NORMALLY SEEN IN ORGANIC\n\n**DISEASE**\n\nExamples are the patient who drags a hemiparetic leg after them as if it were an inanimate object <sup>7,15</sup> or the ataxic patient who sways dramatically without falling. <sup>12</sup>"
     },
     {
       "id": "ch_069_m04",

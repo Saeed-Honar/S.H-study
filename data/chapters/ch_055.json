@@ -1,14 +1,18 @@
 {
   "id": "ch_055",
   "number": 55,
+  "lang": "en",
   "title": "Diabetic Foot",
+  "title_fa": "",
   "part_id": "part_11",
   "part_title": "Extremities",
+  "part_title_fa": "بخش ۱۱: اندام‌ها",
   "key_points": [
     "The _inability_ of a diabetic patient to sense the 5.07 monofilament on their foot modestly increases the probability of subsequent diabetic foot ulceration.",
     "The _ability_ to sense the 5.07 monofilament _decreases_ the probability of subsequent amputation.",
     "In patients with diabetic foot ulceration, ulcer size greater than 4 cm <sup>2</sup> or a positive probe-to-bone test significantly increases the probability of underlying osteomyelitis."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_055_m01",
@@ -21,7 +25,7 @@
     {
       "id": "ch_055_m02",
       "index": 2,
-      "title": "B. DIABETIC NEUROPATHY AND SEMMES-WEINSTEIN",
+      "title": "B. \u0007DIABETIC NEUROPATHY AND SEMMES-WEINSTEIN",
       "word_count": 496,
       "read_minutes": 3,
       "markdown": "**MONOFILAMENTS**\n\nAlthough neuropathy, ischemia, and infection all contribute to ulceration, the most important is probably neuropathy. Conventional examination often fails to detect diabetic polyneuropathy, and about half of patients with diabetic ulceration lack complaints of numbness or pain <sup>3,4</sup> and can still detect the touch of a cotton wisp or pinprick. <sup>5,6</sup> Consequently, a simple and more sensitive bedside tool, the Semmes-Weinstein monofilament, is used to identify which patients have sufficient neuropathy placing them at risk for ulceration.\n\nAccording to traditional teachings, a foot able to sense the 5.07 monofilament* is protected from ulceration, whereas one unable to perceive the 5.07 monofilament is predisposed\n\n- The nominal value of a monofilament represents the common logarithm of 10 times the force in milligrams\nrequired to bow it (e.g., the 5.07 monofilament will buckle with 11.8 g of pressure, log10 [10 × 11,800] = 5.07). <sup>7</sup> Monofilaments with higher numbers are thus stiffer and more easily perceived than those with lower numbers.\n\nto ulceration. To use the monofilament, the patient should be lying supine with eyes closed, and the monofilament should be applied perpendicular to the skin with enough force to buckle it for approximately 1 second. The patient responds “yes” each time they sense the monofilament, as the clinician randomly tests each site on the foot multiple times. In clinical studies, anywhere from 1 to 10 different sites on the foot are tested, but each study defines the abnormal result as inability to consistently sense the monofilament at _any_ site. Testing the plantar surface of the first and fifth metatarsal heads may be the most efficient and overall accurate bedside maneuver. <sup>8</sup>\n\nMonofilaments were first developed in 1898 by von Frey who glued thorns to hairs of various stiffness and calibrated them with a chemical balance ( **von Frey hairs** ). <sup>7</sup> Nylon monofilaments were introduced in 1960 by Josephine Semmes and Sidney Weinstein, who used filaments of 20 different diameters (from 0.06 to 1.14 mm) in studies of patients with penetrating brain injuries. <sup>9,10</sup> Although the 5.07 monofilament is firmly entrenched as the standard for testing diabetic feet, this is based on an older study of patients with neuropathic foot ulcers from diabetes or leprosy, which used just 3 of the 20 monofilaments available. <sup>11</sup> The monofilaments studied were the 4.17 monofilament (selected because all normal persons can sense it) and the stiffer 5.07 and 6.10 monofilaments. In the study, none of the patients with ulcers could sense the 4.17 or 5.07 monofilament, although some could sense the 6.10 monofilament. These findings led the investigators to conclude that the ability to sense the 5.07 monofilament was protective (i.e., 6.10 was not protective and 4.17 was normal sensation). It is also possible, however, that a better indicator of protective sensation is one of the other seven monofilaments between 6.10 and 4.17 not used in the study, and in support of this hypothesis, one study has suggested that the 4.21 monofilament may be a better discriminatory threshold. <sup>5</sup>"

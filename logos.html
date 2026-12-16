@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>انتخاب لوگو — ۱۸ طرح اختصاصی S.H Study</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .logo-gallery-wrap { max-width: 1120px; margin: 0 auto; padding: 26px 18px 64px; }
+    .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 18px; }
+    .logo-pick-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px; transition: transform 0.15s, border-color 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .logo-pick-card:hover { transform: translateY(-3px); border-color: var(--turquoise); }
+    .logo-pick-card.selected { border-color: var(--amber); box-shadow: 0 0 22px rgba(245, 184, 65, 0.25); }
+    .logo-preview-stage { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .logo-main-thumb { width: 108px; height: 108px; border-radius: 24px; object-fit: cover; border: 1.5px solid var(--border); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+    .logo-size-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .logo-rail-thumb { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; border: 1px solid var(--border); }
+    .logo-mini-thumb { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .logo-num-badge { font-family: var(--font-book); font-size: 12px; font-weight: 800; color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="logo-gallery-wrap">
+    <div class="card hub-banner" style="margin-bottom:18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h1 style="margin:0 0 6px;font-size:21px;color:var(--text-bright);">گالری ۱۸ لوگوی اختصاصی S.H Study</h1>
+          <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
+            هر کدوم رو می‌تونی هم در اندازه بزرگ (آیکون اپ) و هم در اندازه واقعی Rail ببینی، روی دستگاه خودت تست کنی و شماره دلخواهت رو بهم بگی تا به عنوان آیکون رسمی PWA تنظیم بشه.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="./" class="btn btn-primary" style="text-decoration:none;">بازگشت به اپلیکیشن ←</a>
+          <button type="button" class="btn" id="btnResetLogo">بازگشت به پیش‌فرض</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-grid" id="logoGrid"></div>
+  </div>
+
+  <script>
+    const LOGOS = [
+      { id: "01", title: "شمسه فیروزه‌ای + گوشی پزشکی", desc: "نقش ستاره ایرانی نیشابور و بل گوشی معاینه" },
+      { id: "02", title: "سپر لاجوردی + نوار قلب", desc: "سپر کلاسیک پزشکی با خط طلایی ECG" },
+      { id: "03", title: "کتاب بالدار بالینی", desc: "صفحات باز کتاب و موج ضربان فیروزه‌ای" },
+      { id: "04", title: "اسطرلاب هشت‌ضلعی قلب", desc: "حلقه اسطرلاب برنجی دور قلب آناتومیک" },
+      { id: "05", title: "کادوسئوس زرین و فیروزه‌ای", desc: "نشان کلاسیک پزشکی با بال‌های طلایی" },
+      { id: "06", title: "مونوگرام SH با گوشی پزشکی", desc: "حروف S و H با لوله استتوسکوپ فیروزه‌ای" },
+      { id: "07", title: "نگین زمرد در طاق ایرانی", desc: "قوس معماری ایرانی با بلور زمردی" },
+      { id: "08", title: "قلم‌نی تشخیص و ضربان", desc: "نوک قلم دانایی همراه خط ECG" },
+      { id: "09", title: "قطب‌نمای هلالی بالینی", desc: "قطب‌نمای فیروزه‌ای با جرقه طلایی تشخیص" },
+      { id: "10", title: "ترنج زمرد و قلب آناتومیک", desc: "قوس اشک خوشنویسی سبز زمردی روی عاج" },
+      { id: "11", title: "کاشی‌کاری لاجورد + استتوسکوپ", desc: "گره کاشی لاجوردی و گوشی پزشک نقره‌ای" },
+      { id: "12", title: "لوزی فیروزه و رُزگلد ECG", desc: "موج نوار قلب رزگلد روی قاب فیروزه‌ای" },
+      { id: "13", title: "پَر سیمرغ قلم و صلیب طبی", desc: "ترکیب ادبیات ایرانی و دانش پزشکی روی فیروزه" },
+      { id: "14", title: "خورشید زرین بر اطلس پزشکی", desc: "طلوع دانش بالینی بر کتاب لاجوردی" },
+      { id: "15", title: "مُهر هشت‌ضلعی سرامیکی", desc: "نشان سفید-فیروزه‌ای نوار قلب و سپر" },
+      { id: "16", title: "گره مونوگرام SH زمردین", desc: "درهم‌تنیدگی هندسی SH به سبک تذهیب" },
+      { id: "17", title: "قطب‌نمای نورولوژی", desc: "عقربه راهنمای فیروزه‌ای-مرجانی به سوی مغز" },
+      { id: "18", title: "منشور شیشه‌ای فیروزه", desc: "بلور هندسی چندوجهی با نشان طلایی طبی" }
+    ];
+
+    const current = localStorage.getItem("sh_custom_logo") || "";
+    const grid = document.getElementById("logoGrid");
+
+    function renderGallery() {
+      const sel = localStorage.getItem("sh_custom_logo") || "";
+      grid.innerHTML = LOGOS.map((l) => {
+        const src = `icons/candidates/logo_${l.id}.webp`;
+        const isSel = sel === src;
+        return `
+          <div class="logo-pick-card ${isSel ? "selected" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="logo-num-badge">طرح #${l.id}</span>
+              ${isSel ? `<span class="pill-sm" style="color:var(--amber);border-color:var(--amber);">فعال برای پیش‌نمایش</span>` : ""}
+            </div>
+            <div class="logo-preview-stage">
+              <img class="logo-main-thumb" src="${src}" alt="Logo ${l.id}" loading="lazy" />
+              <div class="logo-size-stack" title="نمایش در اندازه واقعی منو">
+                <img class="logo-rail-thumb" src="${src}" alt="" />
+                <img class="logo-mini-thumb" src="${src}" alt="" />
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:14px;color:var(--text-bright);">${l.title}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${l.desc}</div>
+            </div>
+            <button type="button" class="btn ${isSel ? "btn-amber" : ""}" onclick="pickLogo('${src}')" style="width:100%;">
+              ${isSel ? "✓ فعال در اپ (کلیک برای مشاهده)" : "پیش‌نمایش زنده با این لوگو"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.pickLogo = (src) => {
+      localStorage.setItem("sh_custom_logo", src);
+      renderGallery();
+      location.href = "./";
+    };
+
+    document.getElementById("btnResetLogo").onclick = () => {
+      localStorage.removeItem("sh_custom_logo");
+      renderGallery();
+    };
+
+    renderGallery();
+  </script>
+</body>
+</html>

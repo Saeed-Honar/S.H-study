@@ -1,9 +1,12 @@
 {
   "id": "ch_066",
   "number": 66,
+  "lang": "en",
   "title": "Tremor and Parkinson Disease",
+  "title_fa": "",
   "part_id": "part_13",
   "part_title": "Selected Neurologic Disorders",
+  "part_title_fa": "بخش ۱۳: اختلالات برگزیده نورولوژی",
   "key_points": [
     "The diagnosis of Parkinson disease is based on bedside findings.",
     "The three cardinal findings of Parkinson disease are bradykinesia, rest tremor, and rigidity. _Parkinsonism_ is defined as bradykinesia in combination with rest tremor, rigidity, or both.",
@@ -11,6 +14,7 @@
     "In patients with parkinsonism, the following findings _increase_ the probability of Parkinson disease: asymmetric onset, absence of atypical features, positive response to levodopa, and asymmetric arm swing when walking.",
     "In patients with parkinsonism, the following findings _decrease_ the probability of Parkinson disease: inability to perform a 10-step tandem walk, positive applause sign, and ­presence of atypical features (i.e., marked autonomic dysfunction, early dementia, pyramidal tract or cerebellar findings, difficulty looking down, use of neuroleptic medications)."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_066_m01",
@@ -63,7 +67,7 @@
     {
       "id": "ch_066_m07",
       "index": 7,
-      "title": "III. Clinical Significance: Diagnosing Parkinson",
+      "title": "III. \u0007Clinical Significance: Diagnosing Parkinson",
       "word_count": 319,
       "read_minutes": 2,
       "markdown": "Disease\n\nIn patients with combinations of tremor, bradykinesia, and rigidity (i.e., patients with parkinsonism), the following symptoms increase the probability of Parkinson disease: the complaint of feet suddenly freezing in doorways (likelihood ratio [LR] = 4.4), voice progressively becoming softer (LR = 3.2), or handwriting becoming progressively smaller (i.e., micrographia; LR = 2.7). <sup>21,22</sup>\n\nThe following physical findings also increase the probability of pathologic Parkinson disease: good response to levodopa (LR = 4.3; EBM Box 66.1); combined presence of all three cardinal features, asymmetric onset, and no atypical features (LR = 4.1); and asymmetric arm swing when walking (LR = 2.7). The probability of Parkinson disease _decreases_ if there is _inability_ to perform 10 tandem steps (LR = 0.2), absence of good response to levodopa (LR = 0.2), and positive applause sign (LR = 0.3).\n\n- **Multiple system atrophy** has three phenotypes:  _Shy-Drager syndrome_ (early autonomic insufficiency is\n\nprominent),  _olivopontocerebellar atrophy_ (cerebellar signs are prominent), and  _striatonigral degeneration_ (both cerebellar and pyramidal tract signs are prominent).  **Vascular parkinsonism** refers to parkinsonism that appears abruptly after a stroke; neuroimaging reveals subcortical or deep brain infarction.\n\nTwo studies examining the bicycle sign in patients with parkinsonism (who were bicycle riders at onset of symptoms) showed that the _ability_ to continue riding the bicycle favored Parkinson disease (LR = 2.4). <sup>16,25</sup>\n\nIn patients with parkinsonism, the presence of cerebellar signs (LR = 6.6; see EBM Box 66.1), autonomic dysfunction (LR = 4.3), or speech/bulbar signs (LR = 4.1) increases the probability of multiple system atrophy. The combination of a downgaze palsy and early postural instability from axial rigidity increases probability of progressive supranuclear palsy (LR = 9.5). The presence of pyramidal tract signs increases the probability of vascular parkinsonism (LR = 16.2) and multiple system atrophy (LR = 3). Parkinsonian findings confined to the legs suggest vascular parkinsonism (LR = 6.1), as does abrupt onset of parkinsonian findings (LR = 21.9). <sup>39,40</sup>\n\n![](images/ch_066/image_002.webp)\n\n![](images/ch_066/image_003.webp)"

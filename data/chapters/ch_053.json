@@ -1,22 +1,26 @@
 {
   "id": "ch_053",
   "number": 53,
+  "lang": "en",
   "title": "Auscultation of the Abdomen",
+  "title_fa": "",
   "part_id": "part_10",
   "part_title": "Abdomen",
+  "part_title_fa": "بخش ۱۰: معاینه شکم",
   "key_points": [
     "Abdominal bruits are murmurs heard over the abdomen. Healthy persons may have systolic abdominal bruits confined to the epigastrium.",
     "In contrast, pathologic abdominal bruits may be heard away from the midline or may be continuous (i.e., systolic and diastolic). These bruits are associated with renovascular hypertension, abdominal tumors, or arteriovenous fistulas.",
     "Bowel tones are difficult to interpret because normal sounds vary markedly in intensity, pitch, and frequency. Nonetheless, in patients with acute abdominal pain, the presence of normal bowel tones modestly _decreases_ the probability of small bowel obstruction."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_053_m01",
       "index": 1,
       "title": "Overview & Introduction",
-      "word_count": 152,
+      "word_count": 160,
       "read_minutes": 1,
-      "markdown": "![](images/ch_053/image_001.webp)\n\n### I. Finding\n\nAbdominal bruits are murmurs heard during auscultation of the abdomen. Like any murmur generated outside the four heart chambers, abdominal bruits may extend beyond the confines of the first and second heart sounds, from systole into diastole (i.e., they may be _continuous_ ; see Chapter 43). Most bruits are detected in the epigastrium or upper abdominal quadrants.\n\n### A. BRUITS IN HEALTHY PERSONS\n\nBruits occur in 4% to 20% of healthy persons. <sup>1–3</sup> Abdominal bruits are more common in those younger than 40 years than in older persons. <sup>1–4</sup>\n\nThe abdominal bruit of healthy individuals is characteristically systolic, medium to low pitched, and audible between the xiphoid process and umbilicus. <sup>1</sup> Only rarely does it spread to the patient’s sides, in contrast to abnormal bruits, which are often loudest away from the epigastrium. Arteriograms reveal that the most common source for normal abdominal bruits is the celiac artery. <sup>4</sup>"
+      "markdown": "![](images/ch_053/image_001.webp)\n\n### Auscultation of the Abdomen\n\n### ABDOMINAL BRUITS\n\n### I. Finding\n\nAbdominal bruits are murmurs heard during auscultation of the abdomen. Like any murmur generated outside the four heart chambers, abdominal bruits may extend beyond the confines of the first and second heart sounds, from systole into diastole (i.e., they may be _continuous_ ; see Chapter 43). Most bruits are detected in the epigastrium or upper abdominal quadrants.\n\n### A. BRUITS IN HEALTHY PERSONS\n\nBruits occur in 4% to 20% of healthy persons. <sup>1–3</sup> Abdominal bruits are more common in those younger than 40 years than in older persons. <sup>1–4</sup>\n\nThe abdominal bruit of healthy individuals is characteristically systolic, medium to low pitched, and audible between the xiphoid process and umbilicus. <sup>1</sup> Only rarely does it spread to the patient’s sides, in contrast to abnormal bruits, which are often loudest away from the epigastrium. Arteriograms reveal that the most common source for normal abdominal bruits is the celiac artery. <sup>4</sup>"
     },
     {
       "id": "ch_053_m02",
@@ -30,9 +34,9 @@
       "id": "ch_053_m03",
       "index": 3,
       "title": "C. OTHER DISORDERS",
-      "word_count": 192,
+      "word_count": 195,
       "read_minutes": 2,
-      "markdown": "Harsh epigastric or right upper quadrant bruits (systolic and continuous) have been repeatedly described in patients with hepatic malignancies <sup>12,13</sup> and hepatic cirrhosis. <sup>12,14</sup> In these patients, the sound may represent extrinsic compression of vessels by tumor or regenerating nodules, the hypervascular tumor, or portosystemic collateral vessels. Left upper quadrant bruits occur in patients with carcinoma of the body of the pancreas (8–21 patients in one study). <sup>15</sup> Other rare causes of abdominal bruits are renal artery aneurysms, <sup>16</sup> aortocaval fistulae, <sup>17,18</sup> ischemic bowel disease, <sup>19</sup> hepatic arteriovenous fistula of hereditary hemorrhagic telangiectasia, <sup>20,21</sup> and celiac compression syndrome. <sup>22,23</sup> In celiac compression syndrome, the bruit may vary with respiration (because the\n\n![](images/ch_053/image_002.webp)\n\nmedian arcuate ligament, which is responsible for the compression, is part of the diaphragm). <sup>24</sup> The abdominal bruit is not a reliable sign of abdominal aortic aneurysm (LR not significant; see EBM Box 53.1). <sup>9</sup>\n\n### HEPATIC RUB\n\nIn the absence of recent liver biopsy, the finding of a hepatic friction rub has been repeatedly associated with intrahepatic malignancy, either hepatoma or metastatic disease. <sup>13,25</sup> In one study of tumors metastatic to the liver, 10% had a hepatic friction rub. <sup>26</sup>"
+      "markdown": "Harsh epigastric or right upper quadrant bruits (systolic and continuous) have been repeatedly described in patients with hepatic malignancies <sup>12,13</sup> and hepatic cirrhosis. <sup>12,14</sup> In these patients, the sound may represent extrinsic compression of vessels by tumor or regenerating nodules, the hypervascular tumor, or portosystemic collateral vessels. Left upper quadrant bruits occur in patients with carcinoma of the body of the pancreas (8–21 patients in one study). <sup>15</sup> Other rare causes of abdominal bruits are renal artery aneurysms, <sup>16</sup> aortocaval fistulae, <sup>17,18</sup> ischemic bowel disease, <sup>19</sup> hepatic arteriovenous fistula of hereditary hemorrhagic telangiectasia, <sup>20,21</sup> and celiac compression syndrome. <sup>22,23</sup> In celiac compression syndrome, the bruit may vary with respiration (because the\n\n![](images/ch_053/image_002.webp)\n\nmedian arcuate ligament, which is responsible for the compression, is part of the diaphragm). <sup>24</sup> The abdominal bruit is not a reliable sign of abdominal aortic aneurysm (LR not significant; see EBM Box 53.1). <sup>9</sup>\n\n### HEPATIC RUB\n\nIn the absence of recent liver biopsy, the finding of a hepatic friction rub has been repeatedly associated with intrahepatic malignancy, either hepatoma or metastatic disease. <sup>13,25</sup> In one study of tumors metastatic to the liver, 10% had a hepatic friction rub. <sup>26</sup>\n\n### BOWEL SOUNDS"
     },
     {
       "id": "ch_053_m04",

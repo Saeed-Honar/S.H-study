@@ -1,74 +1,86 @@
 {
   "id": "ch_056",
   "number": 56,
+  "lang": "en",
   "title": "Edema and Deep Vein Thrombosis",
+  "title_fa": "",
   "part_id": "part_11",
   "part_title": "Extremities",
+  "part_title_fa": "بخش ۱۱: اندام‌ها",
   "key_points": [
     "In patients with symmetric leg edema, the most important physical finding is ­examination of the neck veins (i.e., central venous pressure). If venous pressure is elevated, ­cardiopulmonary hypertension is the cause of the edema. If venous pressure is normal, another cause is present, such as liver or kidney disease, chronic venous insufficiency, medication-induced edema, lymphedema, or lipedema.",
     "In patients with unilateral leg edema suggestive of deep vein thrombosis, individual physical findings are largely inaccurate, but combinations of findings using the Wells rule accurately assess the probability of thrombosis as high, intermediate, or low.",
     "In patients with unilateral arm edema suggestive of deep vein thrombosis, combinations of findings using the Constans rule accurately distinguish those likely to have thrombosis from those unlikely to have it."
   ],
+  "advising": null,
   "micro_lessons": [
     {
       "id": "ch_056_m01",
       "index": 1,
-      "title": "II. Findings",
-      "word_count": 322,
-      "read_minutes": 2,
-      "markdown": "![](images/ch_056/image_001.webp)\n\n### I. Introduction\n\nEdema of a limb may occur because of increased venous pressure (e.g., venous insufficiency, congestive heart failure), increased vascular permeability (e.g., inflammation), decreased oncotic pressure (e.g., hypoalbuminemia), lymphatic obstruction (i.e., lymphedema), or deposition of additional tissue (e.g., lipedema). The most common causes of bilateral edema are congestive heart failure, chronic venous insufficiency, pulmonary hypertension, and drug-induced edema (e.g., corticosteroids, calcium channel blockers, or nonsteroidal anti-inflammatory medications). <sup>1</sup> The most common causes of unilateral swelling of the leg are deep vein thrombosis, Baker cyst, and cellulitis. <sup>2–4</sup>\n\n### II. Findings\n\nThe pitting characteristics of edema reflect the viscosity of the edema fluid, which in turn depends largely on its protein concentration. <sup>5–8</sup> Edema fluid with low protein levels (e.g., hypoalbuminemia, congestive heart failure) pits easily and recovers relatively quickly compared with edema fluid that has higher protein levels (lymphedema, inflammatory edema). <sup>6,7</sup> A clue to low-protein edema (i.e., edema associated with a serum albumin level less than 3.5 g/dL) is edema that pits easily with just 1 to 2 seconds of thumb pressure over the tibia and then, after removal of the thumb, begins to recover within 2 to 3 seconds. <sup>8</sup>\n\nLymphedema is painless, firm edema that characteristically causes squaring of the toes, a dorsal hump on the foot, and positive Stemmer sign (the inability to pinch and lift the dorsal skin of patient’s second or third toe). In contrast to venous edema, lymphedema varies little during the\n\nday, and ulceration is uncommon unless there is secondary infection. Even though lymphedema has high protein levels, clinical experience reveals that early in its course lymphedema does pit, although it eventually becomes nonpitting, hard, and “woody” as secondary fibrosis ensues. <sup>5,9,10</sup>\n\nLipedema consists of bilateral deposition of excess subcutaneous fatty tissue in the legs that does not pit with pressure and whose most characteristic feature is sparing of the feet (i.e., the cuff sign). <sup>11,12</sup> Lipedema occurs exclusively in obese women."
+      "title": "Overview & Introduction",
+      "word_count": 97,
+      "read_minutes": 1,
+      "markdown": "![](images/ch_056/image_001.webp)\n\n### Edema and Deep Vein Thrombosis\n\n### EDEMA\n\n### I. Introduction\n\nEdema of a limb may occur because of increased venous pressure (e.g., venous insufficiency, congestive heart failure), increased vascular permeability (e.g., inflammation), decreased oncotic pressure (e.g., hypoalbuminemia), lymphatic obstruction (i.e., lymphedema), or deposition of additional tissue (e.g., lipedema). The most common causes of bilateral edema are congestive heart failure, chronic venous insufficiency, pulmonary hypertension, and drug-induced edema (e.g., corticosteroids, calcium channel blockers, or nonsteroidal anti-inflammatory medications). <sup>1</sup> The most common causes of unilateral swelling of the leg are deep vein thrombosis, Baker cyst, and cellulitis. <sup>2–4</sup>"
     },
     {
       "id": "ch_056_m02",
       "index": 2,
+      "title": "II. Findings",
+      "word_count": 230,
+      "read_minutes": 2,
+      "markdown": "The pitting characteristics of edema reflect the viscosity of the edema fluid, which in turn depends largely on its protein concentration. <sup>5–8</sup> Edema fluid with low protein levels (e.g., hypoalbuminemia, congestive heart failure) pits easily and recovers relatively quickly compared with edema fluid that has higher protein levels (lymphedema, inflammatory edema). <sup>6,7</sup> A clue to low-protein edema (i.e., edema associated with a serum albumin level less than 3.5 g/dL) is edema that pits easily with just 1 to 2 seconds of thumb pressure over the tibia and then, after removal of the thumb, begins to recover within 2 to 3 seconds. <sup>8</sup>\n\nLymphedema is painless, firm edema that characteristically causes squaring of the toes, a dorsal hump on the foot, and positive Stemmer sign (the inability to pinch and lift the dorsal skin of patient’s second or third toe). In contrast to venous edema, lymphedema varies little during the\n\nday, and ulceration is uncommon unless there is secondary infection. Even though lymphedema has high protein levels, clinical experience reveals that early in its course lymphedema does pit, although it eventually becomes nonpitting, hard, and “woody” as secondary fibrosis ensues. <sup>5,9,10</sup>\n\nLipedema consists of bilateral deposition of excess subcutaneous fatty tissue in the legs that does not pit with pressure and whose most characteristic feature is sparing of the feet (i.e., the cuff sign). <sup>11,12</sup> Lipedema occurs exclusively in obese women."
+    },
+    {
+      "id": "ch_056_m03",
+      "index": 3,
       "title": "A. PITTING EDEMA",
       "word_count": 166,
       "read_minutes": 1,
       "markdown": "In patients with bilateral pitting edema of the legs, the most important diagnostic finding is the patient’s venous pressure, estimated from examination of the neck veins. If the neck veins are abnormally distended, cardiac disease or pulmonary hypertension is at least partly responsible for the patient’s edema; if they are normal, another cause is responsible, such as liver disease, nephrosis, chronic venous insufficiency, or one of the patient’s medications. Clinicians’ estimates of venous pressure are accurate, with studies showing that the finding of elevated neck veins predicts an abnormally increased central venous pressure (i.e., >8 cm H2O) with a likelihood ratio (LR) of 8.9 (see Chapter 36).\n\nIn contrast, the finding of pitting edema by itself and without knowledge of the patient’s venous pressure is an unreliable sign of cardiac disease. For example, in patients undergoing cardiac catheterization because of chest pain or dyspnea, the finding of edema (without knowledge of venous pressure) lacks any significant relationship to the patient’s left heart pressures (see Chapter 48)."
     },
     {
-      "id": "ch_056_m03",
-      "index": 3,
-      "title": "B. LYMPHEDEMA",
-      "word_count": 248,
-      "read_minutes": 2,
-      "markdown": "Lymphedema is classified as _primary_ (i.e., congenital abnormality of the lymphatic systems) or _secondary_ (damage to the lymphatics from previous radiation or surgery, malignant obstruction, recurrent episodes of cellulitis, or severe obesity). <sup>13,14</sup> Primary lymphedema begins before the age of 40 years, may be bilateral (50% of cases), and affects women 10 times more often than men. Secondary lymphedema from infection, radiation, or surgery affects men and women of all ages, is usually unilateral, and is preceded by the characteristic history. The most common causes of cancer-related leg lymphedema are surgery or radiation for melanoma, genitourinary or gynecologic cancers, or sarcoma. <sup>15</sup> Lymphedema of the arm is almost always due to breast cancer, either the tumor itself or combined treatment with surgery and radiation. <sup>16</sup>\n\nIn one study of 110 patients referred to lymphedema specialists, a positive Stemmer sign increased the probability of lymphedema (i.e., delayed lymph flow by lymphoscintigraphy; sensitivity 89%, specificity 65%, LR = 2.5). <sup>17</sup> A negative Stemmer sign (i.e., the clinician was _able_ to pinch and lift the dorsal skin of the patient’s second toe) _decreased_ the probability of lymphedema (LR = 0.2).\n\n### I. Introduction\n\nDeep vein thrombosis of the leg is conventionally divided into _proximal_ thrombosis (popliteal vein and above) and _distal_ thrombosis (calf veins). In patients with acutely painful and swollen calves, accurate diagnosis is essential not only because untreated venous thrombi may cause fatal pulmonary emboli but also because inappropriate administration of anticoagulants to persons without thrombi risks life-threatening hemorrhage."
-    },
-    {
       "id": "ch_056_m04",
       "index": 4,
+      "title": "B. LYMPHEDEMA",
+      "word_count": 252,
+      "read_minutes": 2,
+      "markdown": "Lymphedema is classified as _primary_ (i.e., congenital abnormality of the lymphatic systems) or _secondary_ (damage to the lymphatics from previous radiation or surgery, malignant obstruction, recurrent episodes of cellulitis, or severe obesity). <sup>13,14</sup> Primary lymphedema begins before the age of 40 years, may be bilateral (50% of cases), and affects women 10 times more often than men. Secondary lymphedema from infection, radiation, or surgery affects men and women of all ages, is usually unilateral, and is preceded by the characteristic history. The most common causes of cancer-related leg lymphedema are surgery or radiation for melanoma, genitourinary or gynecologic cancers, or sarcoma. <sup>15</sup> Lymphedema of the arm is almost always due to breast cancer, either the tumor itself or combined treatment with surgery and radiation. <sup>16</sup>\n\nIn one study of 110 patients referred to lymphedema specialists, a positive Stemmer sign increased the probability of lymphedema (i.e., delayed lymph flow by lymphoscintigraphy; sensitivity 89%, specificity 65%, LR = 2.5). <sup>17</sup> A negative Stemmer sign (i.e., the clinician was _able_ to pinch and lift the dorsal skin of the patient’s second toe) _decreased_ the probability of lymphedema (LR = 0.2).\n\n### DEEP VEIN THROMBOSIS\n\n### I. Introduction\n\nDeep vein thrombosis of the leg is conventionally divided into _proximal_ thrombosis (popliteal vein and above) and _distal_ thrombosis (calf veins). In patients with acutely painful and swollen calves, accurate diagnosis is essential not only because untreated venous thrombi may cause fatal pulmonary emboli but also because inappropriate administration of anticoagulants to persons without thrombi risks life-threatening hemorrhage."
+    },
+    {
+      "id": "ch_056_m05",
+      "index": 5,
       "title": "A. INSPECTION AND PALPATION",
       "word_count": 158,
       "read_minutes": 1,
       "markdown": "The most important signs of vein thrombosis are tenderness and swelling. Calf asymmetry of more than 1.5 cm is abnormal, indicating significant edema of the larger limb or atrophy of the smaller one. <sup>18</sup>\n\nOther traditional signs associated with deep vein thrombosis are a palpable cord, dilated superficial veins, Homans sign, skin erythema, and altered skin temperature (both coolness and warmth have been proposed by different authorities). The basis for these signs, however, seems dubious. Since large muscles and dense fascial tissues encompass the deep veins of the legs, concealing them from the examiner’s eyes and hands, it is difficult to conceive how a clinician could ever palpate the cord of a thrombosed _deep_ vein. The increased collateral flow around an obstruction could make the superficial veins more conspicuous, but skin surface temperature and color reflect blood flow and vessel size of the minute vessels _of the dermis_, <sup>19</sup> which would not necessarily be different after venous obstruction."
     },
     {
-      "id": "ch_056_m05",
-      "index": 5,
+      "id": "ch_056_m06",
+      "index": 6,
       "title": "B. HOMANS SIGN",
       "word_count": 287,
       "read_minutes": 2,
       "markdown": "In his extensive writings about venous thrombosis, the American surgeon John Homans contrasted two forms of the disease: bland thrombosis of the calf veins, which caused few symptoms other than mild swelling and pain, and iliofemoral thrombophlebitis (phlegmasia alba dolens), which caused generalized leg edema and cyanosis. <sup>20–23</sup> Homans believed that most pulmonary emboli originated in the bland calf thrombi and that, once diagnosed, the disorder should be treated by femoral vein ligation to prevent pulmonary emboli (anticoagulation not yet being used). In 1941, Homans proposed that the **dorsiflexion sign**, defined as “discomfort behind the knee on forced dorsiflexion of the foot,” was a sign of these difficult-to-diagnose calf thrombi. <sup>21</sup> Although contemporaries called the sign **Homans sign**, <sup>24</sup> Homans never did and instead later credited another clinician for making the original description. <sup>25</sup>\n\nSurgeons soon learned that there were many examples of a false-positive Homans sign (i.e., positive dorsiflexion sign but no clot found at surgery), <sup>24,26</sup> and in 1944, Homans redefined the positive response, stating that “discomfort need have no part in the reaction.” Eventually, Homans became unenthusiastic about the sign <sup>27,28</sup> and has been quoted as saying, “If you wanted to name a sign after me, why didn’t you pick a good one?” <sup>29</sup>\n\n### C. PSEUDOTHROMBOPHLEBITIS\n\nIn a large series of patients presenting with suspected deep vein thrombosis, only 10% to 29% of patients have the diagnosis confirmed. An important mimic of deep vein thrombosis (i.e., **pseu-** **dothrombophlebitis** ) is Baker cyst, which is a distended gastrocnemius-semimembranosus bursa that has dissected or ruptured into the calf or is compressing the popliteal vein. <sup>30,31</sup> A telltale sign of this disorder (and any other cause of calf hematoma) is crescent-shaped ecchymosis near either malleolus. <sup>32,33</sup>"
     },
     {
-      "id": "ch_056_m06",
-      "index": 6,
+      "id": "ch_056_m07",
+      "index": 7,
       "title": "A. INDIVIDUAL FINDINGS",
       "word_count": 228,
       "read_minutes": 2,
       "markdown": "EBM Box 56.1 presents the diagnostic accuracy of physical signs for deep vein thrombosis of the lower extremity, as applied to thousands of patients with acute calf pain, swelling, or both. Most studies recruited exclusively outpatients, with the remainder recruiting both inpatients and\n\n![](images/ch_056/image_002.webp)\n\noutpatients. In 80% of the studies, “deep vein thrombosis” refers only to proximal thrombosis (popliteal vein or higher); the remainder included both proximal vein or isolated calf vein thrombosis. <sup>36,40,44,46</sup> Most studies excluded patients with symptoms suggesting pulmonary embolism.\n\nAccording to these studies, only the findings of asymmetric calf swelling (≥2 cm difference, LR = 2.1), asymmetric skin warmth (LR = 1.8), superficial vein dilation (LR = 1.6), and swelling of the entire leg (LR = 1.5) increase the probability of thrombosis, although the discriminatory value is slight. The presence or absence of erythema, tenderness, skin coolness, palpable cord, and Homans sign lack diagnostic value. As expected, the finding of superficial thrombophlebitis (i.e., visibly inflamed, tender subcutaneous veins) also lacks any relationship to pathology in the deep veins. No individual finding convincingly _decreases_ the probability of thrombosis (i.e., no LR <0.5).\n\nTABLE 56.1 n **Wells Scoring Scheme for Pretest Probability of Deep Vein Thrombosis** <sup>**47a**</sup>\n\n![](images/ch_056/image_003.webp)\n\nThese same studies show that certain risk factors assist diagnosis, most importantly the presence of active cancer (LR = 2.4). <sup>37–43,45,47–49</sup> The findings of “recent immobilization” (LR = 1.8) or “recent surgery” (LR = 1.6) both increase the probability of deep venous thrombosis slightly."
     },
     {
-      "id": "ch_056_m07",
-      "index": 7,
+      "id": "ch_056_m08",
+      "index": 8,
       "title": "B. COMBINED FINDINGS",
       "word_count": 274,
       "read_minutes": 2,
       "markdown": "Given the meager accuracy of individual findings, Wells and others developed a simple scoring scheme (Table 56.1) that combines findings, stratifying patients into groups of low, moderate, or high probability for deep vein thrombosis of the leg. <sup>47</sup> The findings entering his model were all proven to be independent predictors in an earlier analysis. <sup>50,51</sup> This model has now been validated in many studies enrolling more than 6800 patients with suspected deep venous thrombosis: a low pretest probability (0 or fewer points by this model) decreases the probability of deep vein thrombosis (LR = 0.2; EBM Box 56.2), and a high pretest probability (3 or more points) significantly increases the probability of deep vein thrombosis (LR = 6.3). The finding of a moderate pretest probability is diagnostically unhelpful.\n\nThe Wells score has been tested mostly in outpatients and is less accurate in inpatients. <sup>63</sup> Also, Wells’s original rule was later modified by adding one extra variable (i.e., previous documented deep vein thrombosis) to the original rule (earning one additional point if present). This _modified_ _Wells rule_ has been partitioned _into three levels_ (low probability [0 or fewer points], LR = 0.3; intermediate probability [1 or 2 points], LR not significant; and high probability [3 or more points], LR = 3.9) <sup>48,62,64</sup> _and into two levels_ (deep vein thrombosis likely [2 or more points], LR = 2.5; and deep vein thrombosis unlikely [<2 points], LR = 0.4). <sup>45,65,66</sup>\n\nIf the clinical probability is low using any of these rules and a quantitative D-dimer measurement is normal, the probability of deep vein thrombosis is so low that anticoagulants may safely be withheld as the clinician searches for alternative diagnoses. <sup>66,67</sup>"
     },
     {
-      "id": "ch_056_m08",
-      "index": 8,
+      "id": "ch_056_m09",
+      "index": 9,
       "title": "C. DIAGNOSING UPPER EXTREMITY DEEP VENOUS THROMBOSIS",
       "word_count": 120,
       "read_minutes": 1,
