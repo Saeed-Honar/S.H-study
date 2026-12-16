@@ -730,8 +730,6 @@
       railBadge.textContent = savedCount;
     }
 
-    const avatar = document.getElementById("hudAvatarText");
-    if (avatar) avatar.textContent = (p.code || "SH").slice(0, 2).toUpperCase();
     const mCode = document.getElementById("hudUserCodeMobile");
     if (mCode) mCode.textContent = p.code;
 
@@ -967,7 +965,9 @@
       <section class="hub-modules-grid">
         <div class="hub-module-card primary-module" data-go="roadmap">
           <div>
-            <div class="module-icon-badge" style="background:var(--indigo-soft);color:var(--indigo);">🗺️</div>
+            <div class="module-icon-badge" style="background:transparent;overflow:hidden;border:1px solid var(--border);">
+              <img src="icons/systems/intro.webp" alt="McGee Roadmap" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
             <h2 class="module-title" style="margin-top:14px;">نقشه راه درسنامه McGee</h2>
             <p class="module-desc">
               مسیر پیوسته و مارپیچ ۱۵ بخش و ۷۱ فصل با گره‌های پیشرفت و مطالعه صفحه‌به‌صفحه.
@@ -981,7 +981,9 @@
 
         <div class="hub-module-card" data-go="saved">
           <div>
-            <div class="module-icon-badge" style="background:var(--amber-soft);color:var(--amber);">📌</div>
+            <div class="module-icon-badge" style="background:transparent;overflow:hidden;border:1px solid var(--border);">
+              <img src="icons/systems/evidence.webp" alt="Saved Highlights" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
             <h2 class="module-title" style="margin-top:14px;">بانک نکات ذخیره‌شده</h2>
             <p class="module-desc">
               نکات مهمی که با دابل‌کلیک ذخیره کردی، مرتب‌شده دقیقاً زیر نام فصل و سرفصل مربوطه.
@@ -996,7 +998,49 @@
     `;
   }
 
-  /* ---------------- 3. S-Curve Winding Path Roadmap ---------------- */
+  /* ---------------- 3. S-Curve Winding Path Roadmap + System Icons ---------------- */
+  const PART_WEB_ICONS = {
+    part_01: "icons/systems/intro.webp",
+    part_02: "icons/systems/evidence.webp",
+    part_03: "icons/systems/general.webp",
+    part_05: "icons/systems/head.webp",
+    part_06: "icons/systems/lungs.webp",
+    part_07: "icons/systems/lungs.webp",
+    part_08: "icons/systems/heart.webp",
+    part_09: "icons/systems/heart.webp",
+    part_11: "icons/systems/extremities.webp"
+  };
+
+  function getPartFallbackSvg(partId) {
+    // Matched custom multi-tone vector icons (#7c86ff + #f5b841 + #34d399) for systems pending Nano Banana generation
+    if (partId === "part_04") {
+      // Vital Signs: Thermometer + Pulse
+      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M24 14v24a6 6 0 1 0 8 0V14a4 4 0 0 0-8 0z" stroke="#7c86ff" stroke-width="3"/><circle cx="28" cy="43" r="3.5" fill="#f5b841"/><path d="M36 33h5l3-7 4 12 3-5h5" stroke="#f5b841" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="18" r="2.5" fill="#34d399"/></svg>`;
+    }
+    if (partId === "part_10") {
+      // Abdomen: Quadrants + Liver/Stomach contour
+      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M18 16c0 0 2 22 2 28 0 4 4 6 12 6s12-2 12-6c0-6 2-28 2-28" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><path d="M22 28c4-4 14-4 18 0" stroke="#f5b841" stroke-width="2.8" stroke-linecap="round"/><line x1="32" y1="22" x2="32" y2="44" stroke="#7c86ff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="38" cy="24" r="2.5" fill="#34d399"/></svg>`;
+    }
+    if (partId === "part_12" || partId === "part_13") {
+      // Neurologic: Brain + Reflex arc
+      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M26 20a8 8 0 0 0-8 8c-2 2-2 8 2 10 0 4 5 6 10 6h2V20c0-2-3-2-6 0zm12 0a8 8 0 0 1 8 8c2 2 2 8-2 10 0 4-5 6-10 6h-2V20c0-2 3-2 6 0z" stroke="#7c86ff" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 31h7l3-5 4 9 3-4h5" stroke="#f5b841" stroke-width="2.5" stroke-linecap="round"/><circle cx="45" cy="18" r="2.5" fill="#34d399"/></svg>`;
+    }
+    if (partId === "part_14") {
+      // ICU: Monitor screen + waveform
+      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><rect x="13" y="16" width="38" height="28" rx="5" stroke="#7c86ff" stroke-width="3"/><path d="M18 32h7l3-8 4 14 4-9 3 3h7" stroke="#f5b841" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 49h12" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="22" r="2.5" fill="#34d399"/></svg>`;
+    }
+    // part_15 Appendix: Nomogram
+    return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><line x1="18" y1="16" x2="18" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="32" y1="16" x2="32" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="16" x2="46" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="18" y1="38" x2="46" y2="22" stroke="#f5b841" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="30" r="3" fill="#34d399"/></svg>`;
+  }
+
+  function renderPartSystemIcon(partId, forOrb = false) {
+    const src = PART_WEB_ICONS[partId];
+    if (src) {
+      return `<img class="${forOrb ? "node-sys-img" : ""}" src="${src}" alt="${partId}" loading="lazy" />`;
+    }
+    return getPartFallbackSvg(partId);
+  }
+
   function buildWindingPathSvg(chapters, offsets) {
     if (chapters.length < 2) return "";
     const rowHeight = 92;
@@ -1044,9 +1088,12 @@
       return `
         <section class="part-section">
           <button class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}">
-            <div>
-              <div class="part-pill-tag">PART ${part.index} · Ch ${part.chapters[0].number}${part.chapters.length > 1 ? `–${part.chapters[part.chapters.length - 1].number}` : ""}</div>
-              <div class="part-pill-title">${escapeHtml(part.title)}</div>
+            <div class="part-banner-left">
+              <div class="part-sys-icon">${renderPartSystemIcon(part.id, false)}</div>
+              <div>
+                <div class="part-pill-tag">PART ${part.index} · Ch ${part.chapters[0].number}${part.chapters.length > 1 ? `–${part.chapters[part.chapters.length - 1].number}` : ""}</div>
+                <div class="part-pill-title">${escapeHtml(part.title)}</div>
+              </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="pill-sm">${partChDone}/${part.chapters.length}</span>
@@ -1075,7 +1122,7 @@
                     ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
                     : (isCurr
                       ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`
-                      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`);
+                      : renderPartSystemIcon(part.id, true));
 
                   return `
                     <div class="path-node-row">
@@ -1643,8 +1690,19 @@
     }
   }
 
-  function openAccountModal() {
-    const userModal = document.getElementById("userModal");
+  function syncSettingsUI() {
+    const isLight = document.body.classList.contains("theme-light");
+    const dBtn = document.getElementById("setThemeDark");
+    const lBtn = document.getElementById("setThemeLight");
+    if (dBtn) dBtn.classList.toggle("active", !isLight);
+    if (lBtn) lBtn.classList.toggle("active", isLight);
+    document.querySelectorAll("#settingsModal [data-font-size]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.fontSize === state.bookSize);
+    });
+  }
+
+  function openSettingsModal() {
+    const modal = document.getElementById("settingsModal");
     document.getElementById("inputUserCode").value = "";
     document.getElementById("modalActiveCode").textContent = state.profile.code;
     document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
@@ -1653,25 +1711,35 @@
     document.getElementById("modalMinutes").textContent = state.profile.totalMinutes || 0;
     document.getElementById("modalSyncStatus").textContent =
       syncState === "synced" ? "🟢 همگام و به‌روز" : (syncState === "syncing" ? "🟡 در حال همگام‌سازی" : (syncState === "error" ? "🔴 خطا در اتصال" : "⚪ محلی"));
-    userModal.classList.add("open");
+    syncSettingsUI();
+    modal.classList.add("open");
   }
 
   async function init() {
     document.documentElement.style.setProperty("--book-size", state.bookSize);
     if (localStorage.getItem("mcgee_theme") === "light") {
       document.body.classList.add("theme-light");
-      document.getElementById("btnTheme").textContent = "🌙";
-      document.getElementById("mobileThemeBtn").textContent = "🌙";
     }
 
-    const toggleTheme = () => {
-      const isLight = document.body.classList.toggle("theme-light");
+    const applyTheme = (mode) => {
+      const isLight = mode === "light";
+      document.body.classList.toggle("theme-light", isLight);
       localStorage.setItem("mcgee_theme", isLight ? "light" : "dark");
-      document.getElementById("btnTheme").textContent = isLight ? "🌙" : "☀️";
-      document.getElementById("mobileThemeBtn").textContent = isLight ? "🌙" : "☀️";
+      syncSettingsUI();
     };
-    document.getElementById("btnTheme").onclick = toggleTheme;
-    document.getElementById("mobileThemeBtn").onclick = toggleTheme;
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.onclick = () => applyTheme(btn.dataset.themeChoice);
+    });
+    document.querySelectorAll("#settingsModal [data-font-size]").forEach((btn) => {
+      btn.onclick = () => {
+        const sz = btn.dataset.fontSize;
+        state.bookSize = sz;
+        localStorage.setItem("sh_book_size", sz);
+        document.documentElement.style.setProperty("--book-size", sz);
+        syncSettingsUI();
+        if (state.view === "hub") render(false);
+      };
+    });
 
     // Rail & Mobile Nav
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
@@ -1695,16 +1763,16 @@
     document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
     document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
 
-    // User modal
-    document.getElementById("btnUserCode").onclick = openAccountModal;
-    document.getElementById("mobileUserBtn").onclick = openAccountModal;
-    const userModal = document.getElementById("userModal");
-    document.getElementById("btnCloseUserModal").onclick = () => userModal.classList.remove("open");
-    userModal.onclick = (e) => { if (e.target === userModal) userModal.classList.remove("open"); };
+    // Settings & Account modal (⚙️)
+    document.getElementById("railSettingsBtn").onclick = openSettingsModal;
+    document.getElementById("mobileSettingsBtn").onclick = openSettingsModal;
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("btnCloseSettingsModal").onclick = () => settingsModal.classList.remove("open");
+    settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
 
     document.getElementById("btnSyncNow").onclick = async () => {
       await pullAndMerge(true, false);
-      openAccountModal();
+      openSettingsModal();
     };
 
     document.getElementById("btnSwitchCode").onclick = async () => {
@@ -1716,7 +1784,7 @@
       state.profile = await loadLocalProfile(code);
       await saveLocalOnly(state.profile);
       await pullAndMerge(true, true);
-      userModal.classList.remove("open");
+      settingsModal.classList.remove("open");
       showToast(`حساب فعال: ${code}`);
       render();
     };
@@ -1726,7 +1794,7 @@
       lastKnownRemoteUpdatedAt = "";
       state.isAuthenticated = false;
       state.view = "login";
-      userModal.classList.remove("open");
+      settingsModal.classList.remove("open");
       render();
     };
 
@@ -1749,7 +1817,7 @@
         localStorage.setItem(ACTIVE_USER_KEY, targetCode);
         state.profile = normalizeProfile(parsed, targetCode);
         await saveAndSync(state.profile);
-        userModal.classList.remove("open");
+        settingsModal.classList.remove("open");
         showToast("بکاپ بازیابی شد ✅");
         render();
       } catch (_) {

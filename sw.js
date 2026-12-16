@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v8";
+const CACHE_NAME = "mcgee-study-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,13 @@ const APP_SHELL = [
   "./icons/apple-touch-icon.png",
   "./icons/logo-96.png",
   "./icons/favicon-32.png",
+  "./icons/systems/intro.webp",
+  "./icons/systems/evidence.webp",
+  "./icons/systems/general.webp",
+  "./icons/systems/head.webp",
+  "./icons/systems/lungs.webp",
+  "./icons/systems/heart.webp",
+  "./icons/systems/extremities.webp",
   "./fonts/IRANSansX-Regular.ttf",
   "./fonts/IRANSansX-Medium.ttf",
   "./fonts/IRANSansX-Bold.ttf",
@@ -40,7 +47,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isShell = url.pathname.endsWith("/") || /\.(html|js|css|json)$/.test(url.pathname) && !url.pathname.includes("/data/chapters/");
+  const isShell = url.pathname.endsWith("/") || (/\.(html|js|css|json)$/.test(url.pathname) && !url.pathname.includes("/data/chapters/"));
   if (isShell) {
     event.respondWith(
       fetch(event.request).then((resp) => {

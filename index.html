@@ -15,7 +15,7 @@
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <!-- Left Navigation Rail (Tablet & Laptop, inspired by modern clinical workspaces) -->
+    <!-- Left Navigation Rail (Tablet & Laptop) -->
     <aside class="side-rail" id="sideRail" style="display:none;">
       <div class="rail-top">
         <button class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی">
@@ -40,9 +40,8 @@
         <button class="rail-icon-btn" id="railInstallBtn" title="نصب اپلیکیشن (PWA)" style="display:none;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
         </button>
-        <button class="rail-icon-btn" id="btnTheme" title="تغییر تم روز/شب">☀️</button>
-        <button class="rail-avatar-btn" id="btnUserCode" title="حساب کاربری و همگام‌سازی">
-          <span id="hudAvatarText">SH</span>
+        <button class="rail-icon-btn" id="railSettingsBtn" title="تنظیمات و حساب کاربری">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span class="sync-dot-badge" id="hudSyncDot"></span>
         </button>
       </div>
@@ -63,7 +62,6 @@
           </div>
 
           <div class="context-stats">
-            <button class="stat-chip mobile-only-btn" id="mobileThemeBtn" title="تم">☀️</button>
             <div class="stat-chip" title="روزهای مطالعه پیاپی">
               <span class="chip-flame">🔥</span>
               <span id="hudStreakText">0</span>
@@ -76,13 +74,13 @@
               <span>⏱️</span>
               <span id="hudTimerText">00:00</span>
             </button>
-            <button class="stat-chip mobile-only-btn" id="mobileUserBtn" title="حساب کاربری">
+            <button class="stat-chip mobile-only-btn" id="mobileSettingsBtn" title="تنظیمات و حساب کاربری">
+              <span>⚙️</span>
               <span id="hudUserCodeMobile">...</span>
               <span class="sync-dot-inline" id="mobileSyncDot"></span>
             </button>
           </div>
         </div>
-        <!-- Subtle ECG Pulse Line along bottom of header -->
         <svg class="ecg-line" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,12 L190,12 L202,12 L208,6 L214,15 L221,2 L228,16 L234,10 L242,12 L1200,12" fill="none" stroke="url(#ecgGrad)" stroke-width="1.5"/>
           <defs>
@@ -118,43 +116,69 @@
     </div>
   </div>
 
-  <!-- User Account & Sync Modal -->
-  <div class="modal-backdrop" id="userModal">
+  <!-- Comprehensive Settings & Account Modal (⚙️) -->
+  <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>👤 حساب کاربری و همگام‌سازی</h3>
-        <button class="icon-btn" id="btnCloseUserModal">✕</button>
+        <h3>⚙️ تنظیمات و حساب کاربری</h3>
+        <button class="icon-btn" id="btnCloseSettingsModal">✕</button>
       </div>
 
-      <div class="level-box" style="margin-bottom:12px;font-size:13px;">
-        <div><strong>شناسه کاربری:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
-        <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> 🧩 · <strong>خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
-        <div><strong>نکات ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span> · <strong>مطالعه:</strong> <span id="modalMinutes">0</span> دقیقه</div>
-        <div><strong>وضعیت همگام‌سازی:</strong> <span id="modalSyncStatus">-</span></div>
+      <!-- Section 1: User Profile & Cloud Sync -->
+      <div class="settings-section">
+        <div class="settings-sec-title">👤 اطلاعات حساب و همگام‌سازی</div>
+        <div class="level-box" style="font-size:13px;margin-bottom:10px;">
+          <div><strong>نام کاربری:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
+          <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> 🧩 · <strong>ایستگاه‌های خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
+          <div><strong>نکات ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span> · <strong>مطالعه:</strong> <span id="modalMinutes">0</span> دقیقه</div>
+          <div><strong>وضعیت همگام‌سازی ابری:</strong> <span id="modalSyncStatus">-</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary" id="btnSyncNow" style="flex:1;">🔄 همگام‌سازی فوری</button>
+          <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);border-color:rgba(251,113,133,0.35);">🚪 خروج (Sign out)</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input class="search-input" id="inputUserCode" placeholder="تغییر به نام کاربری دیگر..." style="direction:ltr;text-align:left;padding:8px 12px;font-size:13px;" />
+          <button class="btn" id="btnSwitchCode" style="padding:8px 14px;">تغییر</button>
+        </div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <button class="btn btn-primary" id="btnSyncNow" style="flex:1;">🔄 همگام‌سازی فوری</button>
-        <button class="btn" id="btnInstallFromModal" style="display:none;">📲 نصب اپلیکیشن</button>
+      <!-- Section 2: Appearance & Reading Settings -->
+      <div class="settings-section">
+        <div class="settings-sec-title">🎨 ظاهر و خوانایی</div>
+        <div class="setting-row">
+          <span style="font-size:13px;font-weight:700;">حالت صفحه:</span>
+          <div class="segmented-ctrl">
+            <button class="seg-btn" id="setThemeDark" data-theme-choice="dark">🌙 تیره</button>
+            <button class="seg-btn" id="setThemeLight" data-theme-choice="light">☀️ روشن</button>
+          </div>
+        </div>
+        <div class="setting-row" style="margin-top:10px;">
+          <span style="font-size:13px;font-weight:700;">اندازه متن (Aa):</span>
+          <div class="segmented-ctrl">
+            <button class="seg-btn" data-font-size="14.5px">کوچک</button>
+            <button class="seg-btn" data-font-size="16px">استاندارد</button>
+            <button class="seg-btn" data-font-size="18px">درشت</button>
+          </div>
+        </div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input class="search-input" id="inputUserCode" placeholder="تغییر به نام کاربری دیگر..." style="direction:ltr;text-align:left;" />
-        <button class="btn" id="btnSwitchCode">تغییر</button>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button class="btn" id="btnExportBackup">⬇️ دانلود بکاپ</button>
-        <label class="btn" style="cursor:pointer;">
-          ⬆️ بازیابی بکاپ
-          <input type="file" id="inputImportBackup" accept=".json" hidden />
-        </label>
-        <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);">🚪 خروج</button>
+      <!-- Section 3: App Install & Backup -->
+      <div class="settings-section" style="margin-bottom:0;">
+        <div class="settings-sec-title">💾 برنامه و پشتیبان‌گیری</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-amber" id="btnInstallFromModal" style="display:none;width:100%;">📲 نصب وب‌اپ روی دستگاه</button>
+          <button class="btn" id="btnExportBackup" style="flex:1;">⬇️ دانلود بکاپ</button>
+          <label class="btn" style="cursor:pointer;flex:1;">
+            ⬆️ بازیابی بکاپ
+            <input type="file" id="inputImportBackup" accept=".json" hidden />
+          </label>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Personal Note Modal (triggered by ✏️ icon inside Reader) -->
+  <!-- Personal Note Modal (✏️) -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal">
       <div class="modal-head">
@@ -169,7 +193,7 @@
     </div>
   </div>
 
-  <!-- References Modal (triggered by 📚 icon inside Reader) -->
+  <!-- References Modal (📚) -->
   <div class="modal-backdrop" id="refsModal">
     <div class="modal" style="max-width:640px;">
       <div class="modal-head">
