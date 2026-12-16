@@ -945,8 +945,9 @@
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-          <div style="font-size:12.5px;color:var(--text-muted);">
-            آخرین ایستگاه: <strong style="color:var(--text-bright);direction:ltr;display:inline-block;">Ch.${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);">
+            <img class="inline-sys-ico" src="${PART_WEB_ICONS[cont.partId] || "icons/systems/intro.webp"}" alt="" />
+            <span>آخرین ایستگاه: <strong style="color:var(--text-bright);direction:ltr;display:inline-block;">Ch.${cont.chNum}: ${escapeHtml(cont.microTitle)}</strong></span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <div class="font-size-bar" title="اندازه فونت متن درسنامه">
@@ -998,47 +999,28 @@
     `;
   }
 
-  /* ---------------- 3. S-Curve Winding Path Roadmap + System Icons ---------------- */
+  /* ---------------- 3. S-Curve Winding Path Roadmap + 12 Custom System Icons ---------------- */
   const PART_WEB_ICONS = {
     part_01: "icons/systems/intro.webp",
     part_02: "icons/systems/evidence.webp",
     part_03: "icons/systems/general.webp",
+    part_04: "icons/systems/vital.webp",
     part_05: "icons/systems/head.webp",
     part_06: "icons/systems/lungs.webp",
     part_07: "icons/systems/lungs.webp",
     part_08: "icons/systems/heart.webp",
     part_09: "icons/systems/heart.webp",
-    part_11: "icons/systems/extremities.webp"
+    part_10: "icons/systems/abdomen.webp",
+    part_11: "icons/systems/extremities.webp",
+    part_12: "icons/systems/neuro.webp",
+    part_13: "icons/systems/neuro.webp",
+    part_14: "icons/systems/icu.webp",
+    part_15: "icons/systems/appendix.webp"
   };
 
-  function getPartFallbackSvg(partId) {
-    // Matched custom multi-tone vector icons (#7c86ff + #f5b841 + #34d399) for systems pending Nano Banana generation
-    if (partId === "part_04") {
-      // Vital Signs: Thermometer + Pulse
-      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M24 14v24a6 6 0 1 0 8 0V14a4 4 0 0 0-8 0z" stroke="#7c86ff" stroke-width="3"/><circle cx="28" cy="43" r="3.5" fill="#f5b841"/><path d="M36 33h5l3-7 4 12 3-5h5" stroke="#f5b841" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="18" r="2.5" fill="#34d399"/></svg>`;
-    }
-    if (partId === "part_10") {
-      // Abdomen: Quadrants + Liver/Stomach contour
-      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M18 16c0 0 2 22 2 28 0 4 4 6 12 6s12-2 12-6c0-6 2-28 2-28" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><path d="M22 28c4-4 14-4 18 0" stroke="#f5b841" stroke-width="2.8" stroke-linecap="round"/><line x1="32" y1="22" x2="32" y2="44" stroke="#7c86ff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="38" cy="24" r="2.5" fill="#34d399"/></svg>`;
-    }
-    if (partId === "part_12" || partId === "part_13") {
-      // Neurologic: Brain + Reflex arc
-      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><path d="M26 20a8 8 0 0 0-8 8c-2 2-2 8 2 10 0 4 5 6 10 6h2V20c0-2-3-2-6 0zm12 0a8 8 0 0 1 8 8c2 2 2 8-2 10 0 4-5 6-10 6h-2V20c0-2 3-2 6 0z" stroke="#7c86ff" stroke-width="2.8" stroke-linejoin="round"/><path d="M22 31h7l3-5 4 9 3-4h5" stroke="#f5b841" stroke-width="2.5" stroke-linecap="round"/><circle cx="45" cy="18" r="2.5" fill="#34d399"/></svg>`;
-    }
-    if (partId === "part_14") {
-      // ICU: Monitor screen + waveform
-      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><rect x="13" y="16" width="38" height="28" rx="5" stroke="#7c86ff" stroke-width="3"/><path d="M18 32h7l3-8 4 14 4-9 3 3h7" stroke="#f5b841" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 49h12" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="22" r="2.5" fill="#34d399"/></svg>`;
-    }
-    // part_15 Appendix: Nomogram
-    return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1a1e2e"/><line x1="18" y1="16" x2="18" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="32" y1="16" x2="32" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="16" x2="46" y2="48" stroke="#7c86ff" stroke-width="3" stroke-linecap="round"/><line x1="18" y1="38" x2="46" y2="22" stroke="#f5b841" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="30" r="3" fill="#34d399"/></svg>`;
-  }
-
   function renderPartSystemIcon(partId, forOrb = false) {
-    const src = PART_WEB_ICONS[partId];
-    if (src) {
-      return `<img class="${forOrb ? "node-sys-img" : ""}" src="${src}" alt="${partId}" loading="lazy" />`;
-    }
-    return getPartFallbackSvg(partId);
+    const src = PART_WEB_ICONS[partId] || "icons/systems/intro.webp";
+    return `<img class="${forOrb ? "node-sys-img" : ""}" src="${src}" alt="${partId}" loading="lazy" />`;
   }
 
   function buildWindingPathSvg(chapters, offsets) {
@@ -1134,6 +1116,7 @@
                             ${pct > 0 ? `<circle cx="39" cy="39" r="${r}" fill="none" stroke="${ringStroke}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"/>` : ""}
                           </svg>
                           <div class="node-orb ${orbCls}">${iconSvg}</div>
+                          ${(fullDone || isCurr) ? `<div class="orb-mini-badge">${renderPartSystemIcon(part.id, false)}</div>` : ""}
                         </div>
 
                         <div class="node-label ${labelSide}" data-open-ch="${ch.id}">
@@ -1159,7 +1142,7 @@
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
           <button class="btn" id="btnGoHub">→ داشبورد</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🗺️ نقشه راه McGee</h2>
+          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">نقشه راه McGee Ph/D</h2>
         </div>
         <div style="flex:1;max-width:340px;">
           <input class="search-input" id="searchInput" placeholder="🔍 جستجو در فصل‌ها..." value="${escapeHtml(state.searchQuery)}" />
@@ -1191,8 +1174,14 @@
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="btnBackHub">🏠 صفحه اصلی</button>
-          <button class="btn" id="btnBackRoadmap">🗺️ نقشه راه</button>
+          <button class="btn" id="btnBackHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            صفحه اصلی
+          </button>
+          <button class="btn" id="btnBackRoadmap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.7 7.3C12 9 12 10.5 15 11.5M15.3 13.3C12 15 12 16.5 8.7 17.5"/></svg>
+            نقشه راه
+          </button>
         </div>
         <div class="pill-sm">
           پیشرفت فصل: ${chDone} / ${ch.micro_lessons.length}
@@ -1243,10 +1232,13 @@
           <article class="card lesson-card">
             <div class="lesson-header-row">
               <div>
-                <div class="lesson-kicker">Chapter ${ch.number} · ${escapeHtml(ch.title)} · Unit ${micro.index}/${ch.micro_lessons.length}</div>
+                <div class="lesson-kicker" style="display:flex;align-items:center;gap:8px;">
+                  <img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" />
+                  <span>Chapter ${ch.number} · ${escapeHtml(ch.title)} · Unit ${micro.index}/${ch.micro_lessons.length}</span>
+                </div>
                 <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
                 <div class="lesson-chips">
-                  <span>⏱️ ~${micro.read_minutes} min</span>
+                  <span>~${micro.read_minutes} min</span>
                   <span>•</span>
                   <span>${micro.word_count} words</span>
                   ${isDone ? `<span>•</span><span style="color:var(--indigo);font-weight:700;">✓ خوانده شد</span>` : ""}
@@ -1254,8 +1246,10 @@
                 </div>
               </div>
               <div class="lesson-header-tools">
-                <button class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی">✏️</button>
-                ${ch.references_md ? `<button class="icon-btn" id="btnOpenRefs" title="منابع فصل">📚</button>` : ""}
+                <button class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                ${ch.references_md ? `<button class="icon-btn" id="btnOpenRefs" title="منابع فصل"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></button>` : ""}
               </div>
             </div>
 
@@ -1355,7 +1349,7 @@
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
           <button class="btn" id="btnGoHub">→ داشبورد</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">📌 بانک نکات ذخیره‌شده (${allChunks.length})</h2>
+          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">بانک نکات ذخیره‌شده (${allChunks.length})</h2>
         </div>
         <div style="flex:1;max-width:340px;">
           <input class="search-input" id="savedSearchInput" placeholder="🔍 جستجو در نکات..." value="${escapeHtml(state.savedSearch)}" />
@@ -1367,17 +1361,20 @@
           هنوز نکته‌ای ذخیره نشده است.<br>
           <small>داخل درسنامه روی هر تکه جمله مهم <strong>Double-click</strong> کن تا زیر تیتر و فصلش اینجا ذخیره شود.</small>
         </div>
-      ` : sortedParts.map(([, pNode]) => {
+      ` : sortedParts.map(([pId, pNode]) => {
         const sortedChs = [...pNode.chapters.entries()].sort((a, b) => a[1].chapterNum - b[1].chapterNum);
         return `
           <section class="saved-tree-part">
-            <div class="saved-part-head">📂 ${escapeHtml(pNode.partTitle)}</div>
+            <div class="saved-part-head" style="display:flex;align-items:center;gap:10px;">
+              <img class="inline-sys-ico" src="${PART_WEB_ICONS[pId] || "icons/systems/intro.webp"}" alt="" />
+              <span>${escapeHtml(pNode.partTitle)}</span>
+            </div>
             ${sortedChs.map(([, cNode]) => `
               <div class="saved-tree-ch">
-                <div class="saved-ch-head">📘 Chapter ${cNode.chapterNum}: ${escapeHtml(cNode.chapterTitle)}</div>
+                <div class="saved-ch-head">Chapter ${cNode.chapterNum}: ${escapeHtml(cNode.chapterTitle)}</div>
                 ${[...cNode.micros.entries()].map(([mId, mNode]) => `
                   <div class="saved-tree-heading">
-                    <div class="saved-micro-title">🔖 ${escapeHtml(mNode.microTitle)}</div>
+                    <div class="saved-micro-title">${escapeHtml(mNode.microTitle)}</div>
                     ${mNode.items.map((it) => `
                       <div class="saved-quote-card">
                         <div>${escapeHtml(it.text)}</div>
@@ -1861,17 +1858,18 @@
       for (const part of state.index.parts) {
         for (const ch of part.chapters) {
           if (ch.title.toLowerCase().includes(q)) {
-            hits.push({ chId: ch.id, label: `Ch.${ch.number}: ${ch.title}`, sub: part.title });
+            hits.push({ partId: part.id, chId: ch.id, label: `Ch.${ch.number}: ${ch.title}`, sub: part.title });
           }
           for (const m of ch.micro_titles) {
             if (m.title.toLowerCase().includes(q)) {
-              hits.push({ mid: m.id, label: m.title, sub: `Ch.${ch.number}: ${ch.title}` });
+              hits.push({ partId: part.id, mid: m.id, label: m.title, sub: `Ch.${ch.number}: ${ch.title}` });
             }
           }
         }
       }
       box.innerHTML = hits.slice(0, 18).map((h) => `
         <button class="step-item" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}">
+          <img class="inline-sys-ico" src="${PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp"}" alt="" />
           <span class="step-title"><strong>${escapeHtml(h.label)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(h.sub)}</small></span>
         </button>
       `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;

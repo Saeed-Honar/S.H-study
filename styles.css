@@ -836,6 +836,37 @@ a { color: var(--indigo); }
   display: block;
 }
 
+.orb-mini-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: #1a1e2e;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.orb-mini-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inline-sys-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
 .node-orb-wrap:hover .node-orb {
   transform: scale(1.06);
 }
