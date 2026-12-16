@@ -376,13 +376,12 @@ a { color: var(--indigo); }
   .side-rail { display: none !important; }
   .mobile-logo-btn { display: block; }
   .mobile-only-btn { display: inline-flex; }
-  .context-inner { padding: 8px 10px 6px; gap: 6px; }
-  .context-left { flex: 1; min-width: 0; gap: 6px; }
-  .context-pill { max-width: 100%; min-width: 0; font-size: 11.5px; padding: 4px 8px; }
-  .context-doc-ico { display: none; }
-  .context-stats { gap: 4px; }
-  .stat-chip { padding: 4px 7px; font-size: 11.5px; gap: 4px; }
-  #hudUserCodeMobile { max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .context-inner { padding: 8px 12px 6px; gap: 8px; }
+  .context-left { flex: 0 0 auto; }
+  .context-pill { display: none; }
+  .context-stats { gap: 5px; }
+  .stat-chip { padding: 4px 8px; font-size: 11.5px; gap: 4px; }
+  #hudUserCodeMobile { display: inline-block; max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
   .mobile-nav {
     position: fixed;
     bottom: 0;
