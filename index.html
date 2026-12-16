@@ -2,97 +2,193 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>S.H Study — دستیار مطالعه بالینی</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0d131f" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0f111a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="S.H Study" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar" id="topbar" style="display:none;">
-    <div class="topbar-inner">
-      <div class="brand" id="btnHomeLogo" title="صفحه اصلی">
-        <div class="brand-logo">SH</div>
-        <div>
-          <div class="brand-title">S.H Study</div>
-          <div class="brand-sub">میکرودرسنامه و مرور هوشمند</div>
-        </div>
+  <div class="app-shell" id="appShell">
+    <!-- Left Navigation Rail (Tablet & Laptop, inspired by modern clinical workspaces) -->
+    <aside class="side-rail" id="sideRail" style="display:none;">
+      <div class="rail-top">
+        <button class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی">
+          <img src="icons/logo-96.png" alt="S.H Study" />
+        </button>
+        <button class="rail-icon-btn" id="railSearchBtn" title="جستجو">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="rail-icon-btn" data-rail-go="hub" title="خانه">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+        <button class="rail-icon-btn" data-rail-go="roadmap" title="نقشه راه">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.7 7.3C12 9 12 10.5 15 11.5M15.3 13.3C12 15 12 16.5 8.7 17.5"/></svg>
+        </button>
+        <button class="rail-icon-btn" data-rail-go="saved" title="نکات ذخیره‌شده">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+          <span class="rail-badge" id="railSavedBadge" style="display:none;">0</span>
+        </button>
       </div>
 
-      <div class="hud">
-        <button class="hud-pill" id="btnUserCode" title="کد کاربری، سینک ابری و بکاپ">
-          <span>👤</span>
-          <span id="hudUserCode">...</span>
-          <span id="hudSyncDot" title="وضعیت همگام‌سازی ابری">⚪</span>
+      <div class="rail-bottom">
+        <button class="rail-icon-btn" id="railInstallBtn" title="نصب اپلیکیشن (PWA)" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
         </button>
-        <div class="hud-pill puzzle" title="مجموع امتیاز شما">
-          <span>🧩</span>
-          <span id="hudPuzzleText">0</span>
-        </div>
-        <div class="hud-pill streak" title="روزهای مطالعه پیاپی">
-          <span>🔥</span>
-          <span id="hudStreakText">0 روز</span>
-        </div>
-        <button class="hud-pill" id="btnTimer" title="تایمر مطالعه (شروع/توقف)">
-          <span>⏱️</span>
-          <span id="hudTimerText">00:00</span>
+        <button class="rail-icon-btn" id="btnTheme" title="تغییر تم روز/شب">☀️</button>
+        <button class="rail-avatar-btn" id="btnUserCode" title="حساب کاربری و همگام‌سازی">
+          <span id="hudAvatarText">SH</span>
+          <span class="sync-dot-badge" id="hudSyncDot"></span>
         </button>
-        <button class="icon-btn" id="btnTheme" title="تغییر تم روز/شب">☀️</button>
       </div>
+    </aside>
+
+    <div class="main-column">
+      <!-- Slim Context Header with subtle ECG Pulse Line -->
+      <header class="context-bar" id="topbar" style="display:none;">
+        <div class="context-inner">
+          <div class="context-left">
+            <button class="mobile-logo-btn" id="mobileLogoBtn" title="خانه">
+              <img src="icons/logo-96.png" alt="S.H" />
+            </button>
+            <div class="context-pill" id="contextPill">
+              <span class="context-doc-ico">📄</span>
+              <span class="context-label" id="contextLabel">S.H Study Hub</span>
+            </div>
+          </div>
+
+          <div class="context-stats">
+            <button class="stat-chip mobile-only-btn" id="mobileThemeBtn" title="تم">☀️</button>
+            <div class="stat-chip" title="روزهای مطالعه پیاپی">
+              <span class="chip-flame">🔥</span>
+              <span id="hudStreakText">0</span>
+            </div>
+            <div class="stat-chip puzzle" title="امتیاز کل">
+              <span>🧩</span>
+              <span id="hudPuzzleText">0</span>
+            </div>
+            <button class="stat-chip timer" id="btnTimer" title="تایمر مطالعه">
+              <span>⏱️</span>
+              <span id="hudTimerText">00:00</span>
+            </button>
+            <button class="stat-chip mobile-only-btn" id="mobileUserBtn" title="حساب کاربری">
+              <span id="hudUserCodeMobile">...</span>
+              <span class="sync-dot-inline" id="mobileSyncDot"></span>
+            </button>
+          </div>
+        </div>
+        <!-- Subtle ECG Pulse Line along bottom of header -->
+        <svg class="ecg-line" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,12 L190,12 L202,12 L208,6 L214,15 L221,2 L228,16 L234,10 L242,12 L1200,12" fill="none" stroke="url(#ecgGrad)" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c86ff" stop-opacity="0.25"/>
+              <stop offset="20%" stop-color="#f5b841" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#7c86ff" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#7c86ff" stop-opacity="0.08"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </header>
+
+      <main class="container" id="appRoot">
+        <div class="empty-state">در حال آماده‌سازی...</div>
+      </main>
+
+      <!-- Mobile Bottom Navigation (Home / Roadmap / Saved — hidden inside Reader) -->
+      <nav class="mobile-nav" id="mobileNav" style="display:none;">
+        <button class="mnav-btn" data-rail-go="hub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>خانه</span>
+        </button>
+        <button class="mnav-btn" data-rail-go="roadmap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.7 7.3C12 9 12 10.5 15 11.5M15.3 13.3C12 15 12 16.5 8.7 17.5"/></svg>
+          <span>نقشه راه</span>
+        </button>
+        <button class="mnav-btn" data-rail-go="saved">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+          <span>نکات</span>
+        </button>
+      </nav>
     </div>
-  </header>
+  </div>
 
-  <main class="container" id="appRoot">
-    <div class="empty-state">در حال آماده‌سازی...</div>
-  </main>
-
-  <!-- User Code, Supabase Cloud Sync & Backup Modal -->
+  <!-- User Account & Sync Modal -->
   <div class="modal-backdrop" id="userModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">👤 حساب کاربری و همگام‌سازی</h3>
+      <div class="modal-head">
+        <h3>👤 حساب کاربری و همگام‌سازی</h3>
         <button class="icon-btn" id="btnCloseUserModal">✕</button>
       </div>
 
-      <div class="level-box" style="margin-bottom:12px;font-size:12.5px;">
-        <div><strong>کد فعال:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
-        <div><strong>نام نمایشی:</strong> <span id="modalDisplayName">-</span></div>
-        <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> 🧩</div>
-        <div><strong>ایستگاه‌های خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
-        <div><strong>مجموع مرورها:</strong> <span id="modalReviewsCount">0</span> بار</div>
-        <div><strong>نکات ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span></div>
-        <div><strong>دقایق مطالعه:</strong> <span id="modalMinutes">0</span> دقیقه</div>
+      <div class="level-box" style="margin-bottom:12px;font-size:13px;">
+        <div><strong>شناسه کاربری:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
+        <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> 🧩 · <strong>خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
+        <div><strong>نکات ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span> · <strong>مطالعه:</strong> <span id="modalMinutes">0</span> دقیقه</div>
+        <div><strong>وضعیت همگام‌سازی:</strong> <span id="modalSyncStatus">-</span></div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input class="search-input" id="inputUserCode" placeholder="تغییر به کد دیگر (مثلاً SAEED-01)" style="direction:ltr;text-align:left;" />
-        <button class="btn btn-primary" id="btnSwitchCode">تغییر کد</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-primary" id="btnSyncNow" style="flex:1;">🔄 همگام‌سازی فوری</button>
+        <button class="btn" id="btnInstallFromModal" style="display:none;">📲 نصب اپلیکیشن</button>
       </div>
 
-      <!-- Supabase Sync Box -->
-      <div class="level-box" style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">☁️ همگام‌سازی ابری (Supabase)</strong>
-          <span id="modalSyncStatus" style="font-size:11.5px;color:var(--text-muted);">غیرفعال (محلی)</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <input class="search-input" id="inputSbUrl" placeholder="Supabase Project URL (https://xxx.supabase.co)" style="direction:ltr;text-align:left;font-size:12px;padding:7px 10px;" />
-          <input class="search-input" id="inputSbKey" placeholder="Supabase anon public key" style="direction:ltr;text-align:left;font-size:12px;padding:7px 10px;" />
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
-            <button class="btn" id="btnSaveSupabase" style="padding:6px 12px;font-size:12px;">💾 ذخیره و اتصال</button>
-            <button class="btn" id="btnSyncNow" style="padding:6px 12px;font-size:12px;">🔄 همگام‌سازی الان</button>
-          </div>
-        </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input class="search-input" id="inputUserCode" placeholder="تغییر به نام کاربری دیگر..." style="direction:ltr;text-align:left;" />
+        <button class="btn" id="btnSwitchCode">تغییر</button>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button class="btn" id="btnExportBackup">⬇️ دانلود بکاپ (.json)</button>
+        <button class="btn" id="btnExportBackup">⬇️ دانلود بکاپ</button>
         <label class="btn" style="cursor:pointer;">
           ⬆️ بازیابی بکاپ
           <input type="file" id="inputImportBackup" accept=".json" hidden />
         </label>
-        <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);border-color:rgba(251,113,133,0.35);">🚪 خروج</button>
+        <button class="btn btn-ghost" id="btnLogout" style="color:var(--rose);">🚪 خروج</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Personal Note Modal (triggered by ✏️ icon inside Reader) -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>✏️ یادداشت شخصی این ایستگاه</h3>
+        <button class="icon-btn" id="btnCloseNoteModal">✕</button>
+      </div>
+      <div id="noteModalSubtitle" style="font-size:12.5px;color:var(--text-muted);direction:ltr;text-align:left;margin-bottom:10px;"></div>
+      <textarea class="note-box" id="modalNoteInput" placeholder="نکته بالینی یا جمع‌بندی خودت را اینجا بنویس..." style="min-height:130px;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn btn-primary" id="btnSaveNoteModal">ذخیره و بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- References Modal (triggered by 📚 icon inside Reader) -->
+  <div class="modal-backdrop" id="refsModal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-head">
+        <h3>📚 منابع فصل (References)</h3>
+        <button class="icon-btn" id="btnCloseRefsModal">✕</button>
+      </div>
+      <div class="refs-body" id="refsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <h3>🔍 جستجوی سریع در فصول و مباحث</h3>
+        <button class="icon-btn" id="btnCloseSearchModal">✕</button>
+      </div>
+      <input class="search-input" id="globalSearchInput" placeholder="نام فصل یا مبحث را بنویس (مثلاً Jaundice, Murmur...)" />
+      <div id="globalSearchResults" style="margin-top:12px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
 

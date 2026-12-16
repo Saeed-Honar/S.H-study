@@ -1,17 +1,11 @@
-/* S.H Study — Clean Micro-Lesson & Supabase Sync App (v3) */
+/* S.H Study — Organic Winding Roadmap, Instant Cloud Sync & Micro-Lesson Reader */
 (() => {
   "use strict";
 
   const PUZZLES_COMPLETE = 10;
-  const PUZZLES_REVIEW = 5;
+  let deferredInstallPrompt = null;
 
-  const PART_COLORS = [
-    "#4fd1c5", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa",
-    "#38bdf8", "#f472b6", "#fb7185", "#2dd4bf", "#818cf8",
-    "#4ade80", "#facc15", "#c084fc", "#38bdf8", "#94a3b8"
-  ];
-
-  /* ---------------- Supabase Config & Cloud Sync ---------------- */
+  /* ---------------- Supabase Config & Instant Cloud Sync ---------------- */
   function getSupabaseConfig() {
     const cleanBase = (u) => (u || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
     const lsUrl = cleanBase(localStorage.getItem("sh_supabase_url"));
@@ -31,18 +25,27 @@
   }
 
   let syncState = "local"; // "local" | "syncing" | "synced" | "error"
-  let syncTimer = null;
+  let lastKnownRemoteUpdatedAt = "";
+  let syncInFlight = false;
 
   async function supabaseFetchProfile(code) {
     const cfg = getSupabaseConfig();
     if (!cfg.enabled) return null;
     const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=*`;
-    const resp = await fetch(endpoint, {
-      headers: supabaseHeaders(cfg.anonKey)
-    });
+    const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey), cache: "no-store" });
     if (!resp.ok) throw new Error(`Supabase GET ${resp.status}`);
     const rows = await resp.json();
     return rows && rows.length ? rows[0] : null;
+  }
+
+  async function supabaseFetchUpdatedAt(code) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled) return null;
+    const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=updated_at`;
+    const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey), cache: "no-store" });
+    if (!resp.ok) return null;
+    const rows = await resp.json();
+    return rows && rows.length ? rows[0].updated_at : null;
   }
 
   async function supabaseUpsertProfile(profile) {
@@ -58,6 +61,7 @@
     };
     const resp = await fetch(endpoint, {
       method: "POST",
+      keepalive: true,
       headers: supabaseHeaders(cfg.anonKey, {
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates"
@@ -65,84 +69,129 @@
       body: JSON.stringify(body)
     });
     if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);
+    lastKnownRemoteUpdatedAt = body.updated_at;
     return true;
   }
 
   function mergeProfiles(localP, remoteData) {
     if (!remoteData) return localP;
-    const remoteP = { ...defaultProfile(localP.code, localP.displayName), ...remoteData };
+    const remoteP = normalizeProfile(remoteData, localP.code);
     const localTime = Date.parse(localP.updatedAt || 0) || 0;
     const remoteTime = Date.parse(remoteP.updatedAt || 0) || 0;
-    const newer = remoteTime > localTime ? remoteP : localP;
+    const newer = remoteTime >= localTime ? remoteP : localP;
 
-    const mergedCompleted = { ...localP.completed, ...remoteP.completed };
-    const mergedReviews = { ...localP.reviews };
-    for (const [k, v] of Object.entries(remoteP.reviews || {})) {
-      mergedReviews[k] = Math.max(mergedReviews[k] || 0, v || 0);
+    const mergedCompleted = { ...(localP.completed || {}), ...(remoteP.completed || {}) };
+
+    // Merge saved chunks honoring deleted tombstones
+    const mergedDeleted = { ...(localP.deletedChunks || {}), ...(remoteP.deletedChunks || {}) };
+    const rawChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
+    const mergedChunks = {};
+    for (const [cid, chunk] of Object.entries(rawChunks)) {
+      const delAt = mergedDeleted[cid] || 0;
+      if ((chunk.savedAt || 0) > delAt) {
+        mergedChunks[cid] = chunk;
+      }
     }
-    const mergedChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
-    const mergedNotes = remoteTime > localTime
+
+    const mergedNotes = remoteTime >= localTime
       ? { ...(localP.notes || {}), ...(remoteP.notes || {}) }
       : { ...(remoteP.notes || {}), ...(localP.notes || {}) };
+
     const mergedBookmarks = { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) };
+    const minPuzzles = Object.keys(mergedCompleted).length * PUZZLES_COMPLETE;
 
     return {
       ...newer,
       code: localP.code,
       displayName: newer.displayName || localP.displayName || localP.code,
-      puzzles: Math.max(localP.puzzles || 0, remoteP.puzzles || 0),
+      puzzles: Math.max(localP.puzzles || 0, remoteP.puzzles || 0, minPuzzles),
       completed: mergedCompleted,
-      reviews: mergedReviews,
       savedChunks: mergedChunks,
+      deletedChunks: mergedDeleted,
       notes: mergedNotes,
       bookmarks: mergedBookmarks,
       totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
-      streak: (remoteP.streak?.count || 0) > (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
+      streak: (remoteP.streak?.count || 0) >= (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
       updatedAt: new Date(Math.max(localTime, remoteTime)).toISOString()
     };
   }
 
-  async function syncWithSupabase(quiet = true) {
+  async function pullAndMerge(forceFull = false, quiet = true) {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled || !state.profile || syncInFlight) return false;
+    syncInFlight = true;
+    try {
+      syncState = "syncing";
+      updateChrome();
+
+      if (!forceFull && lastKnownRemoteUpdatedAt) {
+        const remoteStamp = await supabaseFetchUpdatedAt(state.profile.code);
+        if (remoteStamp && remoteStamp === lastKnownRemoteUpdatedAt) {
+          syncState = "synced";
+          updateChrome();
+          return false;
+        }
+      }
+
+      const row = await supabaseFetchProfile(state.profile.code);
+      let changed = false;
+      if (row && row.data) {
+        const beforeStr = JSON.stringify({
+          c: Object.keys(state.profile.completed || {}).length,
+          s: Object.keys(state.profile.savedChunks || {}).length,
+          p: state.profile.puzzles,
+          n: state.profile.notes,
+          lp: state.profile.lastPosition
+        });
+        state.profile = mergeProfiles(state.profile, row.data);
+        lastKnownRemoteUpdatedAt = row.updated_at || state.profile.updatedAt;
+        await saveLocalOnly(state.profile);
+        const afterStr = JSON.stringify({
+          c: Object.keys(state.profile.completed || {}).length,
+          s: Object.keys(state.profile.savedChunks || {}).length,
+          p: state.profile.puzzles,
+          n: state.profile.notes,
+          lp: state.profile.lastPosition
+        });
+        changed = beforeStr !== afterStr;
+      } else {
+        await supabaseUpsertProfile(state.profile);
+      }
+
+      syncState = "synced";
+      updateChrome();
+      if (changed) {
+        // If another device updated current chapter state, refresh view gently
+        render(false);
+      }
+      if (!quiet) showToast("اطلاعات با موفقیت همگام‌سازی شد ☁️");
+      return changed;
+    } catch (_) {
+      syncState = "error";
+      updateChrome();
+      if (!quiet) showToast("خطا در اتصال به سرور همگام‌سازی");
+      return false;
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function pushProfileNow() {
     const cfg = getSupabaseConfig();
     if (!cfg.enabled || !state.profile) {
       syncState = "local";
-      updateHud();
+      updateChrome();
       return;
     }
     try {
       syncState = "syncing";
-      updateHud();
-      const row = await supabaseFetchProfile(state.profile.code);
-      if (row && row.data) {
-        state.profile = mergeProfiles(state.profile, row.data);
-        await saveLocalOnly(state.profile);
-      }
+      updateChrome();
       await supabaseUpsertProfile(state.profile);
       syncState = "synced";
-      updateHud();
-      if (!quiet) showToast("همگام‌سازی ابری با موفقیت انجام شد ☁️");
     } catch (_) {
       syncState = "error";
-      updateHud();
-      if (!quiet) showToast("خطا در اتصال به Supabase (تنظیمات یا اینترنت را چک کنید)");
     }
-  }
-
-  function scheduleCloudPush() {
-    const cfg = getSupabaseConfig();
-    if (!cfg.enabled || !state.profile) return;
-    syncState = "syncing";
-    updateHud();
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(async () => {
-      try {
-        await supabaseUpsertProfile(state.profile);
-        syncState = "synced";
-      } catch (_) {
-        syncState = "error";
-      }
-      updateHud();
-    }, 700);
+    updateChrome();
   }
 
   /* ---------------- IndexedDB + LocalStorage Persistence ---------------- */
@@ -153,10 +202,7 @@
   function openDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve) => {
-      if (!("indexedDB" in window)) {
-        resolve(null);
-        return;
-      }
+      if (!("indexedDB" in window)) { resolve(null); return; }
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
@@ -170,16 +216,16 @@
     return dbPromise;
   }
 
-  function defaultProfile(code, displayName = "") {
+  function defaultProfile(code) {
     return {
       code,
-      displayName: displayName || code,
+      displayName: code,
       puzzles: 0,
       completed: {},
-      reviews: {}, // { microId: count }
       bookmarks: {},
       notes: {},
       savedChunks: {},
+      deletedChunks: {},
       totalMinutes: 0,
       lastPosition: null,
       streak: { count: 0, lastDate: null },
@@ -187,21 +233,16 @@
     };
   }
 
-  function normalizeProfile(raw, code, displayName = "") {
-    const p = { ...defaultProfile(code, displayName), ...raw };
-    if (displayName && !raw.displayName) p.displayName = displayName;
-    // Migrate legacy profiles cleanly
-    if (!p.reviews) p.reviews = {};
-    for (const mid of Object.keys(p.completed || {})) {
-      if (!p.reviews[mid]) p.reviews[mid] = 1;
-    }
+  function normalizeProfile(raw, code) {
+    const p = { ...defaultProfile(code), ...raw };
+    if (!p.deletedChunks) p.deletedChunks = {};
     if (typeof p.puzzles !== "number") {
       p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
     }
     return p;
   }
 
-  async function loadProfile(code, displayName = "") {
+  async function loadLocalProfile(code) {
     const db = await openDB();
     if (db) {
       const fromDb = await new Promise((resolve) => {
@@ -210,28 +251,19 @@
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => resolve(null);
       });
-      if (fromDb) return normalizeProfile(fromDb, code, displayName);
+      if (fromDb) return normalizeProfile(fromDb, code);
     }
     try {
       const raw = localStorage.getItem(`mcgee_profile_${code}`);
-      if (raw) return normalizeProfile(JSON.parse(raw), code, displayName);
+      if (raw) return normalizeProfile(JSON.parse(raw), code);
     } catch (_) {}
-    return defaultProfile(code, displayName);
+    return defaultProfile(code);
   }
 
   async function saveLocalOnly(profile) {
     try {
       localStorage.setItem(`mcgee_profile_${profile.code}`, JSON.stringify(profile));
-      const known = JSON.parse(localStorage.getItem("mcgee_known_codes") || "[]");
-      const entry = {
-        code: profile.code,
-        displayName: profile.displayName || profile.code,
-        puzzles: profile.puzzles || 0
-      };
-      const nextKnown = [entry, ...known.filter((k) => k.code !== profile.code)].slice(0, 8);
-      localStorage.setItem("mcgee_known_codes", JSON.stringify(nextKnown));
     } catch (_) {}
-
     const db = await openDB();
     if (db) {
       await new Promise((resolve) => {
@@ -243,42 +275,21 @@
     }
   }
 
-  async function saveProfile(profile) {
+  async function saveAndSync(profile) {
     profile.updatedAt = new Date().toISOString();
     await saveLocalOnly(profile);
-    scheduleCloudPush();
-  }
-
-  function getKnownProfiles() {
-    try {
-      const known = JSON.parse(localStorage.getItem("mcgee_known_codes") || "[]");
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("mcgee_profile_")) {
-          const code = k.replace("mcgee_profile_", "");
-          if (!known.some((x) => x.code === code)) {
-            const parsed = JSON.parse(localStorage.getItem(k) || "{}");
-            known.push({
-              code,
-              displayName: parsed.displayName || code,
-              puzzles: parsed.puzzles ?? (Object.keys(parsed.completed || {}).length * PUZZLES_COMPLETE)
-            });
-          }
-        }
-      }
-      return known;
-    } catch (_) {
-      return [];
-    }
+    pushProfileNow(); // Immediate background push with keepalive
   }
 
   /* ---------------- App State ---------------- */
+  const ACTIVE_USER_KEY = "sh_active_user";
+
   const state = {
     index: null,
     chapterCache: new Map(),
     microLookup: new Map(),
-    isAuthenticated: Boolean(localStorage.getItem("mcgee_logged_in_code")),
-    userCode: localStorage.getItem("mcgee_logged_in_code") || "",
+    isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),
+    userCode: localStorage.getItem(ACTIVE_USER_KEY) || "",
     profile: null,
     view: "hub", // "login" | "hub" | "roadmap" | "reader" | "saved"
     searchQuery: "",
@@ -289,9 +300,8 @@
     activeSlides: [],
     activeSlideIndex: 0,
     showFullMicro: false,
-    mobileStepperOpen: window.innerWidth > 960,
+    mobileStepperOpen: window.innerWidth > 1024,
     keyPointsOpen: true,
-    refsOpen: false,
     bookSize: localStorage.getItem("sh_book_size") || "16px",
     timerRunning: false,
     timerSeconds: 0,
@@ -325,11 +335,11 @@
     el.className = "toast";
     el.textContent = msg;
     wrap.appendChild(el);
-    setTimeout(() => el.remove(), 3000);
+    setTimeout(() => el.remove(), 2600);
   }
 
   function spawnConfetti() {
-    const colors = ["#4fd1c5", "#34d399", "#fbbf24", "#60a5fa"];
+    const colors = ["#7c86ff", "#f5b841", "#34d399", "#fb7185"];
     for (let i = 0; i < 20; i++) {
       const p = document.createElement("div");
       p.className = "confetti-piece";
@@ -342,11 +352,15 @@
     }
   }
 
-  function totalReviewsCount(profile) {
-    return Object.values(profile.reviews || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  /* ---------------- Smart Information-Unit Chunker (Double-Click Save) ---------------- */
+  /* ---------------- Smart Double-Click Information Chunker ---------------- */
   function protectTextForSentenceSplit(text) {
     return text
       .replace(/(\*\*[a-z0-9]{1,3})\./gi, "$1\u0001")
@@ -359,7 +373,6 @@
   function splitIntoInfoChunks(plainText) {
     const trimmed = plainText.trim();
     if (!trimmed) return [];
-
     const safe = protectTextForSentenceSplit(trimmed);
     const rawSentences = safe
       .split(/(?<=[.!?])\s+(?=[A-Z0-9(“"']|\*\*)/)
@@ -385,14 +398,9 @@
     for (const piece of refined) {
       const pWords = piece.split(/\s+/).length;
       const bWords = buf ? buf.split(/\s+/).length : 0;
-      if (!buf) {
-        buf = piece;
-      } else if ((bWords < 11 || pWords < 10) && bWords + pWords <= 34) {
-        buf = `${buf} ${piece}`;
-      } else {
-        chunks.push(buf);
-        buf = piece;
-      }
+      if (!buf) buf = piece;
+      else if ((bWords < 11 || pWords < 10) && bWords + pWords <= 34) buf = `${buf} ${piece}`;
+      else { chunks.push(buf); buf = piece; }
     }
     if (buf) chunks.push(buf);
     return chunks.length ? chunks : [trimmed];
@@ -408,12 +416,19 @@
         const cid = `${chunkBaseId}_c${cIdx + 1}`;
         const isSaved = Boolean(state.profile?.savedChunks?.[cid]);
         const plainPreview = chunkText.replace(/<\/?[^>]+>/g, "").replace(/\*\*|_/g, "");
-        return `<span class="info-chunk ${isSaved ? "saved" : ""}" data-chunk-id="${cid}" data-chunk-text="${escapeHtml(plainPreview)}" title="دابل‌کلیک برای ذخیره/حذف این نکته">${formatInline(chunkText)}</span>`;
+        return `<span class="info-chunk ${isSaved ? "saved" : ""}" data-chunk-id="${cid}" data-chunk-text="${escapeHtml(plainPreview)}">${formatInline(chunkText)}</span>`;
       })
       .join(" ");
   }
 
-  /* ---------------- Paged Slide Splitter ---------------- */
+  /* ---------------- Paged Slide Splitter & Banner Stripper ---------------- */
+  function stripDecorativeChapterBanner(md, isFirstMicro) {
+    if (!md) return "";
+    if (!isFirstMicro) return md;
+    // Remove decorative 900x138 chapter header image_001.webp so chapters begin with crisp typography
+    return md.replace(/^!\[[^\]]*\]\(images\/ch_\d+\/image_001\.webp\)\s*\n*/m, "");
+  }
+
   function splitMarkdownIntoSlides(md) {
     if (!md) return [""];
     const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -468,14 +483,13 @@
     const slides = [];
     let buf = [];
     let bufWords = 0;
-
     for (const blk of blocks) {
       const wc = blk.text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").split(/\s+/).filter(Boolean).length;
-      if (blk.isTableOrImg && buf.length > 0 && bufWords > 70) {
+      if (blk.isTableOrImg && buf.length > 0 && bufWords > 65) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
-      } else if (buf.length > 0 && bufWords + wc > 145) {
+      } else if (buf.length > 0 && bufWords + wc > 140) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
@@ -489,14 +503,6 @@
   }
 
   /* ---------------- Safe Markdown Renderer ---------------- */
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
   function formatInline(text) {
     const tokens = [];
     const safe = text.replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
@@ -508,7 +514,7 @@
     let out = escapeHtml(safe);
     out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
       const cleanUrl = url.replace(/"/g, "%22");
-      return `<img src="${cleanUrl}" alt="${alt}" loading="lazy" data-zoom="${cleanUrl}" />`;
+      return `<div class="figure-frame"><img src="${cleanUrl}" alt="${alt}" loading="lazy" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی روی تصویر کلیک کنید</div></div>`;
     });
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -593,7 +599,7 @@
       }
 
       if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
-        html.push(`<div>${formatInline(trimmed)}</div>`);
+        html.push(formatInline(trimmed));
         i++;
         continue;
       }
@@ -647,7 +653,8 @@
     state.activeMicroIndex = Math.max(0, Math.min(microIdx, ch.micro_lessons.length - 1));
     state.keyPointsOpen = state.activeMicroIndex === 0;
     const micro = ch.micro_lessons[state.activeMicroIndex];
-    state.activeSlides = splitMarkdownIntoSlides(micro.markdown);
+    const cleanMd = stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
+    state.activeSlides = splitMarkdownIntoSlides(cleanMd);
     state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
     state.profile.lastPosition = {
       chapterId: ch.id,
@@ -666,11 +673,9 @@
     }
     state.activeChapter = ch;
     state.view = "reader";
-    state.refsOpen = false;
     setActiveMicro(microIndex, slideIdx);
-    await saveProfile(state.profile);
+    saveAndSync(state.profile);
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function openMicroById(microId, slideIdx = 0) {
@@ -680,54 +685,100 @@
     const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);
     if (idx >= 0) {
       setActiveMicro(idx, slideIdx);
-      await saveProfile(state.profile);
+      saveAndSync(state.profile);
       render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
-  /* ---------------- HUD & Timer ---------------- */
-  function updateHud() {
+  function findNextChapterId(currChId) {
+    const allChs = state.index.parts.flatMap((p) => p.chapters);
+    const idx = allChs.findIndex((c) => c.id === currChId);
+    return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
+  }
+
+  /* ---------------- Chrome (Left Rail, Context Bar, Mobile Nav) ---------------- */
+  function updateChrome() {
+    const rail = document.getElementById("sideRail");
     const topbar = document.getElementById("topbar");
-    if (!state.isAuthenticated || !state.profile) {
-      topbar.style.display = "none";
+    const mNav = document.getElementById("mobileNav");
+
+    if (!state.isAuthenticated || !state.profile || state.view === "login") {
+      if (rail) rail.style.display = "none";
+      if (topbar) topbar.style.display = "none";
+      if (mNav) mNav.style.display = "none";
       return;
     }
-    topbar.style.display = "";
+
+    if (rail) rail.style.display = "";
+    if (topbar) topbar.style.display = "";
+    // Show mobile nav on Hub / Roadmap / Saved; hide inside Reader so screen is distraction-free
+    if (mNav) mNav.style.display = state.view === "reader" ? "none" : "";
+
     const p = state.profile;
-    const elCode = document.getElementById("hudUserCode");
+    const savedCount = Object.keys(p.savedChunks || {}).length;
+    const railBadge = document.getElementById("railSavedBadge");
+    if (railBadge) {
+      railBadge.style.display = savedCount > 0 ? "grid" : "none";
+      railBadge.textContent = savedCount;
+    }
+
+    const avatar = document.getElementById("hudAvatarText");
+    if (avatar) avatar.textContent = (p.code || "SH").slice(0, 2).toUpperCase();
+    const mCode = document.getElementById("hudUserCodeMobile");
+    if (mCode) mCode.textContent = p.code;
+
+    const dot = document.getElementById("hudSyncDot");
+    const mDot = document.getElementById("mobileSyncDot");
+    [dot, mDot].forEach((d) => {
+      if (!d) return;
+      d.className = d === dot ? `sync-dot-badge ${syncState}` : `sync-dot-inline ${syncState}`;
+    });
+
     const elPuzzle = document.getElementById("hudPuzzleText");
     const elStreak = document.getElementById("hudStreakText");
-    if (elCode) elCode.textContent = p.code;
     if (elPuzzle) elPuzzle.textContent = `${p.puzzles || 0}`;
-    if (elStreak) elStreak.textContent = `${p.streak?.count || 0} روز`;
-
-    const dotMap = { local: "⚪", syncing: "🟡", synced: "🟢", error: "🔴" };
-    const dotTitle = {
-      local: "ذخیره محلی (برای سینک ابری روی دکمه کد کاربری بزن)",
-      syncing: "در حال همگام‌سازی ابری...",
-      synced: "همگام‌سازی ابری متصل و به‌روز",
-      error: "خطا در همگام‌سازی ابری"
-    };
-    const dotEl = document.getElementById("hudSyncDot");
-    if (dotEl) {
-      dotEl.textContent = dotMap[syncState] || "⚪";
-      dotEl.title = dotTitle[syncState] || "";
-    }
+    if (elStreak) elStreak.textContent = `${p.streak?.count || 0}`;
 
     const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
     const secs = String(state.timerSeconds % 60).padStart(2, "0");
-    const btnTimer = document.getElementById("btnTimer");
     const elTimer = document.getElementById("hudTimerText");
+    const btnTimer = document.getElementById("btnTimer");
     if (elTimer) elTimer.textContent = `${mins}:${secs}`;
     if (btnTimer) btnTimer.classList.toggle("timer-running", state.timerRunning);
+
+    // Context label
+    const ctxLabel = document.getElementById("contextLabel");
+    if (ctxLabel) {
+      if (state.view === "reader" && state.activeChapter) {
+        ctxLabel.textContent = `CH ${state.activeChapter.number} · McGEE | ${state.activeChapter.title}`;
+      } else if (state.view === "roadmap") {
+        ctxLabel.textContent = "McGEE Ph/D · Learning Path";
+      } else if (state.view === "saved") {
+        ctxLabel.textContent = `Saved Highlights (${savedCount})`;
+      } else {
+        ctxLabel.textContent = `S.H Study · ${p.code}`;
+      }
+    }
+
+    // Active states on rail & mobile nav
+    document.querySelectorAll("[data-rail-go]").forEach((btn) => {
+      const target = btn.dataset.railGo;
+      const isAct = state.view === target || (state.view === "reader" && target === "roadmap");
+      btn.classList.toggle("active", isAct);
+    });
+
+    // Install buttons
+    const railInst = document.getElementById("railInstallBtn");
+    const modalInst = document.getElementById("btnInstallFromModal");
+    if (railInst) railInst.style.display = deferredInstallPrompt ? "grid" : "none";
+    if (modalInst) modalInst.style.display = deferredInstallPrompt ? "inline-flex" : "none";
   }
 
   function toggleTimer() {
     if (state.timerRunning) {
       clearInterval(state.timerInterval);
       state.timerRunning = false;
-      updateHud();
+      updateChrome();
       return;
     }
     state.timerRunning = true;
@@ -736,17 +787,17 @@
       if (state.timerSeconds % 60 === 0 && state.profile) {
         state.profile.totalMinutes = (state.profile.totalMinutes || 0) + 1;
         touchStreak();
-        await saveProfile(state.profile);
-        if (state.view === "hub") render();
+        saveAndSync(state.profile);
+        if (state.view === "hub") render(false);
       }
-      updateHud();
+      updateChrome();
     }, 1000);
-    updateHud();
+    updateChrome();
   }
 
   /* ---------------- Master Render ---------------- */
-  function render() {
-    updateHud();
+  function render(scrollTop = true) {
+    updateChrome();
     const root = document.getElementById("appRoot");
 
     if (!state.isAuthenticated || !state.profile || state.view === "login") {
@@ -782,61 +833,35 @@
         bindHubEvents();
         break;
     }
+
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ---------------- 1. Login Gate ---------------- */
+  /* ---------------- 1. Clean Single-Time Empty Login Gate ---------------- */
   function renderLogin() {
-    const known = getKnownProfiles();
     return `
       <div class="login-shell">
-        <div class="card login-card">
-          <div class="login-logo-row">
-            <div class="brand-logo" style="width:48px;height:48px;font-size:18px;">SH</div>
-            <div>
-              <h1 style="margin:0;font-size:20px;color:var(--text-bright);">ورود به دستیار مطالعه S.H</h1>
-              <div style="font-size:12.5px;color:var(--text-muted);">میکرودرسنامه بالینی با همگام‌سازی کد کاربری</div>
-            </div>
+        <div class="login-card">
+          <div class="login-emblem">
+            <img src="icons/logo-96.png" alt="S.H Study" />
           </div>
-
-          <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px;">
-            کد کاربری اختصاصی خودت را وارد کن تا امتیازهای 🧩، تعداد مرورها، پیشرفت صفحات و نکات دابل‌کلیک دقیقاً برای همان کد ثبت شوند.
+          <h1 style="margin:0 0 6px;font-size:21px;color:var(--text-bright);">خوش آمدی به S.H Study</h1>
+          <p style="margin:0 0 22px;font-size:13.5px;color:var(--text-muted);line-height:1.7;">
+            یک نام یا شناسه کاربری منحصربه‌فرد بنویس. همین نام روی گوشی، تبلت و لپ‌تاپ پیشرفت مطالعه‌ات را یکپارچه بالا می‌آورد.
           </p>
 
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div>
-              <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">کد کاربری (User Code)</label>
-              <input class="search-input" id="loginCodeInput" placeholder="مثلاً: SAEED-01" value="${escapeHtml(localStorage.getItem("mcgee_last_code") || "SAEED-01")}" style="direction:ltr;text-align:left;" />
-            </div>
-            <div>
-              <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">نام نمایشی (اختیاری)</label>
-              <input class="search-input" id="loginNameInput" placeholder="مثلاً: سعید" />
-            </div>
-            <div style="display:flex;gap:8px;margin-top:4px;">
-              <button class="btn btn-primary" id="btnLoginSubmit" style="flex:1;">ورود ←</button>
-              <button class="btn" id="btnGenCode" title="ساخت کد جدید">🎲 کد تصادفی</button>
-            </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <input class="search-input" id="loginCodeInput" placeholder="نام یا کد اختصاصی خودت را بنویس..." autocomplete="username" style="direction:ltr;text-align:center;font-size:15px;padding:13px 16px;" />
+            <button class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:48px;font-size:15px;">
+              ورود به فضای مطالعه ←
+            </button>
           </div>
-
-          ${known.length ? `
-            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
-              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">کدهای ذخیره‌شده روی این دستگاه:</div>
-              <div class="login-chips">
-                ${known.map((k) => `
-                  <button class="profile-chip" data-quick-code="${escapeHtml(k.code)}" data-quick-name="${escapeHtml(k.displayName || k.code)}">
-                    <span>👤</span>
-                    <span style="direction:ltr;">${escapeHtml(k.code)}</span>
-                    <span style="color:var(--accent);font-size:11px;">(${k.puzzles || 0} 🧩)</span>
-                  </button>
-                `).join("")}
-              </div>
-            </div>
-          ` : ""}
         </div>
       </div>
     `;
   }
 
-  /* ---------------- 2. Clean Medofast-Style Home Hub ---------------- */
+  /* ---------------- 2. Home Hub ---------------- */
   function getContinueTarget() {
     const lp = state.profile.lastPosition;
     if (lp && state.microLookup.has(lp.microId)) {
@@ -858,49 +883,48 @@
   function renderHub() {
     const p = state.profile;
     const idx = state.index;
-    const doneTotal = Object.keys(p.completed).length;
+    const doneTotal = Object.keys(p.completed || {}).length;
     const overallPct = Math.round((doneTotal / idx.total_micro_lessons) * 100);
-    const totalRevs = totalReviewsCount(p);
     const savedCount = Object.keys(p.savedChunks || {}).length;
     const cont = getContinueTarget();
-    const cfg = getSupabaseConfig();
 
     return `
       <section class="card hub-banner">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <div>
-            <span class="pill-sm" style="background:var(--accent-soft);color:var(--accent);border-color:transparent;">
-              👋 سلام ${escapeHtml(p.displayName || p.code)} · کد: <span style="direction:ltr;">${escapeHtml(p.code)}</span>
+          <span class="pill-sm" style="background:var(--indigo-soft);color:var(--indigo);border-color:transparent;">
+            👋 سلام <strong style="direction:ltr;display:inline-block;">${escapeHtml(p.code)}</strong>
+          </span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${deferredInstallPrompt ? `<button class="pill-sm" id="btnInstallHub" style="cursor:pointer;background:var(--amber-soft);color:var(--amber);border-color:transparent;">📲 نصب اپلیکیشن</button>` : ""}
+            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;">
+              ${syncState === "synced" ? "🟢 همگام‌سازی ابری فعال" : (syncState === "syncing" ? "🟡 در حال همگام‌سازی..." : "⚪ ذخیره محلی")}
             </span>
           </div>
-          <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;">
-            ${cfg.enabled ? (syncState === "synced" ? "🟢 همگام‌سازی ابری فعال" : "☁️ اتصال ابری آماده") : "⚪ ذخیره محلی (تنظیم Supabase)"}
-          </span>
         </div>
 
         <div>
-          <h1 style="margin:0 0 4px;font-size:21px;color:var(--text-bright);">پنل مطالعه بالینی</h1>
+          <h1 style="margin:0 0 4px;font-size:21px;color:var(--text-bright);">داشبورد مطالعه بالینی</h1>
           <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
-            با اتمام هر میکرودرسنامه <strong style="color:var(--accent);">۱۰ 🧩</strong> و با هر مرور مجدد <strong style="color:var(--accent);">۵ 🧩</strong> بگیر.
+            مسیر فصل‌های McGee به شکل نقشه راه چیده شده و با اتمام هر میکرودرسنامه <strong style="color:var(--amber);">۱۰ 🧩</strong> دریافت می‌کنی.
           </p>
         </div>
 
         <div class="hub-stats-grid">
           <div class="mini-stat">
-            <div class="mini-stat-val" style="color:var(--accent);">${p.puzzles || 0} 🧩</div>
+            <div class="mini-stat-val" style="color:var(--amber);">${p.puzzles || 0} 🧩</div>
             <div class="mini-stat-lbl">امتیاز کل</div>
           </div>
           <div class="mini-stat">
             <div class="mini-stat-val">${doneTotal} / ${idx.total_micro_lessons}</div>
-            <div class="mini-stat-lbl">ایستگاه خوانده‌شده</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-stat-val">${totalRevs}</div>
-            <div class="mini-stat-lbl">مجموع مرورها</div>
+            <div class="mini-stat-lbl">ایستگاه تکمیل‌شده</div>
           </div>
           <div class="mini-stat">
             <div class="mini-stat-val">${savedCount}</div>
             <div class="mini-stat-lbl">نکات ذخیره‌شده</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val">${p.totalMinutes || 0}</div>
+            <div class="mini-stat-lbl">دقیقه مطالعه</div>
           </div>
         </div>
 
@@ -925,7 +949,7 @@
               <button class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">استاندارد</button>
               <button class="font-opt ${state.bookSize === "18px" ? "active" : ""}" data-font-size="18px">درشت</button>
             </div>
-            <button class="btn btn-primary" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
+            <button class="btn btn-amber" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}">
               ▶ ادامه مطالعه
             </button>
           </div>
@@ -935,10 +959,10 @@
       <section class="hub-modules-grid">
         <div class="hub-module-card primary-module" data-go="roadmap">
           <div>
-            <div class="module-icon-badge" style="background:var(--accent-soft);color:var(--accent);">🗺️</div>
+            <div class="module-icon-badge" style="background:var(--indigo-soft);color:var(--indigo);">🗺️</div>
             <h2 class="module-title" style="margin-top:14px;">نقشه راه درسنامه McGee</h2>
             <p class="module-desc">
-              مسیر مرحله‌به‌مرحله ۱۵ بخش و ۷۱ فصل با مطالعه صفحه‌به‌صفحه و ثبت خودکار تعداد مرور هر درس.
+              مسیر پیوسته و مارپیچ ۱۵ بخش و ۷۱ فصل با گره‌های پیشرفت و مطالعه صفحه‌به‌صفحه.
             </p>
           </div>
           <div class="module-foot">
@@ -952,7 +976,7 @@
             <div class="module-icon-badge" style="background:var(--amber-soft);color:var(--amber);">📌</div>
             <h2 class="module-title" style="margin-top:14px;">بانک نکات ذخیره‌شده</h2>
             <p class="module-desc">
-              نکات مهمی که با دابل‌کلیک ذخیره کردی، دسته‌بندی‌شده دقیقاً زیر نام فصل و سرفصل مربوطه.
+              نکات مهمی که با دابل‌کلیک ذخیره کردی، مرتب‌شده دقیقاً زیر نام فصل و سرفصل مربوطه.
             </p>
           </div>
           <div class="module-foot" style="color:var(--amber);">
@@ -964,129 +988,159 @@
     `;
   }
 
-  /* ---------------- 3. Roadmap View ---------------- */
+  /* ---------------- 3. S-Curve Winding Path Roadmap ---------------- */
+  function buildWindingPathSvg(chapters, offsets) {
+    if (chapters.length < 2) return "";
+    const rowHeight = 92;
+    const gap = 26;
+    const centerX = 330; // center of 660px viewBox
+    const totalH = chapters.length * rowHeight + (chapters.length - 1) * gap + 32;
+    const segs = [];
+
+    for (let i = 0; i < chapters.length - 1; i++) {
+      const x1 = centerX + offsets[i];
+      const y1 = 16 + i * (rowHeight + gap) + rowHeight / 2;
+      const x2 = centerX + offsets[i + 1];
+      const y2 = 16 + (i + 1) * (rowHeight + gap) + rowHeight / 2;
+      const midY = (y1 + y2) / 2;
+      const chCurr = chapters[i];
+      const chDone = chCurr.micro_titles.filter((m) => state.profile.completed?.[m.id]).length === chCurr.micro_count;
+      const stroke = chDone ? "#7c86ff" : "#303752";
+      const dash = chDone ? "" : 'stroke-dasharray="4 9"';
+      segs.push(`<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${chDone ? 4.5 : 3.5}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.72 : 0.85}" />`);
+    }
+    return `<svg class="winding-svg" viewBox="0 0 660 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
+  }
+
   function renderRoadmap() {
     const q = state.searchQuery.trim().toLowerCase();
-    const lastChId = state.profile.lastPosition?.chapterId || "";
+    const cont = getContinueTarget();
+    const activeChId = cont.chId;
+    const isNarrow = window.innerWidth <= 560;
+    const sinPattern = isNarrow ? [0, 30, 42, 30, 0, -30, -42, -30] : [0, 56, 82, 56, 0, -56, -82, -56];
 
-    const partsHtml = state.index.parts.map((part, pIdx) => {
-      const partColor = PART_COLORS[pIdx % PART_COLORS.length];
-      const matchedChapters = part.chapters.filter((ch) => {
+    const partsHtml = state.index.parts.map((part) => {
+      const matched = part.chapters.filter((ch) => {
         if (!q) return true;
         if (ch.title.toLowerCase().includes(q) || part.title.toLowerCase().includes(q)) return true;
         return ch.micro_titles.some((m) => m.title.toLowerCase().includes(q));
       });
-      if (!matchedChapters.length) return "";
+      if (!matched.length) return "";
 
-      const partTotalMicro = part.chapters.reduce((acc, c) => acc + c.micro_count, 0);
-      const partDoneMicro = part.chapters.reduce(
-        (acc, c) => acc + c.micro_titles.filter((m) => state.profile.completed[m.id]).length,
-        0
-      );
-      const partDone = partTotalMicro > 0 && partDoneMicro === partTotalMicro;
+      const partChDone = part.chapters.filter(
+        (c) => c.micro_titles.every((m) => state.profile.completed?.[m.id])
+      ).length;
       const isOpen = q.length > 0 || state.openParts.has(part.id);
+      const offsets = matched.map((_, i) => sinPattern[i % sinPattern.length]);
 
       return `
-        <div class="roadmap-part" style="--part-color:${partColor};">
-          <div class="roadmap-part-node ${partDone ? "done" : ""}">${partDone ? "✓" : part.index}</div>
-          <div class="roadmap-part-card">
-            <button class="part-header" data-toggle-part="${part.id}">
-              <div>
-                <div class="part-title-en">Part ${part.index} · ${escapeHtml(part.title)}</div>
-                <div style="font-size:12px;color:var(--text-muted);text-align:right;margin-top:2px;">
-                  ${part.chapters.length} فصل · ${partDoneMicro} از ${partTotalMicro} ایستگاه خوانده شده
-                </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span class="pill-sm ${partDone ? "done" : ""}">
-                  ${partTotalMicro ? Math.round((partDoneMicro / partTotalMicro) * 100) : 0}%
-                </span>
-                <span>${isOpen ? "▲" : "▼"}</span>
-              </div>
-            </button>
+        <section class="part-section">
+          <button class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}">
+            <div>
+              <div class="part-pill-tag">PART ${part.index} · Ch ${part.chapters[0].number}${part.chapters.length > 1 ? `–${part.chapters[part.chapters.length - 1].number}` : ""}</div>
+              <div class="part-pill-title">${escapeHtml(part.title)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="pill-sm">${partChDone}/${part.chapters.length}</span>
+              <span style="color:var(--text-muted);font-size:12px;">${isOpen ? "▲" : "▼"}</span>
+            </div>
+          </button>
 
-            ${isOpen ? `
-              <div class="roadmap-chapters-path">
-                ${matchedChapters.map((ch) => {
-                  const chDone = ch.micro_titles.filter((m) => state.profile.completed[m.id]).length;
-                  const chReviews = ch.micro_titles.reduce((acc, m) => acc + (state.profile.reviews?.[m.id] || 0), 0);
-                  const fullDone = chDone === ch.micro_count;
-                  const isCurr = ch.id === lastChId;
+          ${isOpen ? `
+            <div class="winding-stage">
+              ${buildWindingPathSvg(matched, offsets)}
+              <div class="winding-nodes">
+                ${matched.map((ch, idx) => {
+                  const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
+                  const fullDone = doneCnt === ch.micro_count;
+                  const isCurr = ch.id === activeChId && !fullDone;
+                  const pct = ch.micro_count ? Math.round((doneCnt / ch.micro_count) * 100) : 0;
+                  const r = 34;
+                  const circ = 2 * Math.PI * r;
+                  const dashOffset = circ - (circ * pct) / 100;
+                  const ox = offsets[idx];
+                  const labelSide = ox >= 0 ? "on-left" : "on-right";
+                  const orbCls = fullDone ? "done" : (isCurr ? "current" : "");
+                  const ringStroke = fullDone ? "#7c86ff" : (isCurr ? "#f5b841" : "#343b57");
+
+                  const iconSvg = fullDone
+                    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                    : (isCurr
+                      ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`
+                      : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`);
+
                   return `
-                    <div class="ch-node ${fullDone ? "done" : ""} ${isCurr ? "current" : ""}" data-open-ch="${ch.id}">
-                      <div class="ch-node-badge">${fullDone ? "✓" : `C${ch.number}`}</div>
-                      <div class="ch-node-body">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                          <div class="ch-node-title">${ch.number}. ${escapeHtml(ch.title)}</div>
-                          <span class="pill-sm ${fullDone ? "done" : ""}">${chDone}/${ch.micro_count}</span>
+                    <div class="path-node-row">
+                      <div class="node-anchor" style="--offset-x:${ox}px;">
+                        ${isCurr ? `<div class="continue-float-pill">CONTINUE</div>` : ""}
+                        <div class="node-orb-wrap" data-open-ch="${ch.id}">
+                          <svg class="node-ring-svg" viewBox="0 0 78 78">
+                            <circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(124,134,255,0.14)" stroke-width="4.5"/>
+                            ${pct > 0 ? `<circle cx="39" cy="39" r="${r}" fill="none" stroke="${ringStroke}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"/>` : ""}
+                          </svg>
+                          <div class="node-orb ${orbCls}">${iconSvg}</div>
                         </div>
-                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">
-                          ${ch.micro_count} میکرودرسنامه · ~${ch.read_minutes} دقیقه ${chReviews ? `· 🔁 ${chReviews} مرور` : ""} ${isCurr ? "· 📍 آخرین موقعیت" : ""}
-                        </div>
-                        <div class="micro-dots">
-                          ${ch.micro_titles.map((m) => {
-                            const rev = state.profile.reviews?.[m.id] || 0;
-                            const cls = rev >= 2 ? "reviewed" : (state.profile.completed[m.id] ? "done" : "");
-                            return `<span class="micro-dot ${cls}" title="${escapeHtml(m.title)}${rev ? ` (مرور: ${rev} بار)` : ""}"></span>`;
-                          }).join("")}
+
+                        <div class="node-label ${labelSide}" data-open-ch="${ch.id}">
+                          <div class="node-ch-kicker">CHAPTER ${ch.number}</div>
+                          <div class="node-ch-title">${escapeHtml(ch.title)}</div>
+                          ${fullDone
+                            ? `<span class="read-badge">Read</span>`
+                            : `<div class="node-ch-meta">${doneCnt > 0 ? `${doneCnt} of ${ch.micro_count} units` : `${ch.micro_count} units`} · ~${ch.read_minutes} min</div>`
+                          }
                         </div>
                       </div>
                     </div>
                   `;
                 }).join("")}
               </div>
-            ` : ""}
-          </div>
-        </div>
+            </div>
+          ` : ""}
+        </section>
       `;
     }).join("");
 
     return `
-      <div class="subpage-bar">
+      <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button class="btn" id="btnGoHub">→ داشبورد اصلی</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🗺️ نقشه راه McGee Ph/D</h2>
+          <button class="btn" id="btnGoHub">→ داشبورد</button>
+          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">🗺️ نقشه راه McGee</h2>
         </div>
-        <div style="display:flex;gap:8px;flex:1;max-width:340px;">
-          <input class="search-input" id="searchInput" placeholder="🔍 جستجو در فصل‌ها و مباحث..." value="${escapeHtml(state.searchQuery)}" />
+        <div style="flex:1;max-width:340px;">
+          <input class="search-input" id="searchInput" placeholder="🔍 جستجو در فصل‌ها..." value="${escapeHtml(state.searchQuery)}" />
         </div>
       </div>
 
-      <div class="roadmap-wrap">
-        <div class="roadmap-spine"></div>
-        ${partsHtml || `<div class="card empty-state">فصلی با این عبارت پیدا نشد.</div>`}
-      </div>
+      ${partsHtml || `<div class="card empty-state">فصلی با این عبارت پیدا نشد.</div>`}
     `;
   }
 
-  /* ---------------- 4. Paged Micro-Lesson Reader ---------------- */
+  /* ---------------- 4. Clean Reader (No bottom bar, ✏️ & 📚 icons, Next Lesson / Home) ---------------- */
   function renderReader() {
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
     const p = state.profile;
-    const chDone = ch.micro_lessons.filter((m) => p.completed[m.id]).length;
-    const revCount = p.reviews?.[micro.id] || 0;
-    const isDone = Boolean(p.completed[micro.id]);
-    const isBm = Boolean(p.bookmarks[micro.id]);
-    const noteVal = p.notes[micro.id] || "";
+    const chDone = ch.micro_lessons.filter((m) => p.completed?.[m.id]).length;
+    const isDone = Boolean(p.completed?.[micro.id]);
+    const hasNote = Boolean((p.notes?.[micro.id] || "").trim());
+    const savedCount = Object.keys(p.savedChunks || {}).length;
 
     const slides = state.activeSlides.length ? state.activeSlides : [micro.markdown];
     const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
     const isLastSlide = sIdx >= slides.length - 1;
-    const contentToRender = state.showFullMicro ? micro.markdown : slides[sIdx];
+    const cleanFullMd = stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
+    const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
     const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
+    const hasNextLesson = state.activeMicroIndex < ch.micro_lessons.length - 1 || Boolean(findNextChapterId(ch.id));
 
     return `
-      <div class="subpage-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="btnBackHub">→ داشبورد</button>
+          <button class="btn" id="btnBackHub">🏠 صفحه اصلی</button>
           <button class="btn" id="btnBackRoadmap">🗺️ نقشه راه</button>
         </div>
-        <div style="font-size:13px;color:var(--text-muted);direction:ltr;">
-          ${escapeHtml(ch.part_title)} · <strong>Ch.${ch.number}: ${escapeHtml(ch.title)}</strong>
-        </div>
-        <div class="pill-sm ${chDone === ch.micro_lessons.length ? "done" : ""}">
-          پیشرفت فصل: ${chDone}/${ch.micro_lessons.length}
+        <div class="pill-sm">
+          پیشرفت فصل: ${chDone} / ${ch.micro_lessons.length}
         </div>
       </div>
 
@@ -1096,23 +1150,19 @@
             <span style="font-weight:800;font-size:13.5px;color:var(--text-bright);">
               ایستگاه‌های فصل (${micro.index} از ${ch.micro_lessons.length})
             </span>
-            <span style="font-size:12px;color:var(--text-muted);">${window.innerWidth > 960 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
+            <span style="font-size:12px;color:var(--text-muted);">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
           </div>
           <div class="progress-bar-wrap" style="height:6px;margin-top:8px;">
             <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
           </div>
-          ${(window.innerWidth > 960 || state.mobileStepperOpen) ? `
+          ${(window.innerWidth > 1024 || state.mobileStepperOpen) ? `
             <div class="stepper-list">
               ${ch.micro_lessons.map((m, idx) => {
-                const done = Boolean(p.completed[m.id]);
-                const r = p.reviews?.[m.id] || 0;
+                const done = Boolean(p.completed?.[m.id]);
                 return `
                   <button class="step-item ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
-                    <span class="step-left">
-                      <span class="step-status">${done ? "✓" : idx + 1}</span>
-                      <span class="step-title">${escapeHtml(m.title)}</span>
-                    </span>
-                    ${r > 0 ? `<span class="step-rev-badge">×${r}</span>` : ""}
+                    <span class="step-status">${done ? "✓" : idx + 1}</span>
+                    <span class="step-title">${escapeHtml(m.title)}</span>
                   </button>
                 `;
               }).join("")}
@@ -1136,21 +1186,27 @@
           ` : ""}
 
           <article class="card lesson-card">
-            <div class="lesson-header-ltr">
-              <div class="lesson-kicker">Chapter ${ch.number} · Micro-Lesson ${micro.index} of ${ch.micro_lessons.length}</div>
-              <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
-              <div class="lesson-chips">
-                <span>⏱️ ~${micro.read_minutes} min total</span>
-                <span>•</span>
-                <span>${micro.word_count} words</span>
-                ${revCount > 0 ? `<span>•</span><span style="color:var(--accent);font-weight:700;">🔁 مرور شده: ${revCount} بار</span>` : ""}
-                ${Object.keys(p.savedChunks || {}).length > 0 ? `<span>•</span><span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${Object.keys(p.savedChunks || {}).length} نکته</span>` : ""}
+            <div class="lesson-header-row">
+              <div>
+                <div class="lesson-kicker">Chapter ${ch.number} · ${escapeHtml(ch.title)} · Unit ${micro.index}/${ch.micro_lessons.length}</div>
+                <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
+                <div class="lesson-chips">
+                  <span>⏱️ ~${micro.read_minutes} min</span>
+                  <span>•</span>
+                  <span>${micro.word_count} words</span>
+                  ${isDone ? `<span>•</span><span style="color:var(--indigo);font-weight:700;">✓ خوانده شد</span>` : ""}
+                  ${savedCount > 0 ? `<span>•</span><span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 ${savedCount}</span>` : ""}
+                </div>
+              </div>
+              <div class="lesson-header-tools">
+                <button class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی">✏️</button>
+                ${ch.references_md ? `<button class="icon-btn" id="btnOpenRefs" title="منابع فصل">📚</button>` : ""}
               </div>
             </div>
 
             <div class="slide-bar">
               <div style="font-size:12.5px;font-weight:700;color:var(--text-bright);">
-                ${state.showFullMicro ? "📄 نمایش یکجای کل ایستگاه" : `📖 صفحه ${sIdx + 1} از ${slides.length}`}
+                ${state.showFullMicro ? "📄 نمایش یکجا" : `📖 صفحه ${sIdx + 1} از ${slides.length}`}
               </div>
               ${!state.showFullMicro && slides.length > 1 ? `
                 <div class="slide-dots">
@@ -1160,14 +1216,13 @@
                 </div>
               ` : ""}
               <button class="pill-sm" id="btnToggleFullMicro" style="cursor:pointer;">
-                ${state.showFullMicro ? "📑 حالت صفحه‌به‌صفحه" : "📄 نمایش یکجا"}
+                ${state.showFullMicro ? "📑 صفحه‌به‌صفحه" : "📄 نمایش یکجا"}
               </button>
             </div>
 
-            ${Object.keys(p.savedChunks || {}).length === 0 ? `
+            ${savedCount === 0 ? `
               <div class="dblclick-tip">
-                <span>💡 روی هر تکه جمله مهم <strong>Double-click</strong> کن تا کل همان نکته ذخیره شود.</span>
-                <span id="readerSavedCountBadge" style="color:var(--amber);font-weight:700;">📌 0 نکته</span>
+                💡 روی هر تکه جمله مهم <strong>Double-click</strong> کن تا بدون شلوغی با تیتر فصلش ذخیره شود.
               </div>
             ` : ""}
 
@@ -1175,79 +1230,38 @@
               ${renderMarkdown(contentToRender, chunkPrefix, true)}
             </div>
 
-            <!-- Paged / Next / Complete / Re-Review Navigation -->
+            <!-- Large Comfortable Navigation Buttons (No mobile bottom bar!) -->
             <div class="paged-nav-row">
-              <button class="btn" id="btnSlidePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"}>
-                → ${!state.showFullMicro && sIdx > 0 ? "صفحه قبل" : "ایستگاه قبلی"}
+              <button class="btn nav-big-btn" id="btnSlidePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"}>
+                → ${!state.showFullMicro && sIdx > 0 ? "صفحه قبلی" : "درس قبلی"}
               </button>
 
               ${!state.showFullMicro && !isLastSlide ? `
-                <button class="btn btn-primary" id="btnSlideNext">
-                  Next · صفحه بعد (${sIdx + 2}/${slides.length}) ←
+                <button class="btn btn-primary nav-big-btn" id="btnSlideNext">
+                  صفحه بعدی (${sIdx + 2}/${slides.length}) ←
+                </button>
+              ` : (isDone ? `
+                ${hasNextLesson ? `
+                  <button class="btn btn-primary nav-big-btn" id="btnNextLesson">
+                    ورود به درس بعدی ←
+                  </button>
+                ` : ""}
+                <button class="btn nav-big-btn" id="btnGoHomeAfter">
+                  🏠 برگشت به صفحه اصلی
                 </button>
               ` : `
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  ${isDone ? `
-                    <button class="btn btn-review" id="btnCompleteMicro">
-                      🔁 ثبت مرور مجدد (+${PUZZLES_REVIEW} 🧩 · بار ${revCount + 1}م)
-                    </button>
-                    <button class="btn" id="btnSkipNextMicro" ${state.activeMicroIndex >= ch.micro_lessons.length - 1 ? "disabled" : ""}>
-                      بعدی ←
-                    </button>
-                  ` : `
-                    <button class="btn btn-primary" id="btnCompleteMicro">
-                      ✅ اتمام ایستگاه (+${PUZZLES_COMPLETE} 🧩)
-                    </button>
-                  `}
-                </div>
-              `}
-            </div>
-
-            <div class="lesson-actions">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:12.5px;color:var(--text-muted);">📝 یادداشت شخصی (ذخیره خودکار):</span>
-                <button class="pill-sm" id="btnBookmarkMicro" style="cursor:pointer;${isBm ? "border-color:var(--amber);color:var(--amber);" : ""}">
-                  ${isBm ? "⭐ نشان‌دار شد" : "☆ نشان‌دار"}
+                <button class="btn btn-amber nav-big-btn" id="btnCompleteMicro">
+                  ✅ اتمام و درس بعدی (+${PUZZLES_COMPLETE} 🧩) ←
                 </button>
-              </div>
-              <textarea class="note-box" id="noteInput" placeholder="نکته یا جمع‌بندی خودت رو اینجا بنویس...">${escapeHtml(noteVal)}</textarea>
+              `)}
             </div>
           </article>
-
-          ${ch.references_md ? `
-            <div class="card">
-              <div class="key-points-header" id="btnToggleRefs" style="color:var(--text-muted);">
-                <span>📑 منابع فصل (References)</span>
-                <span>${state.refsOpen ? "▲" : "▼"}</span>
-              </div>
-              ${state.refsOpen ? `<div class="refs-body">${renderMarkdown(ch.references_md)}</div>` : ""}
-            </div>
-          ` : ""}
         </div>
-      </div>
-
-      <!-- Sticky Mobile Bottom Bar -->
-      <div class="mobile-bottom-bar">
-        <button class="btn" id="btnMobilePrev" ${(!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0 ? "" : "disabled"} style="padding:8px 13px;font-size:13px;">
-          → قبلی
-        </button>
-        <span style="font-size:12px;font-weight:700;color:var(--text-muted);">
-          ${state.showFullMicro ? `ایستگاه ${micro.index}/${ch.micro_lessons.length}` : `${sIdx + 1} / ${slides.length}`}
-        </span>
-        ${!state.showFullMicro && !isLastSlide ? `
-          <button class="btn btn-primary" id="btnMobileNext" style="padding:8px 16px;font-size:13px;">
-            Next ←
-          </button>
-        ` : `
-          <button class="btn ${isDone ? "btn-review" : "btn-primary"}" id="btnMobileComplete" style="padding:8px 14px;font-size:13px;">
-            ${isDone ? `🔁 مرور (+${PUZZLES_REVIEW} 🧩)` : `✅ اتمام (+${PUZZLES_COMPLETE} 🧩)`}
-          </button>
-        `}
       </div>
     `;
   }
 
-  /* ---------------- 5. Hierarchical Saved Highlights View ---------------- */
+  /* ---------------- 5. Hierarchical Saved Highlights ---------------- */
   function renderSavedHighlights() {
     const allChunks = Object.values(state.profile.savedChunks || {});
     const q = state.savedSearch.trim().toLowerCase();
@@ -1283,20 +1297,20 @@
     const sortedParts = [...tree.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
     return `
-      <div class="subpage-bar">
+      <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button class="btn" id="btnGoHub">→ داشبورد اصلی</button>
+          <button class="btn" id="btnGoHub">→ داشبورد</button>
           <h2 style="margin:0;font-size:18px;color:var(--text-bright);">📌 بانک نکات ذخیره‌شده (${allChunks.length})</h2>
         </div>
         <div style="flex:1;max-width:340px;">
-          <input class="search-input" id="savedSearchInput" placeholder="🔍 جستجو در نکات ذخیره‌شده..." value="${escapeHtml(state.savedSearch)}" />
+          <input class="search-input" id="savedSearchInput" placeholder="🔍 جستجو در نکات..." value="${escapeHtml(state.savedSearch)}" />
         </div>
       </div>
 
       ${!sortedParts.length ? `
         <div class="card empty-state">
           هنوز نکته‌ای ذخیره نشده است.<br>
-          <small>وقتی داخل درسنامه‌ها هستی، روی هر تیکه جمله مهم <strong>Double-click</strong> کن تا با نام فصل و سرفصلش اینجا ذخیره شود.</small>
+          <small>داخل درسنامه روی هر تکه جمله مهم <strong>Double-click</strong> کن تا زیر تیتر و فصلش اینجا ذخیره شود.</small>
         </div>
       ` : sortedParts.map(([, pNode]) => {
         const sortedChs = [...pNode.chapters.entries()].sort((a, b) => a[1].chapterNum - b[1].chapterNum);
@@ -1313,8 +1327,8 @@
                       <div class="saved-quote-card">
                         <div>${escapeHtml(it.text)}</div>
                         <div class="saved-quote-actions">
-                          <button class="pill-sm" data-jump-chunk-mid="${escapeHtml(mId)}" data-jump-chunk-sidx="${it.slideIdx || 0}" style="cursor:pointer;color:var(--accent);">
-                            ↗ پرش به همین صفحه در درسنامه
+                          <button class="pill-sm" data-jump-chunk-mid="${escapeHtml(mId)}" data-jump-chunk-sidx="${it.slideIdx || 0}" style="cursor:pointer;color:var(--indigo);">
+                            ↗ رفتن به همین صفحه
                           </button>
                           <button class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose);">
                             🗑️ حذف
@@ -1335,53 +1349,51 @@
   /* ---------------- Event Binders ---------------- */
   function bindLoginEvents() {
     const codeInput = document.getElementById("loginCodeInput");
-    const nameInput = document.getElementById("loginNameInput");
+    const btn = document.getElementById("btnLoginSubmit");
 
-    const doLogin = async (code, name = "") => {
-      const cleanCode = code.trim();
-      if (!cleanCode) { showToast("لطفاً یک کد کاربری وارد کن"); return; }
+    const doLogin = async () => {
+      const cleanCode = codeInput.value.trim();
+      if (!cleanCode) { showToast("لطفاً یک نام یا کد بنویس"); codeInput.focus(); return; }
+      btn.disabled = true;
+      btn.textContent = "در حال اتصال و بررسی...";
+
       state.userCode = cleanCode;
       state.isAuthenticated = true;
-      localStorage.setItem("mcgee_logged_in_code", cleanCode);
-      localStorage.setItem("mcgee_last_code", cleanCode);
-      state.profile = await loadProfile(cleanCode, name.trim());
+      localStorage.setItem(ACTIVE_USER_KEY, cleanCode);
+
+      state.profile = await loadLocalProfile(cleanCode);
       await saveLocalOnly(state.profile);
       await fetchIndex();
+      // Pull cloud immediately on login so existing device data loads right away!
+      await pullAndMerge(true, true);
       state.view = "hub";
       render();
-      syncWithSupabase(true).then(() => { if (state.view === "hub") render(); });
     };
 
-    document.getElementById("btnLoginSubmit").onclick = () => doLogin(codeInput.value, nameInput.value);
-    codeInput.onkeydown = (e) => { if (e.key === "Enter") doLogin(codeInput.value, nameInput.value); };
-    document.getElementById("btnGenCode").onclick = () => {
-      codeInput.value = `SH-${Math.floor(1000 + Math.random() * 9000)}`;
-    };
-    document.querySelectorAll("[data-quick-code]").forEach((btn) => {
-      btn.onclick = () => doLogin(btn.dataset.quickCode, btn.dataset.quickName);
-    });
+    btn.onclick = doLogin;
+    codeInput.onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
   }
 
   function bindHubEvents() {
     const btnRes = document.getElementById("btnHubResume");
     if (btnRes) btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
     const syncBadge = document.getElementById("hubSyncBadge");
-    if (syncBadge) syncBadge.onclick = () => document.getElementById("btnUserCode").click();
+    if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
+    const instHub = document.getElementById("btnInstallHub");
+    if (instHub) instHub.onclick = triggerInstallPrompt;
+
     document.querySelectorAll("[data-font-size]").forEach((btn) => {
       btn.onclick = () => {
         const sz = btn.dataset.fontSize;
         state.bookSize = sz;
         localStorage.setItem("sh_book_size", sz);
         document.documentElement.style.setProperty("--book-size", sz);
-        render();
+        render(false);
       };
     });
+
     document.querySelectorAll("[data-go]").forEach((card) => {
-      card.onclick = () => {
-        state.view = card.dataset.go;
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
+      card.onclick = () => { state.view = card.dataset.go; render(); };
     });
   }
 
@@ -1392,7 +1404,7 @@
       search.oninput = () => {
         state.searchQuery = search.value;
         const pos = search.selectionStart;
-        render();
+        render(false);
         const fresh = document.getElementById("searchInput");
         if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); }
       };
@@ -1402,7 +1414,7 @@
         const pid = btn.dataset.togglePart;
         if (state.openParts.has(pid)) state.openParts.delete(pid);
         else state.openParts.add(pid);
-        render();
+        render(false);
       };
     });
     document.querySelectorAll("[data-open-ch]").forEach((el) => {
@@ -1415,47 +1427,39 @@
     document.getElementById("btnBackRoadmap").onclick = () => { state.view = "roadmap"; render(); };
 
     const toggleStepperBtn = document.getElementById("btnToggleStepper");
-    if (toggleStepperBtn && window.innerWidth <= 960) {
-      toggleStepperBtn.onclick = () => {
-        state.mobileStepperOpen = !state.mobileStepperOpen;
-        render();
-      };
+    if (toggleStepperBtn && window.innerWidth <= 1024) {
+      toggleStepperBtn.onclick = () => { state.mobileStepperOpen = !state.mobileStepperOpen; render(false); };
     }
 
     document.querySelectorAll("[data-step-idx]").forEach((btn) => {
-      btn.onclick = async () => {
-        if (window.innerWidth <= 960) state.mobileStepperOpen = false;
+      btn.onclick = () => {
+        if (window.innerWidth <= 1024) state.mobileStepperOpen = false;
         setActiveMicro(Number(btn.dataset.stepIdx), 0);
-        await saveProfile(state.profile);
+        saveAndSync(state.profile);
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       };
     });
 
     document.querySelectorAll("[data-jump-slide]").forEach((dot) => {
-      dot.onclick = async () => {
+      dot.onclick = () => {
         state.activeSlideIndex = Number(dot.dataset.jumpSlide);
         state.profile.lastPosition = {
           chapterId: state.activeChapter.id,
           microId: state.activeChapter.micro_lessons[state.activeMicroIndex].id,
           slideIdx: state.activeSlideIndex
         };
-        await saveProfile(state.profile);
+        saveAndSync(state.profile);
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       };
     });
 
     document.getElementById("btnToggleFullMicro").onclick = () => {
       state.showFullMicro = !state.showFullMicro;
-      render();
+      render(false);
     };
 
     const kpBtn = document.getElementById("btnToggleKeyPoints");
-    if (kpBtn) kpBtn.onclick = () => { state.keyPointsOpen = !state.keyPointsOpen; render(); };
-
-    const refBtn = document.getElementById("btnToggleRefs");
-    if (refBtn) refBtn.onclick = () => { state.refsOpen = !state.refsOpen; render(); };
+    if (kpBtn) kpBtn.onclick = () => { state.keyPointsOpen = !state.keyPointsOpen; render(false); };
 
     document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
       img.onclick = () => {
@@ -1467,6 +1471,23 @@
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
 
+    // ✏️ Note icon modal
+    document.getElementById("btnOpenNote").onclick = () => {
+      document.getElementById("noteModalSubtitle").textContent = `Ch.${ch.number} · ${micro.title}`;
+      document.getElementById("modalNoteInput").value = state.profile.notes?.[micro.id] || "";
+      document.getElementById("noteModal").classList.add("open");
+    };
+
+    // 📚 References icon modal
+    const btnRefs = document.getElementById("btnOpenRefs");
+    if (btnRefs) {
+      btnRefs.onclick = () => {
+        document.getElementById("refsModalBody").innerHTML = renderMarkdown(ch.references_md);
+        document.getElementById("refsModal").classList.add("open");
+      };
+    }
+
+    // Silent Double-Click Save (no popup toast!)
     const lessonBody = document.getElementById("lessonBody");
     if (lessonBody) {
       lessonBody.ondblclick = async (e) => {
@@ -1478,12 +1499,14 @@
         const cid = chunkEl.dataset.chunkId;
         const cText = chunkEl.dataset.chunkText || chunkEl.textContent.trim();
         if (!state.profile.savedChunks) state.profile.savedChunks = {};
+        if (!state.profile.deletedChunks) state.profile.deletedChunks = {};
 
         if (state.profile.savedChunks[cid]) {
           delete state.profile.savedChunks[cid];
+          state.profile.deletedChunks[cid] = Date.now();
           chunkEl.classList.remove("saved");
-          showToast("از نکات ذخیره‌شده حذف شد");
         } else {
+          delete state.profile.deletedChunks[cid];
           state.profile.savedChunks[cid] = {
             id: cid,
             text: cText,
@@ -1498,117 +1521,80 @@
             savedAt: Date.now()
           };
           chunkEl.classList.add("saved");
-          showToast("📌 نکته مهم ذخیره شد");
         }
-        await saveProfile(state.profile);
+
+        const totalSaved = Object.keys(state.profile.savedChunks).length;
         const badge = document.getElementById("readerSavedCountBadge");
-        const totalSaved = Object.keys(state.profile.savedChunks || {}).length;
-        if (badge) badge.textContent = `📌 ${totalSaved} نکته`;
-        if (totalSaved === 1) {
-          // Hide tip banner cleanly after first saved chunk
-          const tip = document.querySelector(".dblclick-tip");
-          if (tip) tip.style.display = "none";
-        }
-        updateHud();
+        if (badge) badge.textContent = `📌 ${totalSaved}`;
+        const tip = document.querySelector(".dblclick-tip");
+        if (tip && totalSaved > 0) tip.style.display = "none";
+
+        await saveAndSync(state.profile);
+        updateChrome();
       };
     }
 
-    const handlePrev = async () => {
+    // Prev
+    document.getElementById("btnSlidePrev").onclick = () => {
       if (!state.showFullMicro && state.activeSlideIndex > 0) {
         state.activeSlideIndex--;
         state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
-        await saveProfile(state.profile);
+        saveAndSync(state.profile);
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (state.activeMicroIndex > 0) {
         setActiveMicro(state.activeMicroIndex - 1, 0);
-        await saveProfile(state.profile);
+        saveAndSync(state.profile);
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
-    document.getElementById("btnSlidePrev").onclick = handlePrev;
-    const mPrev = document.getElementById("btnMobilePrev");
-    if (mPrev) mPrev.onclick = handlePrev;
 
-    const handleNext = async () => {
-      if (state.activeSlideIndex < state.activeSlides.length - 1) {
-        state.activeSlideIndex++;
-        state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
-        await saveProfile(state.profile);
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    };
+    // Next Slide
     const btnSlideNext = document.getElementById("btnSlideNext");
-    if (btnSlideNext) btnSlideNext.onclick = handleNext;
-    const mNext = document.getElementById("btnMobileNext");
-    if (mNext) mNext.onclick = handleNext;
-
-    const handleComplete = async () => {
-      if (!state.profile.reviews) state.profile.reviews = {};
-      const firstTime = !state.profile.completed[micro.id];
-      touchStreak();
-
-      if (firstTime) {
-        state.profile.completed[micro.id] = Date.now();
-        state.profile.reviews[micro.id] = 1;
-        state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
-        showToast(`+${PUZZLES_COMPLETE} 🧩 — ایستگاه تکمیل شد!`);
-      } else {
-        state.profile.reviews[micro.id] = (state.profile.reviews[micro.id] || 1) + 1;
-        state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_REVIEW;
-        showToast(`+${PUZZLES_REVIEW} 🧩 — مرور بار ${state.profile.reviews[micro.id]}م ثبت شد!`);
-      }
-
-      if (ch.micro_lessons.every((m) => state.profile.completed[m.id]) && firstTime) {
-        spawnConfetti();
-      }
-
-      await saveProfile(state.profile);
-
-      if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
-        setActiveMicro(state.activeMicroIndex + 1, 0);
-        await saveProfile(state.profile);
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        render();
-      }
-    };
-    const btnComplete = document.getElementById("btnCompleteMicro");
-    if (btnComplete) btnComplete.onclick = handleComplete;
-    const mComplete = document.getElementById("btnMobileComplete");
-    if (mComplete) mComplete.onclick = handleComplete;
-
-    const btnSkip = document.getElementById("btnSkipNextMicro");
-    if (btnSkip) {
-      btnSkip.onclick = async () => {
-        if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
-          setActiveMicro(state.activeMicroIndex + 1, 0);
-          await saveProfile(state.profile);
+    if (btnSlideNext) {
+      btnSlideNext.onclick = () => {
+        if (state.activeSlideIndex < state.activeSlides.length - 1) {
+          state.activeSlideIndex++;
+          state.profile.lastPosition = { chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex };
+          saveAndSync(state.profile);
           render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       };
     }
 
-    document.getElementById("btnBookmarkMicro").onclick = async () => {
-      if (state.profile.bookmarks[micro.id]) delete state.profile.bookmarks[micro.id];
-      else state.profile.bookmarks[micro.id] = true;
-      await saveProfile(state.profile);
-      render();
+    const advanceToNextLesson = async () => {
+      if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
+        setActiveMicro(state.activeMicroIndex + 1, 0);
+        await saveAndSync(state.profile);
+        render();
+      } else {
+        const nextChId = findNextChapterId(ch.id);
+        if (nextChId) await openChapter(nextChId, 0, 0);
+        else { state.view = "roadmap"; render(); }
+      }
     };
 
-    let noteTimer = null;
-    const noteInput = document.getElementById("noteInput");
-    noteInput.oninput = () => {
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(async () => {
-        state.profile.notes[micro.id] = noteInput.value;
-        await saveProfile(state.profile);
-      }, 450);
-    };
+    // Complete (+10 🧩) & Next
+    const btnComplete = document.getElementById("btnCompleteMicro");
+    if (btnComplete) {
+      btnComplete.onclick = async () => {
+        touchStreak();
+        if (!state.profile.completed[micro.id]) {
+          state.profile.completed[micro.id] = Date.now();
+          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+          showToast(`+${PUZZLES_COMPLETE} 🧩`);
+        }
+        if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) {
+          spawnConfetti();
+        }
+        await advanceToNextLesson();
+      };
+    }
+
+    // Already completed -> Next Lesson / Back Home
+    const btnNextLesson = document.getElementById("btnNextLesson");
+    if (btnNextLesson) btnNextLesson.onclick = advanceToNextLesson;
+    const btnGoHomeAfter = document.getElementById("btnGoHomeAfter");
+    if (btnGoHomeAfter) btnGoHomeAfter.onclick = () => { state.view = "hub"; render(); };
   }
 
   function bindSavedEvents() {
@@ -1618,7 +1604,7 @@
       sIn.oninput = () => {
         state.savedSearch = sIn.value;
         const pos = sIn.selectionStart;
-        render();
+        render(false);
         const fresh = document.getElementById("savedSearchInput");
         if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); }
       };
@@ -1628,84 +1614,108 @@
     });
     document.querySelectorAll("[data-del-chunk]").forEach((btn) => {
       btn.onclick = async () => {
-        delete state.profile.savedChunks[btn.dataset.delChunk];
-        await saveProfile(state.profile);
-        render();
+        const cid = btn.dataset.delChunk;
+        delete state.profile.savedChunks[cid];
+        if (!state.profile.deletedChunks) state.profile.deletedChunks = {};
+        state.profile.deletedChunks[cid] = Date.now();
+        await saveAndSync(state.profile);
+        render(false);
       };
     });
   }
 
-  /* ---------------- Global Init & Modals ---------------- */
+  /* ---------------- Global Init, Install & Modals ---------------- */
+  async function triggerInstallPrompt() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      deferredInstallPrompt = null;
+      updateChrome();
+    }
+  }
+
+  function openAccountModal() {
+    const userModal = document.getElementById("userModal");
+    document.getElementById("inputUserCode").value = "";
+    document.getElementById("modalActiveCode").textContent = state.profile.code;
+    document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
+    document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed || {}).length;
+    document.getElementById("modalSavedChunks").textContent = Object.keys(state.profile.savedChunks || {}).length;
+    document.getElementById("modalMinutes").textContent = state.profile.totalMinutes || 0;
+    document.getElementById("modalSyncStatus").textContent =
+      syncState === "synced" ? "🟢 همگام و به‌روز" : (syncState === "syncing" ? "🟡 در حال همگام‌سازی" : (syncState === "error" ? "🔴 خطا در اتصال" : "⚪ محلی"));
+    userModal.classList.add("open");
+  }
+
   async function init() {
     document.documentElement.style.setProperty("--book-size", state.bookSize);
     if (localStorage.getItem("mcgee_theme") === "light") {
       document.body.classList.add("theme-light");
       document.getElementById("btnTheme").textContent = "🌙";
+      document.getElementById("mobileThemeBtn").textContent = "🌙";
     }
 
-    document.getElementById("btnTheme").onclick = () => {
+    const toggleTheme = () => {
       const isLight = document.body.classList.toggle("theme-light");
       localStorage.setItem("mcgee_theme", isLight ? "light" : "dark");
       document.getElementById("btnTheme").textContent = isLight ? "🌙" : "☀️";
+      document.getElementById("mobileThemeBtn").textContent = isLight ? "🌙" : "☀️";
     };
+    document.getElementById("btnTheme").onclick = toggleTheme;
+    document.getElementById("mobileThemeBtn").onclick = toggleTheme;
 
-    document.getElementById("btnHomeLogo").onclick = () => {
-      if (state.isAuthenticated) { state.view = "hub"; render(); }
-    };
-
+    // Rail & Mobile Nav
+    document.querySelectorAll("[data-rail-go]").forEach((btn) => {
+      btn.onclick = () => {
+        if (!state.isAuthenticated) return;
+        state.view = btn.dataset.railGo;
+        render();
+      };
+    });
+    document.getElementById("railLogoBtn").onclick = () => { if (state.isAuthenticated) { state.view = "hub"; render(); } };
+    document.getElementById("mobileLogoBtn").onclick = () => { if (state.isAuthenticated) { state.view = "hub"; render(); } };
     document.getElementById("btnTimer").onclick = toggleTimer;
 
+    // Install PWA listeners
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateChrome();
+      if (state.view === "hub") render(false);
+    });
+    document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
+    document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
+
+    // User modal
+    document.getElementById("btnUserCode").onclick = openAccountModal;
+    document.getElementById("mobileUserBtn").onclick = openAccountModal;
     const userModal = document.getElementById("userModal");
-    document.getElementById("btnUserCode").onclick = () => {
-      const cfg = getSupabaseConfig();
-      document.getElementById("inputUserCode").value = state.userCode;
-      document.getElementById("modalActiveCode").textContent = state.profile.code;
-      document.getElementById("modalDisplayName").textContent = state.profile.displayName || state.profile.code;
-      document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
-      document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed).length;
-      document.getElementById("modalReviewsCount").textContent = totalReviewsCount(state.profile);
-      document.getElementById("modalSavedChunks").textContent = Object.keys(state.profile.savedChunks || {}).length;
-      document.getElementById("modalMinutes").textContent = state.profile.totalMinutes || 0;
-      document.getElementById("inputSbUrl").value = cfg.url;
-      document.getElementById("inputSbKey").value = cfg.anonKey;
-      document.getElementById("modalSyncStatus").textContent = cfg.enabled
-        ? (syncState === "synced" ? "🟢 متصل" : (syncState === "error" ? "🔴 خطا" : "🟡 آماده"))
-        : "⚪ غیرفعال (محلی)";
-      userModal.classList.add("open");
-    };
     document.getElementById("btnCloseUserModal").onclick = () => userModal.classList.remove("open");
     userModal.onclick = (e) => { if (e.target === userModal) userModal.classList.remove("open"); };
 
-    document.getElementById("btnSaveSupabase").onclick = async () => {
-      const url = document.getElementById("inputSbUrl").value.trim().replace(/\/+$/, "");
-      const key = document.getElementById("inputSbKey").value.trim();
-      localStorage.setItem("sh_supabase_url", url);
-      localStorage.setItem("sh_supabase_key", key);
-      await syncWithSupabase(false);
-      render();
-    };
-
     document.getElementById("btnSyncNow").onclick = async () => {
-      await syncWithSupabase(false);
-      render();
+      await pullAndMerge(true, false);
+      openAccountModal();
     };
 
     document.getElementById("btnSwitchCode").onclick = async () => {
       const code = document.getElementById("inputUserCode").value.trim();
       if (!code) return;
       state.userCode = code;
-      localStorage.setItem("mcgee_logged_in_code", code);
-      localStorage.setItem("mcgee_last_code", code);
-      state.profile = await loadProfile(code);
+      localStorage.setItem(ACTIVE_USER_KEY, code);
+      lastKnownRemoteUpdatedAt = "";
+      state.profile = await loadLocalProfile(code);
       await saveLocalOnly(state.profile);
+      await pullAndMerge(true, true);
       userModal.classList.remove("open");
-      showToast(`کد کاربری به ${code} تغییر کرد`);
-      await syncWithSupabase(true);
+      showToast(`حساب فعال: ${code}`);
       render();
     };
 
     document.getElementById("btnLogout").onclick = () => {
-      localStorage.removeItem("mcgee_logged_in_code");
+      localStorage.removeItem(ACTIVE_USER_KEY);
+      lastKnownRemoteUpdatedAt = "";
       state.isAuthenticated = false;
       state.view = "login";
       userModal.classList.remove("open");
@@ -1716,7 +1726,7 @@
       const blob = new Blob([JSON.stringify(state.profile, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `sh_study_backup_${state.profile.code}_${todayKey()}.json`;
+      a.download = `sh_study_${state.profile.code}_${todayKey()}.json`;
       a.click();
     };
 
@@ -1728,29 +1738,103 @@
         const targetCode = parsed.code || state.userCode;
         state.userCode = targetCode;
         state.isAuthenticated = true;
-        localStorage.setItem("mcgee_logged_in_code", targetCode);
+        localStorage.setItem(ACTIVE_USER_KEY, targetCode);
         state.profile = normalizeProfile(parsed, targetCode);
-        await saveProfile(state.profile);
+        await saveAndSync(state.profile);
         userModal.classList.remove("open");
-        showToast("بکاپ با موفقیت بازیابی شد ✅");
+        showToast("بکاپ بازیابی شد ✅");
         render();
       } catch (_) {
         showToast("فایل بکاپ نامعتبر است");
       }
     };
 
+    // Note modal
+    const noteModal = document.getElementById("noteModal");
+    document.getElementById("btnCloseNoteModal").onclick = () => noteModal.classList.remove("open");
+    noteModal.onclick = (e) => { if (e.target === noteModal) noteModal.classList.remove("open"); };
+    document.getElementById("btnSaveNoteModal").onclick = async () => {
+      if (state.activeChapter) {
+        const micro = state.activeChapter.micro_lessons[state.activeMicroIndex];
+        state.profile.notes[micro.id] = document.getElementById("modalNoteInput").value;
+        await saveAndSync(state.profile);
+      }
+      noteModal.classList.remove("open");
+      render(false);
+    };
+
+    // Refs modal
+    const refsModal = document.getElementById("refsModal");
+    document.getElementById("btnCloseRefsModal").onclick = () => refsModal.classList.remove("open");
+    refsModal.onclick = (e) => { if (e.target === refsModal) refsModal.classList.remove("open"); };
+
+    // Quick Search modal
+    const searchModal = document.getElementById("searchModal");
+    document.getElementById("railSearchBtn").onclick = () => {
+      if (!state.isAuthenticated) return;
+      searchModal.classList.add("open");
+      document.getElementById("globalSearchInput").focus();
+    };
+    document.getElementById("btnCloseSearchModal").onclick = () => searchModal.classList.remove("open");
+    searchModal.onclick = (e) => { if (e.target === searchModal) searchModal.classList.remove("open"); };
+    document.getElementById("globalSearchInput").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById("globalSearchResults");
+      if (!q || !state.index) { box.innerHTML = ""; return; }
+      const hits = [];
+      for (const part of state.index.parts) {
+        for (const ch of part.chapters) {
+          if (ch.title.toLowerCase().includes(q)) {
+            hits.push({ chId: ch.id, label: `Ch.${ch.number}: ${ch.title}`, sub: part.title });
+          }
+          for (const m of ch.micro_titles) {
+            if (m.title.toLowerCase().includes(q)) {
+              hits.push({ mid: m.id, label: m.title, sub: `Ch.${ch.number}: ${ch.title}` });
+            }
+          }
+        }
+      }
+      box.innerHTML = hits.slice(0, 18).map((h) => `
+        <button class="step-item" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}">
+          <span class="step-title"><strong>${escapeHtml(h.label)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(h.sub)}</small></span>
+        </button>
+      `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;
+      box.querySelectorAll("[data-gs-chid]").forEach((btn) => {
+        btn.onclick = () => {
+          searchModal.classList.remove("open");
+          if (btn.dataset.gsMid) openMicroById(btn.dataset.gsMid, 0);
+          else openChapter(btn.dataset.gsChid, 0, 0);
+        };
+      });
+    };
+
     document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");
+
+    // Automatic background sync on focus / visibility / interval
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.isAuthenticated) {
+        pullAndMerge(false, true);
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (state.isAuthenticated) pullAndMerge(false, true);
+    });
+    setInterval(() => {
+      if (document.visibilityState === "visible" && state.isAuthenticated) {
+        pullAndMerge(false, true);
+      }
+    }, 12000);
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
     if (state.isAuthenticated && state.userCode) {
-      state.profile = await loadProfile(state.userCode);
+      state.profile = await loadLocalProfile(state.userCode);
       await fetchIndex();
       state.view = "hub";
       render();
-      syncWithSupabase(true).then(() => { if (state.view === "hub") render(); });
+      await pullAndMerge(true, true);
     } else {
       state.view = "login";
       render();
@@ -1759,6 +1843,6 @@
 
   init().catch((err) => {
     document.getElementById("appRoot").innerHTML =
-      `<div class="card empty-state">خطا در اجرا: ${escapeHtml(String(err))}<br><small>لطفاً از طریق لینک آنلاین یا وب‌سرور اجرا کنید.</small></div>`;
+      `<div class="card empty-state">خطا در اجرا: ${escapeHtml(String(err))}</div>`;
   });
 })();

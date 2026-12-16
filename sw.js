@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v5";
+const CACHE_NAME = "mcgee-study-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,12 @@ const APP_SHELL = [
   "./supabase-config.js",
   "./manifest.json",
   "./data/index.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/logo-96.png",
+  "./icons/favicon-32.png",
   "./fonts/IRANSansX-Regular.ttf",
   "./fonts/IRANSansX-Medium.ttf",
   "./fonts/IRANSansX-Bold.ttf",
@@ -34,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isShell = url.pathname.endsWith("/") || /\.(html|js|css)$/.test(url.pathname);
+  const isShell = url.pathname.endsWith("/") || /\.(html|js|css|json)$/.test(url.pathname) && !url.pathname.includes("/data/chapters/");
   if (isShell) {
     event.respondWith(
       fetch(event.request).then((resp) => {
