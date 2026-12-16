@@ -1069,7 +1069,7 @@
     const cont = getContinueTarget();
     const activeChId = cont.chId;
     const isNarrow = window.innerWidth <= 560;
-    const sinPattern = isNarrow ? [0, 30, 42, 30, 0, -30, -42, -30] : [0, 56, 82, 56, 0, -56, -82, -56];
+    const sinPattern = isNarrow ? [0, 16, 22, 16, 0, -16, -22, -16] : [0, 56, 82, 56, 0, -56, -82, -56];
 
     const partsHtml = state.index.parts.map((part) => {
       const matched = part.chapters.filter((ch) => {

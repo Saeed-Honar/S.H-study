@@ -759,6 +759,7 @@ a { color: var(--indigo); }
   margin: 14px auto 8px;
   padding: 16px 8px;
   direction: ltr;
+  overflow-x: hidden;
 }
 
 .winding-svg {
@@ -897,9 +898,11 @@ a { color: var(--indigo); }
 }
 
 @media (max-width: 560px) {
-  .node-label { width: 145px; }
-  .node-label.on-right { left: 82px; }
-  .node-label.on-left { right: 82px; }
+  .node-label { width: 124px; }
+  .node-label.on-right { left: 76px; }
+  .node-label.on-left { right: 76px; }
+  .roadmap-top { flex-direction: column; align-items: stretch; }
+  .roadmap-top > div:last-child { max-width: 100% !important; }
 }
 
 .node-ch-kicker {
