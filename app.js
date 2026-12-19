@@ -1361,7 +1361,6 @@
     const p = state.profile;
     const idx = state.index;
     const mcgeeDone = Object.keys(p.completed || {}).filter((k) => !k.includes("__")).length;
-    const overallPct = Math.round((mcgeeDone / idx.total_micro_lessons) * 100);
     const savedChunksCnt = Object.keys(p.savedChunks || {}).length;
     const savedQsCnt = Object.keys(p.savedQuestions || {}).length;
     const savedTotal = savedChunksCnt + savedQsCnt;
@@ -1378,11 +1377,20 @@
       : (syncState === "syncing" ? "در حال همگام‌سازی" : "ذخیره محلی");
 
     const resumeHeadline = cont.isCourse
-      ? "ادامه روانپزشکی"
+      ? `ادامه ${cleanTitle((AVAILABLE_COURSES.find((c) => c.id === cont.courseId) || {}).titleFa || "روانپزشکی")}`
       : `فصل ${cont.chNum}: ${cleanTitle(cont.chTitle)}`;
     const resumeSub = cont.isCourse
       ? (cont.lessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع")
       : cleanTitle(cont.microTitle);
+
+    let heroDone = mcgeeDone;
+    let heroTotal = idx.total_micro_lessons;
+    if (cont.isCourse) {
+      const modeSuffix = cont.lessonMode === "micro" ? "micro" : "comp";
+      heroDone = Object.keys(p.completed || {}).filter((k) => k.endsWith(`__${modeSuffix}`)).length;
+      heroTotal = cStats.totalLessons || 8;
+    }
+    const heroPct = Math.round((heroDone / Math.max(1, heroTotal)) * 100);
 
     return `
       <section class="hub-resume-hero">
@@ -1398,9 +1406,9 @@
           <p class="hub-hero-sub">${escapeHtml(resumeSub)}</p>
           <div class="hub-hero-prog">
             <div class="progress-bar-wrap">
-              <div class="progress-bar-fill" style="width:${overallPct}%"></div>
+              <div class="progress-bar-fill" style="width:${heroPct}%"></div>
             </div>
-            <span class="hub-hero-prog-num"><bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi></span>
+            <span class="hub-hero-prog-num"><bdi dir="ltr">${heroDone}/${heroTotal}</bdi></span>
           </div>
         </div>
         <div class="hub-resume-actions">
@@ -1472,7 +1480,6 @@
           <span class="sync-dot-inline ${syncState}"></span>
           <span>${syncLabel}</span>
         </button>
-        <span>تغییر پوسته و اندازه متن در تنظیمات</span>
       </div>
     `;
   }
