@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <title>Elite MD — دستیار مطالعه بالینی</title>
+  <title>Elite MD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0c182c" />
+  <meta name="theme-color" content="#121926" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Elite MD" />
@@ -16,28 +16,28 @@
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <!-- Left Navigation Rail (Tablet & Laptop: Home + Roadmap + Search + Settings) -->
+    <!-- Right-Start Navigation Rail in RTL (Tablet & Desktop) -->
     <aside class="side-rail" id="sideRail" aria-label="ناوبری اصلی" style="display:none;">
       <div class="rail-top">
         <button type="button" class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
           <img src="icons/logo-96.png" alt="Elite MD" />
         </button>
-        <button type="button" class="rail-icon-btn" id="railSearchBtn" title="جستجوی سریع ( / )" aria-label="جستجوی سریع">
+        <button type="button" class="rail-icon-btn" id="railSearchBtn" title="جستجو ( / )" aria-label="جستجو">
           <span class="ico-slot" data-ico="search"></span>
         </button>
         <button type="button" class="rail-icon-btn" data-rail-go="hub" title="صفحه اصلی" aria-label="صفحه اصلی">
           <span class="ico-slot" data-ico="hub"></span>
         </button>
-        <button type="button" class="rail-icon-btn" data-rail-go="roadmap" title="نقشه راه بالینی" aria-label="نقشه راه">
+        <button type="button" class="rail-icon-btn" data-rail-go="roadmap" title="نقشه راه بالینی" aria-label="نقشه راه بالینی">
           <span class="ico-slot" data-ico="roadmap"></span>
         </button>
       </div>
 
       <div class="rail-bottom">
-        <button type="button" class="rail-icon-btn" id="railInstallBtn" title="نصب اپلیکیشن (PWA)" aria-label="نصب اپلیکیشن" style="display:none;">
+        <button type="button" class="rail-icon-btn" id="railInstallBtn" title="نصب وب‌اپ" aria-label="نصب وب‌اپ" style="display:none;">
           <span class="ico-slot" data-ico="install"></span>
         </button>
-        <button type="button" class="rail-icon-btn" id="railSettingsBtn" title="تنظیمات و حساب کاربری" aria-label="تنظیمات و حساب کاربری">
+        <button type="button" class="rail-icon-btn" id="railSettingsBtn" title="تنظیمات و حساب" aria-label="تنظیمات و حساب">
           <span class="ico-slot" data-ico="settings"></span>
           <span class="sync-dot-badge" id="hudSyncDot"></span>
         </button>
@@ -45,10 +45,10 @@
     </aside>
 
     <div class="main-column">
-      <!-- Slim Context Header with Live Multi-Lead ECG Trace -->
+      <!-- Slim Context Header Bar + Single-Lead ECG Hairline -->
       <header class="context-bar" id="topbar" style="display:none;">
         <div class="context-inner">
-          <div class="context-left">
+          <div class="context-start">
             <button type="button" class="mobile-logo-btn" id="mobileLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
               <img src="icons/logo-96.png" alt="Elite MD" />
             </button>
@@ -59,44 +59,45 @@
           </div>
 
           <div class="context-stats">
-            <div class="stat-chip streak" title="روزهای مطالعه پیاپی">
+            <div class="stat-chip streak" title="روزهای پیوسته مطالعه">
               <span class="ico-slot-sm" data-ico="flame"></span>
-              <span id="hudStreakText">0</span>
+              <bdi dir="ltr" id="hudStreakText">0</bdi>
             </div>
-            <div class="stat-chip puzzle" title="امتیاز کل">
+            <div class="stat-chip puzzle" title="امتیاز">
               <span class="ico-slot-sm" data-ico="crystal"></span>
-              <span id="hudPuzzleText">0</span>
+              <bdi dir="ltr" id="hudPuzzleText">0</bdi>
             </div>
-            <button type="button" class="stat-chip timer" id="btnTimer" title="دقیقه مطالعه" aria-label="وضعیت ثبت دقایق مطالعه">
+            <button type="button" class="stat-chip timer" id="btnTimer" title="دقایق مطالعه" aria-label="توقف یا ادامه ثبت دقایق مطالعه">
               <span class="ico-slot-sm" data-ico="timer"></span>
-              <span id="hudTimerText">0min</span>
+              <bdi dir="ltr" id="hudTimerText">0min</bdi>
             </button>
-            <button type="button" class="stat-chip mobile-only-btn" id="mobileSettingsBtn" title="تنظیمات و حساب کاربری" aria-label="تنظیمات و حساب کاربری">
+            <button type="button" class="stat-chip mobile-only-btn" id="mobileSettingsBtn" title="تنظیمات و حساب" aria-label="تنظیمات و حساب">
               <span class="ico-slot-sm" data-ico="settings"></span>
-              <span id="hudUserCodeMobile">...</span>
+              <bdi dir="ltr" id="hudUserCodeMobile">...</bdi>
               <span class="sync-dot-inline" id="mobileSyncDot"></span>
             </button>
           </div>
         </div>
-        <svg class="ecg-line" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,12 L175,12 L190,12 L198,8 L204,12 L212,12 L216,14 L222,2 L229,16.5 L235,11.5 L246,12 L255,7 L266,12 L680,12 L695,12 L702,8.5 L708,12 L714,13.5 L719,3.5 L725,15.5 L731,12 L742,8 L752,12 L1200,12" fill="none" stroke="url(#ecgGrad)" stroke-width="1.5"/>
+        <svg class="ecg-line" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,11 L210,11 L218,8 L224,11 L230,11 L234,13 L239,2 L245,15 L250,11 L260,11 L268,7.5 L277,11 L1200,11" fill="none" stroke="url(#ecgGrad)" stroke-width="1.25"/>
           <defs>
             <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
-              <stop offset="22%" stop-color="#f5b841" stop-opacity="0.92"/>
-              <stop offset="60%" stop-color="#34d399" stop-opacity="0.55"/>
-              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.08"/>
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.06"/>
+              <stop offset="18%" stop-color="#2ca89e" stop-opacity="0.62"/>
+              <stop offset="28%" stop-color="#c99c49" stop-opacity="0.72"/>
+              <stop offset="55%" stop-color="#2ca89e" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.05"/>
             </linearGradient>
           </defs>
         </svg>
       </header>
 
       <main class="container" id="appRoot">
-        <div class="empty-state">در حال آماده‌سازی...</div>
+        <div class="empty-state">در حال بارگذاری...</div>
       </main>
 
       <!-- Mobile Bottom Navigation: ONLY Home & Roadmap -->
-      <nav class="mobile-nav" id="mobileNav" aria-label="منوی موبایل" style="display:none;">
+      <nav class="mobile-nav" id="mobileNav" aria-label="منوی اصلی" style="display:none;">
         <button type="button" class="mnav-btn" data-rail-go="hub">
           <span class="ico-slot" data-ico="hub"></span>
           <span>صفحه اصلی</span>
@@ -109,21 +110,21 @@
     </div>
   </div>
 
-  <!-- Onboarding First-Run Tour Modal -->
+  <!-- Onboarding Tour Modal (shown once per account, skippable, replayable from Settings) -->
   <div class="modal-backdrop" id="tourModal" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
     <div class="modal tour-modal">
       <div class="modal-head">
         <h3 id="tourTitle" class="modal-title-row">
           <span class="ico-slot-sm" data-ico="compass"></span>
-          <span>آشنایی سریع با Elite MD</span>
+          <span>راهنمای کوتاه Elite MD</span>
         </h3>
-        <button type="button" class="btn btn-ghost" id="btnSkipTour" style="padding:5px 12px;font-size:12px;">رد شدن</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSkipTour">رد شدن</button>
       </div>
       <div id="tourStepBody" class="tour-step-body"></div>
       <div class="tour-dots" id="tourDots"></div>
-      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;">
+      <div class="modal-actions-row">
         <button type="button" class="btn" id="btnPrevTour">قبلی</button>
-        <button type="button" class="btn btn-primary" id="btnNextTour" style="flex:1;">بعدی ←</button>
+        <button type="button" class="btn btn-primary" id="btnNextTour" style="flex:1;">بعدی</button>
       </div>
     </div>
   </div>
@@ -139,77 +140,76 @@
         <button type="button" class="icon-btn" id="btnCloseSettingsModal" aria-label="بستن">✕</button>
       </div>
 
-      <!-- Section 1: User Profile & Cloud Sync -->
       <div class="settings-section">
         <div class="settings-sec-title">
           <span class="ico-slot-xs" data-ico="syncCloud"></span>
-          <span>اطلاعات حساب و همگام‌سازی خودکار</span>
+          <span>حساب و همگام‌سازی خودکار</span>
         </div>
-        <div class="level-box" style="font-size:13px;margin-bottom:10px;">
-          <div><strong>نام کاربری:</strong> <span id="modalActiveCode" style="direction:ltr;display:inline-block;">-</span></div>
-          <div><strong>امتیاز کل:</strong> <span id="modalPuzzles">0</span> · <strong>ایستگاه‌های خوانده‌شده:</strong> <span id="modalDoneCount">0</span></div>
-          <div><strong>مباحث ذخیره‌شده:</strong> <span id="modalSavedChunks">0</span> · <strong>مطالعه:</strong> <span id="modalMinutes" style="direction:ltr;display:inline-block;">0min</span></div>
-          <div><strong>وضعیت همگام‌سازی ابری:</strong> <span id="modalSyncStatus">-</span></div>
+        <div class="level-box settings-kv">
+          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" id="modalActiveCode">-</bdi></div>
+          <div><span class="kv-k">امتیاز کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
+          <div><span class="kv-k">بخش‌های خوانده‌شده</span><bdi dir="ltr" id="modalDoneCount">0</bdi></div>
+          <div><span class="kv-k">هایلایت و تست نشان‌دار</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
+          <div><span class="kv-k">زمان مطالعه</span><bdi dir="ltr" id="modalMinutes">0min</bdi></div>
+          <div><span class="kv-k">وضعیت همگام‌سازی</span><span id="modalSyncStatus">-</span></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="settings-btn-row">
           <button type="button" class="btn btn-primary" id="btnSyncNow" style="flex:1;">
             <span class="ico-slot-xs" data-ico="syncCloud"></span>
-            <span>همگام‌سازی مجدد</span>
+            <span>همگام‌سازی</span>
           </button>
-          <button type="button" class="btn btn-ghost" id="btnLogout" style="color:var(--rose);border-color:rgba(251,113,133,0.35);">
+          <button type="button" class="btn btn-danger-ghost" id="btnLogout">
             <span class="ico-slot-xs" data-ico="signOut"></span>
             <span>خروج</span>
           </button>
         </div>
-        <div style="display:flex;gap:8px;">
-          <input class="search-input" id="inputUserCode" placeholder="تغییر به نام کاربری دیگر..." style="direction:ltr;text-align:left;padding:8px 12px;font-size:13px;" />
-          <button type="button" class="btn" id="btnSwitchCode" style="padding:8px 14px;">تغییر</button>
+        <div class="settings-switch-row">
+          <input class="search-input" id="inputUserCode" placeholder="تغییر به نام کاربری دیگر" dir="ltr" />
+          <button type="button" class="btn" id="btnSwitchCode">تغییر</button>
         </div>
       </div>
 
-      <!-- Section 2: Appearance & Reading Settings -->
       <div class="settings-section">
         <div class="settings-sec-title">
           <span class="ico-slot-xs" data-ico="palette"></span>
-          <span>ظاهر و خوانایی</span>
+          <span>ظاهر و اندازه متن</span>
         </div>
         <div class="setting-row">
-          <span style="font-size:13px;font-weight:700;">حالت صفحه:</span>
+          <span class="setting-label">پوسته</span>
           <div class="segmented-ctrl">
-            <button type="button" class="seg-btn" id="setThemeDark" data-theme-choice="dark">تیره (لاجوردی)</button>
-            <button type="button" class="seg-btn" id="setThemeLight" data-theme-choice="light">روشن (ترمه)</button>
+            <button type="button" class="seg-btn" id="setThemeDark" data-theme-choice="dark">لاجوردی</button>
+            <button type="button" class="seg-btn" id="setThemeLight" data-theme-choice="light">ترمه</button>
           </div>
         </div>
-        <div class="setting-row" style="margin-top:10px;">
-          <span style="font-size:13px;font-weight:700;">اندازه متن (Aa):</span>
+        <div class="setting-row" style="margin-top:12px;">
+          <span class="setting-label">اندازه متن</span>
           <div class="segmented-ctrl">
             <button type="button" class="seg-btn" data-font-size="14.5px">کوچک</button>
-            <button type="button" class="seg-btn" data-font-size="16px">استاندارد</button>
+            <button type="button" class="seg-btn" data-font-size="16px">عادی</button>
             <button type="button" class="seg-btn" data-font-size="18px">درشت</button>
           </div>
         </div>
       </div>
 
-      <!-- Section 3: App Install, Tour Replay, Logo & Backup -->
       <div class="settings-section" style="margin-bottom:0;">
         <div class="settings-sec-title">
           <span class="ico-slot-xs" data-ico="archive"></span>
-          <span>امکانات، تور و پشتیبان‌گیری</span>
+          <span>ابزارها و پشتیبان</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-amber" id="btnInstallFromModal" style="display:none;width:100%;">
+        <div class="settings-tools-grid">
+          <button type="button" class="btn btn-amber" id="btnInstallFromModal" style="display:none;grid-column:1 / -1;">
             <span class="ico-slot-xs" data-ico="install"></span>
             <span>نصب وب‌اپ Elite MD</span>
           </button>
-          <button type="button" class="btn" id="btnReplayTour" style="flex:1;">
+          <button type="button" class="btn" id="btnReplayTour">
             <span class="ico-slot-xs" data-ico="compass"></span>
-            <span>مشاهده مجدد تور راهنما</span>
+            <span>تور راهنما</span>
           </button>
-          <a href="logos.html" class="btn" style="flex:1;text-decoration:none;color:var(--amber);">
-            انتخاب واریانت #11
+          <a href="logos.html" class="btn" style="text-decoration:none;">
+            گالری لوگوها
           </a>
-          <button type="button" class="btn" id="btnExportBackup" style="flex:1;">دانلود بکاپ</button>
-          <label class="btn" style="cursor:pointer;flex:1;">
+          <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
+          <label class="btn" style="cursor:pointer;">
             بازیابی بکاپ
             <input type="file" id="inputImportBackup" accept=".json" hidden />
           </label>
@@ -224,14 +224,14 @@
       <div class="modal-head">
         <h3 id="noteModalTitle" class="modal-title-row">
           <span class="ico-slot-sm" data-ico="note"></span>
-          <span>یادداشت شخصی این ایستگاه</span>
+          <span>یادداشت شخصی</span>
         </h3>
         <button type="button" class="icon-btn" id="btnCloseNoteModal" aria-label="بستن">✕</button>
       </div>
-      <div id="noteModalSubtitle" style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;"></div>
-      <textarea class="note-box" id="modalNoteInput" placeholder="نکته بالینی یا جمع‌بندی خودت را اینجا بنویس..." style="min-height:130px;"></textarea>
+      <div id="noteModalSubtitle" class="modal-subtitle"></div>
+      <textarea class="note-box" id="modalNoteInput" placeholder="نکته یا جمع‌بندی شخصی..." style="min-height:132px;"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-        <button type="button" class="btn btn-primary" id="btnSaveNoteModal">ذخیره و بستن</button>
+        <button type="button" class="btn btn-primary" id="btnSaveNoteModal">ذخیره</button>
       </div>
     </div>
   </div>
@@ -242,7 +242,7 @@
       <div class="modal-head">
         <h3 id="refsModalTitle" class="modal-title-row">
           <span class="ico-slot-sm" data-ico="refs"></span>
-          <span>منابع فصل (References)</span>
+          <span>منابع فصل</span>
         </h3>
         <button type="button" class="icon-btn" id="btnCloseRefsModal" aria-label="بستن">✕</button>
       </div>
@@ -252,21 +252,21 @@
 
   <!-- Quick Search Modal -->
   <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
-    <div class="modal" style="max-width:540px;">
+    <div class="modal" style="max-width:560px;">
       <div class="modal-head">
         <h3 id="searchModalTitle" class="modal-title-row">
           <span class="ico-slot-sm" data-ico="search"></span>
-          <span>جستجوی سریع در فصول و مباحث</span>
+          <span>جستجو در درس‌ها و فصل‌ها</span>
         </h3>
         <button type="button" class="icon-btn" id="btnCloseSearchModal" aria-label="بستن">✕</button>
       </div>
-      <input class="search-input" id="globalSearchInput" placeholder="نام فصل یا مبحث را بنویس (مثلاً زردی، سوفل، Pneumonia...)" />
-      <div id="globalSearchResults" style="margin-top:12px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <input class="search-input" id="globalSearchInput" placeholder="نام درس، فصل یا مبحث (مثلاً آمیگدال، سوفل، Pneumonia)" />
+      <div id="globalSearchResults" class="search-results-list"></div>
     </div>
   </div>
 
   <!-- Image Lightbox Modal -->
-  <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر بالینی">
+  <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر">
     <img class="lightbox-img" id="imgModalTarget" src="" alt="" />
   </div>
 

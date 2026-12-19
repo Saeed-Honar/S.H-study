@@ -1,10 +1,24 @@
-/* Elite MD — Amorphous Clinical Roadmap, Graduated Cylinders, Full-Viewport Reader & Auto Sync */
+/* Elite MD — 5-Section Study Workspace, 3-Order Quiz Engine, Amorphous Roadmap & Auto Cloud Sync */
 (() => {
   "use strict";
 
   const PUZZLES_COMPLETE = 10;
   const ACTIVE_USER_KEY = "sh_active_user";
+  const OPT_KEYS_FA = ["الف", "ب", "ج", "د"];
   let deferredInstallPrompt = null;
+
+  /* Registry of Content Factory synced courses */
+  const AVAILABLE_COURSES = [
+    {
+      id: "psychiatry",
+      titleFa: "روانپزشکی بالینی",
+      titleEn: "Clinical Psychiatry",
+      indexUrl: "data/courses/psychiatry/course_index.json",
+      questionsUrl: "data/courses/psychiatry/questions.json",
+      chapterUrl: (unitId) => `data/courses/psychiatry/chapters/${unitId}.json`,
+      accent: "oklch(0.74 0.11 182)"
+    }
+  ];
 
   const Ico = (name) => (window.SH_ICONS ? window.SH_ICONS.get(name) : "");
 
@@ -14,6 +28,20 @@
 
   function getActiveLogoSrc() {
     return localStorage.getItem("sh_custom_logo") || "icons/logo-96.png";
+  }
+
+  function estimateMinutes(wordCount) {
+    const wc = Number(wordCount) || 0;
+    return Math.max(1, Math.round(wc / 170));
+  }
+
+  function triggerIconSwap(el, newSvg) {
+    if (!el) return;
+    el.classList.add("swapping");
+    setTimeout(() => {
+      el.innerHTML = newSvg;
+      el.classList.remove("swapping");
+    }, 90);
   }
 
   function hydrateStaticIcons() {
@@ -116,6 +144,22 @@
       if ((chunk.savedAt || 0) > delAt) mergedChunks[cid] = chunk;
     }
 
+    const mergedDelQ = { ...(localP.deletedQuestions || {}), ...(remoteP.deletedQuestions || {}) };
+    const rawSavedQ = { ...(localP.savedQuestions || {}), ...(remoteP.savedQuestions || {}) };
+    const mergedSavedQ = {};
+    for (const [qid, item] of Object.entries(rawSavedQ)) {
+      const delAt = mergedDelQ[qid] || 0;
+      if ((item.savedAt || 0) > delAt) mergedSavedQ[qid] = item;
+    }
+
+    const mergedQuizAns = { ...(localP.quizAnswers || {}) };
+    for (const [qid, ans] of Object.entries(remoteP.quizAnswers || {})) {
+      const localAns = mergedQuizAns[qid];
+      if (!localAns || (ans.answeredAt || 0) > (localAns.answeredAt || 0)) {
+        mergedQuizAns[qid] = ans;
+      }
+    }
+
     const mergedNotes = remoteTime >= localTime
       ? { ...(localP.notes || {}), ...(remoteP.notes || {}) }
       : { ...(remoteP.notes || {}), ...(localP.notes || {}) };
@@ -126,7 +170,8 @@
       mergedSlideProg[mid] = Math.max(mergedSlideProg[mid] || 0, Number(val) || 0);
     }
 
-    const minPuzzles = Object.keys(mergedCompleted).length * PUZZLES_COMPLETE;
+    const correctQuizCount = Object.values(mergedQuizAns).filter((a) => a && a.correctEver).length;
+    const minPuzzles = (Object.keys(mergedCompleted).length + correctQuizCount) * PUZZLES_COMPLETE;
 
     return {
       ...newer,
@@ -136,6 +181,9 @@
       completed: mergedCompleted,
       savedChunks: mergedChunks,
       deletedChunks: mergedDeleted,
+      savedQuestions: mergedSavedQ,
+      deletedQuestions: mergedDelQ,
+      quizAnswers: mergedQuizAns,
       notes: mergedNotes,
       bookmarks: mergedBookmarks,
       slideProgress: mergedSlideProg,
@@ -176,6 +224,8 @@
         const snap = (p) => JSON.stringify({
           c: Object.keys(p.completed || {}).length,
           s: Object.keys(p.savedChunks || {}).length,
+          sq: Object.keys(p.savedQuestions || {}).length,
+          qa: Object.keys(p.quizAnswers || {}).length,
           p: p.puzzles,
           m: p.totalMinutes,
           t: p.tourDone,
@@ -194,12 +244,12 @@
       syncState = "synced";
       updateChrome();
       if (changed) render(false, false);
-      if (!quiet) showToast("همگام‌سازی خودکار با سرور کامل شد");
+      if (!quiet) showToast("همگام‌سازی کامل شد");
       return changed;
     } catch (_) {
       syncState = typeof navigator !== "undefined" && navigator.onLine === false ? "local" : "error";
       updateChrome();
-      if (!quiet) showToast("خطا در اتصال به سرور همگام‌سازی");
+      if (!quiet) showToast("خطا در اتصال به سرور");
       return false;
     } finally {
       syncInFlight = false;
@@ -272,6 +322,9 @@
       notes: {},
       savedChunks: {},
       deletedChunks: {},
+      savedQuestions: {},
+      deletedQuestions: {},
+      quizAnswers: {},
       slideProgress: {},
       tourDone: false,
       totalMinutes: 0,
@@ -284,6 +337,10 @@
   function normalizeProfile(raw, code) {
     const p = { ...defaultProfile(code), ...raw };
     if (!p.deletedChunks) p.deletedChunks = {};
+    if (!p.savedChunks) p.savedChunks = {};
+    if (!p.savedQuestions) p.savedQuestions = {};
+    if (!p.deletedQuestions) p.deletedQuestions = {};
+    if (!p.quizAnswers) p.quizAnswers = {};
     if (!p.slideProgress) p.slideProgress = {};
     if (typeof p.tourDone !== "boolean") p.tourDone = false;
     if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;
@@ -338,21 +395,36 @@
     index: null,
     chapterCache: new Map(),
     microLookup: new Map(),
+    courseIndexCache: new Map(),
+    courseChapterCache: new Map(),
+    courseQuestionsCache: new Map(),
     isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),
     userCode: localStorage.getItem(ACTIVE_USER_KEY) || "",
     profile: null,
-    view: "hub", // "login" | "hub" | "roadmap" | "reader" | "saved"
+    view: "hub", // "login" | "hub" | "comprehensive" | "micro" | "quiz" | "roadmap" | "reader" | "saved"
     searchQuery: "",
-    roadmapFilter: "all", // "all" | "incomplete" | "done"
+    roadmapFilter: "all",
+    savedTab: "chunks", // "chunks" | "questions"
     savedSearch: "",
+    revealedSavedQs: new Set(),
     openParts: new Set(),
     openPartsInitialized: false,
+    // Reader state (works for both McGee & Content Factory courses)
+    activeSourceType: "mcgee", // "mcgee" | "course"
+    activeCourseId: null,
+    activeLessonMode: "comprehensive", // "comprehensive" | "micro"
     activeChapter: null,
     activeMicroIndex: 0,
     activeSlides: [],
     activeSlideIndex: 0,
     showFullMicro: false,
     mobileStepperOpen: window.innerWidth > 1024,
+    // Quiz state
+    quizCourseId: "psychiatry",
+    quizOrder: "exam_desc", // "exam_desc" | "syllabus" | "mixed"
+    quizMixedIds: [],
+    quizIndex: 0,
+    // Preferences
     bookSize: localStorage.getItem("sh_book_size") || "16px",
     timerRunning: true,
     timerPausedByUser: false,
@@ -365,9 +437,13 @@
   function buildCurrentHash() {
     if (!state.isAuthenticated || state.view === "login") return "#login";
     if (state.view === "reader" && state.activeChapter) {
+      if (state.activeSourceType === "course" && state.activeCourseId) {
+        return `#course/${state.activeCourseId}/${state.activeLessonMode}/${state.activeChapter.unit_id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
+      }
       return `#reader/${state.activeChapter.id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
     }
-    if (state.view === "roadmap" || state.view === "saved") return `#${state.view}`;
+    if (state.view === "quiz") return `#quiz/${state.quizCourseId}/${state.quizOrder}/${state.quizIndex}`;
+    if (["roadmap", "saved", "comprehensive", "micro"].includes(state.view)) return `#${state.view}`;
     return "#hub";
   }
 
@@ -389,15 +465,35 @@
     const clean = (hashStr || "#hub").replace(/^#/, "");
     if (clean.startsWith("reader/")) {
       const parts = clean.split("/");
-      const chId = parts[1];
-      const mIdx = Number(parts[2] || 0);
-      const sIdx = Number(parts[3] || 0);
-      if (chId) {
-        await openChapter(chId, mIdx, sIdx, false);
+      if (parts[1]) {
+        await openChapter(parts[1], Number(parts[2] || 0), Number(parts[3] || 0), false);
         return;
       }
     }
-    if (clean === "roadmap" || clean === "saved" || clean === "hub") {
+    if (clean.startsWith("course/")) {
+      const parts = clean.split("/");
+      const [, cId, mode, unitId, mIdx, sIdx] = parts;
+      if (cId && unitId) {
+        await openCourseUnit(cId, unitId, mode === "micro" ? "micro" : "comprehensive", Number(mIdx || 0), Number(sIdx || 0), false);
+        return;
+      }
+    }
+    if (clean.startsWith("quiz/")) {
+      const parts = clean.split("/");
+      state.quizCourseId = parts[1] || "psychiatry";
+      state.quizOrder = ["exam_desc", "syllabus", "mixed"].includes(parts[2]) ? parts[2] : "exam_desc";
+      state.quizIndex = Math.max(0, Number(parts[3] || 0));
+      await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, false);
+      return;
+    }
+    if (["roadmap", "saved", "comprehensive", "micro", "quiz", "hub"].includes(clean)) {
+      if (clean === "quiz") {
+        await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, false);
+        return;
+      }
+      if (clean === "comprehensive" || clean === "micro") {
+        await ensureAllCourseIndexes();
+      }
       state.view = clean;
       render(true, false);
       return;
@@ -434,20 +530,20 @@
     el.className = "toast";
     el.textContent = msg;
     wrap.appendChild(el);
-    setTimeout(() => el.remove(), 2500);
+    setTimeout(() => el.remove(), 2400);
   }
 
   function spawnConfetti() {
-    const colors = ["#14b8a6", "#f5b841", "#34d399", "#60a5fa", "#fb7185"];
-    for (let i = 0; i < 22; i++) {
+    const colors = ["#2ca89e", "#c99c49", "#34b887", "#6396d4", "#d96b78"];
+    for (let i = 0; i < 20; i++) {
       const p = document.createElement("div");
       p.className = "confetti-piece";
-      p.style.left = `${15 + Math.random() * 70}vw`;
-      p.style.top = `${15 + Math.random() * 25}vh`;
+      p.style.left = `${18 + Math.random() * 64}vw`;
+      p.style.top = `${16 + Math.random() * 22}vh`;
       p.style.background = colors[i % colors.length];
       p.style.animationDelay = `${Math.random() * 0.25}s`;
       document.body.appendChild(p);
-      setTimeout(() => p.remove(), 1500);
+      setTimeout(() => p.remove(), 1400);
     }
   }
 
@@ -457,6 +553,15 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
   /* ---------------- Smart Double-Click Information Chunker ---------------- */
@@ -514,7 +619,7 @@
       .map((chunkText, cIdx) => {
         const cid = `${chunkBaseId}_c${cIdx + 1}`;
         const isSaved = Boolean(state.profile?.savedChunks?.[cid]);
-        const plainPreview = chunkText.replace(/<\/?[^>]+>/g, "").replace(/\*\*|_/g, "");
+        const plainPreview = chunkText.replace(/<\/?[^>]+>/g, "").replace(/\*\*|_|`/g, "");
         return `<span class="info-chunk ${isSaved ? "saved" : ""}" data-chunk-id="${cid}" data-chunk-text="${escapeHtml(plainPreview)}">${formatInline(chunkText)}</span>`;
       })
       .join(" ");
@@ -587,15 +692,15 @@
 
     if (!blocks.length) return [md];
 
-    // Tighter target (~95 words per slide) so slides fill one viewport cleanly without vertical scrolling
-    const maxWords = window.innerWidth <= 640 ? 78 : 98;
+    // Tighter mobile cap (56 words) so slides fit cleanly in 390x844 without vertical scrolling
+    const maxWords = window.innerWidth <= 640 ? 56 : 96;
     const slides = [];
     let buf = [];
     let bufWords = 0;
 
     for (const blk of blocks) {
       const wc = blk.text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").split(/\s+/).filter(Boolean).length;
-      if (blk.heavy && buf.length > 0 && bufWords > 35) {
+      if (blk.heavy && buf.length > 0 && bufWords > 28) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
@@ -638,10 +743,10 @@
   const CALLOUT_LABELS = {
     INTUITION: { title: "بینش بالینی", cls: "callout-intuition" },
     PEARL: { title: "نکته تشخیصی", cls: "callout-pearl" },
-    STEPS: { title: "گام‌های معاینه", cls: "callout-steps" },
+    STEPS: { title: "مراحل کلیدی", cls: "callout-steps" },
     CASE: { title: "سناریوی بالینی", cls: "callout-case" },
-    GOLD: { title: "نکات طلایی", cls: "callout-gold" },
-    SUMMARY: { title: "جمع‌بندی یکپارچه", cls: "callout-intuition" }
+    GOLD: { title: "نکته امتحانی", cls: "callout-gold" },
+    SUMMARY: { title: "جمع‌بندی", cls: "callout-intuition" }
   };
 
   function renderMarkdown(md, chunkPrefix = "", enableChunks = false) {
@@ -754,7 +859,7 @@
     return html.join("\n");
   }
 
-  /* ---------------- Data Loading & Navigation ---------------- */
+  /* ---------------- Data Loading: McGee & Content Factory Courses ---------------- */
   async function fetchIndex() {
     if (state.index) return;
     const resp = await fetch("data/index.json");
@@ -779,18 +884,106 @@
     }
   }
 
+  async function fetchCourseIndex(courseId) {
+    if (state.courseIndexCache.has(courseId)) return state.courseIndexCache.get(courseId);
+    const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+    if (!meta) return null;
+    try {
+      const resp = await fetch(meta.indexUrl);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseIndexCache.set(courseId, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function ensureAllCourseIndexes() {
+    await Promise.all(AVAILABLE_COURSES.map((c) => fetchCourseIndex(c.id)));
+  }
+
+  async function fetchCourseChapter(courseId, unitId) {
+    const key = `${courseId}:${unitId}`;
+    if (state.courseChapterCache.has(key)) return state.courseChapterCache.get(key);
+    const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+    if (!meta) return null;
+    const resp = await fetch(meta.chapterUrl(unitId));
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    state.courseChapterCache.set(key, data);
+    return data;
+  }
+
+  async function fetchCourseQuestions(courseId) {
+    if (state.courseQuestionsCache.has(courseId)) return state.courseQuestionsCache.get(courseId);
+    const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+    if (!meta) return null;
+    const resp = await fetch(meta.questionsUrl);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    state.courseQuestionsCache.set(courseId, data);
+    return data;
+  }
+
+  function normalizeCourseChapterForReader(courseMeta, unitData, mode) {
+    const rawList = mode === "micro"
+      ? (unitData.micro_lessons || [])
+      : (unitData.comprehensive_lessons || []);
+    const modePrefix = mode === "micro" ? "micro" : "comp";
+    return {
+      sourceType: "course",
+      courseId: courseMeta.id,
+      courseTitle: courseMeta.titleFa,
+      lessonMode: mode,
+      unit_id: unitData.unit_id,
+      id: `${courseMeta.id}_${unitData.unit_id}_${modePrefix}`,
+      part_id: courseMeta.id,
+      part_title_fa: `${courseMeta.titleFa} · ${mode === "micro" ? "میکرودرسنامه" : "درسنامه جامع"}`,
+      number: unitData.number || 1,
+      title_fa: unitData.title_fa,
+      title: unitData.title_fa,
+      lang: "fa",
+      question_count: unitData.question_count || 0,
+      micro_lessons: rawList.map((l, idx) => ({
+        id: `${l.lesson_id}__${modePrefix}`,
+        raw_lesson_id: l.lesson_id,
+        index: l.index || idx + 1,
+        title: l.title,
+        markdown: l.markdown,
+        read_minutes: estimateMinutes(l.word_count)
+      }))
+    };
+  }
+
   function setActiveMicro(microIdx, slideIdx = 0) {
     const ch = state.activeChapter;
     state.activeMicroIndex = Math.max(0, Math.min(microIdx, ch.micro_lessons.length - 1));
     const micro = ch.micro_lessons[state.activeMicroIndex];
-    const cleanMd = stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
+    const cleanMd = state.activeSourceType === "mcgee"
+      ? stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0)
+      : (micro.markdown || "");
     state.activeSlides = splitMarkdownIntoSlides(cleanMd);
     state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
-    state.profile.lastPosition = {
-      chapterId: ch.id,
-      microId: micro.id,
-      slideIdx: state.activeSlideIndex
-    };
+
+    if (state.activeSourceType === "mcgee") {
+      state.profile.lastPosition = {
+        sourceType: "mcgee",
+        chapterId: ch.id,
+        microId: micro.id,
+        slideIdx: state.activeSlideIndex
+      };
+    } else {
+      state.profile.lastPosition = {
+        sourceType: "course",
+        courseId: ch.courseId,
+        unitId: ch.unit_id,
+        lessonMode: ch.lessonMode,
+        microIndex: state.activeMicroIndex,
+        microId: micro.id,
+        slideIdx: state.activeSlideIndex
+      };
+    }
     if (!state.profile.slideProgress) state.profile.slideProgress = {};
     state.profile.slideProgress[micro.id] = Math.max(
       state.profile.slideProgress[micro.id] || 0,
@@ -806,11 +999,39 @@
       ch = await resp.json();
       state.chapterCache.set(chId, ch);
     }
+    state.activeSourceType = "mcgee";
+    state.activeCourseId = null;
     state.activeChapter = ch;
+    state.showFullMicro = false;
     state.view = "reader";
     setActiveMicro(microIndex, slideIdx);
     saveAndSync(state.profile);
     render(true, pushHistory);
+  }
+
+  async function openCourseUnit(courseId, unitId, mode = "comprehensive", microIndex = 0, slideIdx = 0, pushHistory = true) {
+    const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+    if (!meta) return;
+    const unitData = await fetchCourseChapter(courseId, unitId);
+    if (!unitData) { showToast("خطا در بارگذاری درس"); return; }
+    state.activeSourceType = "course";
+    state.activeCourseId = courseId;
+    state.activeLessonMode = mode;
+    state.activeChapter = normalizeCourseChapterForReader(meta, unitData, mode);
+    state.showFullMicro = false;
+    state.view = "reader";
+    setActiveMicro(microIndex, slideIdx);
+    saveAndSync(state.profile);
+    render(true, pushHistory);
+  }
+
+  async function openCourseLessonById(courseId, unitId, lessonId, mode = "comprehensive", slideIdx = 0) {
+    const unitData = await fetchCourseChapter(courseId, unitId);
+    if (!unitData) { showToast("درس پیدا نشد"); return; }
+    const list = mode === "micro" ? (unitData.micro_lessons || []) : (unitData.comprehensive_lessons || []);
+    const cleanTarget = String(lessonId || "").replace(/__(comp|micro)$/, "");
+    const idx = Math.max(0, list.findIndex((l) => l.lesson_id === cleanTarget));
+    await openCourseUnit(courseId, unitId, mode, idx, slideIdx, true);
   }
 
   async function openMicroById(microId, slideIdx = 0) {
@@ -825,13 +1046,27 @@
     }
   }
 
+  async function openQuizView(courseId = "psychiatry", order = "exam_desc", qIdx = 0, pushHistory = true) {
+    state.quizCourseId = courseId;
+    state.quizOrder = order;
+    const qBundle = await fetchCourseQuestions(courseId);
+    if (!qBundle) { showToast("خطا در بارگذاری بانک تست"); return; }
+    if (order === "mixed" && !state.quizMixedIds.length) {
+      state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+    }
+    const maxIdx = Math.max(0, (qBundle.questions || []).length - 1);
+    state.quizIndex = Math.max(0, Math.min(qIdx, maxIdx));
+    state.view = "quiz";
+    render(true, pushHistory);
+  }
+
   function findNextChapterId(currChId) {
     const allChs = state.index.parts.flatMap((p) => p.chapters);
     const idx = allChs.findIndex((c) => c.id === currChId);
     return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
   }
 
-  /* ---------------- Chrome (Left Rail, Context Bar, Mobile Nav, 61min Timer) ---------------- */
+  /* ---------------- Chrome (Right Rail in RTL, Context Header, Mobile Nav, Minute Timer) ---------------- */
   function updateChrome() {
     const rail = document.getElementById("sideRail");
     const topbar = document.getElementById("topbar");
@@ -852,7 +1087,7 @@
     if (root) root.className = state.view === "reader" ? "container reader-container" : "container";
 
     const p = state.profile;
-    const savedCount = Object.keys(p.savedChunks || {}).length;
+    const savedTotal = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
     const mCode = document.getElementById("hudUserCodeMobile");
     if (mCode) mCode.textContent = p.code;
 
@@ -871,21 +1106,29 @@
     const elTimer = document.getElementById("hudTimerText");
     const btnTimer = document.getElementById("btnTimer");
     const totalMins = p.totalMinutes || 0;
-    if (elTimer) {
-      elTimer.style.direction = "ltr";
-      elTimer.textContent = `${totalMins}min`;
-    }
+    if (elTimer) elTimer.textContent = `${totalMins}min`;
     if (btnTimer) btnTimer.classList.toggle("timer-running", state.timerRunning && !state.timerPausedByUser);
 
     const ctxLabel = document.getElementById("contextLabel");
     if (ctxLabel) {
       if (state.view === "reader" && state.activeChapter) {
         const chName = state.activeChapter.title_fa || state.activeChapter.title;
-        ctxLabel.textContent = `فصل ${state.activeChapter.number} · ${chName}`;
+        if (state.activeSourceType === "course") {
+          const modeLbl = state.activeLessonMode === "micro" ? "میکرو" : "جامع";
+          ctxLabel.textContent = `${state.activeChapter.courseTitle} (${modeLbl}) · ${chName}`;
+        } else {
+          ctxLabel.textContent = `فصل ${state.activeChapter.number} · ${chName}`;
+        }
       } else if (state.view === "roadmap") {
-        ctxLabel.textContent = "Elite MD · نقشه راه بالینی";
+        ctxLabel.textContent = "فراتر از درس · نقشه راه بالینی";
+      } else if (state.view === "comprehensive") {
+        ctxLabel.textContent = "درسنامه جامع";
+      } else if (state.view === "micro") {
+        ctxLabel.textContent = "میکرودرسنامه";
+      } else if (state.view === "quiz") {
+        ctxLabel.textContent = "بانک تست";
       } else if (state.view === "saved") {
-        ctxLabel.textContent = `بانک مباحث مهم (${savedCount})`;
+        ctxLabel.textContent = `هایلایت (${savedTotal})`;
       } else {
         ctxLabel.textContent = `Elite MD · ${p.code}`;
       }
@@ -893,7 +1136,7 @@
 
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
       const target = btn.dataset.railGo;
-      const isAct = state.view === target || (state.view === "reader" && target === "roadmap");
+      const isAct = state.view === target || (state.view === "reader" && state.activeSourceType === "mcgee" && target === "roadmap");
       btn.classList.toggle("active", isAct);
     });
 
@@ -927,7 +1170,7 @@
     state.timerPausedByUser = !state.timerPausedByUser;
     state.timerRunning = !state.timerPausedByUser;
     updateChrome();
-    showToast(state.timerRunning ? "ثبت خودکار دقایق مطالعه فعال شد" : "ثبت دقایق مطالعه متوقف شد");
+    showToast(state.timerRunning ? "ثبت زمان مطالعه فعال شد" : "ثبت زمان مطالعه متوقف شد");
   }
 
   /* ---------------- Master Render ---------------- */
@@ -945,6 +1188,18 @@
     if (!state.index) return;
 
     switch (state.view) {
+      case "comprehensive":
+        root.innerHTML = renderCourseLibrary("comprehensive");
+        bindCourseLibraryEvents();
+        break;
+      case "micro":
+        root.innerHTML = renderCourseLibrary("micro");
+        bindCourseLibraryEvents();
+        break;
+      case "quiz":
+        root.innerHTML = renderQuizView();
+        bindQuizEvents();
+        break;
       case "roadmap":
         root.innerHTML = renderRoadmap();
         bindRoadmapEvents();
@@ -960,7 +1215,7 @@
         }
         break;
       case "saved":
-        root.innerHTML = renderSavedHighlights();
+        root.innerHTML = renderSavedVault();
         bindSavedEvents();
         break;
       case "hub":
@@ -988,15 +1243,15 @@
               <img src="${getActiveLogoSrc()}" alt="Elite MD" />
             </div>
           </div>
-          <h1 style="margin:0 0 6px;font-size:22px;color:var(--text-bright);">خوش آمدی به Elite MD</h1>
-          <p style="margin:0 0 22px;font-size:13.5px;color:var(--text-muted);line-height:1.75;">
-            شناسه کاربری اختصاصی خودت را وارد کن تا پیشرفت و مباحث مهم در همه دستگاه‌ها به‌صورت خودکار ذخیره بماند.
+          <h1 class="login-title">Elite MD</h1>
+          <p class="login-sub">
+            نام یا شناسه کاربری خود را وارد کنید تا پیشرفت و هایلایت‌ها در همه دستگاه‌ها همگام بمانند.
           </p>
 
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <input class="search-input" id="loginCodeInput" placeholder="نام یا کد کاربری..." autocomplete="username" style="direction:ltr;text-align:center;font-size:15px;padding:13px 16px;" />
-            <button type="button" class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:48px;font-size:15px;">
-              ورود به Elite MD ←
+            <input class="search-input" id="loginCodeInput" placeholder="شناسه کاربری" autocomplete="username" dir="ltr" style="text-align:center;font-size:15px;padding:12px 16px;" />
+            <button type="button" class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:46px;font-size:14.5px;">
+              ورود به فضای مطالعه
             </button>
           </div>
         </div>
@@ -1004,117 +1259,465 @@
     `;
   }
 
-  /* ---------------- 2. Compact, Icon-Only Home Hub ---------------- */
+  /* ---------------- 2. 5-Section Home Hub ---------------- */
   function getContinueTarget() {
     const lp = state.profile.lastPosition;
+    if (lp && lp.sourceType === "course" && lp.courseId && lp.unitId) {
+      return {
+        isCourse: true,
+        courseId: lp.courseId,
+        unitId: lp.unitId,
+        lessonMode: lp.lessonMode || "comprehensive",
+        microIndex: lp.microIndex || 0,
+        slideIdx: lp.slideIdx || 0
+      };
+    }
     if (lp && state.microLookup.has(lp.microId)) {
-      return { ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
+      return { isCourse: false, ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
     }
     for (const part of state.index.parts) {
       for (const ch of part.chapters) {
         for (const m of ch.micro_titles) {
           if (!state.profile.completed[m.id]) {
-            return { ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
+            return { isCourse: false, ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
           }
         }
       }
     }
     const firstCh = state.index.parts[0].chapters[0];
-    return { ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
+    return { isCourse: false, ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
   }
 
-  function shortenPartTitle(part) {
-    const t = part.title_fa || part.title || "";
-    return t.replace(/^بخش\s*[۰-۹0-9]+\s*:\s*/, "").trim();
+  function getCourseSummaryStats() {
+    let totalLessons = 0;
+    let totalQuestions = 0;
+    for (const c of AVAILABLE_COURSES) {
+      const idx = state.courseIndexCache.get(c.id);
+      if (idx) {
+        totalLessons += (idx.chapters || []).reduce((s, u) => s + (u.lesson_count || 0), 0);
+        totalQuestions += idx.total_questions || 0;
+      }
+    }
+    return { totalLessons: totalLessons || 8, totalQuestions: totalQuestions || 7 };
   }
 
   function renderHub() {
     const p = state.profile;
     const idx = state.index;
-    const doneTotal = Object.keys(p.completed || {}).length;
-    const overallPct = Math.round((doneTotal / idx.total_micro_lessons) * 100);
-    const savedCount = Object.keys(p.savedChunks || {}).length;
-    const cont = getContinueTarget();
-    const rank = window.SH_ICONS ? window.SH_ICONS.getMasteryRank(doneTotal, idx.total_micro_lessons) : { title: "کارورز بالینی", color: "#2dd4bf" };
+    const mcgeeDone = Object.keys(p.completed || {}).filter((k) => !k.includes("__")).length;
+    const overallPct = Math.round((mcgeeDone / idx.total_micro_lessons) * 100);
+    const savedChunksCnt = Object.keys(p.savedChunks || {}).length;
+    const savedQsCnt = Object.keys(p.savedQuestions || {}).length;
+    const savedTotal = savedChunksCnt + savedQsCnt;
+    const answeredQsCnt = Object.keys(p.quizAnswers || {}).length;
+    const cStats = getCourseSummaryStats();
+
+    const rank = window.SH_ICONS
+      ? window.SH_ICONS.getMasteryRank(mcgeeDone, idx.total_micro_lessons)
+      : { title: "کارورز بالینی", color: "var(--text-muted)" };
+
     const syncLabel = syncState === "synced"
-      ? "همگام‌سازی خودکار فعال"
-      : (syncState === "syncing" ? "در حال همگام‌سازی..." : "آماده");
+      ? "همگام"
+      : (syncState === "syncing" ? "در حال همگام‌سازی" : "محلی");
 
     return `
-      <section class="card hub-banner">
+      <section class="card hub-status-card">
         <div class="hub-top-strip">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="pill-sm" style="background:var(--turquoise-soft);color:var(--turquoise-glow);border-color:transparent;">
-              <strong style="direction:ltr;display:inline-block;">${escapeHtml(p.code)}</strong>
+          <div class="hub-identity">
+            <span class="pill-sm">
+              <bdi dir="ltr">${escapeHtml(p.code)}</bdi>
             </span>
             <span class="hub-rank-badge" style="color:${rank.color};">
               <span class="ico-slot-xs">${Ico("stethoscope")}</span>
               <span>${escapeHtml(rank.title)}</span>
             </span>
-            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;">
+            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;" title="بررسی وضعیت همگام‌سازی">
               <span class="sync-dot-inline ${syncState}"></span>
               <span>${syncLabel}</span>
             </span>
           </div>
 
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="font-size-bar" title="اندازه فونت">
-              <span style="font-size:11px;color:var(--text-muted);padding:0 5px;">Aa</span>
+          <div class="hub-controls">
+            <div class="font-size-bar" title="اندازه متن">
               <button type="button" class="font-opt ${state.bookSize === "14.5px" ? "active" : ""}" data-font-size="14.5px">کوچک</button>
               <button type="button" class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">عادی</button>
               <button type="button" class="font-opt ${state.bookSize === "18px" ? "active" : ""}" data-font-size="18px">درشت</button>
             </div>
-            <button type="button" class="btn btn-amber" id="btnHubResume" data-mid="${cont.microId}" data-sidx="${cont.slideIdx || 0}" style="padding:8px 16px;">
-              ادامه مطالعه ←
+            <button type="button" class="btn btn-amber btn-sm" id="btnHubResume">
+              ادامه مطالعه
             </button>
           </div>
         </div>
 
-        <div class="hub-action-row">
-          <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
-              <span>پیشرفت کل Elite MD (${doneTotal}/${idx.total_micro_lessons})</span>
-              <strong style="color:var(--amber);font-variant-numeric:tabular-nums;">${overallPct}% · <span id="hubMinutesVal" style="direction:ltr;display:inline-block;">${p.totalMinutes || 0}min</span></strong>
-            </div>
-            <div class="progress-bar-wrap">
-              <div class="progress-bar-fill" style="width:${overallPct}%"></div>
-            </div>
+        <div class="hub-progress-row">
+          <div class="hub-progress-meta">
+            <span>پیشرفت نقشه معاینه بالینی</span>
+            <span class="hub-progress-nums">
+              <bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi> ·
+              <bdi dir="ltr">${overallPct}%</bdi> ·
+              <bdi dir="ltr" id="hubMinutesVal">${p.totalMinutes || 0}min</bdi>
+            </span>
           </div>
-
-          <!-- Dedicated Highlights Vault Entry on Home Hub ONLY -->
-          <div class="hub-vault-tile" data-go="saved" tabindex="0" role="button" aria-label="بانک مباحث مهم">
-            <div class="hub-vault-left">
-              <div class="hub-vault-icon">${Ico("highlightsVault")}</div>
-              <div>
-                <div style="font-weight:800;font-size:14.5px;color:var(--text-bright);">مباحث مهم</div>
-                <div style="font-size:12px;color:var(--amber);font-weight:700;">${savedCount} مورد</div>
-              </div>
-            </div>
-            <span style="color:var(--amber);font-weight:800;">←</span>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:${overallPct}%"></div>
           </div>
         </div>
       </section>
 
-      <!-- Compact Icon-Only Parts Grid (Zero descriptions, instant access!) -->
-      <section class="hub-parts-grid">
-        ${idx.parts.map((part) => {
-          const accent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "#2dd4bf";
-          const shortTitle = shortenPartTitle(part);
-          return `
-            <div class="hub-part-tile" data-hub-part="${part.id}" style="--part-accent:${accent};" tabindex="0" role="button">
-              <div class="hub-part-thumb">
-                <img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="${escapeHtml(shortTitle)}" loading="lazy" />
-              </div>
-              <div class="hub-part-num">بخش ${part.index}</div>
-              <div class="hub-part-name">${escapeHtml(shortTitle)}</div>
-            </div>
-          `;
-        }).join("")}
+      <div class="section-kicker-row">
+        <h2 class="section-heading">بخش‌های مطالعه</h2>
+        <span class="section-meta">۵ بخش اصلی</span>
+      </div>
+
+      <section class="hub-sections-grid">
+        <button type="button" class="hub-sec-card" data-go-sec="comprehensive" style="--sec-accent: var(--turquoise-bright);">
+          <div class="hub-sec-top">
+            <div class="hub-sec-ico">${Ico("comprehensive")}</div>
+            <span class="hub-sec-count"><bdi dir="ltr">${cStats.totalLessons}</bdi> درس</span>
+          </div>
+          <div>
+            <h3 class="hub-sec-title">درسنامه جامع</h3>
+            <p class="hub-sec-sub">درسنامه‌های کامل و بررسی‌شده با رفرنس، آماده برای مطالعه عمیق</p>
+          </div>
+          <div class="hub-sec-foot">
+            <span>ورود به درسنامه‌ها</span>
+            ${Ico("arrowLeft")}
+          </div>
+        </button>
+
+        <button type="button" class="hub-sec-card" data-go-sec="micro" style="--sec-accent: var(--lapis);">
+          <div class="hub-sec-top">
+            <div class="hub-sec-ico">${Ico("micro")}</div>
+            <span class="hub-sec-count"><bdi dir="ltr">${cStats.totalLessons}</bdi> میکرو</span>
+          </div>
+          <div>
+            <h3 class="hub-sec-title">میکرودرسنامه</h3>
+            <p class="hub-sec-sub">نسخه فشرده و نکته‌محور منطبق با هر مبحث برای مرور سریع</p>
+          </div>
+          <div class="hub-sec-foot">
+            <span>مرور سریع</span>
+            ${Ico("arrowLeft")}
+          </div>
+        </button>
+
+        <button type="button" class="hub-sec-card" data-go-sec="quiz" style="--sec-accent: var(--amber);">
+          <div class="hub-sec-top">
+            <div class="hub-sec-ico">${Ico("quiz")}</div>
+            <span class="hub-sec-count"><bdi dir="ltr">${answeredQsCnt}/${cStats.totalQuestions}</bdi> تست</span>
+          </div>
+          <div>
+            <h3 class="hub-sec-title">تست</h3>
+            <p class="hub-sec-sub">به ترتیب سال آزمون، ترتیب درسنامه یا حالت مختلط همراه با پاسخ تشریحی</p>
+          </div>
+          <div class="hub-sec-foot">
+            <span>شروع تست‌زنی</span>
+            ${Ico("arrowLeft")}
+          </div>
+        </button>
+
+        <button type="button" class="hub-sec-card" data-go-sec="roadmap" style="--sec-accent: var(--emerald-bright);">
+          <div class="hub-sec-top">
+            <div class="hub-sec-ico">${Ico("practice")}</div>
+            <span class="hub-sec-count"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
+          </div>
+          <div>
+            <h3 class="hub-sec-title">فراتر از درس</h3>
+            <p class="hub-sec-sub">مهارت‌های بالینی و معاینه فیزیکی مک‌گی روی نقشه راه تعاملی</p>
+          </div>
+          <div class="hub-sec-foot">
+            <span>نقشه راه بالینی</span>
+            ${Ico("arrowLeft")}
+          </div>
+        </button>
+
+        <button type="button" class="hub-sec-card" data-go-sec="saved" style="--sec-accent: oklch(0.75 0.12 58);">
+          <div class="hub-sec-top">
+            <div class="hub-sec-ico">${Ico("highlightsVault")}</div>
+            <span class="hub-sec-count"><bdi dir="ltr">${savedTotal}</bdi> ذخیره</span>
+          </div>
+          <div>
+            <h3 class="hub-sec-title">هایلایت</h3>
+            <p class="hub-sec-sub"><bdi dir="ltr">${savedChunksCnt}</bdi> نکته ذخیره‌شده و <bdi dir="ltr">${savedQsCnt}</bdi> تست نشان‌دار</p>
+          </div>
+          <div class="hub-sec-foot">
+            <span>مشاهده ذخیره‌ها</span>
+            ${Ico("arrowLeft")}
+          </div>
+        </button>
       </section>
     `;
   }
 
-  /* ---------------- 3. Roadmap: Default Last Part Open + Filter + Amorphous & Water Cylinder ---------------- */
+  /* ---------------- 3. Course Library (Comprehensive / Micro) ---------------- */
+  function renderCourseLibrary(mode) {
+    const isMicro = mode === "micro";
+    const heading = isMicro ? "میکرودرسنامه" : "درسنامه جامع";
+    const modeSuffix = isMicro ? "micro" : "comp";
+
+    const cardsHtml = AVAILABLE_COURSES.map((course) => {
+      const idx = state.courseIndexCache.get(course.id);
+      const chapters = idx?.chapters || [];
+      const cachedCount = chapters.reduce((acc, ch) => {
+        const loaded = state.courseChapterCache.get(`${course.id}:${ch.unit_id}`);
+        if (!loaded) return acc;
+        const list = isMicro ? loaded.micro_lessons : loaded.comprehensive_lessons;
+        return acc + (list || []).filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
+      }, 0);
+
+      return `
+        <section class="card course-card">
+          <div class="course-card-head">
+            <div>
+              <h3 class="course-card-title">${escapeHtml(course.titleFa)}</h3>
+              <div class="course-card-en">${escapeHtml(course.titleEn)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill-sm"><bdi dir="ltr">${idx ? idx.total_chapters : 0}</bdi> فصل</span>
+              <span class="pill-sm"><bdi dir="ltr">${idx ? idx.total_questions : 0}</bdi> تست</span>
+              <button type="button" class="btn btn-sm" data-open-course-quiz="${course.id}">
+                <span class="ico-slot-xs">${Ico("quiz")}</span>
+                <span>تست‌های این درس</span>
+              </button>
+            </div>
+          </div>
+
+          ${chapters.length ? chapters.map((unit) => {
+            const unitData = state.courseChapterCache.get(`${course.id}:${unit.unit_id}`);
+            const lessonList = unitData ? (isMicro ? unitData.micro_lessons : unitData.comprehensive_lessons) : [];
+            const doneInUnit = lessonList.filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
+
+            return `
+              <div class="chapter-unit-box">
+                <div class="chapter-unit-head">
+                  <div>
+                    <div style="font-size:11.5px;color:var(--turquoise-bright);font-weight:500;">فصل ${unit.number}</div>
+                    <div style="font-size:15px;font-weight:600;color:var(--text-bright);">${escapeHtml(unit.title_fa)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill-sm"><bdi dir="ltr">${doneInUnit}/${unit.lesson_count}</bdi></span>
+                    <button type="button" class="btn btn-primary btn-sm" data-open-unit="${course.id}|${unit.unit_id}|${mode}|0">
+                      ${doneInUnit > 0 ? "ادامه فصل" : "شروع مطالعه"}
+                    </button>
+                  </div>
+                </div>
+
+                ${lessonList.length ? `
+                  <div class="lesson-rows-grid">
+                    ${lessonList.map((l, idxL) => {
+                      const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
+                      return `
+                        <button type="button" class="lesson-row-btn ${done ? "done" : ""}" data-open-unit="${course.id}|${unit.unit_id}|${mode}|${idxL}">
+                          <span class="lesson-row-num">${done ? "✓" : l.index || idxL + 1}</span>
+                          <span class="lesson-row-meta">
+                            <span class="lesson-row-title">${escapeHtml(l.title)}</span>
+                            <span class="lesson-row-sub"><bdi dir="ltr">~${estimateMinutes(l.word_count)} min</bdi></span>
+                          </span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                ` : `
+                  <div style="font-size:12.5px;color:var(--text-muted);">
+                    ${unit.lesson_count} مبحث · ${unit.question_count} تست مرتبط
+                  </div>
+                `}
+              </div>
+            `;
+          }).join("") : `<div class="empty-state" style="padding:16px;">محتوای این درس در حال بارگذاری است.</div>`}
+          ${cachedCount > 0 ? `<div style="font-size:12px;color:var(--text-muted);">تکمیل‌شده در این بخش: <bdi dir="ltr">${cachedCount}</bdi> مبحث</div>` : ""}
+        </section>
+      `;
+    }).join("");
+
+    return `
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHub">
+            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+            <span>صفحه اصلی</span>
+          </button>
+          <h2 class="view-title">${heading}</h2>
+        </div>
+        <div class="segmented-ctrl">
+          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
+          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+        </div>
+      </div>
+
+      ${cardsHtml}
+    `;
+  }
+
+  /* ---------------- 4. 3-Order Interactive Quiz Engine ---------------- */
+  function getOrderedQuestions(qBundle) {
+    if (!qBundle || !Array.isArray(qBundle.questions)) return [];
+    const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
+    let ids = [];
+    if (state.quizOrder === "exam_desc") {
+      ids = qBundle.orders?.exam_desc || [];
+    } else if (state.quizOrder === "syllabus") {
+      ids = qBundle.orders?.syllabus || [];
+    } else {
+      if (state.quizMixedIds.length !== qBundle.questions.length) {
+        state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+      }
+      ids = state.quizMixedIds;
+    }
+    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+    return ordered.length ? ordered : qBundle.questions;
+  }
+
+  function renderQuizView() {
+    const courseMeta = AVAILABLE_COURSES.find((c) => c.id === state.quizCourseId) || AVAILABLE_COURSES[0];
+    const qBundle = state.courseQuestionsCache.get(courseMeta.id);
+    if (!qBundle) {
+      return `<div class="card empty-state">در حال بارگذاری بانک تست...</div>`;
+    }
+    const list = getOrderedQuestions(qBundle);
+    if (!list.length) {
+      return `<div class="card empty-state">هنوز تستی برای این درس اضافه نشده است.</div>`;
+    }
+
+    const qIdx = Math.max(0, Math.min(state.quizIndex, list.length - 1));
+    state.quizIndex = qIdx;
+    const q = list[qIdx];
+    const ansRecord = state.profile.quizAnswers?.[q.q_id] || null;
+    const isAnswered = ansRecord !== null && typeof ansRecord.selectedIndex === "number";
+    const isBookmarked = Boolean(state.profile.savedQuestions?.[q.q_id]);
+    const answeredCount = list.filter((it) => state.profile.quizAnswers?.[it.q_id]).length;
+    const correctCount = list.filter((it) => {
+      const a = state.profile.quizAnswers?.[it.q_id];
+      return a && a.selectedIndex === it.correct_index;
+    }).length;
+
+    return `
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHub">
+            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+            <span>صفحه اصلی</span>
+          </button>
+          <h2 class="view-title">بانک تست · ${escapeHtml(courseMeta.titleFa)}</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill-sm">پاسخ: <bdi dir="ltr">${answeredCount}/${list.length}</bdi></span>
+          <span class="pill-sm" style="color:var(--emerald-bright);">صحیح: <bdi dir="ltr">${correctCount}</bdi></span>
+          ${answeredCount > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="btnResetQuiz">شروع مجدد</button>` : ""}
+        </div>
+      </div>
+
+      <div class="quiz-mode-bar">
+        <div class="quiz-mode-tabs" role="tablist" aria-label="ترتیب تست‌ها">
+          <button type="button" class="quiz-tab-btn ${state.quizOrder === "exam_desc" ? "active" : ""}" data-q-order="exam_desc" role="tab">
+            <span class="ico-slot-xs">${Ico("calendar")}</span>
+            <span>جدیدترین آزمون</span>
+          </button>
+          <button type="button" class="quiz-tab-btn ${state.quizOrder === "syllabus" ? "active" : ""}" data-q-order="syllabus" role="tab">
+            <span class="ico-slot-xs">${Ico("listOrdered")}</span>
+            <span>ترتیب درسنامه</span>
+          </button>
+          <button type="button" class="quiz-tab-btn ${state.quizOrder === "mixed" ? "active" : ""}" data-q-order="mixed" role="tab">
+            <span class="ico-slot-xs">${Ico("shuffle")}</span>
+            <span>مختلط</span>
+          </button>
+        </div>
+
+        ${state.quizOrder === "mixed" ? `
+          <button type="button" class="btn btn-sm" id="btnReshuffleQuiz">
+            <span class="ico-slot-xs">${Ico("shuffle")}</span>
+            <span>چینش دوباره</span>
+          </button>
+        ` : ""}
+      </div>
+
+      <div class="quiz-num-strip">
+        ${list.map((it, idx) => {
+          const a = state.profile.quizAnswers?.[it.q_id];
+          const cls = idx === qIdx
+            ? "current"
+            : (a ? (a.selectedIndex === it.correct_index ? "q-ok" : "q-bad") : "");
+          return `<button type="button" class="q-num-pill ${cls}" data-q-jump="${idx}">${idx + 1}</button>`;
+        }).join("")}
+      </div>
+
+      <article class="card quiz-card">
+        <div class="quiz-meta-row">
+          <div class="quiz-badges">
+            <span class="exam-badge">${escapeHtml(q.exam_label || q.exam_type || "آزمون")}</span>
+            ${(q.topic_tags || []).slice(0, 3).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
+            ${q.reference_verified ? `<span class="tag-chip" style="color:var(--emerald-bright);">تایید رفرنس</span>` : ""}
+          </div>
+
+          <button type="button" class="icon-btn ${isBookmarked ? "has-data" : ""}" id="btnToggleBookmarkQ" data-qid="${q.q_id}" title="${isBookmarked ? "حذف از هایلایت" : "نشان‌دار کردن تست"}" aria-label="نشان‌دار کردن تست">
+            <span class="icon-swap ico-slot-sm" id="bookmarkQIcon">${Ico(isBookmarked ? "bookmarkFilled" : "bookmark")}</span>
+          </button>
+        </div>
+
+        <div class="quiz-stem">${formatInline(q.stem)}</div>
+
+        <div class="quiz-options">
+          ${(q.options || []).map((optText, optIdx) => {
+            let cls = "";
+            let statusIcon = "";
+            if (isAnswered) {
+              if (optIdx === q.correct_index) {
+                cls = "opt-correct";
+                statusIcon = Ico("checkCircle");
+              } else if (optIdx === ansRecord.selectedIndex && optIdx !== q.correct_index) {
+                cls = "opt-wrong";
+                statusIcon = Ico("xCircle");
+              }
+            }
+            return `
+              <button type="button" class="quiz-opt-btn ${cls}" data-q-opt="${optIdx}" ${isAnswered ? "disabled" : ""}>
+                <span class="quiz-opt-key">${OPT_KEYS_FA[optIdx] || optIdx + 1}</span>
+                <span>${formatInline(optText)}</span>
+                ${statusIcon ? `<span class="quiz-opt-status ico-slot-sm">${statusIcon}</span>` : ""}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        ${isAnswered ? `
+          <div class="quiz-explanation-box">
+            <div class="quiz-exp-head">
+              <span style="color:${ansRecord.selectedIndex === q.correct_index ? "var(--emerald-bright)" : "var(--rose-bright)"};">
+                ${ansRecord.selectedIndex === q.correct_index ? "پاسخ صحیح" : `پاسخ نادرست · گزینه صحیح: ${OPT_KEYS_FA[q.correct_index]}`}
+              </span>
+              ${q.reference_verified ? `<span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">تطبیق‌شده با رفرنس</span>` : ""}
+            </div>
+            <div class="quiz-exp-body">
+              ${renderMarkdown(q.explanation_fa || "", "", false)}
+            </div>
+            <div class="quiz-jump-bar">
+              <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|comprehensive">
+                <span class="ico-slot-xs">${Ico("comprehensive")}</span>
+                <span>مرور درسنامه جامع این مبحث</span>
+              </button>
+              <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|micro">
+                <span class="ico-slot-xs">${Ico("micro")}</span>
+                <span>مرور میکرودرسنامه</span>
+              </button>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="quiz-nav-strip">
+          <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>
+            قبلی
+          </button>
+          <div class="quiz-progress-nums">
+            <bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi>
+          </div>
+          <button type="button" class="btn nav-action-btn btn-next-green" id="btnQuizNext" ${qIdx < list.length - 1 ? "" : "disabled"}>
+            بعدی
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  /* ---------------- 5. Practice / McGee Roadmap (Amorphous + Water Cylinder) ---------------- */
   const PART_WEB_ICONS = {
     part_01: "icons/systems/intro.webp",
     part_02: "icons/systems/evidence.webp",
@@ -1136,7 +1739,7 @@
   function ensureDefaultOpenPart() {
     if (state.openPartsInitialized || !state.index || !state.profile) return;
     const cont = getContinueTarget();
-    state.openParts = new Set([cont.partId || "part_01"]);
+    state.openParts = new Set([!cont.isCourse && cont.partId ? cont.partId : "part_01"]);
     state.openPartsInitialized = true;
   }
 
@@ -1159,10 +1762,10 @@
       const chStarted = chCurr.micro_titles.some((m) => state.profile.completed?.[m.id]);
 
       const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-      segs.push(`<path d="${d}" fill="none" stroke="rgba(22, 43, 77, 0.72)" stroke-width="9" stroke-linecap="round" />`);
-      const innerColor = chDone ? "#34d399" : (chStarted ? accentColor : "#2b4674");
-      const dash = chDone ? "" : (chStarted ? 'stroke-dasharray="10 6"' : 'stroke-dasharray="4 9"');
-      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 3.5 : 2.5}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.92 : 0.78}" />`);
+      segs.push(`<path d="${d}" fill="none" stroke="var(--border)" stroke-width="6" stroke-linecap="round" />`);
+      const innerColor = chDone ? "oklch(0.74 0.13 160)" : (chStarted ? accentColor : "var(--border-strong)");
+      const dash = chDone ? "" : (chStarted ? 'stroke-dasharray="9 6"' : 'stroke-dasharray="3 8"');
+      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 2.8 : 2}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.9 : 0.72}" />`);
     }
     return `<svg class="winding-svg" viewBox="0 0 700 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
   }
@@ -1170,14 +1773,14 @@
   function renderRoadmapPartsHtml(q) {
     ensureDefaultOpenPart();
     const cont = getContinueTarget();
-    const activeChId = cont.chId;
+    const activeChId = cont.isCourse ? null : cont.chId;
     const isNarrow = window.innerWidth <= 580;
     const sinPattern = isNarrow ? [0, 12, 18, 12, 0, -12, -18, -12] : [0, 56, 82, 56, 0, -56, -82, -56];
     const filter = state.roadmapFilter;
 
     return state.index.parts.map((part) => {
       const partDisplayTitle = part.title_fa || part.title;
-      const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "#2dd4bf";
+      const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "oklch(0.74 0.11 182)";
 
       const matched = part.chapters.filter((ch) => {
         const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
@@ -1209,8 +1812,8 @@
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <span class="pill-sm">${partChDone}/${part.chapters.length}</span>
-              <span style="color:var(--text-muted);font-size:12px;">${isOpen ? "▲" : "▼"}</span>
+              <span class="pill-sm"><bdi dir="ltr">${partChDone}/${part.chapters.length}</bdi></span>
+              <span style="color:var(--text-muted);font-size:11px;">${isOpen ? "▲" : "▼"}</span>
             </div>
           </button>
 
@@ -1249,7 +1852,7 @@
                         <div class="node-label ${labelSide}" data-open-ch="${ch.id}">
                           <div class="node-ch-kicker" style="color:${partAccent};">فصل ${ch.number}</div>
                           <div class="node-ch-title">${escapeHtml(chTitleText)}</div>
-                          <div class="node-ch-meta">${ch.micro_count} پارت · ~${ch.read_minutes} min</div>
+                          <div class="node-ch-meta">${ch.micro_count} پارت · <bdi dir="ltr">~${ch.read_minutes} min</bdi></div>
                         </div>
                       </div>
                     </div>
@@ -1270,17 +1873,20 @@
     return `
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" class="btn" id="btnGoHub">→ صفحه اصلی</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">نقشه راه بالینی Elite MD</h2>
+          <button type="button" class="btn btn-sm" id="btnGoHub">
+            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+            <span>صفحه اصلی</span>
+          </button>
+          <h2 class="view-title">نقشه راه بالینی</h2>
         </div>
-        <div style="flex:1;max-width:340px;">
-          <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها..." value="${escapeHtml(state.searchQuery)}" />
+        <div style="flex:1;max-width:320px;">
+          <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها" value="${escapeHtml(state.searchQuery)}" />
         </div>
       </div>
 
-      <div class="roadmap-filter-bar" role="group" aria-label="فیلتر مبحثی">
+      <div class="roadmap-filter-bar" role="group" aria-label="فیلتر فصل‌ها">
         <button type="button" class="filter-pill ${state.roadmapFilter === "all" ? "active" : ""}" data-rm-filter="all">همه فصل‌ها</button>
-        <button type="button" class="filter-pill ${state.roadmapFilter === "incomplete" ? "active" : ""}" data-rm-filter="incomplete">در حال مطالعه / ناتمام</button>
+        <button type="button" class="filter-pill ${state.roadmapFilter === "incomplete" ? "active" : ""}" data-rm-filter="incomplete">ناتمام</button>
         <button type="button" class="filter-pill ${state.roadmapFilter === "done" ? "active" : ""}" data-rm-filter="done">تکمیل‌شده</button>
       </div>
 
@@ -1290,7 +1896,7 @@
     `;
   }
 
-  /* ---------------- 4. Full-Viewport Reader (Green Next / Red Prev, Corner Toggle, Lock Copy) ---------------- */
+  /* ---------------- 6. Full-Viewport Reader (McGee & Course Lessons) ---------------- */
   function renderReader() {
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
@@ -1298,11 +1904,12 @@
     const chDone = ch.micro_lessons.filter((m) => p.completed?.[m.id]).length;
     const isDone = Boolean(p.completed?.[micro.id]);
     const hasNote = Boolean((p.notes?.[micro.id] || "").trim());
+    const isCourse = state.activeSourceType === "course";
 
     const slides = state.activeSlides.length ? state.activeSlides : [micro.markdown];
     const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
     const isLastSlide = sIdx >= slides.length - 1;
-    const cleanFullMd = stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
+    const cleanFullMd = isCourse ? (micro.markdown || "") : stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
     const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
     const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
     const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
@@ -1313,29 +1920,39 @@
     return `
       <div class="reader-top-strip">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="btnBackHub" style="padding:7px 14px;">
+          <button type="button" class="btn btn-sm" id="btnBackHub">
             <span class="ico-slot-xs">${Ico("hub")}</span>
             <span>صفحه اصلی</span>
           </button>
-          <button type="button" class="btn" id="btnBackRoadmap" style="padding:7px 14px;">
-            <span class="ico-slot-xs">${Ico("roadmap")}</span>
-            <span>نقشه راه</span>
-          </button>
+          ${isCourse ? `
+            <button type="button" class="btn btn-sm" id="btnBackCourseList">
+              <span class="ico-slot-xs">${Ico(state.activeLessonMode === "micro" ? "micro" : "comprehensive")}</span>
+              <span>فهرست ${state.activeLessonMode === "micro" ? "میکرودرسنامه" : "درسنامه"}</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btnSwitchReaderMode">
+              <span>نسخه ${state.activeLessonMode === "micro" ? "جامع" : "میکرو"}</span>
+            </button>
+          ` : `
+            <button type="button" class="btn btn-sm" id="btnBackRoadmap">
+              <span class="ico-slot-xs">${Ico("roadmap")}</span>
+              <span>نقشه راه</span>
+            </button>
+          `}
         </div>
         <div class="pill-sm">
-          پارت ${chDone} / ${ch.micro_lessons.length}
+          پارت <bdi dir="ltr">${chDone} / ${ch.micro_lessons.length}</bdi>
         </div>
       </div>
 
       <div class="reader-layout">
         <aside class="card stepper-panel">
           <div class="stepper-toggle-head" id="btnToggleStepper">
-            <span style="font-weight:800;font-size:13px;color:var(--text-bright);">
-              پارت‌های فصل (${micro.index} از ${ch.micro_lessons.length})
+            <span style="font-weight:600;font-size:13px;color:var(--text-bright);">
+              مباحث فصل (<bdi dir="ltr">${micro.index} / ${ch.micro_lessons.length}</bdi>)
             </span>
-            <span style="font-size:12px;color:var(--text-muted);">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
           </div>
-          <div class="progress-bar-wrap" style="height:5px;margin-top:7px;">
+          <div class="progress-bar-wrap" style="height:5px;margin-top:8px;">
             <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
           </div>
           ${(window.innerWidth > 1024 || state.mobileStepperOpen) ? `
@@ -1355,7 +1972,7 @@
         </aside>
 
         <article class="card lesson-card ${state.showFullMicro ? "full-scroll-mode" : ""}">
-          <!-- Small Top-Left Corner Toggle (subtle tone close to background) -->
+          <!-- Subtle top-left corner toggle close to background hue -->
           <button type="button" class="btn-full-corner" id="btnToggleFullMicro">
             ${state.showFullMicro ? "صفحه‌به‌صفحه" : "نمایش یکجا"}
           </button>
@@ -1363,14 +1980,17 @@
           <div>
             <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
               <div>
-                <div class="lesson-kicker" style="${isPersianContent ? "font-family:var(--font-ui);" : ""}">
-                  <img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" />
-                  <span>فصل ${ch.number} · ${escapeHtml(chDisplayTitle)}</span>
+                <div class="lesson-kicker">
+                  ${isCourse
+                    ? `<span class="ico-slot-xs">${Ico(state.activeLessonMode === "micro" ? "micro" : "comprehensive")}</span>`
+                    : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" />`
+                  }
+                  <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `فصل ${ch.number} · ${escapeHtml(chDisplayTitle)}`}</span>
                 </div>
                 <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
                 <div class="lesson-chips">
-                  <span>~${micro.read_minutes} min</span>
-                  ${isDone ? `<span>•</span><span style="color:var(--emerald-bright);font-weight:700;">تکمیل شد</span>` : ""}
+                  <bdi dir="ltr">~${micro.read_minutes} min</bdi>
+                  ${isDone ? `<span>•</span><span style="color:var(--emerald-bright);font-weight:500;">تکمیل شد</span>` : ""}
                 </div>
               </div>
               <div class="lesson-header-tools">
@@ -1386,7 +2006,7 @@
             </div>
           </div>
 
-          <!-- Clean Bottom Controls: Red قبلی | Center Slide Progress | Green بعدی -->
+          <!-- Mandated Bottom Controls: Red قبلی | Center Slide Progress | Green بعدی -->
           <div class="paged-nav-row">
             <button type="button" class="btn nav-action-btn btn-prev-red" id="btnSlidePrev" ${canPrev ? "" : "disabled"}>
               قبلی
@@ -1399,8 +2019,8 @@
                     <span class="slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}" data-jump-slide="${idx}" title="صفحه ${idx + 1}"></span>
                   `).join("")}
                 </div>
-                <div class="slide-count-lbl">${sIdx + 1} / ${slides.length}</div>
-              ` : `<div class="slide-count-lbl">${state.showFullMicro ? "نمای کامل" : "1 / 1"}</div>`}
+                <div class="slide-count-lbl"><bdi dir="ltr">${sIdx + 1} / ${slides.length}</bdi></div>
+              ` : `<div class="slide-count-lbl">${state.showFullMicro ? "نمای کامل" : `<bdi dir="ltr">1 / 1</bdi>`}</div>`}
             </div>
 
             ${!state.showFullMicro && !isLastSlide ? `
@@ -1422,23 +2042,29 @@
     `;
   }
 
-  /* ---------------- 5. Hierarchical Saved Highlights ---------------- */
+  /* ---------------- 7. Unified Highlights Vault (Text Highlights + Bookmarked Questions) ---------------- */
   function renderSavedTreeInner(q) {
     const allChunks = Object.values(state.profile.savedChunks || {});
     const filtered = allChunks.filter((c) => {
       if (!q) return true;
       return (
-        c.text.toLowerCase().includes(q) ||
-        c.chapterTitle.toLowerCase().includes(q) ||
-        c.microTitle.toLowerCase().includes(q) ||
-        c.partTitle.toLowerCase().includes(q)
+        (c.text || "").toLowerCase().includes(q) ||
+        (c.chapterTitle || "").toLowerCase().includes(q) ||
+        (c.microTitle || "").toLowerCase().includes(q) ||
+        (c.partTitle || "").toLowerCase().includes(q)
       );
     });
 
     const tree = new Map();
     for (const item of filtered) {
       const pKey = item.partId || "part_00";
-      if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || "بخش کتاب", chapters: new Map() });
+      if (!tree.has(pKey)) {
+        tree.set(pKey, {
+          partTitle: item.partTitle || "درس",
+          isCourse: item.sourceType === "course",
+          chapters: new Map()
+        });
+      }
       const pNode = tree.get(pKey);
       const cKey = item.chapterId || "ch_000";
       if (!pNode.chapters.has(cKey)) {
@@ -1460,10 +2086,10 @@
       return `
         <div class="card empty-state">
           <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
-          <div style="font-weight:700;color:var(--text-bright);margin-bottom:6px;">
-            ${allChunks.length ? "موردی با این عبارت پیدا نشد" : "هنوز مبحث مهمی ذخیره نشده است"}
+          <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
+            ${allChunks.length ? "موردی با این عبارت پیدا نشد" : "هنوز نکته‌ای ذخیره نشده است"}
           </div>
-          <small>داخل درسنامه روی هر جمله مهم Double-click کن تا با تیتر و فصلش اینجا دسته‌بندی شود.</small>
+          <small>در درسنامه روی هر جمله مهم دو بار کلیک کنید تا زیر تیتر و فصلش اینجا ثبت شود.</small>
         </div>
       `;
     }
@@ -1472,30 +2098,38 @@
       const sortedChs = [...pNode.chapters.entries()].sort((a, b) => a[1].chapterNum - b[1].chapterNum);
       return `
         <section class="saved-tree-part">
-          <div class="saved-part-head" style="display:flex;align-items:center;gap:10px;${hasPersian(pNode.partTitle) ? "direction:rtl;text-align:right;font-family:var(--font-ui);" : ""}">
-            <img class="inline-sys-ico" src="${PART_WEB_ICONS[pId] || "icons/systems/intro.webp"}" alt="" />
+          <div class="saved-part-head">
+            ${pNode.isCourse
+              ? `<span class="ico-slot-sm">${Ico("comprehensive")}</span>`
+              : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[pId] || "icons/systems/intro.webp"}" alt="" />`
+            }
             <span>${escapeHtml(pNode.partTitle)}</span>
           </div>
           ${sortedChs.map(([, cNode]) => `
             <div class="saved-tree-ch">
-              <div class="saved-ch-head" style="${hasPersian(cNode.chapterTitle) ? "direction:rtl;text-align:right;font-family:var(--font-ui);" : ""}">فصل ${cNode.chapterNum}: ${escapeHtml(cNode.chapterTitle)}</div>
+              <div class="saved-ch-head">فصل ${cNode.chapterNum}: ${escapeHtml(cNode.chapterTitle)}</div>
               ${[...cNode.micros.entries()].map(([mId, mNode]) => `
-                <div class="saved-tree-heading" style="${hasPersian(mNode.microTitle) ? "direction:rtl;text-align:right;border-left:none;border-right:3px solid var(--hl-line);padding-left:0;padding-right:10px;" : ""}">
+                <div class="saved-tree-heading">
                   <div class="saved-micro-title">${escapeHtml(mNode.microTitle)}</div>
-                  ${mNode.items.map((it) => `
-                    <div class="saved-quote-card" style="${hasPersian(it.text) ? "direction:rtl;text-align:right;font-family:var(--font-fa-book);" : ""}">
-                      <div>${escapeHtml(it.text)}</div>
-                      <div class="saved-quote-actions">
-                        <button type="button" class="pill-sm" data-jump-chunk-mid="${escapeHtml(mId)}" data-jump-chunk-sidx="${it.slideIdx || 0}" style="cursor:pointer;color:var(--indigo);">
-                          ↗ رفتن به این صفحه
-                        </button>
-                        <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose-bright);">
-                          <span class="ico-slot-xs">${Ico("trash")}</span>
-                          <span>حذف</span>
-                        </button>
+                  ${mNode.items.map((it) => {
+                    const jumpAttrs = it.sourceType === "course"
+                      ? `data-jump-course="${escapeHtml(it.courseId || "")}|${escapeHtml(it.unitId || "")}|${escapeHtml(it.rawLessonId || "")}|${escapeHtml(it.lessonMode || "comprehensive")}|${it.slideIdx || 0}"`
+                      : `data-jump-chunk-mid="${escapeHtml(mId)}" data-jump-chunk-sidx="${it.slideIdx || 0}"`;
+                    return `
+                      <div class="saved-quote-card">
+                        <div>${escapeHtml(it.text)}</div>
+                        <div class="saved-quote-actions">
+                          <button type="button" class="pill-sm" ${jumpAttrs} style="cursor:pointer;color:var(--turquoise-bright);">
+                            رفتن به صفحه
+                          </button>
+                          <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose-bright);">
+                            <span class="ico-slot-xs">${Ico("trash")}</span>
+                            <span>حذف</span>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  `).join("")}
+                    `;
+                  }).join("")}
                 </div>
               `).join("")}
             </div>
@@ -1505,23 +2139,92 @@
     }).join("");
   }
 
-  function renderSavedHighlights() {
-    const allChunks = Object.values(state.profile.savedChunks || {});
+  function renderSavedQuestionsInner(q) {
+    const items = Object.values(state.profile.savedQuestions || {})
+      .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
+      .filter((it) => {
+        if (!q) return true;
+        return (
+          (it.stem || "").toLowerCase().includes(q) ||
+          (it.exam_label || "").toLowerCase().includes(q) ||
+          (it.topic_tags || []).join(" ").toLowerCase().includes(q)
+        );
+      });
+
+    if (!items.length) {
+      return `
+        <div class="card empty-state">
+          <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
+          <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
+            ${Object.keys(state.profile.savedQuestions || {}).length ? "تستی با این عبارت پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
+          </div>
+          <small>در بخش تست روی آیکون نشانک بزنید تا برای مرور دوباره اینجا ذخیره شود.</small>
+        </div>
+      `;
+    }
+
+    return items.map((it) => {
+      const revealed = state.revealedSavedQs.has(it.q_id);
+      const ansText = Array.isArray(it.options) && typeof it.correct_index === "number"
+        ? `${OPT_KEYS_FA[it.correct_index]}: ${it.options[it.correct_index]}`
+        : "";
+      return `
+        <div class="saved-q-card">
+          <div class="quiz-badges">
+            <span class="exam-badge">${escapeHtml(it.exam_label || "آزمون")}</span>
+            ${(it.topic_tags || []).slice(0, 3).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
+          </div>
+          <div class="saved-q-stem">${formatInline(it.stem || "")}</div>
+          ${revealed && ansText ? `
+            <div class="saved-q-ans">پاسخ صحیح: ${formatInline(ansText)}</div>
+          ` : ""}
+          <div class="saved-quote-actions">
+            <button type="button" class="pill-sm" data-toggle-saved-q="${escapeHtml(it.q_id)}" style="cursor:pointer;">
+              ${revealed ? "پنهان کردن پاسخ" : "نمایش پاسخ صحیح"}
+            </button>
+            <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="cursor:pointer;color:var(--turquoise-bright);">
+              حل در بانک تست
+            </button>
+            <button type="button" class="pill-sm" data-del-saved-q="${escapeHtml(it.q_id)}" style="cursor:pointer;color:var(--rose-bright);">
+              <span class="ico-slot-xs">${Ico("trash")}</span>
+              <span>حذف</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderSavedVault() {
+    const chunksCount = Object.keys(state.profile.savedChunks || {}).length;
+    const qsCount = Object.keys(state.profile.savedQuestions || {}).length;
     const q = state.savedSearch.trim().toLowerCase();
 
     return `
-      <div class="roadmap-top">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" class="btn" id="btnGoHub">→ صفحه اصلی</button>
-          <h2 style="margin:0;font-size:18px;color:var(--text-bright);">مباحث مهم ذخیره‌شده (${allChunks.length})</h2>
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHub">
+            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+            <span>صفحه اصلی</span>
+          </button>
+          <h2 class="view-title">هایلایت</h2>
         </div>
-        <div style="flex:1;max-width:340px;">
-          <input class="search-input" id="savedSearchInput" placeholder="جستجو در مباحث مهم..." value="${escapeHtml(state.savedSearch)}" />
+        <div style="flex:1;max-width:320px;">
+          <input class="search-input" id="savedSearchInput" placeholder="جستجو در ذخیره‌ها" value="${escapeHtml(state.savedSearch)}" />
         </div>
       </div>
 
-      <div id="savedTreeContainer">
-        ${renderSavedTreeInner(q)}
+      <div class="vault-tabs" role="tablist">
+        <button type="button" class="quiz-tab-btn ${state.savedTab === "chunks" ? "active" : ""}" data-vault-tab="chunks" role="tab">
+          مباحث مهم (<bdi dir="ltr">${chunksCount}</bdi>)
+        </button>
+        <button type="button" class="quiz-tab-btn ${state.savedTab === "questions" ? "active" : ""}" data-vault-tab="questions" role="tab">
+          تست‌های نشان‌دار (<bdi dir="ltr">${qsCount}</bdi>)
+        </button>
+      </div>
+
+      <div id="savedVaultContainer">
+        ${state.savedTab === "questions" ? renderSavedQuestionsInner(q) : renderSavedTreeInner(q)}
       </div>
     `;
   }
@@ -1529,23 +2232,23 @@
   /* ---------------- Onboarding Tour Modal ---------------- */
   const TOUR_STEPS = [
     {
-      title: "به Elite MD خوش آمدی",
-      body: "مسیر کل کتاب مک‌گی به‌صورت بخش‌به‌بخش با آیکون‌های آمورف و استوانه‌های مدرج آب چیده شده تا دقیق ببینی از هر فصل چند پارت کامل شده است."
+      title: "۵ بخش در یک فضای ساده",
+      body: "از صفحه اصلی مستقیم به درسنامه جامع، میکرودرسنامه، تست ۳ ترتیبه، نقشه راه بالینی مک‌گی و هایلایت‌ها دسترسی دارید."
     },
     {
-      title: "هایلایت و ذخیره فقط با Double-Click",
-      body: "در محیط مطالعه، انتخاب و کپی معمولی متن برای تمرکز بیشتر بسته شده است. روی هر جمله یا نکته مهم Double-click (یا دو بار لمس) کن تا بدون شلوغی، زیر تیتر و فصلش به «مباحث مهم» منتقل شود."
+      title: "هایلایت فقط با دو بار کلیک",
+      body: "در متن درسنامه انتخاب و کپی معمولی غیرفعال است. روی هر جمله مهم دو بار کلیک یا دو بار لمس کنید تا زیر تیتر و فصلش در هایلایت ذخیره شود."
     },
     {
-      title: "صفحه‌به‌صفحه و همگام‌سازی خودکار",
-      body: "مطالب کوتاه و در قد یک صفحه نمایش داده می‌شوند؛ با «بعدی» (سبز) و «قبلی» (قرمز) جلو برو، زمان مطالعه دقیقه‌ای (`min`) و پیشرفتت خودکار در حساب کاربری‌ات سینک می‌شود."
+      title: "زمان‌سنج دقیقه‌ای و همگام‌سازی خودکار",
+      body: "دکمه‌های بعدی (سبز) و قبلی (قرمز) میان صفحه‌ها جابه‌جایتان می‌کنند. زمان مطالعه و پیشرفت شما خودکار روی حساب کاربری همگام می‌شود."
     }
   ];
 
   function renderTourModal() {
     const step = TOUR_STEPS[state.tourStep] || TOUR_STEPS[0];
     document.getElementById("tourStepBody").innerHTML = `
-      <div style="font-size:16px;font-weight:800;color:var(--turquoise-glow);margin-bottom:8px;">${step.title}</div>
+      <div style="font-size:15.5px;font-weight:600;color:var(--turquoise-bright);margin-bottom:8px;">${step.title}</div>
       <div style="font-size:13.5px;color:var(--text);">${step.body}</div>
     `;
     document.getElementById("tourDots").innerHTML = TOUR_STEPS.map(
@@ -1554,7 +2257,7 @@
     const prevBtn = document.getElementById("btnPrevTour");
     const nextBtn = document.getElementById("btnNextTour");
     prevBtn.style.display = state.tourStep === 0 ? "none" : "inline-flex";
-    nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? "شروع مطالعه ←" : "بعدی ←";
+    nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? "شروع مطالعه" : "بعدی";
   }
 
   function openTourModal() {
@@ -1578,9 +2281,9 @@
 
     const doLogin = async () => {
       const cleanCode = codeInput.value.trim();
-      if (!cleanCode) { showToast("لطفاً شناسه کاربری بنویس"); codeInput.focus(); return; }
+      if (!cleanCode) { showToast("شناسه کاربری را وارد کنید"); codeInput.focus(); return; }
       btn.disabled = true;
-      btn.textContent = "در حال اتصال و بارگذاری...";
+      btn.textContent = "در حال اتصال...";
 
       state.userCode = cleanCode;
       state.isAuthenticated = true;
@@ -1589,7 +2292,7 @@
 
       state.profile = await loadLocalProfile(cleanCode);
       await saveLocalOnly(state.profile);
-      await fetchIndex();
+      await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
       await pullAndMerge(true, true);
       state.view = "hub";
       render(true, true);
@@ -1601,7 +2304,17 @@
 
   function bindHubEvents() {
     const btnRes = document.getElementById("btnHubResume");
-    if (btnRes) btnRes.onclick = () => openMicroById(btnRes.dataset.mid, Number(btnRes.dataset.sidx || 0));
+    if (btnRes) {
+      btnRes.onclick = () => {
+        const cont = getContinueTarget();
+        if (cont.isCourse) {
+          openCourseUnit(cont.courseId, cont.unitId, cont.lessonMode, cont.microIndex, cont.slideIdx, true);
+        } else {
+          openMicroById(cont.microId, cont.slideIdx || 0);
+        }
+      };
+    }
+
     const syncBadge = document.getElementById("hubSyncBadge");
     if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
 
@@ -1615,28 +2328,173 @@
       };
     });
 
-    document.querySelectorAll("[data-go]").forEach((card) => {
-      const go = () => { state.view = card.dataset.go; render(); };
-      card.onclick = go;
-      card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    document.querySelectorAll("[data-go-sec]").forEach((card) => {
+      card.onclick = async () => {
+        const sec = card.dataset.goSec;
+        if (sec === "quiz") {
+          await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, true);
+          return;
+        }
+        if (sec === "comprehensive" || sec === "micro") {
+          await ensureAllCourseIndexes();
+          // Preload Psychiatry ch_001 lessons so rows display immediately
+          await fetchCourseChapter("psychiatry", "ch_001");
+        }
+        state.view = sec;
+        render(true, true);
+      };
+    });
+  }
+
+  function bindCourseLibraryEvents() {
+    const btnHub = document.getElementById("btnGoHub");
+    if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
+
+    document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
+      btn.onclick = () => {
+        state.view = btn.dataset.switchMode;
+        render(false, true);
+      };
     });
 
-    document.querySelectorAll("[data-hub-part]").forEach((tile) => {
-      const goPart = () => {
-        const pid = tile.dataset.hubPart;
-        state.openPartsInitialized = true;
-        state.openParts = new Set([pid]);
-        state.roadmapFilter = "all";
-        state.view = "roadmap";
-        render(false, true);
-        setTimeout(() => {
-          const sec = document.getElementById(`partSection_${pid}`);
-          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 60);
-      };
-      tile.onclick = goPart;
-      tile.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goPart(); } };
+    document.querySelectorAll("[data-open-course-quiz]").forEach((btn) => {
+      btn.onclick = () => openQuizView(btn.dataset.openCourseQuiz, state.quizOrder, 0, true);
     });
+
+    document.querySelectorAll("[data-open-unit]").forEach((btn) => {
+      btn.onclick = () => {
+        const [courseId, unitId, mode, mIdx] = btn.dataset.openUnit.split("|");
+        openCourseUnit(courseId, unitId, mode, Number(mIdx || 0), 0, true);
+      };
+    });
+  }
+
+  function bindQuizEvents() {
+    const btnHub = document.getElementById("btnGoHub");
+    if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
+
+    const qBundle = state.courseQuestionsCache.get(state.quizCourseId);
+    const list = getOrderedQuestions(qBundle);
+    const currentQ = list[state.quizIndex];
+
+    document.querySelectorAll("[data-q-order]").forEach((tab) => {
+      tab.onclick = () => {
+        const newOrd = tab.dataset.qOrder;
+        if (newOrd === "mixed" && !state.quizMixedIds.length && qBundle) {
+          state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+        }
+        state.quizOrder = newOrd;
+        state.quizIndex = 0;
+        render(false, true);
+      };
+    });
+
+    const reshuffleBtn = document.getElementById("btnReshuffleQuiz");
+    if (reshuffleBtn && qBundle) {
+      reshuffleBtn.onclick = () => {
+        state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+        state.quizIndex = 0;
+        render(false, true);
+      };
+    }
+
+    const resetBtn = document.getElementById("btnResetQuiz");
+    if (resetBtn) {
+      resetBtn.onclick = async () => {
+        if (!qBundle) return;
+        for (const it of qBundle.questions) {
+          const prev = state.profile.quizAnswers?.[it.q_id];
+          if (prev) {
+            state.profile.quizAnswers[it.q_id] = {
+              correctEver: Boolean(prev.correctEver || prev.selectedIndex === it.correct_index),
+              selectedIndex: null,
+              answeredAt: Date.now()
+            };
+            delete state.profile.quizAnswers[it.q_id].selectedIndex;
+          }
+        }
+        await saveAndSync(state.profile);
+        render(false, false);
+        showToast("پاسخ‌ها پاک شد");
+      };
+    }
+
+    document.querySelectorAll("[data-q-jump]").forEach((pill) => {
+      pill.onclick = () => {
+        state.quizIndex = Number(pill.dataset.qJump || 0);
+        render(false, true);
+      };
+    });
+
+    document.querySelectorAll("[data-q-opt]").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!currentQ) return;
+        const selected = Number(btn.dataset.qOpt);
+        const isCorrect = selected === currentQ.correct_index;
+        const prev = state.profile.quizAnswers?.[currentQ.q_id];
+        const firstCorrect = isCorrect && !(prev && prev.correctEver);
+
+        state.profile.quizAnswers[currentQ.q_id] = {
+          selectedIndex: selected,
+          correctEver: Boolean(isCorrect || (prev && prev.correctEver)),
+          answeredAt: Date.now()
+        };
+        touchStreak();
+        if (firstCorrect) {
+          state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+          showToast(`+${PUZZLES_COMPLETE} امتیاز`);
+        }
+        await saveAndSync(state.profile);
+        render(false, false);
+      };
+    });
+
+    const bmBtn = document.getElementById("btnToggleBookmarkQ");
+    if (bmBtn && currentQ) {
+      bmBtn.onclick = async () => {
+        const qid = currentQ.q_id;
+        if (!state.profile.savedQuestions) state.profile.savedQuestions = {};
+        if (!state.profile.deletedQuestions) state.profile.deletedQuestions = {};
+        const iconSlot = document.getElementById("bookmarkQIcon");
+
+        if (state.profile.savedQuestions[qid]) {
+          delete state.profile.savedQuestions[qid];
+          state.profile.deletedQuestions[qid] = Date.now();
+          bmBtn.classList.remove("has-data");
+          triggerIconSwap(iconSlot, Ico("bookmark"));
+        } else {
+          delete state.profile.deletedQuestions[qid];
+          state.profile.savedQuestions[qid] = {
+            q_id: qid,
+            course_id: currentQ.course_id,
+            chapter_id: currentQ.chapter_id,
+            lesson_id: currentQ.lesson_id,
+            exam_label: currentQ.exam_label,
+            topic_tags: currentQ.topic_tags || [],
+            stem: currentQ.stem,
+            options: currentQ.options,
+            correct_index: currentQ.correct_index,
+            savedAt: Date.now()
+          };
+          bmBtn.classList.add("has-data");
+          triggerIconSwap(iconSlot, Ico("bookmarkFilled"));
+        }
+        await saveAndSync(state.profile);
+        updateChrome();
+      };
+    }
+
+    document.querySelectorAll("[data-jump-q-lesson]").forEach((btn) => {
+      btn.onclick = () => {
+        const [cId, unitId, lessonId, mode] = btn.dataset.jumpQLesson.split("|");
+        openCourseLessonById(cId, unitId, lessonId, mode, 0);
+      };
+    });
+
+    const prevBtn = document.getElementById("btnQuizPrev");
+    const nextBtn = document.getElementById("btnQuizNext");
+    if (prevBtn) prevBtn.onclick = () => { if (state.quizIndex > 0) { state.quizIndex--; render(true, true); } };
+    if (nextBtn) nextBtn.onclick = () => { if (state.quizIndex < list.length - 1) { state.quizIndex++; render(true, true); } };
   }
 
   function bindRoadmapPartsListeners() {
@@ -1659,7 +2517,7 @@
   }
 
   function bindRoadmapEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(); };
+    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(true, true); };
     const search = document.getElementById("searchInput");
     if (search) {
       search.oninput = () => {
@@ -1686,8 +2544,24 @@
   }
 
   function bindReaderEvents() {
-    document.getElementById("btnBackHub").onclick = () => { state.view = "hub"; render(); };
-    document.getElementById("btnBackRoadmap").onclick = () => { state.view = "roadmap"; render(); };
+    document.getElementById("btnBackHub").onclick = () => { state.view = "hub"; render(true, true); };
+    const backRm = document.getElementById("btnBackRoadmap");
+    if (backRm) backRm.onclick = () => { state.view = "roadmap"; render(true, true); };
+
+    const backCourse = document.getElementById("btnBackCourseList");
+    if (backCourse) {
+      backCourse.onclick = () => {
+        state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+        render(true, true);
+      };
+    }
+    const switchMode = document.getElementById("btnSwitchReaderMode");
+    if (switchMode) {
+      switchMode.onclick = () => {
+        const nextMode = state.activeLessonMode === "micro" ? "comprehensive" : "micro";
+        openCourseUnit(state.activeCourseId, state.activeChapter.unit_id, nextMode, state.activeMicroIndex, 0, true);
+      };
+    }
 
     const toggleStepperBtn = document.getElementById("btnToggleStepper");
     if (toggleStepperBtn && window.innerWidth <= 1024) {
@@ -1763,6 +2637,11 @@
           state.profile.savedChunks[cid] = {
             id: cid,
             text: cText,
+            sourceType: state.activeSourceType,
+            courseId: ch.courseId || null,
+            unitId: ch.unit_id || null,
+            lessonMode: ch.lessonMode || null,
+            rawLessonId: micro.raw_lesson_id || null,
             partId: ch.part_id,
             partTitle: ch.part_title_fa || ch.part_title,
             chapterId: ch.id,
@@ -1789,7 +2668,6 @@
         if (chunkEl) toggleChunkHighlight(chunkEl);
       };
 
-      // Reliable touch double-tap support on mobile/tablet even with user-select: none
       let lastTapTime = 0;
       let lastTapCid = "";
       lessonBody.addEventListener("touchend", (e) => {
@@ -1839,6 +2717,9 @@
         setActiveMicro(state.activeMicroIndex + 1, 0);
         await saveAndSync(state.profile);
         render(true, true);
+      } else if (state.activeSourceType === "course") {
+        state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+        render(true, true);
       } else {
         const nextChId = findNextChapterId(ch.id);
         if (nextChId) await openChapter(nextChId, 0, 0, true);
@@ -1853,7 +2734,7 @@
         if (!state.profile.completed[micro.id]) {
           state.profile.completed[micro.id] = Date.now();
           state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
-          showToast(`+${PUZZLES_COMPLETE} امتیاز جدید`);
+          showToast(`+${PUZZLES_COMPLETE} امتیاز`);
         }
         if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) {
           spawnConfetti();
@@ -1866,12 +2747,21 @@
     if (btnNextLesson) btnNextLesson.onclick = advanceToNextLesson;
   }
 
-  function bindSavedTreeListeners() {
-    const container = document.getElementById("savedTreeContainer");
+  function bindSavedVaultListeners() {
+    const container = document.getElementById("savedVaultContainer");
     if (!container) return;
+
     container.querySelectorAll("[data-jump-chunk-mid]").forEach((btn) => {
       btn.onclick = () => openMicroById(btn.dataset.jumpChunkMid, Number(btn.dataset.jumpChunkSidx || 0));
     });
+
+    container.querySelectorAll("[data-jump-course]").forEach((btn) => {
+      btn.onclick = () => {
+        const [cId, unitId, rawLessonId, mode, sIdx] = btn.dataset.jumpCourse.split("|");
+        openCourseLessonById(cId, unitId, rawLessonId, mode || "comprehensive", Number(sIdx || 0));
+      };
+    });
+
     container.querySelectorAll("[data-del-chunk]").forEach((btn) => {
       btn.onclick = async () => {
         const cid = btn.dataset.delChunk;
@@ -1879,27 +2769,68 @@
         if (!state.profile.deletedChunks) state.profile.deletedChunks = {};
         state.profile.deletedChunks[cid] = Date.now();
         await saveAndSync(state.profile);
-        container.innerHTML = renderSavedTreeInner(state.savedSearch.trim().toLowerCase());
-        bindSavedTreeListeners();
-        updateChrome();
+        render(false, false);
+      };
+    });
+
+    container.querySelectorAll("[data-toggle-saved-q]").forEach((btn) => {
+      btn.onclick = () => {
+        const qid = btn.dataset.toggleSavedQ;
+        if (state.revealedSavedQs.has(qid)) state.revealedSavedQs.delete(qid);
+        else state.revealedSavedQs.add(qid);
+        container.innerHTML = renderSavedQuestionsInner(state.savedSearch.trim().toLowerCase());
+        bindSavedVaultListeners();
+      };
+    });
+
+    container.querySelectorAll("[data-open-saved-q]").forEach((btn) => {
+      btn.onclick = async () => {
+        const [cId, qId] = btn.dataset.openSavedQ.split("|");
+        const qBundle = await fetchCourseQuestions(cId);
+        if (!qBundle) return;
+        const ordList = qBundle.orders?.exam_desc || qBundle.questions.map((x) => x.q_id);
+        const idx = Math.max(0, ordList.indexOf(qId));
+        await openQuizView(cId, "exam_desc", idx, true);
+      };
+    });
+
+    container.querySelectorAll("[data-del-saved-q]").forEach((btn) => {
+      btn.onclick = async () => {
+        const qid = btn.dataset.delSavedQ;
+        delete state.profile.savedQuestions[qid];
+        if (!state.profile.deletedQuestions) state.profile.deletedQuestions = {};
+        state.profile.deletedQuestions[qid] = Date.now();
+        await saveAndSync(state.profile);
+        render(false, false);
       };
     });
   }
 
   function bindSavedEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(); };
+    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(true, true); };
+
+    document.querySelectorAll("[data-vault-tab]").forEach((tab) => {
+      tab.onclick = () => {
+        state.savedTab = tab.dataset.vaultTab;
+        render(false, false);
+      };
+    });
+
     const sIn = document.getElementById("savedSearchInput");
     if (sIn) {
       sIn.oninput = () => {
         state.savedSearch = sIn.value;
-        const container = document.getElementById("savedTreeContainer");
+        const container = document.getElementById("savedVaultContainer");
         if (container) {
-          container.innerHTML = renderSavedTreeInner(state.savedSearch.trim().toLowerCase());
-          bindSavedTreeListeners();
+          const q = state.savedSearch.trim().toLowerCase();
+          container.innerHTML = state.savedTab === "questions"
+            ? renderSavedQuestionsInner(q)
+            : renderSavedTreeInner(q);
+          bindSavedVaultListeners();
         }
       };
     }
-    bindSavedTreeListeners();
+    bindSavedVaultListeners();
   }
 
   /* ---------------- Global Init, Install, Tour, Keyboard & Modals ---------------- */
@@ -1930,10 +2861,11 @@
     document.getElementById("modalActiveCode").textContent = state.profile.code;
     document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
     document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed || {}).length;
-    document.getElementById("modalSavedChunks").textContent = Object.keys(state.profile.savedChunks || {}).length;
+    const savedTotal = Object.keys(state.profile.savedChunks || {}).length + Object.keys(state.profile.savedQuestions || {}).length;
+    document.getElementById("modalSavedChunks").textContent = savedTotal;
     document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
     document.getElementById("modalSyncStatus").textContent =
-      syncState === "synced" ? "همگام و به‌روز (خودکار)" : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطا در اتصال" : "محلی آماده"));
+      syncState === "synced" ? "همگام" : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطا در اتصال" : "محلی"));
     syncSettingsUI();
     modal.classList.add("open");
   }
@@ -2087,8 +3019,9 @@
     refsModal.onclick = (e) => { if (e.target === refsModal) refsModal.classList.remove("open"); };
 
     const searchModal = document.getElementById("searchModal");
-    const openSearchModal = () => {
+    const openSearchModal = async () => {
       if (!state.isAuthenticated) return;
+      await fetchCourseChapter("psychiatry", "ch_001").catch(() => {});
       searchModal.classList.add("open");
       document.getElementById("globalSearchInput").focus();
     };
@@ -2100,38 +3033,69 @@
       const box = document.getElementById("globalSearchResults");
       if (!q || !state.index) { box.innerHTML = ""; return; }
       const hits = [];
+
+      // Course lessons (e.g., Psychiatry)
+      for (const c of AVAILABLE_COURSES) {
+        const unitData = state.courseChapterCache.get(`${c.id}:ch_001`);
+        if (unitData) {
+          for (const l of (unitData.comprehensive_lessons || [])) {
+            if (`${l.title} ${unitData.title_fa} ${c.titleFa}`.toLowerCase().includes(q)) {
+              hits.push({
+                type: "course",
+                courseId: c.id,
+                unitId: unitData.unit_id,
+                lessonId: l.lesson_id,
+                label: l.title,
+                sub: `${c.titleFa} · فصل ${unitData.number}`
+              });
+            }
+          }
+        }
+      }
+
+      // McGee chapters & micro lessons
       for (const part of state.index.parts) {
         const partName = part.title_fa || part.title;
         for (const ch of part.chapters) {
           const chName = ch.title_fa || ch.title;
           if (`${ch.title} ${ch.title_fa || ""}`.toLowerCase().includes(q)) {
-            hits.push({ partId: part.id, chId: ch.id, label: `فصل ${ch.number}: ${chName}`, sub: partName });
+            hits.push({ type: "mcgee", partId: part.id, chId: ch.id, label: `فصل ${ch.number}: ${chName}`, sub: partName });
           }
           for (const m of ch.micro_titles) {
             if (m.title.toLowerCase().includes(q)) {
-              hits.push({ partId: part.id, mid: m.id, label: m.title, sub: `فصل ${ch.number}: ${chName}` });
+              hits.push({ type: "mcgee", partId: part.id, mid: m.id, label: m.title, sub: `فصل ${ch.number}: ${chName}` });
             }
           }
         }
       }
-      box.innerHTML = hits.slice(0, 18).map((h) => `
-        <button type="button" class="step-item ${hasPersian(h.label) ? "rtl-step" : ""}" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}">
-          <img class="inline-sys-ico" src="${PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp"}" alt="" />
+
+      box.innerHTML = hits.slice(0, 20).map((h) => `
+        <button type="button" class="step-item rtl-step" data-gs-type="${h.type}" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}" data-gs-course="${h.courseId || ""}|${h.unitId || ""}|${h.lessonId || ""}">
+          ${h.type === "course"
+            ? `<span class="ico-slot-sm" style="color:var(--turquoise-bright);flex-shrink:0;">${Ico("comprehensive")}</span>`
+            : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp"}" alt="" />`
+          }
           <span class="step-title"><strong>${escapeHtml(h.label)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(h.sub)}</small></span>
         </button>
       `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;
-      box.querySelectorAll("[data-gs-chid]").forEach((btn) => {
+
+      box.querySelectorAll("[data-gs-type]").forEach((btn) => {
         btn.onclick = () => {
           searchModal.classList.remove("open");
-          if (btn.dataset.gsMid) openMicroById(btn.dataset.gsMid, 0);
-          else openChapter(btn.dataset.gsChid, 0, 0, true);
+          if (btn.dataset.gsType === "course") {
+            const [cId, uId, lId] = btn.dataset.gsCourse.split("|");
+            openCourseLessonById(cId, uId, lId, "comprehensive", 0);
+          } else if (btn.dataset.gsMid) {
+            openMicroById(btn.dataset.gsMid, 0);
+          } else {
+            openChapter(btn.dataset.gsChid, 0, 0, true);
+          }
         };
       });
     };
 
     document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");
 
-    // Keyboard ergonomics
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { closeAllModals(); return; }
       const tag = (e.target && e.target.tagName) || "";
@@ -2147,6 +3111,14 @@
           if (nxt) nxt.click();
         } else if (e.key === "ArrowRight") {
           const prv = document.getElementById("btnSlidePrev");
+          if (prv && !prv.disabled) prv.click();
+        }
+      } else if (state.view === "quiz" && !document.querySelector(".modal-backdrop.open")) {
+        if (e.key === "ArrowLeft") {
+          const nxt = document.getElementById("btnQuizNext");
+          if (nxt && !nxt.disabled) nxt.click();
+        } else if (e.key === "ArrowRight") {
+          const prv = document.getElementById("btnQuizPrev");
           if (prv && !prv.disabled) prv.click();
         }
       }
@@ -2188,7 +3160,7 @@
 
     if (state.isAuthenticated && state.userCode) {
       state.profile = await loadLocalProfile(state.userCode);
-      await fetchIndex();
+      await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
       await applyHashRoute(location.hash);
       await pullAndMerge(true, true);
     } else {
