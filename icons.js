@@ -102,34 +102,34 @@
     "M47,6 C72,3 93,22 93,46 C93,70 74,94 50,94 C26,94 6,75 6,49 C6,23 22,9 47,6 Z"
   ];
 
-  /* Restraint OKLCH mineral/ceramic tones tied to the Iranian glaze world */
+  /* Calm mineral & print-ink tones tied to paper + Logo 05 (#1f4d72) — zero neon or purple */
   const PART_ACCENTS = {
-    part_01: "oklch(0.74 0.11 182)",
-    part_02: "oklch(0.78 0.13 78)",
-    part_03: "oklch(0.72 0.10 228)",
-    part_04: "oklch(0.70 0.11 18)",
-    part_05: "oklch(0.72 0.09 275)",
-    part_06: "oklch(0.74 0.10 198)",
-    part_07: "oklch(0.70 0.10 220)",
-    part_08: "oklch(0.68 0.12 12)",
-    part_09: "oklch(0.75 0.12 58)",
-    part_10: "oklch(0.73 0.11 162)",
-    part_11: "oklch(0.79 0.13 84)",
-    part_12: "oklch(0.72 0.09 295)",
-    part_13: "oklch(0.71 0.09 258)",
-    part_14: "oklch(0.68 0.12 22)",
-    part_15: "oklch(0.73 0.11 178)"
+    part_01: "oklch(0.45 0.080 242)",
+    part_02: "oklch(0.52 0.092 72)",
+    part_03: "oklch(0.48 0.068 232)",
+    part_04: "oklch(0.50 0.098 28)",
+    part_05: "oklch(0.46 0.064 210)",
+    part_06: "oklch(0.46 0.072 198)",
+    part_07: "oklch(0.44 0.076 238)",
+    part_08: "oklch(0.48 0.105 22)",
+    part_09: "oklch(0.52 0.095 52)",
+    part_10: "oklch(0.46 0.082 158)",
+    part_11: "oklch(0.54 0.090 78)",
+    part_12: "oklch(0.45 0.070 226)",
+    part_13: "oklch(0.47 0.065 248)",
+    part_14: "oklch(0.47 0.110 20)",
+    part_15: "oklch(0.46 0.068 182)"
   };
 
   function buildAmorphousNodeHtml(seedIdx, imgSrc, accentColor, stateCls, uid) {
     const d = AMORPHOUS_PATHS[seedIdx % AMORPHOUS_PATHS.length];
     const clipId = `amoClip_${uid}`;
     const strokeCol = stateCls === "done"
-      ? "oklch(0.74 0.13 160)"
-      : (stateCls === "current" ? "oklch(0.80 0.14 78)" : (stateCls === "started" ? accentColor : "var(--border-strong)"));
+      ? "var(--emerald)"
+      : (stateCls === "current" ? "var(--turquoise)" : (stateCls === "started" ? accentColor : "var(--border-strong)"));
     const fillCol = stateCls === "current"
-      ? "rgba(235, 186, 84, 0.12)"
-      : (stateCls === "done" ? "rgba(64, 198, 152, 0.12)" : "var(--bg-elev)");
+      ? "var(--turquoise-soft)"
+      : (stateCls === "done" ? "var(--emerald-soft)" : "var(--bg-elev)");
     const sw = stateCls === "current" || stateCls === "done" ? "2.4" : "1.8";
 
     return `
@@ -157,8 +157,8 @@
     const gradId = `cylWater_${uid}`;
     const clipId = `cylClip_${uid}`;
 
-    const topCol = fullDone ? "oklch(0.76 0.12 162)" : (isCurr ? "oklch(0.82 0.14 82)" : (accentColor || "oklch(0.74 0.11 182)"));
-    const botCol = fullDone ? "oklch(0.54 0.12 162)" : (isCurr ? "oklch(0.62 0.13 70)" : "oklch(0.48 0.10 198)");
+    const topCol = fullDone ? "var(--emerald)" : (isCurr ? "var(--turquoise)" : (accentColor || "var(--turquoise)"));
+    const botCol = fullDone ? "oklch(0.36 0.08 156)" : (isCurr ? "oklch(0.32 0.075 244)" : "oklch(0.34 0.07 244)");
 
     const ticks = [];
     for (let k = 1; k < safeTotal; k++) {

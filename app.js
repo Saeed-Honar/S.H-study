@@ -3075,11 +3075,11 @@
   }
 
   function syncSettingsUI() {
-    const isLight = document.body.classList.contains("theme-light");
+    const isDark = document.body.classList.contains("theme-dark");
     const dBtn = document.getElementById("setThemeDark");
     const lBtn = document.getElementById("setThemeLight");
-    if (dBtn) dBtn.classList.toggle("active", !isLight);
-    if (lBtn) lBtn.classList.toggle("active", isLight);
+    if (dBtn) dBtn.classList.toggle("active", isDark);
+    if (lBtn) lBtn.classList.toggle("active", !isDark);
     document.querySelectorAll("#settingsModal [data-font-size]").forEach((b) => {
       b.classList.toggle("active", b.dataset.fontSize === state.bookSize);
     });
@@ -3107,15 +3107,17 @@
   async function init() {
     hydrateStaticIcons();
     document.documentElement.style.setProperty("--book-size", state.bookSize);
-    if (localStorage.getItem("mcgee_theme") === "light") {
-      document.body.classList.add("theme-light");
+    if (localStorage.getItem("elitemd_theme_v2") === "dark") {
+      document.body.classList.add("theme-dark");
     }
 
     const applyTheme = (mode) => {
-      const isLight = mode === "light";
+      const isDark = mode === "dark";
       document.documentElement.classList.add("theme-switching");
-      document.body.classList.toggle("theme-light", isLight);
-      localStorage.setItem("mcgee_theme", isLight ? "light" : "dark");
+      document.body.classList.toggle("theme-dark", isDark);
+      localStorage.setItem("elitemd_theme_v2", isDark ? "dark" : "light");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
       syncSettingsUI();
       requestAnimationFrame(() => {
         requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
