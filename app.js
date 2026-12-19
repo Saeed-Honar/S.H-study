@@ -11,14 +11,36 @@
   const AVAILABLE_COURSES = [
     {
       id: "psychiatry",
-      titleFa: "روانپزشکی بالینی",
-      titleEn: "Clinical Psychiatry",
+      titleFa: "روانپزشکی",
+      titleEn: "Psychiatry",
+      iconKey: "subjectPsychiatry",
       indexUrl: "data/courses/psychiatry/course_index.json",
       questionsUrl: "data/courses/psychiatry/questions.json",
       chapterUrl: (unitId) => `data/courses/psychiatry/chapters/${unitId}.json`,
       accent: "oklch(0.74 0.11 182)"
     }
   ];
+
+  /* Registry of Beyond-Medicine / Practice clinical books */
+  const PRACTICE_RESOURCES = [
+    {
+      id: "mcgee",
+      titleFa: "McGee",
+      titleEn: "Evidence-Based Physical Diagnosis",
+      iconKey: "resourceMcGee",
+      accent: "var(--emerald-bright)"
+    }
+  ];
+
+  function cleanTitle(str) {
+    return String(str || "")
+      .replace(/`/g, "")
+      .replace(/أمیکس/g, "اومیکس")
+      .replace(/ك/g, "ک")
+      .replace(/ي/g, "ی")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
 
   const Ico = (name) => (window.SH_ICONS ? window.SH_ICONS.get(name) : "");
 
@@ -401,7 +423,9 @@
     isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),
     userCode: localStorage.getItem(ACTIVE_USER_KEY) || "",
     profile: null,
-    view: "hub", // "login" | "hub" | "comprehensive" | "micro" | "quiz" | "roadmap" | "reader" | "saved"
+    view: "hub", // "login" | "hub" | "comprehensive" | "micro" | "quiz" | "practice" | "roadmap" | "reader" | "saved"
+    selectedCourseId: null,
+    selectedQuizCourseId: null,
     searchQuery: "",
     roadmapFilter: "all",
     savedTab: "chunks", // "chunks" | "questions"
@@ -442,8 +466,15 @@
       }
       return `#reader/${state.activeChapter.id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
     }
-    if (state.view === "quiz") return `#quiz/${state.quizCourseId}/${state.quizOrder}/${state.quizIndex}`;
-    if (["roadmap", "saved", "comprehensive", "micro"].includes(state.view)) return `#${state.view}`;
+    if (state.view === "quiz") {
+      return state.selectedQuizCourseId
+        ? `#quiz/${state.selectedQuizCourseId}/${state.quizOrder}/${state.quizIndex}`
+        : "#quiz";
+    }
+    if (state.view === "comprehensive" || state.view === "micro") {
+      return state.selectedCourseId ? `#${state.view}/${state.selectedCourseId}` : `#${state.view}`;
+    }
+    if (["practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
     return "#hub";
   }
 
@@ -480,19 +511,33 @@
     }
     if (clean.startsWith("quiz/")) {
       const parts = clean.split("/");
-      state.quizCourseId = parts[1] || "psychiatry";
+      state.selectedQuizCourseId = parts[1] || "psychiatry";
+      state.quizCourseId = state.selectedQuizCourseId;
       state.quizOrder = ["exam_desc", "syllabus", "mixed"].includes(parts[2]) ? parts[2] : "exam_desc";
       state.quizIndex = Math.max(0, Number(parts[3] || 0));
       await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, false);
       return;
     }
-    if (["roadmap", "saved", "comprehensive", "micro", "quiz", "hub"].includes(clean)) {
-      if (clean === "quiz") {
-        await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, false);
-        return;
-      }
+    if (clean === "quiz") {
+      await ensureAllCourseIndexes();
+      state.selectedQuizCourseId = null;
+      state.view = "quiz";
+      render(true, false);
+      return;
+    }
+    if (clean.startsWith("comprehensive/") || clean.startsWith("micro/")) {
+      const [mode, cId] = clean.split("/");
+      await ensureAllCourseIndexes();
+      if (cId) await fetchCourseChapter(cId, "ch_001");
+      state.selectedCourseId = cId || null;
+      state.view = mode;
+      render(true, false);
+      return;
+    }
+    if (["practice", "roadmap", "saved", "comprehensive", "micro", "hub"].includes(clean)) {
       if (clean === "comprehensive" || clean === "micro") {
         await ensureAllCourseIndexes();
+        state.selectedCourseId = null;
       }
       state.view = clean;
       render(true, false);
@@ -1047,6 +1092,7 @@
   }
 
   async function openQuizView(courseId = "psychiatry", order = "exam_desc", qIdx = 0, pushHistory = true) {
+    state.selectedQuizCourseId = courseId;
     state.quizCourseId = courseId;
     state.quizOrder = order;
     const qBundle = await fetchCourseQuestions(courseId);
@@ -1112,21 +1158,26 @@
     const ctxLabel = document.getElementById("contextLabel");
     if (ctxLabel) {
       if (state.view === "reader" && state.activeChapter) {
-        const chName = state.activeChapter.title_fa || state.activeChapter.title;
+        const chName = cleanTitle(state.activeChapter.title_fa || state.activeChapter.title);
         if (state.activeSourceType === "course") {
-          const modeLbl = state.activeLessonMode === "micro" ? "میکرو" : "جامع";
-          ctxLabel.textContent = `${state.activeChapter.courseTitle} (${modeLbl}) · ${chName}`;
+          const modeLbl = state.activeLessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع";
+          ctxLabel.textContent = `${state.activeChapter.courseTitle} · ${modeLbl} · ${chName}`;
         } else {
-          ctxLabel.textContent = `فصل ${state.activeChapter.number} · ${chName}`;
+          ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
         }
+      } else if (state.view === "practice") {
+        ctxLabel.textContent = "فراتر از پزشکی";
       } else if (state.view === "roadmap") {
-        ctxLabel.textContent = "فراتر از درس · نقشه راه بالینی";
+        ctxLabel.textContent = "فراتر از پزشکی · McGee";
       } else if (state.view === "comprehensive") {
-        ctxLabel.textContent = "درسنامه جامع";
+        const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+        ctxLabel.textContent = c ? `درسنامه جامع · ${c.titleFa}` : "درسنامه جامع";
       } else if (state.view === "micro") {
-        ctxLabel.textContent = "میکرودرسنامه";
+        const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+        ctxLabel.textContent = c ? `میکرودرسنامه · ${c.titleFa}` : "میکرودرسنامه";
       } else if (state.view === "quiz") {
-        ctxLabel.textContent = "بانک تست";
+        const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
+        ctxLabel.textContent = c ? `تست · ${c.titleFa}` : "تست";
       } else if (state.view === "saved") {
         ctxLabel.textContent = `هایلایت (${savedTotal})`;
       } else {
@@ -1136,7 +1187,8 @@
 
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
       const target = btn.dataset.railGo;
-      const isAct = state.view === target || (state.view === "reader" && state.activeSourceType === "mcgee" && target === "roadmap");
+      const isAct = state.view === target
+        || (target === "practice" && (state.view === "roadmap" || (state.view === "reader" && state.activeSourceType === "mcgee")));
       btn.classList.toggle("active", isAct);
     });
 
@@ -1199,6 +1251,10 @@
       case "quiz":
         root.innerHTML = renderQuizView();
         bindQuizEvents();
+        break;
+      case "practice":
+        root.innerHTML = renderPracticeHub();
+        bindPracticeHubEvents();
         break;
       case "roadmap":
         root.innerHTML = renderRoadmap();
@@ -1377,10 +1433,10 @@
           </div>
           <div>
             <h3 class="hub-sec-title">درسنامه جامع</h3>
-            <p class="hub-sec-sub">درسنامه‌های کامل و بررسی‌شده با رفرنس، آماده برای مطالعه عمیق</p>
+            <p class="hub-sec-sub">درسنامه‌های کامل و تطبیق‌شده با رفرنس</p>
           </div>
           <div class="hub-sec-foot">
-            <span>ورود به درسنامه‌ها</span>
+            <span>انتخاب درس</span>
             ${Ico("arrowLeft")}
           </div>
         </button>
@@ -1392,10 +1448,10 @@
           </div>
           <div>
             <h3 class="hub-sec-title">میکرودرسنامه</h3>
-            <p class="hub-sec-sub">نسخه فشرده و نکته‌محور منطبق با هر مبحث برای مرور سریع</p>
+            <p class="hub-sec-sub">نسخه خلاصه و نکته‌محور برای مرور سریع</p>
           </div>
           <div class="hub-sec-foot">
-            <span>مرور سریع</span>
+            <span>انتخاب درس</span>
             ${Ico("arrowLeft")}
           </div>
         </button>
@@ -1407,25 +1463,25 @@
           </div>
           <div>
             <h3 class="hub-sec-title">تست</h3>
-            <p class="hub-sec-sub">به ترتیب سال آزمون، ترتیب درسنامه یا حالت مختلط همراه با پاسخ تشریحی</p>
+            <p class="hub-sec-sub">به ترتیب سال آزمون، ترتیب درسنامه یا مختلط</p>
           </div>
           <div class="hub-sec-foot">
-            <span>شروع تست‌زنی</span>
+            <span>انتخاب درس</span>
             ${Ico("arrowLeft")}
           </div>
         </button>
 
-        <button type="button" class="hub-sec-card" data-go-sec="roadmap" style="--sec-accent: var(--emerald-bright);">
+        <button type="button" class="hub-sec-card" data-go-sec="practice" style="--sec-accent: var(--emerald-bright);">
           <div class="hub-sec-top">
             <div class="hub-sec-ico">${Ico("practice")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
+            <span class="hub-sec-count"><bdi dir="ltr">${PRACTICE_RESOURCES.length}</bdi> منبع</span>
           </div>
           <div>
-            <h3 class="hub-sec-title">فراتر از درس</h3>
-            <p class="hub-sec-sub">مهارت‌های بالینی و معاینه فیزیکی مک‌گی روی نقشه راه تعاملی</p>
+            <h3 class="hub-sec-title">فراتر از پزشکی</h3>
+            <p class="hub-sec-sub">مهارت‌های بالینی و معاینه کنار تخت</p>
           </div>
           <div class="hub-sec-foot">
-            <span>نقشه راه بالینی</span>
+            <span>انتخاب منبع</span>
             ${Ico("arrowLeft")}
           </div>
         </button>
@@ -1448,103 +1504,182 @@
     `;
   }
 
-  /* ---------------- 3. Course Library (Comprehensive / Micro) ---------------- */
+  /* ---------------- 3. Subject-First Course Library (Comprehensive / Micro) ---------------- */
   function renderCourseLibrary(mode) {
     const isMicro = mode === "micro";
     const heading = isMicro ? "میکرودرسنامه" : "درسنامه جامع";
     const modeSuffix = isMicro ? "micro" : "comp";
+    const selectedCourse = state.selectedCourseId
+      ? AVAILABLE_COURSES.find((c) => c.id === state.selectedCourseId)
+      : null;
 
-    const cardsHtml = AVAILABLE_COURSES.map((course) => {
-      const idx = state.courseIndexCache.get(course.id);
-      const chapters = idx?.chapters || [];
-      const cachedCount = chapters.reduce((acc, ch) => {
-        const loaded = state.courseChapterCache.get(`${course.id}:${ch.unit_id}`);
-        if (!loaded) return acc;
-        const list = isMicro ? loaded.micro_lessons : loaded.comprehensive_lessons;
-        return acc + (list || []).filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
-      }, 0);
-
+    // Level 1: Show Subject Cards FIRST (e.g., روانپزشکی with its character icon)
+    if (!selectedCourse) {
       return `
-        <section class="card course-card">
-          <div class="course-card-head">
-            <div>
-              <h3 class="course-card-title">${escapeHtml(course.titleFa)}</h3>
-              <div class="course-card-en">${escapeHtml(course.titleEn)}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="pill-sm"><bdi dir="ltr">${idx ? idx.total_chapters : 0}</bdi> فصل</span>
-              <span class="pill-sm"><bdi dir="ltr">${idx ? idx.total_questions : 0}</bdi> تست</span>
-              <button type="button" class="btn btn-sm" data-open-course-quiz="${course.id}">
-                <span class="ico-slot-xs">${Ico("quiz")}</span>
-                <span>تست‌های این درس</span>
-              </button>
-            </div>
+        <div class="view-header-bar">
+          <div class="view-header-start">
+            <button type="button" class="btn btn-sm" id="btnGoHub">
+              <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+              <span>صفحه اصلی</span>
+            </button>
+            <h2 class="view-title">${heading}</h2>
           </div>
+          <div class="segmented-ctrl">
+            <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
+            <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+          </div>
+        </div>
 
-          ${chapters.length ? chapters.map((unit) => {
-            const unitData = state.courseChapterCache.get(`${course.id}:${unit.unit_id}`);
-            const lessonList = unitData ? (isMicro ? unitData.micro_lessons : unitData.comprehensive_lessons) : [];
-            const doneInUnit = lessonList.filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
-
+        <div class="subject-grid">
+          ${AVAILABLE_COURSES.map((course) => {
+            const idx = state.courseIndexCache.get(course.id);
+            const chCount = idx ? idx.total_chapters : 1;
+            const lessonTotal = idx
+              ? (idx.chapters || []).reduce((s, u) => s + (u.lesson_count || 0), 0)
+              : 8;
             return `
-              <div class="chapter-unit-box">
-                <div class="chapter-unit-head">
-                  <div>
-                    <div style="font-size:11.5px;color:var(--turquoise-bright);font-weight:500;">فصل ${unit.number}</div>
-                    <div style="font-size:15px;font-weight:600;color:var(--text-bright);">${escapeHtml(unit.title_fa)}</div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="pill-sm"><bdi dir="ltr">${doneInUnit}/${unit.lesson_count}</bdi></span>
-                    <button type="button" class="btn btn-primary btn-sm" data-open-unit="${course.id}|${unit.unit_id}|${mode}|0">
-                      ${doneInUnit > 0 ? "ادامه فصل" : "شروع مطالعه"}
-                    </button>
-                  </div>
+              <button type="button" class="subject-card" data-select-course="${course.id}" style="--subj-accent:${course.accent};">
+                <div class="subject-card-head">
+                  <div class="subject-char">${Ico(course.iconKey || "comprehensive")}</div>
+                  <span class="pill-sm"><bdi dir="ltr">${chCount}</bdi> فصل</span>
                 </div>
-
-                ${lessonList.length ? `
-                  <div class="lesson-rows-grid">
-                    ${lessonList.map((l, idxL) => {
-                      const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
-                      return `
-                        <button type="button" class="lesson-row-btn ${done ? "done" : ""}" data-open-unit="${course.id}|${unit.unit_id}|${mode}|${idxL}">
-                          <span class="lesson-row-num">${done ? "✓" : l.index || idxL + 1}</span>
-                          <span class="lesson-row-meta">
-                            <span class="lesson-row-title">${escapeHtml(l.title)}</span>
-                            <span class="lesson-row-sub"><bdi dir="ltr">~${estimateMinutes(l.word_count)} min</bdi></span>
-                          </span>
-                        </button>
-                      `;
-                    }).join("")}
-                  </div>
-                ` : `
-                  <div style="font-size:12.5px;color:var(--text-muted);">
-                    ${unit.lesson_count} مبحث · ${unit.question_count} تست مرتبط
-                  </div>
-                `}
-              </div>
+                <div>
+                  <h3 class="subject-name">${escapeHtml(course.titleFa)}</h3>
+                  <div class="subject-en">${escapeHtml(course.titleEn)}</div>
+                </div>
+                <div class="subject-meta-row">
+                  <span><bdi dir="ltr">${lessonTotal}</bdi> ${isMicro ? "میکرودرسنامه" : "مبحث"}</span>
+                  <span class="subject-enter-lbl">ورود ${Ico("arrowLeft")}</span>
+                </div>
+              </button>
             `;
-          }).join("") : `<div class="empty-state" style="padding:16px;">محتوای این درس در حال بارگذاری است.</div>`}
-          ${cachedCount > 0 ? `<div style="font-size:12px;color:var(--text-muted);">تکمیل‌شده در این بخش: <bdi dir="ltr">${cachedCount}</bdi> مبحث</div>` : ""}
-        </section>
+          }).join("")}
+        </div>
       `;
-    }).join("");
+    }
+
+    // Level 2: Inside chosen subject (e.g., روانپزشکی -> chapters & lessons)
+    const idx = state.courseIndexCache.get(selectedCourse.id);
+    const chapters = idx?.chapters || [];
 
     return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackCourseSubjects">${heading}</button>
+        <span>/</span>
+        <span class="crumb-current">${escapeHtml(selectedCourse.titleFa)}</span>
+      </div>
+
       <div class="view-header-bar">
         <div class="view-header-start">
-          <button type="button" class="btn btn-sm" id="btnGoHub">
+          <button type="button" class="btn btn-sm" id="btnBackCourseSubjectsTop">
             <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>صفحه اصلی</span>
+            <span>همه بخش‌ها</span>
           </button>
-          <h2 class="view-title">${heading}</h2>
+          <div class="subject-char" style="width:42px;height:42px;">${Ico(selectedCourse.iconKey || "comprehensive")}</div>
+          <h2 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h2>
         </div>
-        <div class="segmented-ctrl">
-          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
-          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="segmented-ctrl">
+            <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
+            <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+          </div>
+          <button type="button" class="btn btn-sm" data-open-course-quiz="${selectedCourse.id}">
+            <span class="ico-slot-xs">${Ico("quiz")}</span>
+            <span>تست‌ها</span>
+          </button>
         </div>
       </div>
 
-      ${cardsHtml}
+      <section class="card course-card">
+        ${chapters.length ? chapters.map((unit) => {
+          const unitData = state.courseChapterCache.get(`${selectedCourse.id}:${unit.unit_id}`);
+          const lessonList = unitData ? (isMicro ? unitData.micro_lessons : unitData.comprehensive_lessons) : [];
+          const doneInUnit = lessonList.filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
+
+          return `
+            <div class="chapter-unit-box">
+              <div class="chapter-unit-head">
+                <div>
+                  <div style="font-size:11.5px;color:var(--turquoise-bright);font-weight:500;">فصل ${unit.number}</div>
+                  <div style="font-size:15px;font-weight:600;color:var(--text-bright);">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="pill-sm"><bdi dir="ltr">${doneInUnit}/${unit.lesson_count}</bdi></span>
+                  <button type="button" class="btn btn-primary btn-sm" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|0">
+                    ${doneInUnit > 0 ? "ادامه فصل" : "شروع"}
+                  </button>
+                </div>
+              </div>
+
+              ${lessonList.length ? `
+                <div class="lesson-rows-grid">
+                  ${lessonList.map((l, idxL) => {
+                    const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
+                    return `
+                      <button type="button" class="lesson-row-btn ${done ? "done" : ""}" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|${idxL}">
+                        <span class="lesson-row-num">${done ? "✓" : l.index || idxL + 1}</span>
+                        <span class="lesson-row-meta">
+                          <span class="lesson-row-title">${escapeHtml(cleanTitle(l.title))}</span>
+                          <span class="lesson-row-sub"><bdi dir="ltr">~${estimateMinutes(l.word_count)} min</bdi></span>
+                        </span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              ` : `
+                <div style="font-size:12.5px;color:var(--text-muted);">
+                  ${unit.lesson_count} مبحث · ${unit.question_count} تست مرتبط
+                </div>
+              `}
+            </div>
+          `;
+        }).join("") : `<div class="empty-state" style="padding:16px;">محتوایی برای این بخش ثبت نشده است.</div>`}
+      </section>
+    `;
+  }
+
+  /* ---------------- 3b. Resource-First Practice Hub (فراتر از پزشکی -> McGee) ---------------- */
+  function renderPracticeHub() {
+    const idx = state.index;
+    const mcgeeDone = Object.keys(state.profile.completed || {}).filter((k) => !k.includes("__")).length;
+
+    return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <span class="crumb-current">فراتر از پزشکی</span>
+      </div>
+
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHubTop">
+            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+            <span>صفحه اصلی</span>
+          </button>
+          <h2 class="view-title">فراتر از پزشکی</h2>
+        </div>
+      </div>
+
+      <div class="subject-grid">
+        ${PRACTICE_RESOURCES.map((res) => `
+          <button type="button" class="subject-card" data-open-practice="${res.id}" style="--subj-accent:${res.accent};">
+            <div class="subject-card-head">
+              <div class="subject-char">${Ico(res.iconKey)}</div>
+              <span class="pill-sm"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
+            </div>
+            <div>
+              <h3 class="subject-name" dir="ltr" style="text-align:start;">${escapeHtml(res.titleFa)}</h3>
+              <div class="subject-en">${escapeHtml(res.titleEn)}</div>
+            </div>
+            <div class="subject-meta-row">
+              <span>پیشرفت: <bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi></span>
+              <span class="subject-enter-lbl">نقشه راه ${Ico("arrowLeft")}</span>
+            </div>
+          </button>
+        `).join("")}
+      </div>
     `;
   }
 
@@ -1568,14 +1703,59 @@
   }
 
   function renderQuizView() {
-    const courseMeta = AVAILABLE_COURSES.find((c) => c.id === state.quizCourseId) || AVAILABLE_COURSES[0];
+    // Level 1: Show Subject Cards FIRST (e.g., روانپزشکی with its character icon)
+    if (!state.selectedQuizCourseId) {
+      return `
+        <div class="breadcrumb-row">
+          <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+          <span>/</span>
+          <span class="crumb-current">تست</span>
+        </div>
+
+        <div class="view-header-bar">
+          <div class="view-header-start">
+            <button type="button" class="btn btn-sm" id="btnGoHubTop">
+              <span class="ico-slot-xs">${Ico("arrowRight")}</span>
+              <span>صفحه اصلی</span>
+            </button>
+            <h2 class="view-title">تست</h2>
+          </div>
+        </div>
+
+        <div class="subject-grid">
+          ${AVAILABLE_COURSES.map((course) => {
+            const idx = state.courseIndexCache.get(course.id);
+            const qTotal = idx ? idx.total_questions : 7;
+            const answered = Object.keys(state.profile.quizAnswers || {}).length;
+            return `
+              <button type="button" class="subject-card" data-select-quiz-course="${course.id}" style="--subj-accent:var(--amber);">
+                <div class="subject-card-head">
+                  <div class="subject-char">${Ico(course.iconKey || "quiz")}</div>
+                  <span class="pill-sm"><bdi dir="ltr">${qTotal}</bdi> تست</span>
+                </div>
+                <div>
+                  <h3 class="subject-name">${escapeHtml(course.titleFa)}</h3>
+                  <div class="subject-en">${escapeHtml(course.titleEn)}</div>
+                </div>
+                <div class="subject-meta-row">
+                  <span>پاسخ داده‌شده: <bdi dir="ltr">${answered}/${qTotal}</bdi></span>
+                  <span class="subject-enter-lbl">شروع ${Ico("arrowLeft")}</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    const courseMeta = AVAILABLE_COURSES.find((c) => c.id === state.selectedQuizCourseId) || AVAILABLE_COURSES[0];
     const qBundle = state.courseQuestionsCache.get(courseMeta.id);
     if (!qBundle) {
-      return `<div class="card empty-state">در حال بارگذاری بانک تست...</div>`;
+      return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
     }
     const list = getOrderedQuestions(qBundle);
     if (!list.length) {
-      return `<div class="card empty-state">هنوز تستی برای این درس اضافه نشده است.</div>`;
+      return `<div class="card empty-state">هنوز تستی برای این درس ثبت نشده است.</div>`;
     }
 
     const qIdx = Math.max(0, Math.min(state.quizIndex, list.length - 1));
@@ -1584,20 +1764,29 @@
     const ansRecord = state.profile.quizAnswers?.[q.q_id] || null;
     const isAnswered = ansRecord !== null && typeof ansRecord.selectedIndex === "number";
     const isBookmarked = Boolean(state.profile.savedQuestions?.[q.q_id]);
-    const answeredCount = list.filter((it) => state.profile.quizAnswers?.[it.q_id]).length;
+    const answeredCount = list.filter((it) => state.profile.quizAnswers?.[it.q_id] && typeof state.profile.quizAnswers[it.q_id].selectedIndex === "number").length;
     const correctCount = list.filter((it) => {
       const a = state.profile.quizAnswers?.[it.q_id];
       return a && a.selectedIndex === it.correct_index;
     }).length;
 
     return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+        <span>/</span>
+        <span class="crumb-current">${escapeHtml(courseMeta.titleFa)}</span>
+      </div>
+
       <div class="view-header-bar">
         <div class="view-header-start">
-          <button type="button" class="btn btn-sm" id="btnGoHub">
+          <button type="button" class="btn btn-sm" id="btnBackQuizSubjectsTop">
             <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>صفحه اصلی</span>
+            <span>همه بخش‌ها</span>
           </button>
-          <h2 class="view-title">بانک تست · ${escapeHtml(courseMeta.titleFa)}</h2>
+          <div class="subject-char" style="width:40px;height:40px;">${Ico(courseMeta.iconKey || "quiz")}</div>
+          <h2 class="view-title">${escapeHtml(courseMeta.titleFa)}</h2>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="pill-sm">پاسخ: <bdi dir="ltr">${answeredCount}/${list.length}</bdi></span>
@@ -1808,7 +1997,7 @@
               <div class="part-sys-icon"><img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="" loading="lazy" /></div>
               <div>
                 <div class="part-pill-tag">بخش ${part.index} · فصل ${part.chapters[0].number}${part.chapters.length > 1 ? ` تا ${part.chapters[part.chapters.length - 1].number}` : ""}</div>
-                <div class="part-pill-title">${escapeHtml(partDisplayTitle)}</div>
+                <div class="part-pill-title">${escapeHtml(cleanTitle(partDisplayTitle))}</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
@@ -1828,7 +2017,7 @@
                   const ox = offsets[idx];
                   const labelSide = ox >= 0 ? "on-left" : "on-right";
                   const nodeState = fullDone ? "done" : (isCurr ? "current" : (doneCnt > 0 ? "started" : "untouched"));
-                  const chTitleText = ch.title_fa || ch.title;
+                  const chTitleText = cleanTitle(ch.title_fa || ch.title);
                   const imgSrc = PART_WEB_ICONS[part.id] || "icons/systems/intro.webp";
 
                   const amoSvg = window.SH_ICONS
@@ -1871,13 +2060,22 @@
     const partsHtml = renderRoadmapPartsHtml(q);
 
     return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackPractice">فراتر از پزشکی</button>
+        <span>/</span>
+        <span class="crumb-current" dir="ltr">McGee</span>
+      </div>
+
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" class="btn btn-sm" id="btnGoHub">
+          <button type="button" class="btn btn-sm" id="btnBackPracticeTop">
             <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>صفحه اصلی</span>
+            <span>فراتر از پزشکی</span>
           </button>
-          <h2 class="view-title">نقشه راه بالینی</h2>
+          <div class="subject-char" style="width:40px;height:40px;">${Ico("resourceMcGee")}</div>
+          <h2 class="view-title" dir="ltr">McGee</h2>
         </div>
         <div style="flex:1;max-width:320px;">
           <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها" value="${escapeHtml(state.searchQuery)}" />
@@ -1913,7 +2111,7 @@
     const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
     const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
     const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
-    const chDisplayTitle = ch.title_fa || ch.title;
+    const chDisplayTitle = cleanTitle(ch.title_fa || ch.title);
 
     const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
 
@@ -1963,7 +2161,7 @@
                 return `
                   <button type="button" class="step-item ${rtlStep ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
                     <span class="step-status">${done ? "✓" : idx + 1}</span>
-                    <span class="step-title">${escapeHtml(m.title)}</span>
+                    <span class="step-title">${escapeHtml(cleanTitle(m.title))}</span>
                   </button>
                 `;
               }).join("")}
@@ -1987,7 +2185,7 @@
                   }
                   <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `فصل ${ch.number} · ${escapeHtml(chDisplayTitle)}`}</span>
                 </div>
-                <h1 class="lesson-h1">${escapeHtml(micro.title)}</h1>
+                <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
                 <div class="lesson-chips">
                   <bdi dir="ltr">~${micro.read_minutes} min</bdi>
                   ${isDone ? `<span>•</span><span style="color:var(--emerald-bright);font-weight:500;">تکمیل شد</span>` : ""}
@@ -2103,14 +2301,14 @@
               ? `<span class="ico-slot-sm">${Ico("comprehensive")}</span>`
               : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[pId] || "icons/systems/intro.webp"}" alt="" />`
             }
-            <span>${escapeHtml(pNode.partTitle)}</span>
+            <span>${escapeHtml(cleanTitle(pNode.partTitle))}</span>
           </div>
           ${sortedChs.map(([, cNode]) => `
             <div class="saved-tree-ch">
-              <div class="saved-ch-head">فصل ${cNode.chapterNum}: ${escapeHtml(cNode.chapterTitle)}</div>
+              <div class="saved-ch-head">فصل ${cNode.chapterNum}: ${escapeHtml(cleanTitle(cNode.chapterTitle))}</div>
               ${[...cNode.micros.entries()].map(([mId, mNode]) => `
                 <div class="saved-tree-heading">
-                  <div class="saved-micro-title">${escapeHtml(mNode.microTitle)}</div>
+                  <div class="saved-micro-title">${escapeHtml(cleanTitle(mNode.microTitle))}</div>
                   ${mNode.items.map((it) => {
                     const jumpAttrs = it.sourceType === "course"
                       ? `data-jump-course="${escapeHtml(it.courseId || "")}|${escapeHtml(it.unitId || "")}|${escapeHtml(it.rawLessonId || "")}|${escapeHtml(it.lessonMode || "comprehensive")}|${it.slideIdx || 0}"`
@@ -2232,16 +2430,16 @@
   /* ---------------- Onboarding Tour Modal ---------------- */
   const TOUR_STEPS = [
     {
-      title: "۵ بخش در یک فضای ساده",
-      body: "از صفحه اصلی مستقیم به درسنامه جامع، میکرودرسنامه، تست ۳ ترتیبه، نقشه راه بالینی مک‌گی و هایلایت‌ها دسترسی دارید."
+      title: "۵ بخش اصلی در صفحه شروع",
+      body: "درسنامه جامع، میکرودرسنامه، تست، فراتر از پزشکی و هایلایت. در هر بخش ابتدا نام درس یا منبع (مانند روانپزشکی یا McGee) را انتخاب می‌کنید."
     },
     {
       title: "هایلایت فقط با دو بار کلیک",
-      body: "در متن درسنامه انتخاب و کپی معمولی غیرفعال است. روی هر جمله مهم دو بار کلیک یا دو بار لمس کنید تا زیر تیتر و فصلش در هایلایت ذخیره شود."
+      body: "برای تمرکز بیشتر، انتخاب و کپی معمولی متن درسنامه غیرفعال است. روی هر جمله مهم دو بار کلیک یا لمس کنید تا با تیتر و فصلش ذخیره شود."
     },
     {
-      title: "زمان‌سنج دقیقه‌ای و همگام‌سازی خودکار",
-      body: "دکمه‌های بعدی (سبز) و قبلی (قرمز) میان صفحه‌ها جابه‌جایتان می‌کنند. زمان مطالعه و پیشرفت شما خودکار روی حساب کاربری همگام می‌شود."
+      title: "همگام‌سازی خودکار و زمان‌سنج دقیقه‌ای",
+      body: "با دکمه‌های بعدی (سبز) و قبلی (قرمز) بین صفحه‌ها جابه‌جا شوید. پیشرفت و زمان مطالعه شما خودکار روی حساب کاربری ذخیره می‌شود."
     }
   ];
 
@@ -2332,15 +2530,30 @@
       card.onclick = async () => {
         const sec = card.dataset.goSec;
         if (sec === "quiz") {
-          await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, true);
+          await ensureAllCourseIndexes();
+          state.selectedQuizCourseId = null;
+          state.view = "quiz";
+          render(true, true);
           return;
         }
         if (sec === "comprehensive" || sec === "micro") {
           await ensureAllCourseIndexes();
-          // Preload Psychiatry ch_001 lessons so rows display immediately
-          await fetchCourseChapter("psychiatry", "ch_001");
+          state.selectedCourseId = null;
         }
         state.view = sec;
+        render(true, true);
+      };
+    });
+  }
+
+  function bindPracticeHubEvents() {
+    const b1 = document.getElementById("btnGoHub");
+    const b2 = document.getElementById("btnGoHubTop");
+    if (b1) b1.onclick = () => { state.view = "hub"; render(true, true); };
+    if (b2) b2.onclick = () => { state.view = "hub"; render(true, true); };
+    document.querySelectorAll("[data-open-practice]").forEach((card) => {
+      card.onclick = () => {
+        state.view = "roadmap";
         render(true, true);
       };
     });
@@ -2349,6 +2562,21 @@
   function bindCourseLibraryEvents() {
     const btnHub = document.getElementById("btnGoHub");
     if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
+
+    const backSubj1 = document.getElementById("btnBackCourseSubjects");
+    const backSubj2 = document.getElementById("btnBackCourseSubjectsTop");
+    const goBackSubj = () => { state.selectedCourseId = null; render(true, true); };
+    if (backSubj1) backSubj1.onclick = goBackSubj;
+    if (backSubj2) backSubj2.onclick = goBackSubj;
+
+    document.querySelectorAll("[data-select-course]").forEach((card) => {
+      card.onclick = async () => {
+        const cId = card.dataset.selectCourse;
+        await fetchCourseChapter(cId, "ch_001");
+        state.selectedCourseId = cId;
+        render(true, true);
+      };
+    });
 
     document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
       btn.onclick = () => {
@@ -2372,8 +2600,22 @@
   function bindQuizEvents() {
     const btnHub = document.getElementById("btnGoHub");
     if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
+    const btnHubTop = document.getElementById("btnGoHubTop");
+    if (btnHubTop) btnHubTop.onclick = () => { state.view = "hub"; render(true, true); };
 
-    const qBundle = state.courseQuestionsCache.get(state.quizCourseId);
+    const backQ1 = document.getElementById("btnBackQuizSubjects");
+    const backQ2 = document.getElementById("btnBackQuizSubjectsTop");
+    const goBackQ = () => { state.selectedQuizCourseId = null; render(true, true); };
+    if (backQ1) backQ1.onclick = goBackQ;
+    if (backQ2) backQ2.onclick = goBackQ;
+
+    document.querySelectorAll("[data-select-quiz-course]").forEach((card) => {
+      card.onclick = () => openQuizView(card.dataset.selectQuizCourse, state.quizOrder, 0, true);
+    });
+
+    if (!state.selectedQuizCourseId) return;
+
+    const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
     const list = getOrderedQuestions(qBundle);
     const currentQ = list[state.quizIndex];
 
@@ -2517,7 +2759,13 @@
   }
 
   function bindRoadmapEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(true, true); };
+    const btnHub = document.getElementById("btnGoHub");
+    if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
+    const bp1 = document.getElementById("btnBackPractice");
+    const bp2 = document.getElementById("btnBackPracticeTop");
+    const goPractice = () => { state.view = "practice"; render(true, true); };
+    if (bp1) bp1.onclick = goPractice;
+    if (bp2) bp2.onclick = goPractice;
     const search = document.getElementById("searchInput");
     if (search) {
       search.oninput = () => {
@@ -2551,6 +2799,7 @@
     const backCourse = document.getElementById("btnBackCourseList");
     if (backCourse) {
       backCourse.onclick = () => {
+        state.selectedCourseId = state.activeCourseId;
         state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
         render(true, true);
       };
@@ -2718,6 +2967,7 @@
         await saveAndSync(state.profile);
         render(true, true);
       } else if (state.activeSourceType === "course") {
+        state.selectedCourseId = state.activeCourseId;
         state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
         render(true, true);
       } else {
@@ -3075,7 +3325,7 @@
             ? `<span class="ico-slot-sm" style="color:var(--turquoise-bright);flex-shrink:0;">${Ico("comprehensive")}</span>`
             : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp"}" alt="" />`
           }
-          <span class="step-title"><strong>${escapeHtml(h.label)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(h.sub)}</small></span>
+          <span class="step-title"><strong>${escapeHtml(cleanTitle(h.label))}</strong><br><small style="color:var(--text-muted);">${escapeHtml(cleanTitle(h.sub))}</small></span>
         </button>
       `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;
 
