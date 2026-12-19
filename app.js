@@ -1365,142 +1365,115 @@
     const savedChunksCnt = Object.keys(p.savedChunks || {}).length;
     const savedQsCnt = Object.keys(p.savedQuestions || {}).length;
     const savedTotal = savedChunksCnt + savedQsCnt;
-    const answeredQsCnt = Object.keys(p.quizAnswers || {}).length;
+    const answeredQsCnt = Object.keys(p.quizAnswers || {}).filter((k) => typeof p.quizAnswers[k]?.selectedIndex === "number").length;
     const cStats = getCourseSummaryStats();
+    const cont = getContinueTarget();
 
     const rank = window.SH_ICONS
       ? window.SH_ICONS.getMasteryRank(mcgeeDone, idx.total_micro_lessons)
       : { title: "کارورز بالینی", color: "var(--text-muted)" };
 
     const syncLabel = syncState === "synced"
-      ? "همگام"
-      : (syncState === "syncing" ? "در حال همگام‌سازی" : "محلی");
+      ? "همگام با حساب ابری"
+      : (syncState === "syncing" ? "در حال همگام‌سازی" : "ذخیره محلی");
+
+    const resumeHeadline = cont.isCourse
+      ? "ادامه روانپزشکی"
+      : `فصل ${cont.chNum}: ${cleanTitle(cont.chTitle)}`;
+    const resumeSub = cont.isCourse
+      ? (cont.lessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع")
+      : cleanTitle(cont.microTitle);
 
     return `
-      <section class="card hub-status-card">
-        <div class="hub-top-strip">
-          <div class="hub-identity">
-            <span class="pill-sm">
-              <bdi dir="ltr">${escapeHtml(p.code)}</bdi>
-            </span>
-            <span class="hub-rank-badge" style="color:${rank.color};">
-              <span class="ico-slot-xs">${Ico("stethoscope")}</span>
-              <span>${escapeHtml(rank.title)}</span>
-            </span>
-            <span class="pill-sm" id="hubSyncBadge" style="cursor:pointer;" title="بررسی وضعیت همگام‌سازی">
-              <span class="sync-dot-inline ${syncState}"></span>
-              <span>${syncLabel}</span>
-            </span>
+      <section class="hub-resume-hero">
+        <div class="hub-resume-copy">
+          <div class="hub-kicker">
+            <bdi dir="ltr">${escapeHtml(p.code)}</bdi>
+            <span>·</span>
+            <span>${escapeHtml(rank.title)}</span>
+            <span>·</span>
+            <bdi dir="ltr" id="hubMinutesVal">${p.totalMinutes || 0}min</bdi>
           </div>
-
-          <div class="hub-controls">
-            <div class="font-size-bar" title="اندازه متن">
-              <button type="button" class="font-opt ${state.bookSize === "14.5px" ? "active" : ""}" data-font-size="14.5px">کوچک</button>
-              <button type="button" class="font-opt ${state.bookSize === "16px" ? "active" : ""}" data-font-size="16px">عادی</button>
-              <button type="button" class="font-opt ${state.bookSize === "18px" ? "active" : ""}" data-font-size="18px">درشت</button>
+          <h1 class="hub-hero-title">${escapeHtml(resumeHeadline)}</h1>
+          <p class="hub-hero-sub">${escapeHtml(resumeSub)}</p>
+          <div class="hub-hero-prog">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:${overallPct}%"></div>
             </div>
-            <button type="button" class="btn btn-amber btn-sm" id="btnHubResume">
-              ادامه مطالعه
-            </button>
+            <span class="hub-hero-prog-num"><bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi></span>
           </div>
         </div>
-
-        <div class="hub-progress-row">
-          <div class="hub-progress-meta">
-            <span>پیشرفت نقشه معاینه بالینی</span>
-            <span class="hub-progress-nums">
-              <bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi> ·
-              <bdi dir="ltr">${overallPct}%</bdi> ·
-              <bdi dir="ltr" id="hubMinutesVal">${p.totalMinutes || 0}min</bdi>
-            </span>
-          </div>
-          <div class="progress-bar-wrap">
-            <div class="progress-bar-fill" style="width:${overallPct}%"></div>
-          </div>
+        <div class="hub-resume-actions">
+          <button type="button" class="btn btn-primary" id="btnHubResume">
+            ادامه مطالعه
+          </button>
         </div>
       </section>
 
-      <div class="section-kicker-row">
+      <div class="hub-ledger-head">
         <h2 class="section-heading">بخش‌های مطالعه</h2>
-        <span class="section-meta">۵ بخش اصلی</span>
+        <span class="section-meta">${AVAILABLE_COURSES.length} درس · ${PRACTICE_RESOURCES.length} منبع بالینی</span>
       </div>
 
-      <section class="hub-sections-grid">
-        <button type="button" class="hub-sec-card" data-go-sec="comprehensive" style="--sec-accent: var(--turquoise-bright);">
-          <div class="hub-sec-top">
-            <div class="hub-sec-ico">${Ico("comprehensive")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${cStats.totalLessons}</bdi> درس</span>
-          </div>
-          <div>
-            <h3 class="hub-sec-title">درسنامه جامع</h3>
-            <p class="hub-sec-sub">درسنامه‌های کامل و تطبیق‌شده با رفرنس</p>
-          </div>
-          <div class="hub-sec-foot">
-            <span>انتخاب درس</span>
-            ${Ico("arrowLeft")}
-          </div>
+      <section class="hub-ledger" aria-label="بخش‌های مطالعه">
+        <button type="button" class="ledger-row ledger-primary" data-go-sec="comprehensive">
+          <span class="ledger-ico">${Ico("comprehensive")}</span>
+          <span class="ledger-main">
+            <span class="ledger-title-line"><span class="ledger-title">درسنامه جامع</span></span>
+            <span class="ledger-sub">درسنامه‌های کامل تطبیق‌شده با رفرنس</span>
+          </span>
+          <span class="ledger-stat"><bdi dir="ltr">${cStats.totalLessons}</bdi> مبحث</span>
+          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
         </button>
 
-        <button type="button" class="hub-sec-card" data-go-sec="micro" style="--sec-accent: var(--lapis);">
-          <div class="hub-sec-top">
-            <div class="hub-sec-ico">${Ico("micro")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${cStats.totalLessons}</bdi> میکرو</span>
-          </div>
-          <div>
-            <h3 class="hub-sec-title">میکرودرسنامه</h3>
-            <p class="hub-sec-sub">نسخه خلاصه و نکته‌محور برای مرور سریع</p>
-          </div>
-          <div class="hub-sec-foot">
-            <span>انتخاب درس</span>
-            ${Ico("arrowLeft")}
-          </div>
+        <button type="button" class="ledger-row" data-go-sec="micro">
+          <span class="ledger-ico">${Ico("micro")}</span>
+          <span class="ledger-main">
+            <span class="ledger-title-line"><span class="ledger-title">میکرودرسنامه</span></span>
+            <span class="ledger-sub">خلاصه نکته‌محور برای مرور سریع</span>
+          </span>
+          <span class="ledger-stat"><bdi dir="ltr">${cStats.totalLessons}</bdi> میکرو</span>
+          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
         </button>
 
-        <button type="button" class="hub-sec-card" data-go-sec="quiz" style="--sec-accent: var(--amber);">
-          <div class="hub-sec-top">
-            <div class="hub-sec-ico">${Ico("quiz")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${answeredQsCnt}/${cStats.totalQuestions}</bdi> تست</span>
-          </div>
-          <div>
-            <h3 class="hub-sec-title">تست</h3>
-            <p class="hub-sec-sub">به ترتیب سال آزمون، ترتیب درسنامه یا مختلط</p>
-          </div>
-          <div class="hub-sec-foot">
-            <span>انتخاب درس</span>
-            ${Ico("arrowLeft")}
-          </div>
+        <button type="button" class="ledger-row ledger-primary" data-go-sec="quiz">
+          <span class="ledger-ico">${Ico("quiz")}</span>
+          <span class="ledger-main">
+            <span class="ledger-title-line"><span class="ledger-title">تست</span></span>
+            <span class="ledger-sub">جدیدترین آزمون، ترتیب درسنامه یا مختلط</span>
+          </span>
+          <span class="ledger-stat"><bdi dir="ltr">${answeredQsCnt}/${cStats.totalQuestions}</bdi> تست</span>
+          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
         </button>
 
-        <button type="button" class="hub-sec-card" data-go-sec="practice" style="--sec-accent: var(--emerald-bright);">
-          <div class="hub-sec-top">
-            <div class="hub-sec-ico">${Ico("practice")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${PRACTICE_RESOURCES.length}</bdi> منبع</span>
-          </div>
-          <div>
-            <h3 class="hub-sec-title">فراتر از پزشکی</h3>
-            <p class="hub-sec-sub">مهارت‌های بالینی و معاینه کنار تخت</p>
-          </div>
-          <div class="hub-sec-foot">
-            <span>انتخاب منبع</span>
-            ${Ico("arrowLeft")}
-          </div>
+        <button type="button" class="ledger-row" data-go-sec="practice">
+          <span class="ledger-ico">${Ico("practice")}</span>
+          <span class="ledger-main">
+            <span class="ledger-title-line"><span class="ledger-title">فراتر از پزشکی</span></span>
+            <span class="ledger-sub">معاینه بالینی و مهارت‌های کنار تخت (McGee)</span>
+          </span>
+          <span class="ledger-stat"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
+          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
         </button>
 
-        <button type="button" class="hub-sec-card" data-go-sec="saved" style="--sec-accent: oklch(0.75 0.12 58);">
-          <div class="hub-sec-top">
-            <div class="hub-sec-ico">${Ico("highlightsVault")}</div>
-            <span class="hub-sec-count"><bdi dir="ltr">${savedTotal}</bdi> ذخیره</span>
-          </div>
-          <div>
-            <h3 class="hub-sec-title">هایلایت</h3>
-            <p class="hub-sec-sub"><bdi dir="ltr">${savedChunksCnt}</bdi> نکته ذخیره‌شده و <bdi dir="ltr">${savedQsCnt}</bdi> تست نشان‌دار</p>
-          </div>
-          <div class="hub-sec-foot">
-            <span>مشاهده ذخیره‌ها</span>
-            ${Ico("arrowLeft")}
-          </div>
+        <button type="button" class="ledger-row" data-go-sec="saved">
+          <span class="ledger-ico">${Ico("highlightsVault")}</span>
+          <span class="ledger-main">
+            <span class="ledger-title-line"><span class="ledger-title">هایلایت</span></span>
+            <span class="ledger-sub"><bdi dir="ltr">${savedChunksCnt}</bdi> نکته و <bdi dir="ltr">${savedQsCnt}</bdi> تست نشان‌دار</span>
+          </span>
+          <span class="ledger-stat"><bdi dir="ltr">${savedTotal}</bdi> مورد</span>
+          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
         </button>
       </section>
+
+      <div class="hub-foot-meta">
+        <button type="button" class="hub-sync-link" id="hubSyncBadge" title="بررسی وضعیت همگام‌سازی">
+          <span class="sync-dot-inline ${syncState}"></span>
+          <span>${syncLabel}</span>
+        </button>
+        <span>تغییر پوسته و اندازه متن در تنظیمات</span>
+      </div>
     `;
   }
 
@@ -3133,9 +3106,13 @@
 
     const applyTheme = (mode) => {
       const isLight = mode === "light";
+      document.documentElement.classList.add("theme-switching");
       document.body.classList.toggle("theme-light", isLight);
       localStorage.setItem("mcgee_theme", isLight ? "light" : "dark");
       syncSettingsUI();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
+      });
     };
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       btn.onclick = () => applyTheme(btn.dataset.themeChoice);
