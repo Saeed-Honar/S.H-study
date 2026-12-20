@@ -77,7 +77,7 @@
   }
 
   function getActiveLogoSrc() {
-    return "icons/logo-96.png";
+    return "icons/logo-96.png?v=25";
   }
 
   function estimateMinutes(wordCount) {
