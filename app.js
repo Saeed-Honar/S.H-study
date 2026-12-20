@@ -1541,12 +1541,12 @@
 
           <div class="profile-stats-grid">
             <div class="profile-stat-box">
-              <img class="badge-art-img-lg" src="icons/sections/score_tile.webp" alt="" width="30" height="30" />
+              <img class="badge-art-img-lg" src="icons/sections/score_diamond.svg" alt="" width="30" height="30" />
               <span class="profile-stat-val"><bdi dir="ltr">${p.puzzles || 0}</bdi></span>
               <span class="profile-stat-lbl">امتیاز کل</span>
             </div>
             <div class="profile-stat-box">
-              <img class="badge-art-img-lg" src="icons/sections/streak_sprout.webp" alt="" width="30" height="30" />
+              <img class="badge-art-img-lg" src="icons/sections/streak_pulse.svg" alt="" width="30" height="30" />
               <span class="profile-stat-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></span>
               <span class="profile-stat-lbl">روز پیوسته</span>
             </div>
