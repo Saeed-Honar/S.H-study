@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v22";
+const CACHE_NAME = "mcgee-study-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -25,8 +25,11 @@ const APP_SHELL = [
   "./icons/sections/highlights.webp",
   "./icons/sections/psychiatry.webp",
   "./icons/sections/mcgee.webp",
-  "./icons/sections/theme_light.webp",
-  "./icons/sections/theme_dark.webp",
+  "./icons/sections/score_tile.webp",
+  "./icons/sections/streak_sprout.webp",
+  "./icons/sections/lamp_light.webp",
+  "./icons/sections/lamp_night.webp",
+  "./icons/sections/scroll_full.webp",
   "./icons/systems/intro.webp",
   "./icons/systems/evidence.webp",
   "./icons/systems/general.svg",

@@ -496,6 +496,7 @@
     activeMicroIndex: 0,
     activeSlides: [],
     activeSlideIndex: 0,
+    lastSlideDir: "",
     showFullMicro: false,
     mobileStepperOpen: window.innerWidth > 1024,
     bookSize: localStorage.getItem(BOOK_SIZE_KEY) || "16.5px",
@@ -1104,6 +1105,7 @@
     state.activeSourceType = "mcgee";
     state.activeCourseId = null;
     state.activeChapter = ch;
+    state.lastSlideDir = "";
     state.showFullMicro = false;
     state.mobileStepperOpen = window.innerWidth > 1024;
     state.view = "reader";
@@ -1121,6 +1123,7 @@
     state.activeCourseId = courseId;
     state.activeLessonMode = mode;
     state.activeChapter = normalizeCourseChapterForReader(meta, unitData, mode);
+    state.lastSlideDir = "";
     state.showFullMicro = false;
     state.mobileStepperOpen = window.innerWidth > 1024;
     state.view = "reader";
@@ -1183,9 +1186,9 @@
     const isDarkTheme = document.body.classList.contains("theme-dark");
     const themeToggleArt = document.getElementById("themeToggleArt");
     const btnThemeToggle = document.getElementById("btnThemeToggle");
-    if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/theme_light.webp" : "icons/sections/theme_dark.webp";
+    if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/lamp_light.webp" : "icons/sections/lamp_night.webp";
     if (btnThemeToggle) {
-      btnThemeToggle.title = isDarkTheme ? "تغییر به حالت روشن" : "تغییر به حالت تیره";
+      btnThemeToggle.title = isDarkTheme ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)";
       btnThemeToggle.setAttribute("aria-label", btnThemeToggle.title);
     }
 
@@ -1538,12 +1541,12 @@
 
           <div class="profile-stats-grid">
             <div class="profile-stat-box">
-              <span class="badge-ico-slot" aria-hidden="true">${Ico("crystal")}</span>
+              <img class="badge-art-img-lg" src="icons/sections/score_tile.webp" alt="" width="30" height="30" />
               <span class="profile-stat-val"><bdi dir="ltr">${p.puzzles || 0}</bdi></span>
               <span class="profile-stat-lbl">امتیاز کل</span>
             </div>
             <div class="profile-stat-box">
-              <span class="badge-ico-slot" aria-hidden="true">${Ico("flame")}</span>
+              <img class="badge-art-img-lg" src="icons/sections/streak_sprout.webp" alt="" width="30" height="30" />
               <span class="profile-stat-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></span>
               <span class="profile-stat-lbl">روز پیوسته</span>
             </div>
@@ -1715,19 +1718,19 @@
 
           return `
             <div class="card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div class="chapter-card-inner">
                 <div class="unified-chapter-start">
                   <div class="unified-chapter-node">
                     <div class="amorphous-wrap">${amoSvg}</div>
                     ${cylSvg}
                   </div>
-                  <div>
+                  <div style="min-width:0;">
                     <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
                     <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
                     <div class="unified-chapter-meta"><bdi dir="ltr">${totalInUnit}</bdi> مبحث</div>
                   </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;">
+                <div class="chapter-actions-bar ${chapters.length <= 1 ? "single-action" : ""}">
                   <button type="button" class="btn btn-primary btn-sm" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|0">
                     ${doneInUnit > 0 ? "ادامه فصل" : "شروع"}
                   </button>
@@ -2307,12 +2310,8 @@
         </aside>
 
         <article class="card lesson-card ${state.showFullMicro ? "full-scroll-mode" : ""}">
-          <button type="button" class="btn-full-corner" id="btnToggleFullMicro">
-            ${state.showFullMicro ? "صفحه‌به‌صفحه" : "نمایش یکجا"}
-          </button>
-
           <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
-            <div style="min-width:0;">
+            <div style="min-width:0;width:100%;">
               <div class="lesson-kicker">
                 ${isCourse
                   ? `<img class="inline-sys-ico" src="${SECTION_ART.psychiatry}" alt="" width="22" height="22" />`
@@ -2321,23 +2320,32 @@
                 <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `McGee · فصل ${ch.number}`}</span>
               </div>
               <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
-              <div class="lesson-chips">
-                <bdi dir="ltr">~${micro.read_minutes} min</bdi>
-                ${isDone ? `<span>·</span><span style="color:var(--ok-text);font-weight:500;">تکمیل شد</span>` : ""}
-              </div>
-            </div>
-            <div class="lesson-header-tools">
-              <button type="button" class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی" aria-label="یادداشت شخصی">
-                <span class="ico-slot-sm" aria-hidden="true">${Ico("note")}</span>
-              </button>
-              ${ch.references_md ? `<button type="button" class="icon-btn" id="btnOpenRefs" title="منابع فصل" aria-label="منابع فصل"><span class="ico-slot-sm" aria-hidden="true">${Ico("refs")}</span></button>` : ""}
+              ${isDone ? `<div class="lesson-chips"><span style="color:var(--ok-text);font-weight:500;">تکمیل شد</span></div>` : ""}
             </div>
           </div>
 
           <div class="lesson-body-scroll">
-            <div class="book-body ${isPersianContent ? "rtl-body" : ""}" id="lessonBody">
+            <div class="book-body ${isPersianContent ? "rtl-body" : ""} ${state.lastSlideDir === "next" ? "slide-anim-next" : (state.lastSlideDir === "prev" ? "slide-anim-prev" : "")}" id="lessonBody">
               ${renderMarkdown(contentToRender, chunkPrefix, true)}
             </div>
+          </div>
+
+          <div class="reader-thumb-tools">
+            <button type="button" class="thumb-tool-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی" aria-label="یادداشت شخصی">
+              <span class="ico-slot-sm" aria-hidden="true">${Ico("note")}</span>
+              <span>یادداشت</span>
+            </button>
+
+            ${ch.references_md ? `
+              <button type="button" class="thumb-tool-btn" id="btnOpenRefs" title="منابع فصل" aria-label="منابع فصل">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("refs")}</span>
+              </button>
+            ` : `<span></span>`}
+
+            <button type="button" class="thumb-tool-btn ${state.showFullMicro ? "is-active-mode" : ""}" id="btnToggleFullMicro" title="${state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}" aria-label="${state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}">
+              <img class="thumb-tool-art" src="icons/sections/scroll_full.webp" alt="" width="20" height="20" />
+              <span>${state.showFullMicro ? "اسلاید" : "یکجا"}</span>
+            </button>
           </div>
 
           <div class="paged-nav-row">
@@ -3013,6 +3021,7 @@
       };
     });
     document.getElementById("btnToggleFullMicro").onclick = () => {
+      state.lastSlideDir = "";
       state.showFullMicro = !state.showFullMicro;
       render(false, false);
     };
@@ -3104,11 +3113,13 @@
 
     document.getElementById("btnSlidePrev").onclick = () => {
       if (!state.showFullMicro && state.activeSlideIndex > 0) {
+        state.lastSlideDir = "prev";
         state.activeSlideIndex--;
         setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
         saveAndSync(state.profile);
         render(false, false);
       } else if (state.activeMicroIndex > 0) {
+        state.lastSlideDir = "prev";
         setActiveMicro(state.activeMicroIndex - 1, 0);
         saveAndSync(state.profile);
         render(true, true);
@@ -3118,6 +3129,7 @@
     if (btnSlideNext) {
       btnSlideNext.onclick = () => {
         if (state.activeSlideIndex < state.activeSlides.length - 1) {
+          state.lastSlideDir = "next";
           state.activeSlideIndex++;
           setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
           saveAndSync(state.profile);
