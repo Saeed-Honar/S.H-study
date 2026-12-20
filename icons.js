@@ -1,4 +1,4 @@
-/* Elite MD — Unified 1.6-Stroke Clinical Icons, Amorphous Nodes & Graduated Water Cylinders */
+/* Elite MD: Unified 1.6-Stroke Clinical Icons, Amorphous Nodes & Graduated Water Cylinders */
 (() => {
   "use strict";
 
@@ -70,25 +70,25 @@
 
     arrowRight: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
-    emptySavedScene: `<svg viewBox="0 0 180 112" fill="none" aria-hidden="true"><rect x="28" y="16" width="124" height="80" rx="14" fill="var(--bg-elev)" stroke="var(--border-strong)" stroke-width="1.4"/><path d="M46 40h48M46 56h86M46 72h62" stroke="var(--border-strong)" stroke-width="3.5" stroke-linecap="round"/><rect x="44" y="51" width="56" height="10" rx="5" fill="var(--hl-bg)" stroke="var(--hl-line)" stroke-width="1.2"/><path d="M132 12h14v30l-7-5-7 5V12Z" fill="var(--turquoise-soft)" stroke="var(--turquoise)" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    emptySavedScene: `<svg viewBox="0 0 180 112" fill="none" aria-hidden="true"><rect x="28" y="16" width="124" height="80" rx="14" fill="var(--bg-elev)" stroke="var(--border-strong)" stroke-width="1.4"/><path d="M46 40h48M46 56h86M46 72h62" stroke="var(--border-strong)" stroke-width="3.5" stroke-linecap="round"/><rect x="44" y="51" width="56" height="10" rx="5" fill="var(--hl-bg)" stroke="var(--hl-line)" stroke-width="1.2"/><path d="M132 12h14v30l-7-5-7 5V12Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
 
-    loginHeroEmblem: `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="var(--bg-elev)" stroke="var(--border-strong)" stroke-width="1.2"/><polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="none" stroke="var(--turquoise)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 5"/></svg>`,
+    loginHeroEmblem: `<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="var(--bg-elev)" stroke="var(--border-strong)" stroke-width="1.2"/><polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 5"/></svg>`,
 
     /* Bespoke Subject & Resource Character Emblems */
     subjectPsychiatry: `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M32 6C47 6 57 16 57 31C57 47 46 58 31 58C15 58 6 47 7 32C8 17 17 6 32 6Z" fill="color-mix(in oklch, var(--turquoise) 13%, var(--bg-elev))" stroke="color-mix(in oklch, var(--turquoise-bright) 48%, transparent)" stroke-width="1.6"/>
+      <path d="M32 6C47 6 57 16 57 31C57 47 46 58 31 58C15 58 6 47 7 32C8 17 17 6 32 6Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-opacity="0.48" stroke-width="1.6"/>
       <path d="M23 49v-6.5c-4-2.2-6.5-6.6-6.5-11.6C16.5 23.2 22.8 17 30.8 17c7.6 0 13.7 5.7 14 13.1l2.8 4.4c.5.8 0 1.8-.9 2l-2.4.5c-.4 4.8-3.6 8.8-8.1 10.2V49" stroke="var(--text-bright)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M23.5 30c0-3.2 2.4-5.7 5.4-5.7 1.3 0 2.4.4 3.2 1.1.8-.7 1.9-1.1 3.1-1.1 2.9 0 5.3 2.4 5.3 5.4 0 2.3-1.3 4.3-3.4 5.1-1.1.4-2.2.5-3.4.5h-2.9c-4.1 0-7.3-2.1-7.3-5.3Z" fill="color-mix(in oklch, var(--turquoise) 28%, transparent)" stroke="var(--turquoise-bright)" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M26.5 30h2.5l1.3-2.8 2 5.4 1.4-2.6h2.8" stroke="var(--amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M23.5 30c0-3.2 2.4-5.7 5.4-5.7 1.3 0 2.4.4 3.2 1.1.8-.7 1.9-1.1 3.1-1.1 2.9 0 5.3 2.4 5.3 5.4 0 2.3-1.3 4.3-3.4 5.1-1.1.4-2.2.5-3.4.5h-2.9c-4.1 0-7.3-2.1-7.3-5.3Z" fill="var(--accent-soft)" stroke="var(--accent-text)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M26.5 30h2.5l1.3-2.8 2 5.4 1.4-2.6h2.8" stroke="var(--ochre)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
 
     resourceMcGee: `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M32 6C47 6 58 17 57 33C56 48 45 58 31 58C15 58 6 47 7 31C8 15 17 6 32 6Z" fill="color-mix(in oklch, var(--emerald-bright) 12%, var(--bg-elev))" stroke="color-mix(in oklch, var(--emerald-bright) 44%, transparent)" stroke-width="1.6"/>
+      <path d="M32 6C47 6 58 17 57 33C56 48 45 58 31 58C15 58 6 47 7 31C8 15 17 6 32 6Z" fill="var(--ok-soft)" stroke="var(--ok)" stroke-opacity="0.44" stroke-width="1.6"/>
       <rect x="17" y="15" width="24" height="32" rx="5" fill="var(--card)" stroke="var(--text-bright)" stroke-width="1.7"/>
       <path d="M22 23h14M22 28.5h10" stroke="var(--text-muted)" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M21 37h3.5l1.8-4 2.4 7 2-5 1.3 2H37" stroke="var(--emerald-bright)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 22v11.5a6.2 6.2 0 0 0 12.4 0V28" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="50.4" cy="25.5" r="3" fill="color-mix(in oklch, var(--amber) 35%, transparent)" stroke="var(--amber)" stroke-width="1.6"/>
+      <path d="M21 37h3.5l1.8-4 2.4 7 2-5 1.3 2H37" stroke="var(--ok-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M38 22v11.5a6.2 6.2 0 0 0 12.4 0V28" stroke="var(--ochre)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="50.4" cy="25.5" r="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.6"/>
     </svg>`
   };
 
@@ -102,7 +102,7 @@
     "M47,6 C72,3 93,22 93,46 C93,70 74,94 50,94 C26,94 6,75 6,49 C6,23 22,9 47,6 Z"
   ];
 
-  /* Calm mineral & print-ink tones tied to paper + Logo 05 (#1f4d72) — zero neon or purple */
+  /* Calm mineral and print-ink tones tied to paper + Logo 05 (#1f4d72), zero neon or purple */
   const PART_ACCENTS = {
     part_01: "oklch(0.45 0.080 242)",
     part_02: "oklch(0.52 0.092 72)",
@@ -125,11 +125,11 @@
     const d = AMORPHOUS_PATHS[seedIdx % AMORPHOUS_PATHS.length];
     const clipId = `amoClip_${uid}`;
     const strokeCol = stateCls === "done"
-      ? "var(--emerald)"
-      : (stateCls === "current" ? "var(--turquoise)" : (stateCls === "started" ? accentColor : "var(--border-strong)"));
+      ? "var(--ok)"
+      : (stateCls === "current" ? "var(--accent)" : (stateCls === "started" ? accentColor : "var(--border-strong)"));
     const fillCol = stateCls === "current"
-      ? "var(--turquoise-soft)"
-      : (stateCls === "done" ? "var(--emerald-soft)" : "var(--bg-elev)");
+      ? "var(--accent-soft)"
+      : (stateCls === "done" ? "var(--ok-soft)" : "var(--bg-elev)");
     const sw = stateCls === "current" || stateCls === "done" ? "2.4" : "1.8";
 
     return `
@@ -157,8 +157,8 @@
     const gradId = `cylWater_${uid}`;
     const clipId = `cylClip_${uid}`;
 
-    const topCol = fullDone ? "var(--emerald)" : (isCurr ? "var(--turquoise)" : (accentColor || "var(--turquoise)"));
-    const botCol = fullDone ? "oklch(0.36 0.08 156)" : (isCurr ? "oklch(0.32 0.075 244)" : "oklch(0.34 0.07 244)");
+    const topCol = fullDone ? "var(--ok)" : (isCurr ? "var(--accent)" : (accentColor || "var(--accent)"));
+    const botCol = fullDone ? "oklch(0.35 0.08 156)" : (isCurr ? "oklch(0.32 0.075 244)" : "oklch(0.34 0.07 244)");
 
     const ticks = [];
     for (let k = 1; k < safeTotal; k++) {
@@ -199,15 +199,15 @@
 
   function getMasteryRank(doneCount, totalCount) {
     const pct = totalCount ? (doneCount / totalCount) * 100 : 0;
-    if (pct >= 80) return { title: "استاد معاینه بالینی", color: "var(--emerald-bright)" };
-    if (pct >= 45) return { title: "رزیدنت ارشد بالینی", color: "var(--amber)" };
-    if (pct >= 15) return { title: "اینترن بخش تشخیص", color: "var(--turquoise-bright)" };
+    if (pct >= 80) return { title: "استاد معاینه بالینی", color: "var(--ok-text)" };
+    if (pct >= 45) return { title: "رزیدنت ارشد بالینی", color: "var(--ochre)" };
+    if (pct >= 15) return { title: "اینترن بخش تشخیص", color: "var(--accent-text)" };
     return { title: "کارورز بالینی", color: "var(--text-muted)" };
   }
 
   window.SH_ICONS = {
     get: (name) => ICONS[name] || "",
-    getPartAccent: (partId) => PART_ACCENTS[partId] || "oklch(0.74 0.11 182)",
+    getPartAccent: (partId) => PART_ACCENTS[partId] || "oklch(0.45 0.080 242)",
     buildAmorphousNodeHtml,
     buildWaterCylinderHtml,
     getMasteryRank

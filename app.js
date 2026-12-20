@@ -1,36 +1,70 @@
-/* Elite MD — 5-Section Study Workspace, 3-Order Quiz Engine, Amorphous Roadmap & Auto Cloud Sync */
+/* Elite MD: Square Landing Hub, Salted-Hash Auth, Unified Chapter Gauges & 3-Branch Quiz */
 (() => {
   "use strict";
 
   const PUZZLES_COMPLETE = 10;
   const ACTIVE_USER_KEY = "sh_active_user";
+  const THEME_KEY = "elitemd_theme_v2";
+  const BOOK_SIZE_KEY = "sh_book_size";
   const OPT_KEYS_FA = ["الف", "ب", "ج", "د"];
   let deferredInstallPrompt = null;
 
-  /* Registry of Content Factory synced courses */
+  const SECTION_ART = {
+    comprehensive: "icons/sections/comprehensive.webp",
+    micro: "icons/sections/micro.webp",
+    quiz: "icons/sections/quiz.webp",
+    practice: "icons/sections/practice.webp",
+    highlights: "icons/sections/highlights.webp",
+    psychiatry: "icons/sections/psychiatry.webp",
+    mcgee: "icons/sections/mcgee.webp"
+  };
+
   const AVAILABLE_COURSES = [
     {
       id: "psychiatry",
       titleFa: "روانپزشکی",
       titleEn: "Psychiatry",
-      iconKey: "subjectPsychiatry",
+      art: SECTION_ART.psychiatry,
       indexUrl: "data/courses/psychiatry/course_index.json",
       questionsUrl: "data/courses/psychiatry/questions.json",
       chapterUrl: (unitId) => `data/courses/psychiatry/chapters/${unitId}.json`,
-      accent: "oklch(0.74 0.11 182)"
+      accent: "oklch(0.45 0.080 242)"
     }
   ];
 
-  /* Registry of Beyond-Medicine / Practice clinical books */
   const PRACTICE_RESOURCES = [
     {
       id: "mcgee",
       titleFa: "McGee",
       titleEn: "Evidence-Based Physical Diagnosis",
-      iconKey: "resourceMcGee",
-      accent: "var(--emerald-bright)"
+      art: SECTION_ART.mcgee,
+      accent: "var(--ok)"
     }
   ];
+
+  const PART_WEB_ICONS = {
+    part_01: "icons/systems/intro.webp",
+    part_02: "icons/systems/evidence.webp",
+    part_03: "icons/systems/general.webp",
+    part_04: "icons/systems/vital.webp",
+    part_05: "icons/systems/head.webp",
+    part_06: "icons/systems/lungs.webp",
+    part_07: "icons/systems/lungs.webp",
+    part_08: "icons/systems/heart.webp",
+    part_09: "icons/systems/heart.webp",
+    part_10: "icons/systems/abdomen.webp",
+    part_11: "icons/systems/extremities.webp",
+    part_12: "icons/systems/neuro.webp",
+    part_13: "icons/systems/neuro.webp",
+    part_14: "icons/systems/icu.webp",
+    part_15: "icons/systems/appendix.webp"
+  };
+
+  const Ico = (name) => (window.SH_ICONS ? window.SH_ICONS.get(name) : "");
+
+  function hasPersian(str) {
+    return /[\u0600-\u06FF]/.test(String(str || ""));
+  }
 
   function cleanTitle(str) {
     return String(str || "")
@@ -42,19 +76,12 @@
       .trim();
   }
 
-  const Ico = (name) => (window.SH_ICONS ? window.SH_ICONS.get(name) : "");
-
-  function hasPersian(str) {
-    return /[\u0600-\u06FF]/.test(String(str || ""));
-  }
-
   function getActiveLogoSrc() {
-    return localStorage.getItem("sh_custom_logo") || "icons/logo-96.png";
+    return "icons/logo-96.png";
   }
 
   function estimateMinutes(wordCount) {
-    const wc = Number(wordCount) || 0;
-    return Math.max(1, Math.round(wc / 170));
+    return Math.max(1, Math.round((Number(wordCount) || 0) / 170));
   }
 
   function triggerIconSwap(el, newSvg) {
@@ -78,22 +105,42 @@
     });
   }
 
-  /* ---------------- Supabase Config & Non-Blocking Auto Cloud Sync ---------------- */
+  /* Salted SHA-256 helper for cross-device username + password login on Supabase */
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function randomSaltHex() {
+    const arr = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+    else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    return bytesToHex(arr);
+  }
+
+  async function hashPassword(password, saltHex) {
+    const raw = new TextEncoder().encode(`${saltHex}:${password}`);
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", raw);
+      return bytesToHex(new Uint8Array(buf));
+    }
+    // Fallback for rare non-HTTPS local preview without subtle crypto
+    let h = 2166136261;
+    for (const b of raw) { h ^= b; h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16).padStart(8, "0");
+  }
+
+  /* Supabase REST client with debounced push to avoid aborted overlapping POSTs */
   function getSupabaseConfig() {
     const cleanBase = (u) => (u || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
-    const lsUrl = cleanBase(localStorage.getItem("sh_supabase_url"));
-    const lsKey = (localStorage.getItem("sh_supabase_key") || "").trim();
     const fileCfg = window.SH_SUPABASE_CONFIG || {};
-    const url = lsUrl || cleanBase(fileCfg.url);
-    const anonKey = lsKey || (fileCfg.anonKey || "").trim();
+    const url = cleanBase(fileCfg.url);
+    const anonKey = (fileCfg.anonKey || "").trim();
     return { url, anonKey, enabled: Boolean(url && anonKey) };
   }
 
   function supabaseHeaders(anonKey, extra = {}) {
     const h = { apikey: anonKey, ...extra };
-    if (!anonKey.startsWith("sb_publishable_")) {
-      h.Authorization = `Bearer ${anonKey}`;
-    }
+    if (!anonKey.startsWith("sb_publishable_")) h.Authorization = `Bearer ${anonKey}`;
     return h;
   }
 
@@ -102,7 +149,7 @@
   let syncInFlight = false;
   let pushRunning = false;
   let pushDirty = false;
-  let lastLocalMutationAt = 0;
+  let pushDebounceTimer = null;
 
   async function supabaseFetchProfile(code) {
     const cfg = getSupabaseConfig();
@@ -162,31 +209,26 @@
     const rawChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
     const mergedChunks = {};
     for (const [cid, chunk] of Object.entries(rawChunks)) {
-      const delAt = mergedDeleted[cid] || 0;
-      if ((chunk.savedAt || 0) > delAt) mergedChunks[cid] = chunk;
+      if ((chunk.savedAt || 0) > (mergedDeleted[cid] || 0)) mergedChunks[cid] = chunk;
     }
 
     const mergedDelQ = { ...(localP.deletedQuestions || {}), ...(remoteP.deletedQuestions || {}) };
     const rawSavedQ = { ...(localP.savedQuestions || {}), ...(remoteP.savedQuestions || {}) };
     const mergedSavedQ = {};
     for (const [qid, item] of Object.entries(rawSavedQ)) {
-      const delAt = mergedDelQ[qid] || 0;
-      if ((item.savedAt || 0) > delAt) mergedSavedQ[qid] = item;
+      if ((item.savedAt || 0) > (mergedDelQ[qid] || 0)) mergedSavedQ[qid] = item;
     }
 
     const mergedQuizAns = { ...(localP.quizAnswers || {}) };
     for (const [qid, ans] of Object.entries(remoteP.quizAnswers || {})) {
       const localAns = mergedQuizAns[qid];
-      if (!localAns || (ans.answeredAt || 0) > (localAns.answeredAt || 0)) {
-        mergedQuizAns[qid] = ans;
-      }
+      if (!localAns || (ans.answeredAt || 0) > (localAns.answeredAt || 0)) mergedQuizAns[qid] = ans;
     }
 
     const mergedNotes = remoteTime >= localTime
       ? { ...(localP.notes || {}), ...(remoteP.notes || {}) }
       : { ...(remoteP.notes || {}), ...(localP.notes || {}) };
 
-    const mergedBookmarks = { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) };
     const mergedSlideProg = { ...(localP.slideProgress || {}) };
     for (const [mid, val] of Object.entries(remoteP.slideProgress || {})) {
       mergedSlideProg[mid] = Math.max(mergedSlideProg[mid] || 0, Number(val) || 0);
@@ -199,6 +241,8 @@
       ...newer,
       code: localP.code,
       displayName: newer.displayName || localP.displayName || localP.code,
+      pwHash: remoteP.pwHash || localP.pwHash || "",
+      pwSalt: remoteP.pwSalt || localP.pwSalt || "",
       puzzles: Math.max(localP.puzzles || 0, remoteP.puzzles || 0, minPuzzles),
       completed: mergedCompleted,
       savedChunks: mergedChunks,
@@ -207,9 +251,8 @@
       deletedQuestions: mergedDelQ,
       quizAnswers: mergedQuizAns,
       notes: mergedNotes,
-      bookmarks: mergedBookmarks,
+      bookmarks: { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) },
       slideProgress: mergedSlideProg,
-      tourDone: Boolean(localP.tourDone || remoteP.tourDone),
       totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
       streak: (remoteP.streak?.count || 0) >= (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
       updatedAt: new Date(Math.max(localTime, remoteTime)).toISOString()
@@ -218,13 +261,12 @@
 
   async function pullAndMerge(forceFull = false, quiet = true) {
     const cfg = getSupabaseConfig();
-    if (!cfg.enabled || !state.profile || syncInFlight) return false;
+    if (!cfg.enabled || !state.profile || syncInFlight || pushRunning) return false;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       syncState = "local";
       updateChrome();
       return false;
     }
-    if (pushRunning) return false;
 
     syncInFlight = true;
     try {
@@ -250,9 +292,7 @@
           qa: Object.keys(p.quizAnswers || {}).length,
           p: p.puzzles,
           m: p.totalMinutes,
-          t: p.tourDone,
-          n: p.notes,
-          lp: p.lastPosition
+          n: p.notes
         });
         const beforeStr = snap(state.profile);
         state.profile = mergeProfiles(state.profile, row.data);
@@ -276,6 +316,19 @@
     } finally {
       syncInFlight = false;
     }
+  }
+
+  function schedulePush(immediate = false, useKeepalive = false) {
+    if (pushDebounceTimer) { clearTimeout(pushDebounceTimer); pushDebounceTimer = null; }
+    if (immediate) {
+      pushProfileNow(useKeepalive);
+      return;
+    }
+    pushDirty = true;
+    pushDebounceTimer = setTimeout(() => {
+      pushDebounceTimer = null;
+      pushProfileNow(false);
+    }, 450);
   }
 
   async function pushProfileNow(useKeepalive = false) {
@@ -312,7 +365,7 @@
     }
   }
 
-  /* ---------------- IndexedDB + LocalStorage Persistence ---------------- */
+  /* IndexedDB + LocalStorage persistence */
   const DB_NAME = "mcgee_study_db";
   const STORE_NAME = "profiles";
   let dbPromise = null;
@@ -324,9 +377,7 @@
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: "code" });
-        }
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "code" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
@@ -338,6 +389,8 @@
     return {
       code,
       displayName: code,
+      pwHash: "",
+      pwSalt: "",
       puzzles: 0,
       completed: {},
       bookmarks: {},
@@ -348,7 +401,6 @@
       deletedQuestions: {},
       quizAnswers: {},
       slideProgress: {},
-      tourDone: false,
       totalMinutes: 0,
       lastPosition: null,
       streak: { count: 0, lastDate: null },
@@ -364,11 +416,8 @@
     if (!p.deletedQuestions) p.deletedQuestions = {};
     if (!p.quizAnswers) p.quizAnswers = {};
     if (!p.slideProgress) p.slideProgress = {};
-    if (typeof p.tourDone !== "boolean") p.tourDone = false;
     if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;
-    if (typeof p.puzzles !== "number") {
-      p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
-    }
+    if (typeof p.puzzles !== "number") p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
     return p;
   }
 
@@ -391,9 +440,7 @@
   }
 
   async function saveLocalOnly(profile) {
-    try {
-      localStorage.setItem(`mcgee_profile_${profile.code}`, JSON.stringify(profile));
-    } catch (_) {}
+    try { localStorage.setItem(`mcgee_profile_${profile.code}`, JSON.stringify(profile)); } catch (_) {}
     const db = await openDB();
     if (db) {
       await new Promise((resolve) => {
@@ -405,14 +452,13 @@
     }
   }
 
-  async function saveAndSync(profile, useKeepalive = false) {
-    lastLocalMutationAt = Date.now();
+  async function saveAndSync(profile, immediate = false) {
     profile.updatedAt = new Date().toISOString();
     await saveLocalOnly(profile);
-    pushProfileNow(useKeepalive);
+    schedulePush(immediate, false);
   }
 
-  /* ---------------- App State ---------------- */
+  /* App State */
   const state = {
     index: null,
     chapterCache: new Map(),
@@ -422,42 +468,43 @@
     courseQuestionsCache: new Map(),
     isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),
     userCode: localStorage.getItem(ACTIVE_USER_KEY) || "",
+    authMode: "login", // "login" | "register"
+    authError: "",
+    authDraftUser: "",
     profile: null,
     view: "hub", // "login" | "hub" | "comprehensive" | "micro" | "quiz" | "practice" | "roadmap" | "reader" | "saved"
     selectedCourseId: null,
+    expandedUnitId: null,
+    // Quiz navigation: null -> subjects | course chosen & quizMode null -> 3 modes | chapter mode & quizChapterId null -> chapters | active quiz
     selectedQuizCourseId: null,
+    quizMode: null, // null | "chapter" | "exam_desc" | "mixed"
+    quizChapterId: null,
+    quizMixedIds: [],
+    quizIndex: 0,
     searchQuery: "",
     roadmapFilter: "all",
-    savedTab: "chunks", // "chunks" | "questions"
+    savedTab: "chunks",
     savedSearch: "",
     revealedSavedQs: new Set(),
     openParts: new Set(),
     openPartsInitialized: false,
-    // Reader state (works for both McGee & Content Factory courses)
-    activeSourceType: "mcgee", // "mcgee" | "course"
+    activeSourceType: "mcgee",
     activeCourseId: null,
-    activeLessonMode: "comprehensive", // "comprehensive" | "micro"
+    activeLessonMode: "comprehensive",
     activeChapter: null,
     activeMicroIndex: 0,
     activeSlides: [],
     activeSlideIndex: 0,
     showFullMicro: false,
     mobileStepperOpen: window.innerWidth > 1024,
-    // Quiz state
-    quizCourseId: "psychiatry",
-    quizOrder: "exam_desc", // "exam_desc" | "syllabus" | "mixed"
-    quizMixedIds: [],
-    quizIndex: 0,
-    // Preferences
-    bookSize: localStorage.getItem("sh_book_size") || "16px",
+    bookSize: localStorage.getItem(BOOK_SIZE_KEY) || "16.5px",
     timerRunning: true,
     timerPausedByUser: false,
     timerSecondsBuf: 0,
-    timerInterval: null,
-    tourStep: 0
+    timerInterval: null
   };
 
-  /* ---------------- Hash / History Router ---------------- */
+  /* Hash Router */
   function buildCurrentHash() {
     if (!state.isAuthenticated || state.view === "login") return "#login";
     if (state.view === "reader" && state.activeChapter) {
@@ -467,9 +514,11 @@
       return `#reader/${state.activeChapter.id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
     }
     if (state.view === "quiz") {
-      return state.selectedQuizCourseId
-        ? `#quiz/${state.selectedQuizCourseId}/${state.quizOrder}/${state.quizIndex}`
-        : "#quiz";
+      if (!state.selectedQuizCourseId) return "#quiz";
+      if (!state.quizMode) return `#quiz/${state.selectedQuizCourseId}`;
+      if (state.quizMode === "chapter" && !state.quizChapterId) return `#quiz/${state.selectedQuizCourseId}/chapter`;
+      if (state.quizMode === "chapter" && state.quizChapterId) return `#quiz/${state.selectedQuizCourseId}/chapter/${state.quizChapterId}/${state.quizIndex}`;
+      return `#quiz/${state.selectedQuizCourseId}/${state.quizMode}/${state.quizIndex}`;
     }
     if (state.view === "comprehensive" || state.view === "micro") {
       return state.selectedCourseId ? `#${state.view}/${state.selectedCourseId}` : `#${state.view}`;
@@ -496,31 +545,28 @@
     const clean = (hashStr || "#hub").replace(/^#/, "");
     if (clean.startsWith("reader/")) {
       const parts = clean.split("/");
-      if (parts[1]) {
-        await openChapter(parts[1], Number(parts[2] || 0), Number(parts[3] || 0), false);
-        return;
-      }
+      if (parts[1]) { await openChapter(parts[1], Number(parts[2] || 0), Number(parts[3] || 0), false); return; }
     }
     if (clean.startsWith("course/")) {
-      const parts = clean.split("/");
-      const [, cId, mode, unitId, mIdx, sIdx] = parts;
+      const [, cId, mode, unitId, mIdx, sIdx] = clean.split("/");
       if (cId && unitId) {
         await openCourseUnit(cId, unitId, mode === "micro" ? "micro" : "comprehensive", Number(mIdx || 0), Number(sIdx || 0), false);
         return;
       }
     }
-    if (clean.startsWith("quiz/")) {
-      const parts = clean.split("/");
-      state.selectedQuizCourseId = parts[1] || "psychiatry";
-      state.quizCourseId = state.selectedQuizCourseId;
-      state.quizOrder = ["exam_desc", "syllabus", "mixed"].includes(parts[2]) ? parts[2] : "exam_desc";
-      state.quizIndex = Math.max(0, Number(parts[3] || 0));
-      await openQuizView(state.quizCourseId, state.quizOrder, state.quizIndex, false);
-      return;
-    }
-    if (clean === "quiz") {
+    if (clean.startsWith("quiz")) {
       await ensureAllCourseIndexes();
-      state.selectedQuizCourseId = null;
+      const parts = clean.split("/");
+      state.selectedQuizCourseId = parts[1] || null;
+      state.quizMode = parts[2] || null;
+      if (state.selectedQuizCourseId) await fetchCourseQuestions(state.selectedQuizCourseId);
+      if (state.quizMode === "chapter") {
+        state.quizChapterId = parts[3] || null;
+        state.quizIndex = Math.max(0, Number(parts[4] || 0));
+      } else {
+        state.quizChapterId = null;
+        state.quizIndex = Math.max(0, Number(parts[3] || 0));
+      }
       state.view = "quiz";
       render(true, false);
       return;
@@ -547,17 +593,15 @@
     render(true, false);
   }
 
-  /* ---------------- Helpers ---------------- */
+  /* Helpers */
   function todayKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-
   function yesterdayKey() {
     const d = new Date(Date.now() - 86400000);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-
   function touchStreak() {
     const today = todayKey();
     const yest = yesterdayKey();
@@ -579,12 +623,13 @@
   }
 
   function spawnConfetti() {
-    const colors = ["#2ca89e", "#c99c49", "#34b887", "#6396d4", "#d96b78"];
-    for (let i = 0; i < 20; i++) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#1f4d72", "#2e8a96", "#c4933b", "#2d7a55"];
+    for (let i = 0; i < 18; i++) {
       const p = document.createElement("div");
       p.className = "confetti-piece";
       p.style.left = `${18 + Math.random() * 64}vw`;
-      p.style.top = `${16 + Math.random() * 22}vh`;
+      p.style.top = `${16 + Math.random() * 20}vh`;
       p.style.background = colors[i % colors.length];
       p.style.animationDelay = `${Math.random() * 0.25}s`;
       document.body.appendChild(p);
@@ -609,7 +654,7 @@
     return copy;
   }
 
-  /* ---------------- Smart Double-Click Information Chunker ---------------- */
+  /* Smart Double-Click Information Chunker */
   function protectTextForSentenceSplit(text) {
     return text
       .replace(/(\*\*[a-z0-9]{1,3})\./gi, "$1\u0001")
@@ -635,8 +680,7 @@
         const parts = sent.split(/[;؛]\s+/).map((x, idx, arr) => (idx < arr.length - 1 ? `${x}؛` : x)).filter(Boolean);
         refined.push(...parts);
       } else if (wc > 44 && /,\s+(?:whereas|however|although|therefore)\s+/i.test(sent)) {
-        const parts = sent.split(/,\s+(?=(?:whereas|however|although|therefore)\s+)/i).filter(Boolean);
-        refined.push(...parts);
+        refined.push(...sent.split(/,\s+(?=(?:whereas|however|although|therefore)\s+)/i).filter(Boolean));
       } else {
         refined.push(sent);
       }
@@ -656,11 +700,8 @@
   }
 
   function renderChunkedInline(rawText, chunkBaseId, enableChunks) {
-    if (!enableChunks) return formatInline(rawText);
-    if (/^!\[[^\]]*\]\([^)]+\)$/.test(rawText.trim())) return formatInline(rawText);
-
-    const chunks = splitIntoInfoChunks(rawText);
-    return chunks
+    if (!enableChunks || /^!\[[^\]]*\]\([^)]+\)$/.test(rawText.trim())) return formatInline(rawText);
+    return splitIntoInfoChunks(rawText)
       .map((chunkText, cIdx) => {
         const cid = `${chunkBaseId}_c${cIdx + 1}`;
         const isSaved = Boolean(state.profile?.savedChunks?.[cid]);
@@ -670,10 +711,9 @@
       .join(" ");
   }
 
-  /* ---------------- Viewport-Fit Slide Splitter ---------------- */
+  /* Viewport-Fit Slide Splitter: tighter mobile cap so normal slides never scroll on phones */
   function stripDecorativeChapterBanner(md, isFirstMicro) {
-    if (!md) return "";
-    if (!isFirstMicro) return md;
+    if (!md || !isFirstMicro) return md || "";
     return md.replace(/^!\[[^\]]*\]\(images\/ch_\d+\/image_001\.webp\)\s*\n*/m, "");
   }
 
@@ -737,15 +777,16 @@
 
     if (!blocks.length) return [md];
 
-    // Tighter mobile cap (56 words) so slides fit cleanly in 390x844 without vertical scrolling
-    const maxWords = window.innerWidth <= 640 ? 56 : 96;
+    const sz = parseFloat(state.bookSize) || 16.5;
+    const sizeScale = sz >= 18.5 ? 0.78 : (sz <= 15 ? 1.12 : 1);
+    const maxWords = Math.round((window.innerWidth <= 640 ? 46 : 94) * sizeScale);
     const slides = [];
     let buf = [];
     let bufWords = 0;
 
     for (const blk of blocks) {
       const wc = blk.text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").split(/\s+/).filter(Boolean).length;
-      if (blk.heavy && buf.length > 0 && bufWords > 28) {
+      if (blk.heavy && buf.length > 0 && bufWords > 22) {
         slides.push(buf.join("\n\n"));
         buf = [blk.text];
         bufWords = wc;
@@ -762,10 +803,10 @@
     return slides.length ? slides : [md];
   }
 
-  /* ---------------- Markdown & Callouts Renderer ---------------- */
+  /* Markdown & Callouts Renderer */
   function formatInline(text) {
     const tokens = [];
-    const safe = text.replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
+    const safe = String(text || "").replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
       const idx = tokens.length;
       tokens.push(m.toLowerCase().replace(/\s+[^>]+/, ""));
       return `@@TAG${idx}@@`;
@@ -869,8 +910,7 @@
           const kind = calloutMatch[1];
           const info = CALLOUT_LABELS[kind] || { title: kind, cls: "" };
           const customHead = (calloutMatch[2] || "").replace(/[🔎💎🩺📌]/g, "").trim();
-          const bodyInner = bq.slice(1).join("\n");
-          html.push(`<div class="clinical-callout ${info.cls}"><div class="clinical-callout-head">${escapeHtml(customHead || info.title)}</div>${renderMarkdown(bodyInner, `${chunkPrefix}_co${++blockCounter}`, enableChunks)}</div>`);
+          html.push(`<div class="clinical-callout ${info.cls}"><div class="clinical-callout-head">${escapeHtml(customHead || info.title)}</div>${renderMarkdown(bq.slice(1).join("\n"), `${chunkPrefix}_co${++blockCounter}`, enableChunks)}</div>`);
         } else {
           blockCounter++;
           html.push(`<blockquote>${renderChunkedInline(bq.join(" "), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</blockquote>`);
@@ -886,9 +926,7 @@
 
       const pLines = [];
       while (
-        i < lines.length &&
-        lines[i].trim() &&
-        lines[i].trim() !== "---" &&
+        i < lines.length && lines[i].trim() && lines[i].trim() !== "---" &&
         !/^(#{1,4}\s+|[-*+]\s+|\d+\.\s+|>\s?|!\[[^\]]*\]\([^)]+\)$)/.test(lines[i].trim()) &&
         !(lines[i].trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim()))
       ) {
@@ -900,11 +938,40 @@
         html.push(`<p>${renderChunkedInline(pLines.join(" "), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</p>`);
       }
     }
-
     return html.join("\n");
   }
 
-  /* ---------------- Data Loading: McGee & Content Factory Courses ---------------- */
+  /* Structure rich quiz explanation into core takeaway + per-distractor cards */
+  function renderRichExplanation(rawMd) {
+    const lines = String(rawMd || "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+    const coreLines = [];
+    const optRows = [];
+    for (const ln of lines) {
+      if (/^[-*+]\s+/.test(ln)) {
+        const body = ln.replace(/^[-*+]\s+/, "");
+        const keyMatch = body.match(/رد گزینه\s*(الف|ب|ج|د)/);
+        const badge = keyMatch ? keyMatch[1] : "•";
+        optRows.push({ badge, body });
+      } else {
+        coreLines.push(ln);
+      }
+    }
+    let html = "";
+    if (coreLines.length) {
+      html += `<div class="quiz-exp-core">${coreLines.map((l) => formatInline(l)).join("<br>")}</div>`;
+    }
+    if (optRows.length) {
+      html += `<div class="exp-options-list">${optRows.map((row) => `
+        <div class="exp-opt-row">
+          <span class="exp-opt-badge">${escapeHtml(row.badge)}</span>
+          <span class="exp-opt-text">${formatInline(row.body)}</span>
+        </div>
+      `).join("")}</div>`;
+    }
+    return html || renderMarkdown(rawMd, "", false);
+  }
+
+  /* Data loaders */
   async function fetchIndex() {
     if (state.index) return;
     const resp = await fetch("data/index.json");
@@ -972,9 +1039,7 @@
   }
 
   function normalizeCourseChapterForReader(courseMeta, unitData, mode) {
-    const rawList = mode === "micro"
-      ? (unitData.micro_lessons || [])
-      : (unitData.comprehensive_lessons || []);
+    const rawList = mode === "micro" ? (unitData.micro_lessons || []) : (unitData.comprehensive_lessons || []);
     const modePrefix = mode === "micro" ? "micro" : "comp";
     return {
       sourceType: "course",
@@ -1011,29 +1076,20 @@
     state.activeSlides = splitMarkdownIntoSlides(cleanMd);
     state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
 
-    if (state.activeSourceType === "mcgee") {
-      state.profile.lastPosition = {
-        sourceType: "mcgee",
-        chapterId: ch.id,
-        microId: micro.id,
-        slideIdx: state.activeSlideIndex
-      };
-    } else {
-      state.profile.lastPosition = {
-        sourceType: "course",
-        courseId: ch.courseId,
-        unitId: ch.unit_id,
-        lessonMode: ch.lessonMode,
-        microIndex: state.activeMicroIndex,
-        microId: micro.id,
-        slideIdx: state.activeSlideIndex
-      };
-    }
+    state.profile.lastPosition = state.activeSourceType === "mcgee"
+      ? { sourceType: "mcgee", chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex }
+      : {
+          sourceType: "course",
+          courseId: ch.courseId,
+          unitId: ch.unit_id,
+          lessonMode: ch.lessonMode,
+          microIndex: state.activeMicroIndex,
+          microId: micro.id,
+          slideIdx: state.activeSlideIndex
+        };
+
     if (!state.profile.slideProgress) state.profile.slideProgress = {};
-    state.profile.slideProgress[micro.id] = Math.max(
-      state.profile.slideProgress[micro.id] || 0,
-      state.activeSlideIndex + 1
-    );
+    state.profile.slideProgress[micro.id] = Math.max(state.profile.slideProgress[micro.id] || 0, state.activeSlideIndex + 1);
   }
 
   async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
@@ -1091,33 +1147,21 @@
     }
   }
 
-  async function openQuizView(courseId = "psychiatry", order = "exam_desc", qIdx = 0, pushHistory = true) {
-    state.selectedQuizCourseId = courseId;
-    state.quizCourseId = courseId;
-    state.quizOrder = order;
-    const qBundle = await fetchCourseQuestions(courseId);
-    if (!qBundle) { showToast("خطا در بارگذاری بانک تست"); return; }
-    if (order === "mixed" && !state.quizMixedIds.length) {
-      state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
-    }
-    const maxIdx = Math.max(0, (qBundle.questions || []).length - 1);
-    state.quizIndex = Math.max(0, Math.min(qIdx, maxIdx));
-    state.view = "quiz";
-    render(true, pushHistory);
-  }
-
   function findNextChapterId(currChId) {
     const allChs = state.index.parts.flatMap((p) => p.chapters);
     const idx = allChs.findIndex((c) => c.id === currChId);
     return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
   }
 
-  /* ---------------- Chrome (Right Rail in RTL, Context Header, Mobile Nav, Minute Timer) ---------------- */
+  /* Chrome & Mobile Reader Lock */
   function updateChrome() {
     const rail = document.getElementById("sideRail");
     const topbar = document.getElementById("topbar");
     const mNav = document.getElementById("mobileNav");
     const root = document.getElementById("appRoot");
+
+    const lockMobile = state.view === "reader" && !state.showFullMicro && state.isAuthenticated;
+    document.body.classList.toggle("reader-mobile-locked", lockMobile);
 
     if (!state.isAuthenticated || !state.profile || state.view === "login") {
       if (rail) rail.style.display = "none";
@@ -1133,7 +1177,6 @@
     if (root) root.className = state.view === "reader" ? "container reader-container" : "container";
 
     const p = state.profile;
-    const savedTotal = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
     const mCode = document.getElementById("hudUserCodeMobile");
     if (mCode) mCode.textContent = p.code;
 
@@ -1151,8 +1194,7 @@
 
     const elTimer = document.getElementById("hudTimerText");
     const btnTimer = document.getElementById("btnTimer");
-    const totalMins = p.totalMinutes || 0;
-    if (elTimer) elTimer.textContent = `${totalMins}min`;
+    if (elTimer) elTimer.textContent = `${p.totalMinutes || 0}min`;
     if (btnTimer) btnTimer.classList.toggle("timer-running", state.timerRunning && !state.timerPausedByUser);
 
     const ctxLabel = document.getElementById("contextLabel");
@@ -1165,11 +1207,9 @@
         } else {
           ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
         }
-      } else if (state.view === "practice") {
-        ctxLabel.textContent = "فراتر از پزشکی";
-      } else if (state.view === "roadmap") {
-        ctxLabel.textContent = "فراتر از پزشکی · McGee";
-      } else if (state.view === "comprehensive") {
+      } else if (state.view === "practice") ctxLabel.textContent = "فراتر از پزشکی";
+      else if (state.view === "roadmap") ctxLabel.textContent = "فراتر از پزشکی · McGee";
+      else if (state.view === "comprehensive") {
         const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
         ctxLabel.textContent = c ? `درسنامه جامع · ${c.titleFa}` : "درسنامه جامع";
       } else if (state.view === "micro") {
@@ -1178,11 +1218,8 @@
       } else if (state.view === "quiz") {
         const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
         ctxLabel.textContent = c ? `تست · ${c.titleFa}` : "تست";
-      } else if (state.view === "saved") {
-        ctxLabel.textContent = `هایلایت (${savedTotal})`;
-      } else {
-        ctxLabel.textContent = `Elite MD · ${p.code}`;
-      }
+      } else if (state.view === "saved") ctxLabel.textContent = "هایلایت";
+      else ctxLabel.textContent = "Elite MD";
     }
 
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
@@ -1201,10 +1238,8 @@
   function startStudyTicker() {
     if (state.timerInterval) return;
     state.timerInterval = setInterval(() => {
-      if (!state.isAuthenticated || !state.profile) return;
-      if (!state.timerRunning || state.timerPausedByUser) return;
+      if (!state.isAuthenticated || !state.profile || !state.timerRunning || state.timerPausedByUser) return;
       if (document.visibilityState !== "visible") return;
-
       state.timerSecondsBuf++;
       if (state.timerSecondsBuf >= 60) {
         state.timerSecondsBuf = 0;
@@ -1212,8 +1247,6 @@
         touchStreak();
         saveAndSync(state.profile);
         updateChrome();
-        const hubMin = document.getElementById("hubMinutesVal");
-        if (hubMin) hubMin.textContent = `${state.profile.totalMinutes}min`;
       }
     }, 1000);
   }
@@ -1225,7 +1258,7 @@
     showToast(state.timerRunning ? "ثبت زمان مطالعه فعال شد" : "ثبت زمان مطالعه متوقف شد");
   }
 
-  /* ---------------- Master Render ---------------- */
+  /* Master Render */
   function render(scrollTop = true, pushHistory = true) {
     updateChrome();
     const root = document.getElementById("appRoot");
@@ -1278,44 +1311,67 @@
       default:
         root.innerHTML = renderHub();
         bindHubEvents();
-        if (!state.profile.tourDone) {
-          openTourModal();
-        }
         break;
     }
 
     if (pushHistory) pushAppRoute(false);
-    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
-  /* ---------------- 1. Login Gate ---------------- */
+  /* 1. Username + Password Login & Registration Gate */
   function renderLogin() {
+    const isReg = state.authMode === "register";
     return `
       <div class="login-shell">
         <div class="login-card">
-          <div class="login-hero-stage">
-            <div class="login-girih-ring">${Ico("loginHeroEmblem")}</div>
+          <div class="login-brand-head">
             <div class="login-emblem">
-              <img src="${getActiveLogoSrc()}" alt="Elite MD" />
+              <img src="${getActiveLogoSrc()}" alt="Elite MD" width="64" height="64" />
             </div>
+            <h1 class="login-title">Elite MD</h1>
           </div>
-          <h1 class="login-title">Elite MD</h1>
-          <p class="login-sub">
-            نام یا شناسه کاربری خود را وارد کنید تا پیشرفت و هایلایت‌ها در همه دستگاه‌ها همگام بمانند.
-          </p>
 
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            <input class="search-input" id="loginCodeInput" placeholder="شناسه کاربری" autocomplete="username" dir="ltr" style="text-align:center;font-size:15px;padding:12px 16px;" />
-            <button type="button" class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:46px;font-size:14.5px;">
-              ورود به فضای مطالعه
+          <div class="auth-tabs" role="tablist" aria-label="ورود یا ساخت حساب">
+            <button type="button" class="auth-tab ${!isReg ? "active" : ""}" data-auth-mode="login" role="tab" aria-selected="${!isReg}">ورود</button>
+            <button type="button" class="auth-tab ${isReg ? "active" : ""}" data-auth-mode="register" role="tab" aria-selected="${isReg}">ساخت حساب</button>
+          </div>
+
+          <form id="authForm" novalidate>
+            <div class="form-field">
+              <label class="form-label" for="loginCodeInput">نام کاربری</label>
+              <input class="search-input" id="loginCodeInput" autocomplete="username" dir="ltr" placeholder="your_username" value="${escapeHtml(state.authDraftUser || "")}" required />
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="loginPassInput">رمز عبور</label>
+              <input class="search-input" id="loginPassInput" type="password" autocomplete="${isReg ? "new-password" : "current-password"}" dir="ltr" placeholder="حداقل ۴ کاراکتر" required />
+            </div>
+
+            ${isReg ? `
+              <div class="form-field">
+                <label class="form-label" for="loginPassConfirmInput">تکرار رمز عبور</label>
+                <input class="search-input" id="loginPassConfirmInput" type="password" autocomplete="new-password" dir="ltr" placeholder="تکرار رمز عبور" required />
+              </div>
+            ` : ""}
+
+            ${state.authError ? `<div class="auth-error" role="alert">${escapeHtml(state.authError)}</div>` : ""}
+
+            <button type="submit" class="btn btn-primary" id="btnLoginSubmit" style="width:100%;min-height:46px;font-size:14.5px;margin-top:4px;">
+              ${isReg ? "ساخت حساب و ورود" : "ورود"}
             </button>
+          </form>
+
+          <div class="auth-sync-note">
+            اطلاعات حساب روی سرور همگام می‌شود تا در همه دستگاه‌ها ادامه دهید.
           </div>
         </div>
       </div>
     `;
   }
 
-  /* ---------------- 2. 5-Section Home Hub ---------------- */
+  /* 2. Clean Square-Tile Landing Hub (title + large bespoke emblem, NO counts or subtitles!) */
   function getContinueTarget() {
     const lp = state.profile.lastPosition;
     if (lp && lp.sourceType === "course" && lp.courseId && lp.unitId) {
@@ -1334,9 +1390,7 @@
     for (const part of state.index.parts) {
       for (const ch of part.chapters) {
         for (const m of ch.micro_titles) {
-          if (!state.profile.completed[m.id]) {
-            return { isCourse: false, ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
-          }
+          if (!state.profile.completed[m.id]) return { isCourse: false, ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
         }
       }
     }
@@ -1344,147 +1398,51 @@
     return { isCourse: false, ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
   }
 
-  function getCourseSummaryStats() {
-    let totalLessons = 0;
-    let totalQuestions = 0;
-    for (const c of AVAILABLE_COURSES) {
-      const idx = state.courseIndexCache.get(c.id);
-      if (idx) {
-        totalLessons += (idx.chapters || []).reduce((s, u) => s + (u.lesson_count || 0), 0);
-        totalQuestions += idx.total_questions || 0;
-      }
-    }
-    return { totalLessons: totalLessons || 8, totalQuestions: totalQuestions || 7 };
-  }
-
   function renderHub() {
-    const p = state.profile;
-    const idx = state.index;
-    const mcgeeDone = Object.keys(p.completed || {}).filter((k) => !k.includes("__")).length;
-    const savedChunksCnt = Object.keys(p.savedChunks || {}).length;
-    const savedQsCnt = Object.keys(p.savedQuestions || {}).length;
-    const savedTotal = savedChunksCnt + savedQsCnt;
-    const answeredQsCnt = Object.keys(p.quizAnswers || {}).filter((k) => typeof p.quizAnswers[k]?.selectedIndex === "number").length;
-    const cStats = getCourseSummaryStats();
-    const cont = getContinueTarget();
-
-    const rank = window.SH_ICONS
-      ? window.SH_ICONS.getMasteryRank(mcgeeDone, idx.total_micro_lessons)
-      : { title: "کارورز بالینی", color: "var(--text-muted)" };
-
+    const hasHistory = Boolean(state.profile.lastPosition);
     const syncLabel = syncState === "synced"
-      ? "همگام با حساب ابری"
-      : (syncState === "syncing" ? "در حال همگام‌سازی" : "ذخیره محلی");
+      ? "همگام با سرور"
+      : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطای اتصال سرور" : "ذخیره محلی"));
 
-    const resumeHeadline = cont.isCourse
-      ? `ادامه ${cleanTitle((AVAILABLE_COURSES.find((c) => c.id === cont.courseId) || {}).titleFa || "روانپزشکی")}`
-      : `فصل ${cont.chNum}: ${cleanTitle(cont.chTitle)}`;
-    const resumeSub = cont.isCourse
-      ? (cont.lessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع")
-      : cleanTitle(cont.microTitle);
-
-    let heroDone = mcgeeDone;
-    let heroTotal = idx.total_micro_lessons;
-    if (cont.isCourse) {
-      const modeSuffix = cont.lessonMode === "micro" ? "micro" : "comp";
-      heroDone = Object.keys(p.completed || {}).filter((k) => k.endsWith(`__${modeSuffix}`)).length;
-      heroTotal = cStats.totalLessons || 8;
-    }
-    const heroPct = Math.round((heroDone / Math.max(1, heroTotal)) * 100);
+    const tiles = [
+      { key: "comprehensive", title: "درسنامه جامع", art: SECTION_ART.comprehensive },
+      { key: "micro", title: "میکرودرسنامه", art: SECTION_ART.micro },
+      { key: "quiz", title: "تست", art: SECTION_ART.quiz },
+      { key: "practice", title: "فراتر از پزشکی", art: SECTION_ART.practice },
+      { key: "saved", title: "هایلایت", art: SECTION_ART.highlights }
+    ];
 
     return `
-      <section class="hub-resume-hero">
-        <div class="hub-resume-copy">
-          <div class="hub-kicker">
-            <bdi dir="ltr">${escapeHtml(p.code)}</bdi>
-            <span>·</span>
-            <span>${escapeHtml(rank.title)}</span>
-            <span>·</span>
-            <bdi dir="ltr" id="hubMinutesVal">${p.totalMinutes || 0}min</bdi>
-          </div>
-          <h1 class="hub-hero-title">${escapeHtml(resumeHeadline)}</h1>
-          <p class="hub-hero-sub">${escapeHtml(resumeSub)}</p>
-          <div class="hub-hero-prog">
-            <div class="progress-bar-wrap">
-              <div class="progress-bar-fill" style="width:${heroPct}%"></div>
-            </div>
-            <span class="hub-hero-prog-num"><bdi dir="ltr">${heroDone}/${heroTotal}</bdi></span>
-          </div>
-        </div>
-        <div class="hub-resume-actions">
-          <button type="button" class="btn btn-primary" id="btnHubResume">
-            ادامه مطالعه
+      <div class="landing-top-row">
+        <h1 class="landing-title">Elite MD</h1>
+        ${hasHistory ? `
+          <button type="button" class="btn-resume-compact" id="btnHubResume">
+            ادامه مطالعه قبلی
           </button>
-        </div>
-      </section>
-
-      <div class="hub-ledger-head">
-        <h2 class="section-heading">بخش‌های مطالعه</h2>
-        <span class="section-meta">${AVAILABLE_COURSES.length} درس · ${PRACTICE_RESOURCES.length} منبع بالینی</span>
+        ` : ""}
       </div>
 
-      <section class="hub-ledger" aria-label="بخش‌های مطالعه">
-        <button type="button" class="ledger-row ledger-primary" data-go-sec="comprehensive">
-          <span class="ledger-ico">${Ico("comprehensive")}</span>
-          <span class="ledger-main">
-            <span class="ledger-title-line"><span class="ledger-title">درسنامه جامع</span></span>
-            <span class="ledger-sub">درسنامه‌های کامل تطبیق‌شده با رفرنس</span>
-          </span>
-          <span class="ledger-stat"><bdi dir="ltr">${cStats.totalLessons}</bdi> مبحث</span>
-          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
-        </button>
-
-        <button type="button" class="ledger-row" data-go-sec="micro">
-          <span class="ledger-ico">${Ico("micro")}</span>
-          <span class="ledger-main">
-            <span class="ledger-title-line"><span class="ledger-title">میکرودرسنامه</span></span>
-            <span class="ledger-sub">خلاصه نکته‌محور برای مرور سریع</span>
-          </span>
-          <span class="ledger-stat"><bdi dir="ltr">${cStats.totalLessons}</bdi> میکرو</span>
-          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
-        </button>
-
-        <button type="button" class="ledger-row ledger-primary" data-go-sec="quiz">
-          <span class="ledger-ico">${Ico("quiz")}</span>
-          <span class="ledger-main">
-            <span class="ledger-title-line"><span class="ledger-title">تست</span></span>
-            <span class="ledger-sub">جدیدترین آزمون، ترتیب درسنامه یا مختلط</span>
-          </span>
-          <span class="ledger-stat"><bdi dir="ltr">${answeredQsCnt}/${cStats.totalQuestions}</bdi> تست</span>
-          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
-        </button>
-
-        <button type="button" class="ledger-row" data-go-sec="practice">
-          <span class="ledger-ico">${Ico("practice")}</span>
-          <span class="ledger-main">
-            <span class="ledger-title-line"><span class="ledger-title">فراتر از پزشکی</span></span>
-            <span class="ledger-sub">معاینه بالینی و مهارت‌های کنار تخت (McGee)</span>
-          </span>
-          <span class="ledger-stat"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
-          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
-        </button>
-
-        <button type="button" class="ledger-row" data-go-sec="saved">
-          <span class="ledger-ico">${Ico("highlightsVault")}</span>
-          <span class="ledger-main">
-            <span class="ledger-title-line"><span class="ledger-title">هایلایت</span></span>
-            <span class="ledger-sub"><bdi dir="ltr">${savedChunksCnt}</bdi> نکته و <bdi dir="ltr">${savedQsCnt}</bdi> تست نشان‌دار</span>
-          </span>
-          <span class="ledger-stat"><bdi dir="ltr">${savedTotal}</bdi> مورد</span>
-          <span class="ledger-chevron">${Ico("arrowLeft")}</span>
-        </button>
+      <section class="hub-square-grid" aria-label="بخش‌های اصلی">
+        ${tiles.map((t) => `
+          <button type="button" class="hub-sq-tile" data-go-sec="${t.key}">
+            <span class="hub-sq-art">
+              <img src="${t.art}" alt="" width="112" height="112" fetchpriority="high" />
+            </span>
+            <span class="hub-sq-title">${t.title}</span>
+          </button>
+        `).join("")}
       </section>
 
       <div class="hub-foot-meta">
-        <button type="button" class="hub-sync-link" id="hubSyncBadge" title="بررسی وضعیت همگام‌سازی">
-          <span class="sync-dot-inline ${syncState}"></span>
+        <button type="button" class="hub-sync-link" id="hubSyncBadge" title="همگام‌سازی با سرور">
+          <span class="sync-dot-inline ${syncState}" aria-hidden="true"></span>
           <span>${syncLabel}</span>
         </button>
       </div>
     `;
   }
 
-  /* ---------------- 3. Subject-First Course Library (Comprehensive / Micro) ---------------- */
+  /* 3. Subject-First Course Library (Subject shows chapter count ONLY; Chapter shows topic count ONLY!) */
   function renderCourseLibrary(mode) {
     const isMicro = mode === "micro";
     const heading = isMicro ? "میکرودرسنامه" : "درسنامه جامع";
@@ -1493,16 +1451,21 @@
       ? AVAILABLE_COURSES.find((c) => c.id === state.selectedCourseId)
       : null;
 
-    // Level 1: Show Subject Cards FIRST (e.g., روانپزشکی with its character icon)
     if (!selectedCourse) {
       return `
+        <div class="breadcrumb-row">
+          <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+          <span>/</span>
+          <span class="crumb-current">${heading}</span>
+        </div>
+
         <div class="view-header-bar">
           <div class="view-header-start">
-            <button type="button" class="btn btn-sm" id="btnGoHub">
-              <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-              <span>صفحه اصلی</span>
+            <button type="button" class="btn btn-sm" id="btnGoHubTop">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+              <span>بازگشت</span>
             </button>
-            <h2 class="view-title">${heading}</h2>
+            <h1 class="view-title">${heading}</h1>
           </div>
           <div class="segmented-ctrl">
             <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
@@ -1514,23 +1477,13 @@
           ${AVAILABLE_COURSES.map((course) => {
             const idx = state.courseIndexCache.get(course.id);
             const chCount = idx ? idx.total_chapters : 1;
-            const lessonTotal = idx
-              ? (idx.chapters || []).reduce((s, u) => s + (u.lesson_count || 0), 0)
-              : 8;
             return `
-              <button type="button" class="subject-card" data-select-course="${course.id}" style="--subj-accent:${course.accent};">
-                <div class="subject-card-head">
-                  <div class="subject-char">${Ico(course.iconKey || "comprehensive")}</div>
-                  <span class="pill-sm"><bdi dir="ltr">${chCount}</bdi> فصل</span>
-                </div>
-                <div>
-                  <h3 class="subject-name">${escapeHtml(course.titleFa)}</h3>
-                  <div class="subject-en">${escapeHtml(course.titleEn)}</div>
-                </div>
-                <div class="subject-meta-row">
-                  <span><bdi dir="ltr">${lessonTotal}</bdi> ${isMicro ? "میکرودرسنامه" : "مبحث"}</span>
-                  <span class="subject-enter-lbl">ورود ${Ico("arrowLeft")}</span>
-                </div>
+              <button type="button" class="subject-card" data-select-course="${course.id}">
+                <span class="subject-art">
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" />
+                </span>
+                <span class="subject-name">${escapeHtml(course.titleFa)}</span>
+                <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
               </button>
             `;
           }).join("")}
@@ -1538,7 +1491,6 @@
       `;
     }
 
-    // Level 2: Inside chosen subject (e.g., روانپزشکی -> chapters & lessons)
     const idx = state.courseIndexCache.get(selectedCourse.id);
     const chapters = idx?.chapters || [];
 
@@ -1554,77 +1506,85 @@
       <div class="view-header-bar">
         <div class="view-header-start">
           <button type="button" class="btn btn-sm" id="btnBackCourseSubjectsTop">
-            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>همه بخش‌ها</span>
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
           </button>
-          <div class="subject-char" style="width:42px;height:42px;">${Ico(selectedCourse.iconKey || "comprehensive")}</div>
-          <h2 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h2>
+          <span class="header-mini-art"><img src="${selectedCourse.art}" alt="" width="38" height="38" /></span>
+          <h1 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h1>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div class="segmented-ctrl">
-            <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
-            <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
-          </div>
-          <button type="button" class="btn btn-sm" data-open-course-quiz="${selectedCourse.id}">
-            <span class="ico-slot-xs">${Ico("quiz")}</span>
-            <span>تست‌ها</span>
-          </button>
+        <div class="segmented-ctrl">
+          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
+          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
         </div>
       </div>
 
-      <section class="card course-card">
-        ${chapters.length ? chapters.map((unit) => {
+      <div class="chapter-stations-list">
+        ${chapters.length ? chapters.map((unit, uIdx) => {
           const unitData = state.courseChapterCache.get(`${selectedCourse.id}:${unit.unit_id}`);
           const lessonList = unitData ? (isMicro ? unitData.micro_lessons : unitData.comprehensive_lessons) : [];
           const doneInUnit = lessonList.filter((l) => state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]).length;
+          const totalInUnit = unit.lesson_count || lessonList.length;
+          const fullDone = totalInUnit > 0 && doneInUnit === totalInUnit;
+          const isStarted = doneInUnit > 0 && !fullDone;
+          const nodeState = fullDone ? "done" : (isStarted ? "current" : "untouched");
+          const isExpanded = state.expandedUnitId === unit.unit_id || chapters.length === 1;
+
+          const amoSvg = window.SH_ICONS
+            ? window.SH_ICONS.buildAmorphousNodeHtml(unit.number + uIdx, selectedCourse.art, selectedCourse.accent, nodeState, `${selectedCourse.id}_${unit.unit_id}`)
+            : "";
+          const cylSvg = window.SH_ICONS
+            ? window.SH_ICONS.buildWaterCylinderHtml(totalInUnit, doneInUnit, isStarted, fullDone, selectedCourse.accent, `${selectedCourse.id}_${unit.unit_id}`)
+            : "";
 
           return `
-            <div class="chapter-unit-box">
-              <div class="chapter-unit-head">
-                <div>
-                  <div style="font-size:11.5px;color:var(--turquoise-bright);font-weight:500;">فصل ${unit.number}</div>
-                  <div style="font-size:15px;font-weight:600;color:var(--text-bright);">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div class="unified-chapter-start">
+                  <div class="unified-chapter-node">
+                    <div class="amorphous-wrap">${amoSvg}</div>
+                    ${cylSvg}
+                  </div>
+                  <div>
+                    <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
+                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                    <div class="unified-chapter-meta"><bdi dir="ltr">${totalInUnit}</bdi> مبحث</div>
+                  </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <span class="pill-sm"><bdi dir="ltr">${doneInUnit}/${unit.lesson_count}</bdi></span>
                   <button type="button" class="btn btn-primary btn-sm" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|0">
                     ${doneInUnit > 0 ? "ادامه فصل" : "شروع"}
                   </button>
+                  ${chapters.length > 1 ? `
+                    <button type="button" class="btn btn-sm" data-expand-unit="${unit.unit_id}">
+                      ${isExpanded ? "بستن" : "مباحث"}
+                    </button>
+                  ` : ""}
                 </div>
               </div>
 
-              ${lessonList.length ? `
+              ${isExpanded && lessonList.length ? `
                 <div class="lesson-rows-grid">
                   ${lessonList.map((l, idxL) => {
                     const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
                     return `
                       <button type="button" class="lesson-row-btn ${done ? "done" : ""}" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|${idxL}">
                         <span class="lesson-row-num">${done ? "✓" : l.index || idxL + 1}</span>
-                        <span class="lesson-row-meta">
-                          <span class="lesson-row-title">${escapeHtml(cleanTitle(l.title))}</span>
-                          <span class="lesson-row-sub"><bdi dir="ltr">~${estimateMinutes(l.word_count)} min</bdi></span>
-                        </span>
+                        <span class="lesson-row-title">${escapeHtml(cleanTitle(l.title))}</span>
                       </button>
                     `;
                   }).join("")}
                 </div>
-              ` : `
-                <div style="font-size:12.5px;color:var(--text-muted);">
-                  ${unit.lesson_count} مبحث · ${unit.question_count} تست مرتبط
-                </div>
-              `}
+              ` : ""}
             </div>
           `;
-        }).join("") : `<div class="empty-state" style="padding:16px;">محتوایی برای این بخش ثبت نشده است.</div>`}
-      </section>
+        }).join("") : `<div class="card empty-state">فصلی برای این درس ثبت نشده است.</div>`}
+      </div>
     `;
   }
 
-  /* ---------------- 3b. Resource-First Practice Hub (فراتر از پزشکی -> McGee) ---------------- */
+  /* 4. Beyond Medicine Hub (McGee shows chapter count ONLY) */
   function renderPracticeHub() {
     const idx = state.index;
-    const mcgeeDone = Object.keys(state.profile.completed || {}).filter((k) => !k.includes("__")).length;
-
     return `
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
@@ -1635,55 +1595,51 @@
       <div class="view-header-bar">
         <div class="view-header-start">
           <button type="button" class="btn btn-sm" id="btnGoHubTop">
-            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>صفحه اصلی</span>
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
           </button>
-          <h2 class="view-title">فراتر از پزشکی</h2>
+          <h1 class="view-title">فراتر از پزشکی</h1>
         </div>
       </div>
 
       <div class="subject-grid">
         ${PRACTICE_RESOURCES.map((res) => `
-          <button type="button" class="subject-card" data-open-practice="${res.id}" style="--subj-accent:${res.accent};">
-            <div class="subject-card-head">
-              <div class="subject-char">${Ico(res.iconKey)}</div>
-              <span class="pill-sm"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
-            </div>
-            <div>
-              <h3 class="subject-name" dir="ltr" style="text-align:start;">${escapeHtml(res.titleFa)}</h3>
-              <div class="subject-en">${escapeHtml(res.titleEn)}</div>
-            </div>
-            <div class="subject-meta-row">
-              <span>پیشرفت: <bdi dir="ltr">${mcgeeDone}/${idx.total_micro_lessons}</bdi></span>
-              <span class="subject-enter-lbl">نقشه راه ${Ico("arrowLeft")}</span>
-            </div>
+          <button type="button" class="subject-card" data-open-practice="${res.id}">
+            <span class="subject-art">
+              <img src="${res.art}" alt="${escapeHtml(res.titleFa)}" width="104" height="104" />
+            </span>
+            <span class="subject-name" dir="ltr">${escapeHtml(res.titleFa)}</span>
+            <span class="subject-count-pill"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
           </button>
         `).join("")}
       </div>
     `;
   }
 
-  /* ---------------- 4. 3-Order Interactive Quiz Engine ---------------- */
-  function getOrderedQuestions(qBundle) {
+  /* 5. Quiz 3-Branch Flow: Subject -> [فصل به فصل | طبق آزمون | مختلط] -> Chapters/Questions */
+  function getActiveQuizQuestions(qBundle) {
     if (!qBundle || !Array.isArray(qBundle.questions)) return [];
     const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
-    let ids = [];
-    if (state.quizOrder === "exam_desc") {
-      ids = qBundle.orders?.exam_desc || [];
-    } else if (state.quizOrder === "syllabus") {
-      ids = qBundle.orders?.syllabus || [];
-    } else {
+    if (state.quizMode === "chapter" && state.quizChapterId) {
+      return qBundle.questions.filter((q) => q.chapter_id === state.quizChapterId);
+    }
+    if (state.quizMode === "exam_desc") {
+      const ids = qBundle.orders?.exam_desc || [];
+      const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+      return ordered.length ? ordered : qBundle.questions;
+    }
+    if (state.quizMode === "mixed") {
       if (state.quizMixedIds.length !== qBundle.questions.length) {
         state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
       }
-      ids = state.quizMixedIds;
+      const ordered = state.quizMixedIds.map((id) => byId.get(id)).filter(Boolean);
+      return ordered.length ? ordered : qBundle.questions;
     }
-    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
-    return ordered.length ? ordered : qBundle.questions;
+    return qBundle.questions;
   }
 
   function renderQuizView() {
-    // Level 1: Show Subject Cards FIRST (e.g., روانپزشکی with its character icon)
+    // Stage 1: Subject picker (shows chapter count ONLY)
     if (!state.selectedQuizCourseId) {
       return `
         <div class="breadcrumb-row">
@@ -1695,32 +1651,24 @@
         <div class="view-header-bar">
           <div class="view-header-start">
             <button type="button" class="btn btn-sm" id="btnGoHubTop">
-              <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-              <span>صفحه اصلی</span>
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+              <span>بازگشت</span>
             </button>
-            <h2 class="view-title">تست</h2>
+            <h1 class="view-title">تست</h1>
           </div>
         </div>
 
         <div class="subject-grid">
           ${AVAILABLE_COURSES.map((course) => {
             const idx = state.courseIndexCache.get(course.id);
-            const qTotal = idx ? idx.total_questions : 7;
-            const answered = Object.keys(state.profile.quizAnswers || {}).length;
+            const chCount = idx ? idx.total_chapters : 1;
             return `
-              <button type="button" class="subject-card" data-select-quiz-course="${course.id}" style="--subj-accent:var(--amber);">
-                <div class="subject-card-head">
-                  <div class="subject-char">${Ico(course.iconKey || "quiz")}</div>
-                  <span class="pill-sm"><bdi dir="ltr">${qTotal}</bdi> تست</span>
-                </div>
-                <div>
-                  <h3 class="subject-name">${escapeHtml(course.titleFa)}</h3>
-                  <div class="subject-en">${escapeHtml(course.titleEn)}</div>
-                </div>
-                <div class="subject-meta-row">
-                  <span>پاسخ داده‌شده: <bdi dir="ltr">${answered}/${qTotal}</bdi></span>
-                  <span class="subject-enter-lbl">شروع ${Ico("arrowLeft")}</span>
-                </div>
+              <button type="button" class="subject-card" data-select-quiz-course="${course.id}">
+                <span class="subject-art">
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" />
+                </span>
+                <span class="subject-name">${escapeHtml(course.titleFa)}</span>
+                <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
               </button>
             `;
           }).join("")}
@@ -1729,26 +1677,127 @@
     }
 
     const courseMeta = AVAILABLE_COURSES.find((c) => c.id === state.selectedQuizCourseId) || AVAILABLE_COURSES[0];
+    const courseIdx = state.courseIndexCache.get(courseMeta.id);
+
+    // Stage 2: 3 Quiz Mode choices (فصل به فصل / طبق آزمون / مختلط)
+    if (!state.quizMode) {
+      return `
+        <div class="breadcrumb-row">
+          <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+          <span>/</span>
+          <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+          <span>/</span>
+          <span class="crumb-current">${escapeHtml(courseMeta.titleFa)}</span>
+        </div>
+
+        <div class="view-header-bar">
+          <div class="view-header-start">
+            <button type="button" class="btn btn-sm" id="btnBackQuizSubjectsTop">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+              <span>بازگشت</span>
+            </button>
+            <span class="header-mini-art"><img src="${courseMeta.art}" alt="" width="38" height="38" /></span>
+            <h1 class="view-title">${escapeHtml(courseMeta.titleFa)}</h1>
+          </div>
+        </div>
+
+        <div class="quiz-modes-grid">
+          <button type="button" class="quiz-mode-card" data-pick-qmode="chapter">
+            <span class="quiz-mode-ico" aria-hidden="true">${Ico("listOrdered")}</span>
+            <h2 class="quiz-mode-title">فصل به فصل</h2>
+            <p class="quiz-mode-sub">انتخاب فصل و مرور تست‌های همان فصل</p>
+          </button>
+
+          <button type="button" class="quiz-mode-card" data-pick-qmode="exam_desc">
+            <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("calendar")}</span>
+            <h2 class="quiz-mode-title">طبق آزمون</h2>
+            <p class="quiz-mode-sub">مرتب‌شده از جدیدترین آزمون به قدیمی‌ترین</p>
+          </button>
+
+          <button type="button" class="quiz-mode-card" data-pick-qmode="mixed">
+            <span class="quiz-mode-ico mode-mixed" aria-hidden="true">${Ico("shuffle")}</span>
+            <h2 class="quiz-mode-title">مختلط</h2>
+            <p class="quiz-mode-sub">چینش تصادفی برای مرور ترکیبی</p>
+          </button>
+        </div>
+      `;
+    }
+
     const qBundle = state.courseQuestionsCache.get(courseMeta.id);
-    if (!qBundle) {
-      return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
+    if (!qBundle) return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
+
+    // Stage 3a: Chapter picker inside "فصل به فصل"
+    if (state.quizMode === "chapter" && !state.quizChapterId) {
+      const chapters = courseIdx?.chapters || [];
+      return `
+        <div class="breadcrumb-row">
+          <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+          <span>/</span>
+          <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+          <span>/</span>
+          <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
+          <span>/</span>
+          <span class="crumb-current">فصل به فصل</span>
+        </div>
+
+        <div class="view-header-bar">
+          <div class="view-header-start">
+            <button type="button" class="btn btn-sm" id="btnBackQuizModesTop">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+              <span>بازگشت</span>
+            </button>
+            <h1 class="view-title">فصل‌های ${escapeHtml(courseMeta.titleFa)}</h1>
+          </div>
+        </div>
+
+        <div class="chapter-stations-list">
+          ${chapters.map((unit, uIdx) => {
+            const chQs = qBundle.questions.filter((q) => q.chapter_id === unit.unit_id);
+            const answeredInCh = chQs.filter((q) => typeof state.profile.quizAnswers?.[q.q_id]?.selectedIndex === "number").length;
+            const fullDone = chQs.length > 0 && answeredInCh === chQs.length;
+            const nodeState = fullDone ? "done" : (answeredInCh > 0 ? "current" : "untouched");
+            const amoSvg = window.SH_ICONS
+              ? window.SH_ICONS.buildAmorphousNodeHtml(unit.number + uIdx, courseMeta.art, courseMeta.accent, nodeState, `q_${courseMeta.id}_${unit.unit_id}`)
+              : "";
+            const cylSvg = window.SH_ICONS
+              ? window.SH_ICONS.buildWaterCylinderHtml(chQs.length || 1, answeredInCh, answeredInCh > 0 && !fullDone, fullDone, courseMeta.accent, `q_${courseMeta.id}_${unit.unit_id}`)
+              : "";
+
+            return `
+              <button type="button" class="unified-chapter-card" data-pick-qch="${unit.unit_id}">
+                <div class="unified-chapter-start">
+                  <div class="unified-chapter-node">
+                    <div class="amorphous-wrap">${amoSvg}</div>
+                    ${cylSvg}
+                  </div>
+                  <div>
+                    <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
+                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                    <div class="unified-chapter-meta"><bdi dir="ltr">${chQs.length}</bdi> تست</div>
+                  </div>
+                </div>
+                <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
     }
-    const list = getOrderedQuestions(qBundle);
-    if (!list.length) {
-      return `<div class="card empty-state">هنوز تستی برای این درس ثبت نشده است.</div>`;
-    }
+
+    // Stage 3b: Active Quiz Runner
+    const list = getActiveQuizQuestions(qBundle);
+    if (!list.length) return `<div class="card empty-state">هنوز تستی برای این بخش ثبت نشده است.</div>`;
 
     const qIdx = Math.max(0, Math.min(state.quizIndex, list.length - 1));
     state.quizIndex = qIdx;
     const q = list[qIdx];
     const ansRecord = state.profile.quizAnswers?.[q.q_id] || null;
     const isAnswered = ansRecord !== null && typeof ansRecord.selectedIndex === "number";
+    const isCorrectAns = isAnswered && ansRecord.selectedIndex === q.correct_index;
     const isBookmarked = Boolean(state.profile.savedQuestions?.[q.q_id]);
-    const answeredCount = list.filter((it) => state.profile.quizAnswers?.[it.q_id] && typeof state.profile.quizAnswers[it.q_id].selectedIndex === "number").length;
-    const correctCount = list.filter((it) => {
-      const a = state.profile.quizAnswers?.[it.q_id];
-      return a && a.selectedIndex === it.correct_index;
-    }).length;
+    const answeredCount = list.filter((it) => typeof state.profile.quizAnswers?.[it.q_id]?.selectedIndex === "number").length;
+    const correctCount = list.filter((it) => state.profile.quizAnswers?.[it.q_id]?.selectedIndex === it.correct_index).length;
+    const modeLabel = state.quizMode === "exam_desc" ? "طبق آزمون" : (state.quizMode === "mixed" ? "مختلط" : "فصل به فصل");
 
     return `
       <div class="breadcrumb-row">
@@ -1756,55 +1805,32 @@
         <span>/</span>
         <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
         <span>/</span>
-        <span class="crumb-current">${escapeHtml(courseMeta.titleFa)}</span>
+        <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
+        <span>/</span>
+        <span class="crumb-current">${modeLabel}</span>
       </div>
 
       <div class="view-header-bar">
         <div class="view-header-start">
-          <button type="button" class="btn btn-sm" id="btnBackQuizSubjectsTop">
-            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>همه بخش‌ها</span>
+          <button type="button" class="btn btn-sm" id="${state.quizMode === "chapter" ? "btnBackQuizChapters" : "btnBackQuizModesTop"}">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
           </button>
-          <div class="subject-char" style="width:40px;height:40px;">${Ico(courseMeta.iconKey || "quiz")}</div>
-          <h2 class="view-title">${escapeHtml(courseMeta.titleFa)}</h2>
+          <h1 class="view-title">${modeLabel} · ${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="pill-sm">پاسخ: <bdi dir="ltr">${answeredCount}/${list.length}</bdi></span>
-          <span class="pill-sm" style="color:var(--emerald-bright);">صحیح: <bdi dir="ltr">${correctCount}</bdi></span>
+          <span class="pill-sm" style="color:var(--ok-text);background:var(--ok-soft);">صحیح: <bdi dir="ltr">${correctCount}</bdi></span>
+          ${state.quizMode === "mixed" ? `<button type="button" class="btn btn-sm" id="btnReshuffleQuiz"><span class="ico-slot-xs" aria-hidden="true">${Ico("shuffle")}</span><span>چینش دوباره</span></button>` : ""}
           ${answeredCount > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="btnResetQuiz">شروع مجدد</button>` : ""}
         </div>
-      </div>
-
-      <div class="quiz-mode-bar">
-        <div class="quiz-mode-tabs" role="tablist" aria-label="ترتیب تست‌ها">
-          <button type="button" class="quiz-tab-btn ${state.quizOrder === "exam_desc" ? "active" : ""}" data-q-order="exam_desc" role="tab">
-            <span class="ico-slot-xs">${Ico("calendar")}</span>
-            <span>جدیدترین آزمون</span>
-          </button>
-          <button type="button" class="quiz-tab-btn ${state.quizOrder === "syllabus" ? "active" : ""}" data-q-order="syllabus" role="tab">
-            <span class="ico-slot-xs">${Ico("listOrdered")}</span>
-            <span>ترتیب درسنامه</span>
-          </button>
-          <button type="button" class="quiz-tab-btn ${state.quizOrder === "mixed" ? "active" : ""}" data-q-order="mixed" role="tab">
-            <span class="ico-slot-xs">${Ico("shuffle")}</span>
-            <span>مختلط</span>
-          </button>
-        </div>
-
-        ${state.quizOrder === "mixed" ? `
-          <button type="button" class="btn btn-sm" id="btnReshuffleQuiz">
-            <span class="ico-slot-xs">${Ico("shuffle")}</span>
-            <span>چینش دوباره</span>
-          </button>
-        ` : ""}
       </div>
 
       <div class="quiz-num-strip">
         ${list.map((it, idx) => {
           const a = state.profile.quizAnswers?.[it.q_id];
-          const cls = idx === qIdx
-            ? "current"
-            : (a ? (a.selectedIndex === it.correct_index ? "q-ok" : "q-bad") : "");
+          const hasSel = a && typeof a.selectedIndex === "number";
+          const cls = idx === qIdx ? "current" : (hasSel ? (a.selectedIndex === it.correct_index ? "q-ok" : "q-bad") : "");
           return `<button type="button" class="q-num-pill ${cls}" data-q-jump="${idx}">${idx + 1}</button>`;
         }).join("")}
       </div>
@@ -1814,11 +1840,9 @@
           <div class="quiz-badges">
             <span class="exam-badge">${escapeHtml(q.exam_label || q.exam_type || "آزمون")}</span>
             ${(q.topic_tags || []).slice(0, 3).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
-            ${q.reference_verified ? `<span class="tag-chip" style="color:var(--emerald-bright);">تایید رفرنس</span>` : ""}
           </div>
-
-          <button type="button" class="icon-btn ${isBookmarked ? "has-data" : ""}" id="btnToggleBookmarkQ" data-qid="${q.q_id}" title="${isBookmarked ? "حذف از هایلایت" : "نشان‌دار کردن تست"}" aria-label="نشان‌دار کردن تست">
-            <span class="icon-swap ico-slot-sm" id="bookmarkQIcon">${Ico(isBookmarked ? "bookmarkFilled" : "bookmark")}</span>
+          <button type="button" class="icon-btn ${isBookmarked ? "has-data" : ""}" id="btnToggleBookmarkQ" data-qid="${q.q_id}" title="${isBookmarked ? "حذف نشانک" : "نشان‌دار کردن تست"}" aria-label="${isBookmarked ? "حذف نشانک" : "نشان‌دار کردن تست"}">
+            <span class="icon-swap ico-slot-sm" id="bookmarkQIcon" aria-hidden="true">${Ico(isBookmarked ? "bookmarkFilled" : "bookmark")}</span>
           </button>
         </div>
 
@@ -1829,42 +1853,38 @@
             let cls = "";
             let statusIcon = "";
             if (isAnswered) {
-              if (optIdx === q.correct_index) {
-                cls = "opt-correct";
-                statusIcon = Ico("checkCircle");
-              } else if (optIdx === ansRecord.selectedIndex && optIdx !== q.correct_index) {
-                cls = "opt-wrong";
-                statusIcon = Ico("xCircle");
-              }
+              if (optIdx === q.correct_index) { cls = "opt-correct"; statusIcon = Ico("checkCircle"); }
+              else if (optIdx === ansRecord.selectedIndex) { cls = "opt-wrong"; statusIcon = Ico("xCircle"); }
             }
             return `
               <button type="button" class="quiz-opt-btn ${cls}" data-q-opt="${optIdx}" ${isAnswered ? "disabled" : ""}>
                 <span class="quiz-opt-key">${OPT_KEYS_FA[optIdx] || optIdx + 1}</span>
                 <span>${formatInline(optText)}</span>
-                ${statusIcon ? `<span class="quiz-opt-status ico-slot-sm">${statusIcon}</span>` : ""}
+                ${statusIcon ? `<span class="quiz-opt-status ico-slot-sm" aria-hidden="true">${statusIcon}</span>` : ""}
               </button>
             `;
           }).join("")}
         </div>
 
         ${isAnswered ? `
-          <div class="quiz-explanation-box">
-            <div class="quiz-exp-head">
-              <span style="color:${ansRecord.selectedIndex === q.correct_index ? "var(--emerald-bright)" : "var(--rose-bright)"};">
-                ${ansRecord.selectedIndex === q.correct_index ? "پاسخ صحیح" : `پاسخ نادرست · گزینه صحیح: ${OPT_KEYS_FA[q.correct_index]}`}
+          <div class="quiz-explanation-box ${isCorrectAns ? "is-correct" : "is-wrong"}">
+            <div class="quiz-exp-banner">
+              <span class="quiz-exp-banner-lead">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico(isCorrectAns ? "checkCircle" : "xCircle")}</span>
+                <span>${isCorrectAns ? "پاسخ صحیح" : `پاسخ نادرست · گزینه صحیح: ${OPT_KEYS_FA[q.correct_index]}`}</span>
               </span>
-              ${q.reference_verified ? `<span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">تطبیق‌شده با رفرنس</span>` : ""}
+              ${q.reference_verified ? `<span class="quiz-exp-ref-pill">تطبیق‌شده با رفرنس</span>` : ""}
             </div>
-            <div class="quiz-exp-body">
-              ${renderMarkdown(q.explanation_fa || "", "", false)}
+            <div class="quiz-exp-content">
+              ${renderRichExplanation(q.explanation_fa || "")}
             </div>
             <div class="quiz-jump-bar">
               <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|comprehensive">
-                <span class="ico-slot-xs">${Ico("comprehensive")}</span>
-                <span>مرور درسنامه جامع این مبحث</span>
+                <span class="ico-slot-xs" aria-hidden="true">${Ico("comprehensive")}</span>
+                <span>مرور درسنامه جامع</span>
               </button>
               <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|micro">
-                <span class="ico-slot-xs">${Ico("micro")}</span>
+                <span class="ico-slot-xs" aria-hidden="true">${Ico("micro")}</span>
                 <span>مرور میکرودرسنامه</span>
               </button>
             </div>
@@ -1872,39 +1892,15 @@
         ` : ""}
 
         <div class="quiz-nav-strip">
-          <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>
-            قبلی
-          </button>
-          <div class="quiz-progress-nums">
-            <bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi>
-          </div>
-          <button type="button" class="btn nav-action-btn btn-next-green" id="btnQuizNext" ${qIdx < list.length - 1 ? "" : "disabled"}>
-            بعدی
-          </button>
+          <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>قبلی</button>
+          <div class="quiz-progress-nums"><bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi></div>
+          <button type="button" class="btn nav-action-btn btn-next-green" id="btnQuizNext" ${qIdx < list.length - 1 ? "" : "disabled"}>بعدی</button>
         </div>
       </article>
     `;
   }
 
-  /* ---------------- 5. Practice / McGee Roadmap (Amorphous + Water Cylinder) ---------------- */
-  const PART_WEB_ICONS = {
-    part_01: "icons/systems/intro.webp",
-    part_02: "icons/systems/evidence.webp",
-    part_03: "icons/systems/general.webp",
-    part_04: "icons/systems/vital.webp",
-    part_05: "icons/systems/head.webp",
-    part_06: "icons/systems/lungs.webp",
-    part_07: "icons/systems/lungs.webp",
-    part_08: "icons/systems/heart.webp",
-    part_09: "icons/systems/heart.webp",
-    part_10: "icons/systems/abdomen.webp",
-    part_11: "icons/systems/extremities.webp",
-    part_12: "icons/systems/neuro.webp",
-    part_13: "icons/systems/neuro.webp",
-    part_14: "icons/systems/icu.webp",
-    part_15: "icons/systems/appendix.webp"
-  };
-
+  /* 6. McGee Roadmap (Unified amorphous nodes & water cylinders, ONLY topic count per chapter!) */
   function ensureDefaultOpenPart() {
     if (state.openPartsInitialized || !state.index || !state.profile) return;
     const cont = getContinueTarget();
@@ -1919,7 +1915,6 @@
     const centerX = 350;
     const totalH = chapters.length * rowHeight + (chapters.length - 1) * gap + 36;
     const segs = [];
-
     for (let i = 0; i < chapters.length - 1; i++) {
       const x1 = centerX + offsets[i];
       const y1 = 18 + i * (rowHeight + gap) + rowHeight / 2;
@@ -1929,12 +1924,11 @@
       const chCurr = chapters[i];
       const chDone = chCurr.micro_titles.filter((m) => state.profile.completed?.[m.id]).length === chCurr.micro_count;
       const chStarted = chCurr.micro_titles.some((m) => state.profile.completed?.[m.id]);
-
       const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
       segs.push(`<path d="${d}" fill="none" stroke="var(--border)" stroke-width="6" stroke-linecap="round" />`);
-      const innerColor = chDone ? "oklch(0.74 0.13 160)" : (chStarted ? accentColor : "var(--border-strong)");
+      const innerColor = chDone ? "var(--ok)" : (chStarted ? accentColor : "var(--border-strong)");
       const dash = chDone ? "" : (chStarted ? 'stroke-dasharray="9 6"' : 'stroke-dasharray="3 8"');
-      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 2.8 : 2}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.9 : 0.72}" />`);
+      segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 2.6 : 1.9}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.9 : 0.72}" />`);
     }
     return `<svg class="winding-svg" viewBox="0 0 700 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
   }
@@ -1948,42 +1942,34 @@
     const filter = state.roadmapFilter;
 
     return state.index.parts.map((part) => {
-      const partDisplayTitle = part.title_fa || part.title;
-      const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "oklch(0.74 0.11 182)";
+      const partDisplayTitle = cleanTitle(part.title_fa || part.title);
+      const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "var(--accent)";
 
       const matched = part.chapters.filter((ch) => {
         const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
         const fullDone = doneCnt === ch.micro_count;
         if (filter === "incomplete" && fullDone) return false;
         if (filter === "done" && !fullDone) return false;
-
         if (!q) return true;
         const tAll = `${ch.title} ${ch.title_fa || ""} ${part.title} ${part.title_fa || ""}`.toLowerCase();
-        if (tAll.includes(q)) return true;
-        return ch.micro_titles.some((m) => m.title.toLowerCase().includes(q));
+        return tAll.includes(q) || ch.micro_titles.some((m) => m.title.toLowerCase().includes(q));
       });
       if (!matched.length) return "";
 
-      const partChDone = part.chapters.filter(
-        (c) => c.micro_titles.every((m) => state.profile.completed?.[m.id])
-      ).length;
       const isOpen = q.length > 0 || filter !== "all" || state.openParts.has(part.id);
       const offsets = matched.map((_, i) => sinPattern[i % sinPattern.length]);
 
       return `
         <section class="part-section" id="partSection_${part.id}">
-          <button type="button" class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}" style="--part-accent:${partAccent};">
+          <button type="button" class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}">
             <div class="part-banner-left">
-              <div class="part-sys-icon"><img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="" loading="lazy" /></div>
+              <div class="part-sys-icon"><img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="" width="42" height="42" loading="lazy" /></div>
               <div>
-                <div class="part-pill-tag">بخش ${part.index} · فصل ${part.chapters[0].number}${part.chapters.length > 1 ? ` تا ${part.chapters[part.chapters.length - 1].number}` : ""}</div>
-                <div class="part-pill-title">${escapeHtml(cleanTitle(partDisplayTitle))}</div>
+                <div class="part-pill-tag">بخش ${part.index} · <bdi dir="ltr">${part.chapters.length}</bdi> فصل</div>
+                <div class="part-pill-title">${escapeHtml(partDisplayTitle)}</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="pill-sm"><bdi dir="ltr">${partChDone}/${part.chapters.length}</bdi></span>
-              <span style="color:var(--text-muted);font-size:11px;">${isOpen ? "▲" : "▼"}</span>
-            </div>
+            <span style="color:var(--text-muted);font-size:11px;" aria-hidden="true">${isOpen ? "▲" : "▼"}</span>
           </button>
 
           ${isOpen ? `
@@ -2010,19 +1996,18 @@
                   return `
                     <div class="path-node-row">
                       <div class="node-anchor" style="--offset-x:${ox}px;">
-                        <div class="amorphous-station" data-open-ch="${ch.id}" tabindex="0" role="button" aria-label="فصل ${ch.number}: ${escapeHtml(chTitleText)}">
-                          <div class="amorphous-wrap">
+                        <button type="button" class="amorphous-station" data-open-ch="${ch.id}" aria-label="فصل ${ch.number}: ${escapeHtml(chTitleText)}">
+                          <span class="amorphous-wrap">
                             ${amoSvg}
                             ${isCurr ? `<span class="active-beacon-tag">ادامه</span>` : ""}
-                          </div>
+                          </span>
                           ${cylSvg}
-                        </div>
-
-                        <div class="node-label ${labelSide}" data-open-ch="${ch.id}">
-                          <div class="node-ch-kicker" style="color:${partAccent};">فصل ${ch.number}</div>
+                        </button>
+                        <button type="button" class="node-label ${labelSide}" data-open-ch="${ch.id}">
+                          <div class="node-ch-kicker">فصل ${ch.number}</div>
                           <div class="node-ch-title">${escapeHtml(chTitleText)}</div>
-                          <div class="node-ch-meta">${ch.micro_count} پارت · <bdi dir="ltr">~${ch.read_minutes} min</bdi></div>
-                        </div>
+                          <div class="node-ch-meta"><bdi dir="ltr">${ch.micro_count}</bdi> مبحث</div>
+                        </button>
                       </div>
                     </div>
                   `;
@@ -2051,13 +2036,14 @@
       <div class="roadmap-top">
         <div style="display:flex;align-items:center;gap:10px;">
           <button type="button" class="btn btn-sm" id="btnBackPracticeTop">
-            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>فراتر از پزشکی</span>
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
           </button>
-          <div class="subject-char" style="width:40px;height:40px;">${Ico("resourceMcGee")}</div>
-          <h2 class="view-title" dir="ltr">McGee</h2>
+          <span class="header-mini-art"><img src="${SECTION_ART.mcgee}" alt="" width="38" height="38" /></span>
+          <h1 class="view-title" dir="ltr">McGee</h1>
         </div>
-        <div style="flex:1;max-width:320px;">
+        <div style="flex:1;max-width:300px;">
+          <label class="sr-only" for="searchInput">جستجو در فصل‌ها</label>
           <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها" value="${escapeHtml(state.searchQuery)}" />
         </div>
       </div>
@@ -2074,7 +2060,7 @@
     `;
   }
 
-  /* ---------------- 6. Full-Viewport Reader (McGee & Course Lessons) ---------------- */
+  /* 7. Full-Viewport Reader (pinned bottom red/green buttons & true mobile zero-page-scroll!) */
   function renderReader() {
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
@@ -2092,54 +2078,48 @@
     const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
     const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
     const chDisplayTitle = cleanTitle(ch.title_fa || ch.title);
-
     const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
 
     return `
       <div class="reader-top-strip">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" id="btnBackHub">
-            <span class="ico-slot-xs">${Ico("hub")}</span>
-            <span>صفحه اصلی</span>
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("hub")}</span>
+            <span>خانه</span>
           </button>
           ${isCourse ? `
             <button type="button" class="btn btn-sm" id="btnBackCourseList">
-              <span class="ico-slot-xs">${Ico(state.activeLessonMode === "micro" ? "micro" : "comprehensive")}</span>
-              <span>فهرست ${state.activeLessonMode === "micro" ? "میکرودرسنامه" : "درسنامه"}</span>
+              <span>فهرست فصل</span>
             </button>
             <button type="button" class="btn btn-sm" id="btnSwitchReaderMode">
-              <span>نسخه ${state.activeLessonMode === "micro" ? "جامع" : "میکرو"}</span>
+              <span>${state.activeLessonMode === "micro" ? "جامع" : "میکرو"}</span>
             </button>
           ` : `
             <button type="button" class="btn btn-sm" id="btnBackRoadmap">
-              <span class="ico-slot-xs">${Ico("roadmap")}</span>
-              <span>نقشه راه</span>
+              <span>McGee</span>
             </button>
           `}
         </div>
-        <div class="pill-sm">
-          پارت <bdi dir="ltr">${chDone} / ${ch.micro_lessons.length}</bdi>
-        </div>
+        <div class="pill-sm"><bdi dir="ltr">${chDone}/${ch.micro_lessons.length}</bdi></div>
       </div>
 
       <div class="reader-layout">
         <aside class="card stepper-panel">
-          <div class="stepper-toggle-head" id="btnToggleStepper">
+          <button type="button" class="stepper-toggle-head" id="btnToggleStepper" style="width:100%;background:transparent;border:none;padding:0;text-align:start;">
             <span style="font-weight:600;font-size:13px;color:var(--text-bright);">
-              مباحث فصل (<bdi dir="ltr">${micro.index} / ${ch.micro_lessons.length}</bdi>)
+              مبحث <bdi dir="ltr">${micro.index}/${ch.micro_lessons.length}</bdi>
             </span>
-            <span style="font-size:11px;color:var(--text-muted);">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
-          </div>
-          <div class="progress-bar-wrap" style="height:5px;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text-muted);" aria-hidden="true">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
+          </button>
+          <div class="progress-bar-wrap" style="height:4px;margin-top:7px;">
             <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
           </div>
           ${(window.innerWidth > 1024 || state.mobileStepperOpen) ? `
             <div class="stepper-list">
               ${ch.micro_lessons.map((m, idx) => {
                 const done = Boolean(p.completed?.[m.id]);
-                const rtlStep = hasPersian(m.title);
                 return `
-                  <button type="button" class="step-item ${rtlStep ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
+                  <button type="button" class="step-item ${hasPersian(m.title) ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
                     <span class="step-status">${done ? "✓" : idx + 1}</span>
                     <span class="step-title">${escapeHtml(cleanTitle(m.title))}</span>
                   </button>
@@ -2150,69 +2130,57 @@
         </aside>
 
         <article class="card lesson-card ${state.showFullMicro ? "full-scroll-mode" : ""}">
-          <!-- Subtle top-left corner toggle close to background hue -->
           <button type="button" class="btn-full-corner" id="btnToggleFullMicro">
             ${state.showFullMicro ? "صفحه‌به‌صفحه" : "نمایش یکجا"}
           </button>
 
-          <div>
-            <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
-              <div>
-                <div class="lesson-kicker">
-                  ${isCourse
-                    ? `<span class="ico-slot-xs">${Ico(state.activeLessonMode === "micro" ? "micro" : "comprehensive")}</span>`
-                    : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" />`
-                  }
-                  <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `فصل ${ch.number} · ${escapeHtml(chDisplayTitle)}`}</span>
-                </div>
-                <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
-                <div class="lesson-chips">
-                  <bdi dir="ltr">~${micro.read_minutes} min</bdi>
-                  ${isDone ? `<span>•</span><span style="color:var(--emerald-bright);font-weight:500;">تکمیل شد</span>` : ""}
-                </div>
+          <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
+            <div style="min-width:0;">
+              <div class="lesson-kicker">
+                ${isCourse
+                  ? `<img class="inline-sys-ico" src="${SECTION_ART.psychiatry}" alt="" width="22" height="22" />`
+                  : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" width="22" height="22" />`
+                }
+                <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `McGee · فصل ${ch.number}`}</span>
               </div>
-              <div class="lesson-header-tools">
-                <button type="button" class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی" aria-label="یادداشت شخصی">
-                  <span class="ico-slot-sm">${Ico("note")}</span>
-                </button>
-                ${ch.references_md ? `<button type="button" class="icon-btn" id="btnOpenRefs" title="منابع فصل" aria-label="منابع فصل"><span class="ico-slot-sm">${Ico("refs")}</span></button>` : ""}
+              <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
+              <div class="lesson-chips">
+                <bdi dir="ltr">~${micro.read_minutes} min</bdi>
+                ${isDone ? `<span>·</span><span style="color:var(--ok-text);font-weight:500;">تکمیل شد</span>` : ""}
               </div>
             </div>
+            <div class="lesson-header-tools">
+              <button type="button" class="icon-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی" aria-label="یادداشت شخصی">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("note")}</span>
+              </button>
+              ${ch.references_md ? `<button type="button" class="icon-btn" id="btnOpenRefs" title="منابع فصل" aria-label="منابع فصل"><span class="ico-slot-sm" aria-hidden="true">${Ico("refs")}</span></button>` : ""}
+            </div>
+          </div>
 
+          <div class="lesson-body-scroll">
             <div class="book-body ${isPersianContent ? "rtl-body" : ""}" id="lessonBody">
               ${renderMarkdown(contentToRender, chunkPrefix, true)}
             </div>
           </div>
 
-          <!-- Mandated Bottom Controls: Red قبلی | Center Slide Progress | Green بعدی -->
           <div class="paged-nav-row">
-            <button type="button" class="btn nav-action-btn btn-prev-red" id="btnSlidePrev" ${canPrev ? "" : "disabled"}>
-              قبلی
-            </button>
+            <button type="button" class="btn nav-action-btn btn-prev-red" id="btnSlidePrev" ${canPrev ? "" : "disabled"}>قبلی</button>
 
             <div class="paged-center-bar">
               ${!state.showFullMicro && slides.length > 1 ? `
                 <div class="slide-dots">
-                  ${slides.map((_, idx) => `
-                    <span class="slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}" data-jump-slide="${idx}" title="صفحه ${idx + 1}"></span>
-                  `).join("")}
+                  ${slides.map((_, idx) => `<span class="slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}" data-jump-slide="${idx}" title="صفحه ${idx + 1}"></span>`).join("")}
                 </div>
                 <div class="slide-count-lbl"><bdi dir="ltr">${sIdx + 1} / ${slides.length}</bdi></div>
               ` : `<div class="slide-count-lbl">${state.showFullMicro ? "نمای کامل" : `<bdi dir="ltr">1 / 1</bdi>`}</div>`}
             </div>
 
             ${!state.showFullMicro && !isLastSlide ? `
-              <button type="button" class="btn nav-action-btn btn-next-green" id="btnSlideNext">
-                بعدی
-              </button>
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnSlideNext">بعدی</button>
             ` : (isDone ? `
-              <button type="button" class="btn nav-action-btn btn-next-green" id="btnNextLesson">
-                بعدی
-              </button>
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnNextLesson">بعدی</button>
             ` : `
-              <button type="button" class="btn nav-action-btn btn-next-green" id="btnCompleteMicro">
-                بعدی
-              </button>
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnCompleteMicro">بعدی</button>
             `)}
           </div>
         </article>
@@ -2220,54 +2188,36 @@
     `;
   }
 
-  /* ---------------- 7. Unified Highlights Vault (Text Highlights + Bookmarked Questions) ---------------- */
+  /* 8. Unified Highlights Vault */
   function renderSavedTreeInner(q) {
     const allChunks = Object.values(state.profile.savedChunks || {});
     const filtered = allChunks.filter((c) => {
       if (!q) return true;
-      return (
-        (c.text || "").toLowerCase().includes(q) ||
-        (c.chapterTitle || "").toLowerCase().includes(q) ||
-        (c.microTitle || "").toLowerCase().includes(q) ||
-        (c.partTitle || "").toLowerCase().includes(q)
-      );
+      return `${c.text || ""} ${c.chapterTitle || ""} ${c.microTitle || ""} ${c.partTitle || ""}`.toLowerCase().includes(q);
     });
 
     const tree = new Map();
     for (const item of filtered) {
       const pKey = item.partId || "part_00";
-      if (!tree.has(pKey)) {
-        tree.set(pKey, {
-          partTitle: item.partTitle || "درس",
-          isCourse: item.sourceType === "course",
-          chapters: new Map()
-        });
-      }
+      if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || "درس", isCourse: item.sourceType === "course", chapters: new Map() });
       const pNode = tree.get(pKey);
       const cKey = item.chapterId || "ch_000";
-      if (!pNode.chapters.has(cKey)) {
-        pNode.chapters.set(cKey, {
-          chapterNum: item.chapterNum || 0,
-          chapterTitle: item.chapterTitle || "فصل",
-          micros: new Map()
-        });
-      }
+      if (!pNode.chapters.has(cKey)) pNode.chapters.set(cKey, { chapterNum: item.chapterNum || 0, chapterTitle: item.chapterTitle || "فصل", micros: new Map() });
       const cNode = pNode.chapters.get(cKey);
       const mKey = item.microId || "m_00";
-      if (!cNode.micros.has(mKey)) cNode.micros.set(mKey, { microTitle: item.microTitle || "پارت", items: [] });
+      if (!cNode.micros.has(mKey)) cNode.micros.set(mKey, { microTitle: item.microTitle || "مبحث", items: [] });
       cNode.micros.get(mKey).items.push(item);
     }
 
     const sortedParts = [...tree.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-
     if (!sortedParts.length) {
       return `
         <div class="card empty-state">
           <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
           <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
-            ${allChunks.length ? "موردی با این عبارت پیدا نشد" : "هنوز نکته‌ای ذخیره نشده است"}
+            ${allChunks.length ? "موردی پیدا نشد" : "هنوز نکته‌ای ذخیره نشده است"}
           </div>
-          <small>در درسنامه روی هر جمله مهم دو بار کلیک کنید تا زیر تیتر و فصلش اینجا ثبت شود.</small>
+          <small>در درسنامه روی هر جمله مهم دو بار کلیک یا لمس کنید.</small>
         </div>
       `;
     }
@@ -2277,10 +2227,7 @@
       return `
         <section class="saved-tree-part">
           <div class="saved-part-head">
-            ${pNode.isCourse
-              ? `<span class="ico-slot-sm">${Ico("comprehensive")}</span>`
-              : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[pId] || "icons/systems/intro.webp"}" alt="" />`
-            }
+            <img class="inline-sys-ico" src="${pNode.isCourse ? SECTION_ART.psychiatry : (PART_WEB_ICONS[pId] || "icons/systems/intro.webp")}" alt="" width="22" height="22" />
             <span>${escapeHtml(cleanTitle(pNode.partTitle))}</span>
           </div>
           ${sortedChs.map(([, cNode]) => `
@@ -2297,11 +2244,9 @@
                       <div class="saved-quote-card">
                         <div>${escapeHtml(it.text)}</div>
                         <div class="saved-quote-actions">
-                          <button type="button" class="pill-sm" ${jumpAttrs} style="cursor:pointer;color:var(--turquoise-bright);">
-                            رفتن به صفحه
-                          </button>
-                          <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="cursor:pointer;color:var(--rose-bright);">
-                            <span class="ico-slot-xs">${Ico("trash")}</span>
+                          <button type="button" class="pill-sm" ${jumpAttrs} style="color:var(--accent-text);">رفتن به صفحه</button>
+                          <button type="button" class="pill-sm" data-del-chunk="${escapeHtml(it.id)}" style="color:var(--err-text);">
+                            <span class="ico-slot-xs" aria-hidden="true">${Ico("trash")}</span>
                             <span>حذف</span>
                           </button>
                         </div>
@@ -2320,23 +2265,16 @@
   function renderSavedQuestionsInner(q) {
     const items = Object.values(state.profile.savedQuestions || {})
       .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
-      .filter((it) => {
-        if (!q) return true;
-        return (
-          (it.stem || "").toLowerCase().includes(q) ||
-          (it.exam_label || "").toLowerCase().includes(q) ||
-          (it.topic_tags || []).join(" ").toLowerCase().includes(q)
-        );
-      });
+      .filter((it) => !q || `${it.stem || ""} ${it.exam_label || ""} ${(it.topic_tags || []).join(" ")}`.toLowerCase().includes(q));
 
     if (!items.length) {
       return `
         <div class="card empty-state">
           <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
           <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
-            ${Object.keys(state.profile.savedQuestions || {}).length ? "تستی با این عبارت پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
+            ${Object.keys(state.profile.savedQuestions || {}).length ? "تستی پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
           </div>
-          <small>در بخش تست روی آیکون نشانک بزنید تا برای مرور دوباره اینجا ذخیره شود.</small>
+          <small>در بخش تست روی آیکون نشانک بزنید تا اینجا ذخیره شود.</small>
         </div>
       `;
     }
@@ -2353,18 +2291,12 @@
             ${(it.topic_tags || []).slice(0, 3).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}
           </div>
           <div class="saved-q-stem">${formatInline(it.stem || "")}</div>
-          ${revealed && ansText ? `
-            <div class="saved-q-ans">پاسخ صحیح: ${formatInline(ansText)}</div>
-          ` : ""}
+          ${revealed && ansText ? `<div class="saved-q-ans">پاسخ صحیح: ${formatInline(ansText)}</div>` : ""}
           <div class="saved-quote-actions">
-            <button type="button" class="pill-sm" data-toggle-saved-q="${escapeHtml(it.q_id)}" style="cursor:pointer;">
-              ${revealed ? "پنهان کردن پاسخ" : "نمایش پاسخ صحیح"}
-            </button>
-            <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="cursor:pointer;color:var(--turquoise-bright);">
-              حل در بانک تست
-            </button>
-            <button type="button" class="pill-sm" data-del-saved-q="${escapeHtml(it.q_id)}" style="cursor:pointer;color:var(--rose-bright);">
-              <span class="ico-slot-xs">${Ico("trash")}</span>
+            <button type="button" class="pill-sm" data-toggle-saved-q="${escapeHtml(it.q_id)}">${revealed ? "پنهان کردن پاسخ" : "نمایش پاسخ"}</button>
+            <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="color:var(--accent-text);">حل در تست</button>
+            <button type="button" class="pill-sm" data-del-saved-q="${escapeHtml(it.q_id)}" style="color:var(--err-text);">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("trash")}</span>
               <span>حذف</span>
             </button>
           </div>
@@ -2379,15 +2311,22 @@
     const q = state.savedSearch.trim().toLowerCase();
 
     return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <span class="crumb-current">هایلایت</span>
+      </div>
+
       <div class="view-header-bar">
         <div class="view-header-start">
-          <button type="button" class="btn btn-sm" id="btnGoHub">
-            <span class="ico-slot-xs">${Ico("arrowRight")}</span>
-            <span>صفحه اصلی</span>
+          <button type="button" class="btn btn-sm" id="btnGoHubTop">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
           </button>
-          <h2 class="view-title">هایلایت</h2>
+          <h1 class="view-title">هایلایت</h1>
         </div>
-        <div style="flex:1;max-width:320px;">
+        <div style="flex:1;max-width:300px;">
+          <label class="sr-only" for="savedSearchInput">جستجو در هایلایت</label>
           <input class="search-input" id="savedSearchInput" placeholder="جستجو در ذخیره‌ها" value="${escapeHtml(state.savedSearch)}" />
         </div>
       </div>
@@ -2407,77 +2346,107 @@
     `;
   }
 
-  /* ---------------- Onboarding Tour Modal ---------------- */
-  const TOUR_STEPS = [
-    {
-      title: "۵ بخش اصلی در صفحه شروع",
-      body: "درسنامه جامع، میکرودرسنامه، تست، فراتر از پزشکی و هایلایت. در هر بخش ابتدا نام درس یا منبع (مانند روانپزشکی یا McGee) را انتخاب می‌کنید."
-    },
-    {
-      title: "هایلایت فقط با دو بار کلیک",
-      body: "برای تمرکز بیشتر، انتخاب و کپی معمولی متن درسنامه غیرفعال است. روی هر جمله مهم دو بار کلیک یا لمس کنید تا با تیتر و فصلش ذخیره شود."
-    },
-    {
-      title: "همگام‌سازی خودکار و زمان‌سنج دقیقه‌ای",
-      body: "با دکمه‌های بعدی (سبز) و قبلی (قرمز) بین صفحه‌ها جابه‌جا شوید. پیشرفت و زمان مطالعه شما خودکار روی حساب کاربری ذخیره می‌شود."
-    }
-  ];
-
-  function renderTourModal() {
-    const step = TOUR_STEPS[state.tourStep] || TOUR_STEPS[0];
-    document.getElementById("tourStepBody").innerHTML = `
-      <div style="font-size:15.5px;font-weight:600;color:var(--turquoise-bright);margin-bottom:8px;">${step.title}</div>
-      <div style="font-size:13.5px;color:var(--text);">${step.body}</div>
-    `;
-    document.getElementById("tourDots").innerHTML = TOUR_STEPS.map(
-      (_, i) => `<span class="tour-dot ${i === state.tourStep ? "active" : ""}"></span>`
-    ).join("");
-    const prevBtn = document.getElementById("btnPrevTour");
-    const nextBtn = document.getElementById("btnNextTour");
-    prevBtn.style.display = state.tourStep === 0 ? "none" : "inline-flex";
-    nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? "شروع مطالعه" : "بعدی";
-  }
-
-  function openTourModal() {
-    state.tourStep = 0;
-    renderTourModal();
-    document.getElementById("tourModal").classList.add("open");
-  }
-
-  async function finishTourModal() {
-    document.getElementById("tourModal").classList.remove("open");
-    if (state.profile && !state.profile.tourDone) {
-      state.profile.tourDone = true;
-      await saveAndSync(state.profile);
-    }
-  }
-
-  /* ---------------- Event Binders ---------------- */
+  /* Event Binders */
   function bindLoginEvents() {
-    const codeInput = document.getElementById("loginCodeInput");
-    const btn = document.getElementById("btnLoginSubmit");
+    document.querySelectorAll("[data-auth-mode]").forEach((tab) => {
+      tab.onclick = () => {
+        const inp = document.getElementById("loginCodeInput");
+        if (inp) state.authDraftUser = inp.value;
+        state.authMode = tab.dataset.authMode;
+        state.authError = "";
+        render(false, false);
+      };
+    });
 
-    const doLogin = async () => {
-      const cleanCode = codeInput.value.trim();
-      if (!cleanCode) { showToast("شناسه کاربری را وارد کنید"); codeInput.focus(); return; }
+    const form = document.getElementById("authForm");
+    if (!form) return;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("loginCodeInput").value.trim();
+      state.authDraftUser = code;
+      const pass = document.getElementById("loginPassInput").value;
+      const confEl = document.getElementById("loginPassConfirmInput");
+      const btn = document.getElementById("btnLoginSubmit");
+
+      if (!code || code.length < 2) { state.authError = "نام کاربری حداقل باید ۲ کاراکتر باشد."; render(false, false); return; }
+      if (!pass || pass.length < 4) { state.authError = "رمز عبور حداقل باید ۴ کاراکتر باشد."; render(false, false); return; }
+      if (state.authMode === "register" && confEl && pass !== confEl.value) {
+        state.authError = "تکرار رمز عبور یکسان نیست.";
+        render(false, false);
+        return;
+      }
+
       btn.disabled = true;
-      btn.textContent = "در حال اتصال...";
+      btn.textContent = "در حال بررسی...";
+      state.authError = "";
 
-      state.userCode = cleanCode;
-      state.isAuthenticated = true;
-      state.openPartsInitialized = false;
-      localStorage.setItem(ACTIVE_USER_KEY, cleanCode);
+      try {
+        let remoteRow = null;
+        const cfg = getSupabaseConfig();
+        if (cfg.enabled && navigator.onLine !== false) {
+          remoteRow = await supabaseFetchProfile(code);
+        }
 
-      state.profile = await loadLocalProfile(cleanCode);
-      await saveLocalOnly(state.profile);
-      await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
-      await pullAndMerge(true, true);
-      state.view = "hub";
-      render(true, true);
+        const localP = await loadLocalProfile(code);
+        const existing = remoteRow && remoteRow.data ? mergeProfiles(localP, remoteRow.data) : localP;
+        const hasRemote = Boolean(remoteRow && remoteRow.data);
+
+        if (state.authMode === "register") {
+          if (hasRemote && existing.pwHash) {
+            state.authError = "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید.";
+            render(false, false);
+            return;
+          }
+          const salt = randomSaltHex();
+          existing.pwSalt = salt;
+          existing.pwHash = await hashPassword(pass, salt);
+          existing.updatedAt = new Date().toISOString();
+          await saveLocalOnly(existing);
+          if (cfg.enabled && navigator.onLine !== false) {
+            await supabaseUpsertProfile(existing, false);
+          }
+        } else {
+          if (existing.pwHash && existing.pwSalt) {
+            const candidate = await hashPassword(pass, existing.pwSalt);
+            if (candidate !== existing.pwHash) {
+              state.authError = "رمز عبور نادرست است.";
+              render(false, false);
+              return;
+            }
+          } else if (hasRemote || Object.keys(existing.completed || {}).length || Object.keys(existing.savedChunks || {}).length) {
+            // Upgrade legacy passwordless account smoothly on first sign-in with password
+            const salt = randomSaltHex();
+            existing.pwSalt = salt;
+            existing.pwHash = await hashPassword(pass, salt);
+            existing.updatedAt = new Date().toISOString();
+            await saveLocalOnly(existing);
+            if (cfg.enabled && navigator.onLine !== false) {
+              await supabaseUpsertProfile(existing, false);
+            }
+            showToast("رمز عبور روی حساب شما ثبت شد");
+          } else {
+            state.authError = "حسابی با این نام کاربری پیدا نشد. از تب ساخت حساب اقدام کنید.";
+            render(false, false);
+            return;
+          }
+        }
+
+        state.userCode = code;
+        state.authDraftUser = "";
+        state.isAuthenticated = true;
+        state.openPartsInitialized = false;
+        state.profile = existing;
+        localStorage.setItem(ACTIVE_USER_KEY, code);
+        if (remoteRow?.updated_at) lastKnownRemoteUpdatedAt = remoteRow.updated_at;
+        syncState = cfg.enabled ? "synced" : "local";
+        await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
+        state.view = "hub";
+        render(true, true);
+      } catch (_) {
+        state.authError = "خطا در اتصال به سرور. اتصال اینترنت را بررسی کنید.";
+        render(false, false);
+      }
     };
-
-    btn.onclick = doLogin;
-    codeInput.onkeydown = (e) => { if (e.key === "Enter") doLogin(); };
   }
 
   function bindHubEvents() {
@@ -2485,26 +2454,12 @@
     if (btnRes) {
       btnRes.onclick = () => {
         const cont = getContinueTarget();
-        if (cont.isCourse) {
-          openCourseUnit(cont.courseId, cont.unitId, cont.lessonMode, cont.microIndex, cont.slideIdx, true);
-        } else {
-          openMicroById(cont.microId, cont.slideIdx || 0);
-        }
+        if (cont.isCourse) openCourseUnit(cont.courseId, cont.unitId, cont.lessonMode, cont.microIndex, cont.slideIdx, true);
+        else openMicroById(cont.microId, cont.slideIdx || 0);
       };
     }
-
     const syncBadge = document.getElementById("hubSyncBadge");
     if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
-
-    document.querySelectorAll("[data-font-size]").forEach((btn) => {
-      btn.onclick = () => {
-        const sz = btn.dataset.fontSize;
-        state.bookSize = sz;
-        localStorage.setItem("sh_book_size", sz);
-        document.documentElement.style.setProperty("--book-size", sz);
-        render(false, false);
-      };
-    });
 
     document.querySelectorAll("[data-go-sec]").forEach((card) => {
       card.onclick = async () => {
@@ -2512,11 +2467,9 @@
         if (sec === "quiz") {
           await ensureAllCourseIndexes();
           state.selectedQuizCourseId = null;
-          state.view = "quiz";
-          render(true, true);
-          return;
-        }
-        if (sec === "comprehensive" || sec === "micro") {
+          state.quizMode = null;
+          state.quizChapterId = null;
+        } else if (sec === "comprehensive" || sec === "micro") {
           await ensureAllCourseIndexes();
           state.selectedCourseId = null;
         }
@@ -2527,48 +2480,43 @@
   }
 
   function bindPracticeHubEvents() {
-    const b1 = document.getElementById("btnGoHub");
-    const b2 = document.getElementById("btnGoHubTop");
-    if (b1) b1.onclick = () => { state.view = "hub"; render(true, true); };
-    if (b2) b2.onclick = () => { state.view = "hub"; render(true, true); };
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
+    });
     document.querySelectorAll("[data-open-practice]").forEach((card) => {
-      card.onclick = () => {
-        state.view = "roadmap";
-        render(true, true);
-      };
+      card.onclick = () => { state.view = "roadmap"; render(true, true); };
     });
   }
 
   function bindCourseLibraryEvents() {
-    const btnHub = document.getElementById("btnGoHub");
-    if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
-
-    const backSubj1 = document.getElementById("btnBackCourseSubjects");
-    const backSubj2 = document.getElementById("btnBackCourseSubjectsTop");
-    const goBackSubj = () => { state.selectedCourseId = null; render(true, true); };
-    if (backSubj1) backSubj1.onclick = goBackSubj;
-    if (backSubj2) backSubj2.onclick = goBackSubj;
-
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
+    });
+    ["btnBackCourseSubjects", "btnBackCourseSubjectsTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.selectedCourseId = null; render(true, true); };
+    });
     document.querySelectorAll("[data-select-course]").forEach((card) => {
       card.onclick = async () => {
         const cId = card.dataset.selectCourse;
         await fetchCourseChapter(cId, "ch_001");
         state.selectedCourseId = cId;
+        state.expandedUnitId = "ch_001";
         render(true, true);
       };
     });
-
-    document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
+    document.querySelectorAll("[data-expand-unit]").forEach((btn) => {
       btn.onclick = () => {
-        state.view = btn.dataset.switchMode;
-        render(false, true);
+        const uid = btn.dataset.expandUnit;
+        state.expandedUnitId = state.expandedUnitId === uid ? null : uid;
+        render(false, false);
       };
     });
-
-    document.querySelectorAll("[data-open-course-quiz]").forEach((btn) => {
-      btn.onclick = () => openQuizView(btn.dataset.openCourseQuiz, state.quizOrder, 0, true);
+    document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
+      btn.onclick = () => { state.view = btn.dataset.switchMode; render(false, true); };
     });
-
     document.querySelectorAll("[data-open-unit]").forEach((btn) => {
       btn.onclick = () => {
         const [courseId, unitId, mode, mIdx] = btn.dataset.openUnit.split("|");
@@ -2578,38 +2526,57 @@
   }
 
   function bindQuizEvents() {
-    const btnHub = document.getElementById("btnGoHub");
-    if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
-    const btnHubTop = document.getElementById("btnGoHubTop");
-    if (btnHubTop) btnHubTop.onclick = () => { state.view = "hub"; render(true, true); };
-
-    const backQ1 = document.getElementById("btnBackQuizSubjects");
-    const backQ2 = document.getElementById("btnBackQuizSubjectsTop");
-    const goBackQ = () => { state.selectedQuizCourseId = null; render(true, true); };
-    if (backQ1) backQ1.onclick = goBackQ;
-    if (backQ2) backQ2.onclick = goBackQ;
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
+    });
+    ["btnBackQuizSubjects", "btnBackQuizSubjectsTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizChapterId = null; render(true, true); };
+    });
+    ["btnBackQuizModes", "btnBackQuizModesTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.quizMode = null; state.quizChapterId = null; state.quizIndex = 0; render(true, true); };
+    });
+    const backQCh = document.getElementById("btnBackQuizChapters");
+    if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizIndex = 0; render(true, true); };
 
     document.querySelectorAll("[data-select-quiz-course]").forEach((card) => {
-      card.onclick = () => openQuizView(card.dataset.selectQuizCourse, state.quizOrder, 0, true);
-    });
-
-    if (!state.selectedQuizCourseId) return;
-
-    const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
-    const list = getOrderedQuestions(qBundle);
-    const currentQ = list[state.quizIndex];
-
-    document.querySelectorAll("[data-q-order]").forEach((tab) => {
-      tab.onclick = () => {
-        const newOrd = tab.dataset.qOrder;
-        if (newOrd === "mixed" && !state.quizMixedIds.length && qBundle) {
-          state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
-        }
-        state.quizOrder = newOrd;
-        state.quizIndex = 0;
-        render(false, true);
+      card.onclick = async () => {
+        const cId = card.dataset.selectQuizCourse;
+        await fetchCourseQuestions(cId);
+        state.selectedQuizCourseId = cId;
+        state.quizMode = null;
+        state.quizChapterId = null;
+        render(true, true);
       };
     });
+
+    document.querySelectorAll("[data-pick-qmode]").forEach((card) => {
+      card.onclick = async () => {
+        const mode = card.dataset.pickQmode;
+        const qBundle = await fetchCourseQuestions(state.selectedQuizCourseId);
+        state.quizMode = mode;
+        state.quizChapterId = null;
+        state.quizIndex = 0;
+        if (mode === "mixed" && qBundle) state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+        render(true, true);
+      };
+    });
+
+    document.querySelectorAll("[data-pick-qch]").forEach((card) => {
+      card.onclick = () => {
+        state.quizChapterId = card.dataset.pickQch;
+        state.quizIndex = 0;
+        render(true, true);
+      };
+    });
+
+    if (!state.selectedQuizCourseId || !state.quizMode || (state.quizMode === "chapter" && !state.quizChapterId)) return;
+
+    const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
+    const list = getActiveQuizQuestions(qBundle);
+    const currentQ = list[state.quizIndex];
 
     const reshuffleBtn = document.getElementById("btnReshuffleQuiz");
     if (reshuffleBtn && qBundle) {
@@ -2623,29 +2590,23 @@
     const resetBtn = document.getElementById("btnResetQuiz");
     if (resetBtn) {
       resetBtn.onclick = async () => {
-        if (!qBundle) return;
-        for (const it of qBundle.questions) {
+        for (const it of list) {
           const prev = state.profile.quizAnswers?.[it.q_id];
           if (prev) {
             state.profile.quizAnswers[it.q_id] = {
               correctEver: Boolean(prev.correctEver || prev.selectedIndex === it.correct_index),
-              selectedIndex: null,
               answeredAt: Date.now()
             };
-            delete state.profile.quizAnswers[it.q_id].selectedIndex;
           }
         }
         await saveAndSync(state.profile);
         render(false, false);
-        showToast("پاسخ‌ها پاک شد");
+        showToast("پاسخ‌های این بخش پاک شد");
       };
     }
 
     document.querySelectorAll("[data-q-jump]").forEach((pill) => {
-      pill.onclick = () => {
-        state.quizIndex = Number(pill.dataset.qJump || 0);
-        render(false, true);
-      };
+      pill.onclick = () => { state.quizIndex = Number(pill.dataset.qJump || 0); render(false, true); };
     });
 
     document.querySelectorAll("[data-q-opt]").forEach((btn) => {
@@ -2655,7 +2616,6 @@
         const isCorrect = selected === currentQ.correct_index;
         const prev = state.profile.quizAnswers?.[currentQ.q_id];
         const firstCorrect = isCorrect && !(prev && prev.correctEver);
-
         state.profile.quizAnswers[currentQ.q_id] = {
           selectedIndex: selected,
           correctEver: Boolean(isCorrect || (prev && prev.correctEver)),
@@ -2675,10 +2635,7 @@
     if (bmBtn && currentQ) {
       bmBtn.onclick = async () => {
         const qid = currentQ.q_id;
-        if (!state.profile.savedQuestions) state.profile.savedQuestions = {};
-        if (!state.profile.deletedQuestions) state.profile.deletedQuestions = {};
         const iconSlot = document.getElementById("bookmarkQIcon");
-
         if (state.profile.savedQuestions[qid]) {
           delete state.profile.savedQuestions[qid];
           state.profile.deletedQuestions[qid] = Date.now();
@@ -2702,7 +2659,6 @@
           triggerIconSwap(iconSlot, Ico("bookmarkFilled"));
         }
         await saveAndSync(state.profile);
-        updateChrome();
       };
     }
 
@@ -2727,32 +2683,29 @@
         const pid = btn.dataset.togglePart;
         if (state.openParts.has(pid)) state.openParts.delete(pid);
         else state.openParts.add(pid);
-        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
+        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی پیدا نشد.</div>`;
         bindRoadmapPartsListeners();
       };
     });
     container.querySelectorAll("[data-open-ch]").forEach((el) => {
-      const open = () => openChapter(el.dataset.openCh, 0, 0, true);
-      el.onclick = open;
-      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+      el.onclick = () => openChapter(el.dataset.openCh, 0, 0, true);
     });
   }
 
   function bindRoadmapEvents() {
     const btnHub = document.getElementById("btnGoHub");
     if (btnHub) btnHub.onclick = () => { state.view = "hub"; render(true, true); };
-    const bp1 = document.getElementById("btnBackPractice");
-    const bp2 = document.getElementById("btnBackPracticeTop");
-    const goPractice = () => { state.view = "practice"; render(true, true); };
-    if (bp1) bp1.onclick = goPractice;
-    if (bp2) bp2.onclick = goPractice;
+    ["btnBackPractice", "btnBackPracticeTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "practice"; render(true, true); };
+    });
     const search = document.getElementById("searchInput");
     if (search) {
       search.oninput = () => {
         state.searchQuery = search.value;
         const container = document.getElementById("roadmapPartsContainer");
         if (container) {
-          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
+          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی پیدا نشد.</div>`;
           bindRoadmapPartsListeners();
         }
       };
@@ -2763,7 +2716,7 @@
         document.querySelectorAll("[data-rm-filter]").forEach((p) => p.classList.toggle("active", p === pill));
         const container = document.getElementById("roadmapPartsContainer");
         if (container) {
-          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`;
+          container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی پیدا نشد.</div>`;
           bindRoadmapPartsListeners();
         }
       };
@@ -2775,7 +2728,6 @@
     document.getElementById("btnBackHub").onclick = () => { state.view = "hub"; render(true, true); };
     const backRm = document.getElementById("btnBackRoadmap");
     if (backRm) backRm.onclick = () => { state.view = "roadmap"; render(true, true); };
-
     const backCourse = document.getElementById("btnBackCourseList");
     if (backCourse) {
       backCourse.onclick = () => {
@@ -2796,7 +2748,6 @@
     if (toggleStepperBtn && window.innerWidth <= 1024) {
       toggleStepperBtn.onclick = () => { state.mobileStepperOpen = !state.mobileStepperOpen; render(false, false); };
     }
-
     document.querySelectorAll("[data-step-idx]").forEach((btn) => {
       btn.onclick = () => {
         if (window.innerWidth <= 1024) state.mobileStepperOpen = false;
@@ -2805,7 +2756,6 @@
         render(true, true);
       };
     });
-
     document.querySelectorAll("[data-jump-slide]").forEach((dot) => {
       dot.onclick = () => {
         state.activeSlideIndex = Number(dot.dataset.jumpSlide);
@@ -2814,12 +2764,10 @@
         render(true, false);
       };
     });
-
     document.getElementById("btnToggleFullMicro").onclick = () => {
       state.showFullMicro = !state.showFullMicro;
       render(false, false);
     };
-
     document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
       img.onclick = () => {
         document.getElementById("imgModalTarget").src = img.dataset.zoom;
@@ -2829,13 +2777,11 @@
 
     const ch = state.activeChapter;
     const micro = ch.micro_lessons[state.activeMicroIndex];
-
     document.getElementById("btnOpenNote").onclick = () => {
-      document.getElementById("noteModalSubtitle").textContent = `فصل ${ch.number} · ${micro.title}`;
+      document.getElementById("noteModalSubtitle").textContent = `فصل ${ch.number} · ${cleanTitle(micro.title)}`;
       document.getElementById("modalNoteInput").value = state.profile.notes?.[micro.id] || "";
       document.getElementById("noteModal").classList.add("open");
     };
-
     const btnRefs = document.getElementById("btnOpenRefs");
     if (btnRefs) {
       btnRefs.onclick = () => {
@@ -2844,19 +2790,15 @@
       };
     }
 
-    // Lock selection/copy/right-click & enable ONLY double-click / double-tap highlight
+    // Lock selection/copy/right-click & allow only double-click / double-tap highlight
     const lessonBody = document.getElementById("lessonBody");
     if (lessonBody) {
       const toggleChunkHighlight = async (chunkEl) => {
         if (!chunkEl) return;
         const sel = window.getSelection();
         if (sel) sel.removeAllRanges();
-
         const cid = chunkEl.dataset.chunkId;
         const cText = chunkEl.dataset.chunkText || chunkEl.textContent.trim();
-        if (!state.profile.savedChunks) state.profile.savedChunks = {};
-        if (!state.profile.deletedChunks) state.profile.deletedChunks = {};
-
         if (state.profile.savedChunks[cid]) {
           delete state.profile.savedChunks[cid];
           state.profile.deletedChunks[cid] = Date.now();
@@ -2883,20 +2825,16 @@
           };
           chunkEl.classList.add("saved");
         }
-
         await saveAndSync(state.profile);
-        updateChrome();
       };
 
       ["copy", "cut", "contextmenu", "selectstart"].forEach((evt) => {
         lessonBody.addEventListener(evt, (e) => e.preventDefault());
       });
-
       lessonBody.ondblclick = (e) => {
         const chunkEl = e.target.closest(".info-chunk");
         if (chunkEl) toggleChunkHighlight(chunkEl);
       };
-
       let lastTapTime = 0;
       let lastTapCid = "";
       lessonBody.addEventListener("touchend", (e) => {
@@ -2921,14 +2859,13 @@
         state.activeSlideIndex--;
         setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
         saveAndSync(state.profile);
-        render(true, false);
+        render(false, false);
       } else if (state.activeMicroIndex > 0) {
         setActiveMicro(state.activeMicroIndex - 1, 0);
         saveAndSync(state.profile);
         render(true, true);
       }
     };
-
     const btnSlideNext = document.getElementById("btnSlideNext");
     if (btnSlideNext) {
       btnSlideNext.onclick = () => {
@@ -2936,7 +2873,7 @@
           state.activeSlideIndex++;
           setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
           saveAndSync(state.profile);
-          render(true, false);
+          render(false, false);
         }
       };
     }
@@ -2966,13 +2903,10 @@
           state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
           showToast(`+${PUZZLES_COMPLETE} امتیاز`);
         }
-        if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) {
-          spawnConfetti();
-        }
+        if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) spawnConfetti();
         await advanceToNextLesson();
       };
     }
-
     const btnNextLesson = document.getElementById("btnNextLesson");
     if (btnNextLesson) btnNextLesson.onclick = advanceToNextLesson;
   }
@@ -2980,29 +2914,24 @@
   function bindSavedVaultListeners() {
     const container = document.getElementById("savedVaultContainer");
     if (!container) return;
-
     container.querySelectorAll("[data-jump-chunk-mid]").forEach((btn) => {
       btn.onclick = () => openMicroById(btn.dataset.jumpChunkMid, Number(btn.dataset.jumpChunkSidx || 0));
     });
-
     container.querySelectorAll("[data-jump-course]").forEach((btn) => {
       btn.onclick = () => {
         const [cId, unitId, rawLessonId, mode, sIdx] = btn.dataset.jumpCourse.split("|");
         openCourseLessonById(cId, unitId, rawLessonId, mode || "comprehensive", Number(sIdx || 0));
       };
     });
-
     container.querySelectorAll("[data-del-chunk]").forEach((btn) => {
       btn.onclick = async () => {
         const cid = btn.dataset.delChunk;
         delete state.profile.savedChunks[cid];
-        if (!state.profile.deletedChunks) state.profile.deletedChunks = {};
         state.profile.deletedChunks[cid] = Date.now();
         await saveAndSync(state.profile);
         render(false, false);
       };
     });
-
     container.querySelectorAll("[data-toggle-saved-q]").forEach((btn) => {
       btn.onclick = () => {
         const qid = btn.dataset.toggleSavedQ;
@@ -3012,23 +2941,24 @@
         bindSavedVaultListeners();
       };
     });
-
     container.querySelectorAll("[data-open-saved-q]").forEach((btn) => {
       btn.onclick = async () => {
         const [cId, qId] = btn.dataset.openSavedQ.split("|");
         const qBundle = await fetchCourseQuestions(cId);
         if (!qBundle) return;
         const ordList = qBundle.orders?.exam_desc || qBundle.questions.map((x) => x.q_id);
-        const idx = Math.max(0, ordList.indexOf(qId));
-        await openQuizView(cId, "exam_desc", idx, true);
+        state.selectedQuizCourseId = cId;
+        state.quizMode = "exam_desc";
+        state.quizChapterId = null;
+        state.quizIndex = Math.max(0, ordList.indexOf(qId));
+        state.view = "quiz";
+        render(true, true);
       };
     });
-
     container.querySelectorAll("[data-del-saved-q]").forEach((btn) => {
       btn.onclick = async () => {
         const qid = btn.dataset.delSavedQ;
         delete state.profile.savedQuestions[qid];
-        if (!state.profile.deletedQuestions) state.profile.deletedQuestions = {};
         state.profile.deletedQuestions[qid] = Date.now();
         await saveAndSync(state.profile);
         render(false, false);
@@ -3037,15 +2967,13 @@
   }
 
   function bindSavedEvents() {
-    document.getElementById("btnGoHub").onclick = () => { state.view = "hub"; render(true, true); };
-
-    document.querySelectorAll("[data-vault-tab]").forEach((tab) => {
-      tab.onclick = () => {
-        state.savedTab = tab.dataset.vaultTab;
-        render(false, false);
-      };
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
     });
-
+    document.querySelectorAll("[data-vault-tab]").forEach((tab) => {
+      tab.onclick = () => { state.savedTab = tab.dataset.vaultTab; render(false, false); };
+    });
     const sIn = document.getElementById("savedSearchInput");
     if (sIn) {
       sIn.oninput = () => {
@@ -3053,9 +2981,7 @@
         const container = document.getElementById("savedVaultContainer");
         if (container) {
           const q = state.savedSearch.trim().toLowerCase();
-          container.innerHTML = state.savedTab === "questions"
-            ? renderSavedQuestionsInner(q)
-            : renderSavedTreeInner(q);
+          container.innerHTML = state.savedTab === "questions" ? renderSavedQuestionsInner(q) : renderSavedTreeInner(q);
           bindSavedVaultListeners();
         }
       };
@@ -3063,15 +2989,12 @@
     bindSavedVaultListeners();
   }
 
-  /* ---------------- Global Init, Install, Tour, Keyboard & Modals ---------------- */
+  /* Settings, Search, Modals & Boot */
   async function triggerInstallPrompt() {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
-    if (outcome === "accepted") {
-      deferredInstallPrompt = null;
-      updateChrome();
-    }
+    if (outcome === "accepted") { deferredInstallPrompt = null; updateChrome(); }
   }
 
   function syncSettingsUI() {
@@ -3087,7 +3010,6 @@
 
   function openSettingsModal() {
     const modal = document.getElementById("settingsModal");
-    document.getElementById("inputUserCode").value = "";
     document.getElementById("modalActiveCode").textContent = state.profile.code;
     document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
     document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed || {}).length;
@@ -3095,7 +3017,7 @@
     document.getElementById("modalSavedChunks").textContent = savedTotal;
     document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
     document.getElementById("modalSyncStatus").textContent =
-      syncState === "synced" ? "همگام" : (syncState === "syncing" ? "در حال همگام‌سازی" : (syncState === "error" ? "خطا در اتصال" : "محلی"));
+      syncState === "synced" ? "همگام" : (syncState === "syncing" ? "در حال ذخیره" : (syncState === "error" ? "خطای اتصال" : "آفلاین / محلی"));
     syncSettingsUI();
     modal.classList.add("open");
   }
@@ -3107,33 +3029,36 @@
   async function init() {
     hydrateStaticIcons();
     document.documentElement.style.setProperty("--book-size", state.bookSize);
-    if (localStorage.getItem("elitemd_theme_v2") === "dark") {
-      document.body.classList.add("theme-dark");
-    }
+    if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("theme-dark");
 
     const applyTheme = (mode) => {
       const isDark = mode === "dark";
       document.documentElement.classList.add("theme-switching");
       document.body.classList.toggle("theme-dark", isDark);
-      localStorage.setItem("elitemd_theme_v2", isDark ? "dark" : "light");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
       syncSettingsUI();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
-      });
+      requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching")));
     };
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       btn.onclick = () => applyTheme(btn.dataset.themeChoice);
     });
+
+    // Apply font size to CSS root token, live preview, and re-split active Reader slides immediately
     document.querySelectorAll("#settingsModal [data-font-size]").forEach((btn) => {
       btn.onclick = () => {
         const sz = btn.dataset.fontSize;
         state.bookSize = sz;
-        localStorage.setItem("sh_book_size", sz);
+        localStorage.setItem(BOOK_SIZE_KEY, sz);
         document.documentElement.style.setProperty("--book-size", sz);
         syncSettingsUI();
-        if (state.view === "hub") render(false, false);
+        if (state.view === "reader" && state.activeChapter) {
+          setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+          render(false, false);
+        } else if (state.view === "quiz") {
+          render(false, false);
+        }
       };
     });
 
@@ -3156,20 +3081,6 @@
     document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
     document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
 
-    // Tour Modal handlers
-    document.getElementById("btnSkipTour").onclick = finishTourModal;
-    document.getElementById("btnPrevTour").onclick = () => {
-      if (state.tourStep > 0) { state.tourStep--; renderTourModal(); }
-    };
-    document.getElementById("btnNextTour").onclick = () => {
-      if (state.tourStep < TOUR_STEPS.length - 1) { state.tourStep++; renderTourModal(); }
-      else finishTourModal();
-    };
-    document.getElementById("btnReplayTour").onclick = () => {
-      document.getElementById("settingsModal").classList.remove("open");
-      openTourModal();
-    };
-
     document.getElementById("railSettingsBtn").onclick = openSettingsModal;
     document.getElementById("mobileSettingsBtn").onclick = openSettingsModal;
     const settingsModal = document.getElementById("settingsModal");
@@ -3177,29 +3088,17 @@
     settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
 
     document.getElementById("btnSyncNow").onclick = async () => {
+      if (pushDirty) await pushProfileNow(false);
       await pullAndMerge(true, false);
       openSettingsModal();
-    };
-
-    document.getElementById("btnSwitchCode").onclick = async () => {
-      const code = document.getElementById("inputUserCode").value.trim();
-      if (!code) return;
-      state.userCode = code;
-      state.openPartsInitialized = false;
-      localStorage.setItem(ACTIVE_USER_KEY, code);
-      lastKnownRemoteUpdatedAt = "";
-      state.profile = await loadLocalProfile(code);
-      await saveLocalOnly(state.profile);
-      await pullAndMerge(true, true);
-      settingsModal.classList.remove("open");
-      showToast(`حساب فعال: ${code}`);
-      render(true, true);
     };
 
     document.getElementById("btnLogout").onclick = () => {
       localStorage.removeItem(ACTIVE_USER_KEY);
       lastKnownRemoteUpdatedAt = "";
       state.isAuthenticated = false;
+      state.authError = "";
+      state.authMode = "login";
       state.openPartsInitialized = false;
       state.activeChapter = null;
       state.timerSecondsBuf = 0;
@@ -3228,7 +3127,7 @@
         state.isAuthenticated = true;
         localStorage.setItem(ACTIVE_USER_KEY, targetCode);
         state.profile = normalizeProfile(parsed, targetCode);
-        await saveAndSync(state.profile);
+        await saveAndSync(state.profile, true);
         settingsModal.classList.remove("open");
         showToast("بکاپ بازیابی شد");
         render(true, true);
@@ -3269,33 +3168,22 @@
       const box = document.getElementById("globalSearchResults");
       if (!q || !state.index) { box.innerHTML = ""; return; }
       const hits = [];
-
-      // Course lessons (e.g., Psychiatry)
       for (const c of AVAILABLE_COURSES) {
         const unitData = state.courseChapterCache.get(`${c.id}:ch_001`);
         if (unitData) {
           for (const l of (unitData.comprehensive_lessons || [])) {
             if (`${l.title} ${unitData.title_fa} ${c.titleFa}`.toLowerCase().includes(q)) {
-              hits.push({
-                type: "course",
-                courseId: c.id,
-                unitId: unitData.unit_id,
-                lessonId: l.lesson_id,
-                label: l.title,
-                sub: `${c.titleFa} · فصل ${unitData.number}`
-              });
+              hits.push({ type: "course", courseId: c.id, unitId: unitData.unit_id, lessonId: l.lesson_id, label: l.title, sub: `${c.titleFa} · فصل ${unitData.number}` });
             }
           }
         }
       }
-
-      // McGee chapters & micro lessons
       for (const part of state.index.parts) {
         const partName = part.title_fa || part.title;
         for (const ch of part.chapters) {
           const chName = ch.title_fa || ch.title;
           if (`${ch.title} ${ch.title_fa || ""}`.toLowerCase().includes(q)) {
-            hits.push({ type: "mcgee", partId: part.id, chId: ch.id, label: `فصل ${ch.number}: ${chName}`, sub: partName });
+            hits.push({ type: "mcgee", partId: part.id, chId: ch.id, label: `فصل ${ch.number}: ${chName}`, sub: `McGee · ${partName}` });
           }
           for (const m of ch.micro_titles) {
             if (m.title.toLowerCase().includes(q)) {
@@ -3304,13 +3192,9 @@
           }
         }
       }
-
       box.innerHTML = hits.slice(0, 20).map((h) => `
         <button type="button" class="step-item rtl-step" data-gs-type="${h.type}" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}" data-gs-course="${h.courseId || ""}|${h.unitId || ""}|${h.lessonId || ""}">
-          ${h.type === "course"
-            ? `<span class="ico-slot-sm" style="color:var(--turquoise-bright);flex-shrink:0;">${Ico("comprehensive")}</span>`
-            : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp"}" alt="" />`
-          }
+          <img class="inline-sys-ico" src="${h.type === "course" ? SECTION_ART.psychiatry : (PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp")}" alt="" width="22" height="22" />
           <span class="step-title"><strong>${escapeHtml(cleanTitle(h.label))}</strong><br><small style="color:var(--text-muted);">${escapeHtml(cleanTitle(h.sub))}</small></span>
         </button>
       `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;
@@ -3321,11 +3205,8 @@
           if (btn.dataset.gsType === "course") {
             const [cId, uId, lId] = btn.dataset.gsCourse.split("|");
             openCourseLessonById(cId, uId, lId, "comprehensive", 0);
-          } else if (btn.dataset.gsMid) {
-            openMicroById(btn.dataset.gsMid, 0);
-          } else {
-            openChapter(btn.dataset.gsChid, 0, 0, true);
-          }
+          } else if (btn.dataset.gsMid) openMicroById(btn.dataset.gsMid, 0);
+          else openChapter(btn.dataset.gsChid, 0, 0, true);
         };
       });
     };
@@ -3336,57 +3217,30 @@
       if (e.key === "Escape") { closeAllModals(); return; }
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if ((e.ctrlKey && e.key.toLowerCase() === "k") || e.key === "/") {
-        e.preventDefault();
-        openSearchModal();
-        return;
-      }
+      if ((e.ctrlKey && e.key.toLowerCase() === "k") || e.key === "/") { e.preventDefault(); openSearchModal(); return; }
       if (state.view === "reader" && !document.querySelector(".modal-backdrop.open")) {
-        if (e.key === "ArrowLeft") {
-          const nxt = document.getElementById("btnSlideNext") || document.getElementById("btnCompleteMicro") || document.getElementById("btnNextLesson");
-          if (nxt) nxt.click();
-        } else if (e.key === "ArrowRight") {
-          const prv = document.getElementById("btnSlidePrev");
-          if (prv && !prv.disabled) prv.click();
-        }
+        if (e.key === "ArrowLeft") (document.getElementById("btnSlideNext") || document.getElementById("btnCompleteMicro") || document.getElementById("btnNextLesson"))?.click();
+        else if (e.key === "ArrowRight") { const prv = document.getElementById("btnSlidePrev"); if (prv && !prv.disabled) prv.click(); }
       } else if (state.view === "quiz" && !document.querySelector(".modal-backdrop.open")) {
-        if (e.key === "ArrowLeft") {
-          const nxt = document.getElementById("btnQuizNext");
-          if (nxt && !nxt.disabled) nxt.click();
-        } else if (e.key === "ArrowRight") {
-          const prv = document.getElementById("btnQuizPrev");
-          if (prv && !prv.disabled) prv.click();
-        }
+        if (e.key === "ArrowLeft") { const nxt = document.getElementById("btnQuizNext"); if (nxt && !nxt.disabled) nxt.click(); }
+        else if (e.key === "ArrowRight") { const prv = document.getElementById("btnQuizPrev"); if (prv && !prv.disabled) prv.click(); }
       }
     });
 
     window.addEventListener("popstate", () => applyHashRoute(location.hash));
-
     document.addEventListener("visibilitychange", () => {
       if (!state.isAuthenticated) return;
-      if (document.visibilityState === "hidden") {
-        if (pushDirty || Date.now() - lastLocalMutationAt < 5000) pushProfileNow(true);
-      } else if (document.visibilityState === "visible") {
-        pullAndMerge(false, true);
-      }
+      if (document.visibilityState === "hidden" && pushDirty) schedulePush(true, true);
+      else if (document.visibilityState === "visible") pullAndMerge(false, true);
     });
     window.addEventListener("pagehide", () => {
       if (state.isAuthenticated && state.profile && pushDirty) pushProfileNow(true);
-    });
-    window.addEventListener("focus", () => {
-      if (state.isAuthenticated) pullAndMerge(false, true);
     });
     window.addEventListener("online", () => {
       if (!state.isAuthenticated) return;
       if (pushDirty) pushProfileNow(false);
       pullAndMerge(true, true);
     });
-    setInterval(() => {
-      if (document.visibilityState === "visible" && state.isAuthenticated) {
-        if (pushDirty) pushProfileNow(false);
-        else pullAndMerge(false, true);
-      }
-    }, 8000);
 
     startStudyTicker();
 
@@ -3406,7 +3260,6 @@
   }
 
   init().catch((err) => {
-    document.getElementById("appRoot").innerHTML =
-      `<div class="card empty-state">خطا در اجرا: ${escapeHtml(String(err))}</div>`;
+    document.getElementById("appRoot").innerHTML = `<div class="card empty-state">خطا در اجرا: ${escapeHtml(String(err))}</div>`;
   });
 })();
