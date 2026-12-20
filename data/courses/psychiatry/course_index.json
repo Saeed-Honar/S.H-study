@@ -1,10 +1,10 @@
 {
   "course_id": "psychiatry",
-  "title_fa": "روانپزشکی",
+  "title_fa": "روانپزشکی بالینی",
   "title_en": "Clinical Psychiatry",
   "version": "1.0.0",
-  "total_chapters": 1,
-  "total_questions": 7,
+  "total_chapters": 7,
+  "total_questions": 192,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -12,6 +12,48 @@
       "title_fa": "مغز، ذهن و رفتار",
       "lesson_count": 8,
       "question_count": 7
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "علائم و نشانه‌های روانپزشکی",
+      "lesson_count": 12,
+      "question_count": 73
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "طبقه‌بندی در روانپزشکی",
+      "lesson_count": 6,
+      "question_count": 5
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "شرح حال و معاینه بالینی روانپزشکی",
+      "lesson_count": 8,
+      "question_count": 25
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "روانپزشکی جامعه‌نگر، فرهنگ و اپیدمیولوژی",
+      "lesson_count": 5,
+      "question_count": 4
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "اختلالات شخصیت",
+      "lesson_count": 7,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "اختلالات خلقی",
+      "lesson_count": 9,
+      "question_count": 51
     }
   ]
 }
