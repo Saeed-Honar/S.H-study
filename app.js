@@ -45,19 +45,19 @@
   const PART_WEB_ICONS = {
     part_01: "icons/systems/intro.webp",
     part_02: "icons/systems/evidence.webp",
-    part_03: "icons/systems/general.webp",
+    part_03: "icons/systems/general.svg",
     part_04: "icons/systems/vital.webp",
     part_05: "icons/systems/head.webp",
-    part_06: "icons/systems/lungs.webp",
-    part_07: "icons/systems/lungs.webp",
-    part_08: "icons/systems/heart.webp",
-    part_09: "icons/systems/heart.webp",
-    part_10: "icons/systems/abdomen.webp",
-    part_11: "icons/systems/extremities.webp",
-    part_12: "icons/systems/neuro.webp",
-    part_13: "icons/systems/neuro.webp",
-    part_14: "icons/systems/icu.webp",
-    part_15: "icons/systems/appendix.webp"
+    part_06: "icons/systems/lungs.svg",
+    part_07: "icons/systems/lungs.svg",
+    part_08: "icons/systems/heart.svg",
+    part_09: "icons/systems/heart.svg",
+    part_10: "icons/systems/abdomen.svg",
+    part_11: "icons/systems/extremities.svg",
+    part_12: "icons/systems/neuro.svg",
+    part_13: "icons/systems/neuro.svg",
+    part_14: "icons/systems/icu.svg",
+    part_15: "icons/systems/appendix.svg"
   };
 
   const Ico = (name) => (window.SH_ICONS ? window.SH_ICONS.get(name) : "");
@@ -524,7 +524,7 @@
     if (state.view === "comprehensive" || state.view === "micro") {
       return state.selectedCourseId ? `#${state.view}/${state.selectedCourseId}` : `#${state.view}`;
     }
-    if (["practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
+    if (["learning", "profile", "practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
     return "#hub";
   }
 
@@ -581,7 +581,7 @@
       render(true, false);
       return;
     }
-    if (["practice", "roadmap", "saved", "comprehensive", "micro", "hub"].includes(clean)) {
+    if (["learning", "profile", "practice", "roadmap", "saved", "comprehensive", "micro", "hub"].includes(clean)) {
       if (clean === "comprehensive" || clean === "micro") {
         await ensureAllCourseIndexes();
         state.selectedCourseId = null;
@@ -1180,15 +1180,17 @@
     if (root) root.className = state.view === "reader" ? "container reader-container" : "container";
 
     const p = state.profile;
-    const mCode = document.getElementById("hudUserCodeMobile");
-    if (mCode) mCode.textContent = p.code;
+    const isDarkTheme = document.body.classList.contains("theme-dark");
+    const themeToggleArt = document.getElementById("themeToggleArt");
+    const btnThemeToggle = document.getElementById("btnThemeToggle");
+    if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/theme_light.webp" : "icons/sections/theme_dark.webp";
+    if (btnThemeToggle) {
+      btnThemeToggle.title = isDarkTheme ? "تغییر به حالت روشن" : "تغییر به حالت تیره";
+      btnThemeToggle.setAttribute("aria-label", btnThemeToggle.title);
+    }
 
     const dot = document.getElementById("hudSyncDot");
-    const mDot = document.getElementById("mobileSyncDot");
-    [dot, mDot].forEach((d) => {
-      if (!d) return;
-      d.className = d === dot ? `sync-dot-badge ${syncState}` : `sync-dot-inline ${syncState}`;
-    });
+    if (dot) dot.className = `sync-dot-badge ${syncState}`;
 
     const elPuzzle = document.getElementById("hudPuzzleText");
     const elStreak = document.getElementById("hudStreakText");
@@ -1210,7 +1212,9 @@
         } else {
           ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
         }
-      } else if (state.view === "practice") ctxLabel.textContent = "فراتر از پزشکی";
+      } else if (state.view === "learning") ctxLabel.textContent = "Learning";
+      else if (state.view === "profile") ctxLabel.textContent = "پنل کاربری";
+      else if (state.view === "practice") ctxLabel.textContent = "فراتر از پزشکی";
       else if (state.view === "roadmap") ctxLabel.textContent = "فراتر از پزشکی · McGee";
       else if (state.view === "comprehensive") {
         const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
@@ -1228,7 +1232,9 @@
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
       const target = btn.dataset.railGo;
       const isAct = state.view === target
-        || (target === "practice" && (state.view === "roadmap" || (state.view === "reader" && state.activeSourceType === "mcgee")));
+        || (target === "learning" && ["comprehensive", "micro"].includes(state.view))
+        || (target === "learning" && state.view === "reader" && state.activeSourceType === "course")
+        || (target === "hub" && ["practice", "roadmap", "saved"].includes(state.view));
       btn.classList.toggle("active", isAct);
     });
 
@@ -1276,6 +1282,14 @@
     if (!state.index) return;
 
     switch (state.view) {
+      case "learning":
+        root.innerHTML = renderLearningHub();
+        bindLearningHubEvents();
+        break;
+      case "profile":
+        root.innerHTML = renderProfileView();
+        bindProfileViewEvents();
+        break;
       case "comprehensive":
         root.innerHTML = renderCourseLibrary("comprehensive");
         bindCourseLibraryEvents();
@@ -1441,6 +1455,166 @@
           <span class="sync-dot-inline ${syncState}" aria-hidden="true"></span>
           <span>${syncLabel}</span>
         </button>
+      </div>
+    `;
+  }
+
+  /* 2b. Learning Tab (Comprehensive + Micro Square Tiles) */
+  function renderLearningHub() {
+    const learningTiles = [
+      { key: "comprehensive", title: "درسنامه جامع", art: SECTION_ART.comprehensive },
+      { key: "micro", title: "میکرودرسنامه", art: SECTION_ART.micro }
+    ];
+    return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <span class="crumb-current" dir="ltr">Learning</span>
+      </div>
+
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHubTop">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
+          </button>
+          <h1 class="view-title" dir="ltr">Learning</h1>
+        </div>
+      </div>
+
+      <section class="learning-square-grid" aria-label="بخش‌های یادگیری">
+        ${learningTiles.map((t) => `
+          <button type="button" class="hub-sq-tile" data-open-learn="${t.key}">
+            <span class="hub-sq-art">
+              <img src="${t.art}" alt="" width="112" height="112" />
+            </span>
+            <span class="hub-sq-title">${t.title}</span>
+          </button>
+        `).join("")}
+      </section>
+    `;
+  }
+
+  /* 2c. User Panel & Settings View (replaces top-bar gear button) */
+  function renderProfileView() {
+    const p = state.profile;
+    const isDark = document.body.classList.contains("theme-dark");
+    const doneCnt = Object.keys(p.completed || {}).length;
+    const savedCnt = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
+    const syncText = syncState === "synced"
+      ? "همگام با سرور"
+      : (syncState === "syncing" ? "در حال ذخیره" : (syncState === "error" ? "خطای اتصال" : "ذخیره محلی"));
+
+    return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <span class="crumb-current">پنل کاربری</span>
+      </div>
+
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnGoHubTop">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
+          </button>
+          <h1 class="view-title">پنل کاربری</h1>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnProfileSettingsModal" title="تنظیمات تکمیلی">
+          <span class="ico-slot-xs" aria-hidden="true">${Ico("settings")}</span>
+          <span>پنجره تنظیمات</span>
+        </button>
+      </div>
+
+      <div class="profile-panel-grid">
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <h2 class="profile-card-title">
+              <span class="ico-slot-sm" aria-hidden="true">${Ico("profile")}</span>
+              <span>حساب و همگام‌سازی</span>
+            </h2>
+            <span class="pill-sm"><span class="sync-dot-inline ${syncState}" aria-hidden="true"></span> ${syncText}</span>
+          </div>
+
+          <div class="profile-stats-grid">
+            <div class="profile-stat-box">
+              <span class="badge-ico-slot" aria-hidden="true">${Ico("crystal")}</span>
+              <span class="profile-stat-val"><bdi dir="ltr">${p.puzzles || 0}</bdi></span>
+              <span class="profile-stat-lbl">امتیاز کل</span>
+            </div>
+            <div class="profile-stat-box">
+              <span class="badge-ico-slot" aria-hidden="true">${Ico("flame")}</span>
+              <span class="profile-stat-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></span>
+              <span class="profile-stat-lbl">روز پیوسته</span>
+            </div>
+            <div class="profile-stat-box">
+              <span class="ico-slot-sm" aria-hidden="true">${Ico("timer")}</span>
+              <span class="profile-stat-val"><bdi dir="ltr">${p.totalMinutes || 0}min</bdi></span>
+              <span class="profile-stat-lbl">زمان مطالعه</span>
+            </div>
+          </div>
+
+          <div class="level-box settings-kv">
+            <div><span class="kv-k">نام کاربری</span><bdi dir="ltr">${escapeHtml(p.code)}</bdi></div>
+            <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr">${doneCnt}</bdi></div>
+            <div><span class="kv-k">هایلایت و نشان‌دار</span><bdi dir="ltr">${savedCnt}</bdi></div>
+          </div>
+
+          <div class="settings-btn-row" style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="btnProfSync">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("syncCloud")}</span>
+              <span>همگام‌سازی</span>
+            </button>
+            <button type="button" class="btn btn-danger-ghost" id="btnProfLogout">
+              <span class="ico-slot-xs" aria-hidden="true">${Ico("signOut")}</span>
+              <span>خروج</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="profile-card">
+          <div class="profile-card-head">
+            <h2 class="profile-card-title">
+              <span class="ico-slot-sm" aria-hidden="true">${Ico("palette")}</span>
+              <span>ظاهر، فونت و پشتیبان‌گیری</span>
+            </h2>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">پوسته</span>
+            <div class="segmented-ctrl" role="group" aria-label="انتخاب پوسته">
+              <button type="button" class="seg-btn ${!isDark ? "active" : ""}" data-prof-theme="light">روشن (کاغذی)</button>
+              <button type="button" class="seg-btn ${isDark ? "active" : ""}" data-prof-theme="dark">شب (گرافیت)</button>
+            </div>
+          </div>
+
+          <div class="setting-row" style="margin-top:12px;">
+            <span class="setting-label">اندازه متن مطالعه</span>
+            <div class="segmented-ctrl" role="group" aria-label="انتخاب اندازه متن">
+              <button type="button" class="seg-btn ${state.bookSize === "14.5px" ? "active" : ""}" data-prof-size="14.5px">کوچک</button>
+              <button type="button" class="seg-btn ${state.bookSize === "16.5px" ? "active" : ""}" data-prof-size="16.5px">عادی</button>
+              <button type="button" class="seg-btn ${state.bookSize === "19px" ? "active" : ""}" data-prof-size="19px">درشت</button>
+            </div>
+          </div>
+
+          <div class="font-size-preview" id="profFontSizePreview">
+            نمونه متن مطالعه: معاینه دقیق بالینی پایه تشخیص است.
+          </div>
+
+          <div class="settings-tools-grid" style="margin-top:14px;">
+            ${deferredInstallPrompt ? `
+              <button type="button" class="btn btn-amber" id="btnProfInstall" style="grid-column:1 / -1;">
+                <span class="ico-slot-xs" aria-hidden="true">${Ico("install")}</span>
+                <span>نصب وب‌اپ Elite MD</span>
+              </button>
+            ` : ""}
+            <button type="button" class="btn" id="btnProfExport">دانلود بکاپ</button>
+            <label class="btn" style="cursor:pointer;">
+              بازیابی بکاپ
+              <input type="file" id="inputProfImport" accept=".json" hidden />
+            </label>
+          </div>
+        </section>
       </div>
     `;
   }
@@ -2036,8 +2210,8 @@
         <span class="crumb-current" dir="ltr">McGee</span>
       </div>
 
-      <div class="roadmap-top">
-        <div style="display:flex;align-items:center;gap:10px;">
+      <div class="view-header-bar">
+        <div class="view-header-start">
           <button type="button" class="btn btn-sm" id="btnBackPracticeTop">
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
@@ -2480,6 +2654,77 @@
         render(true, true);
       };
     });
+  }
+
+  function bindLearningHubEvents() {
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
+    });
+    document.querySelectorAll("[data-open-learn]").forEach((btn) => {
+      btn.onclick = async () => {
+        await ensureAllCourseIndexes();
+        state.selectedCourseId = null;
+        state.view = btn.dataset.openLearn;
+        render(true, true);
+      };
+    });
+  }
+
+  function bindProfileViewEvents() {
+    ["btnGoHub", "btnGoHubTop"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => { state.view = "hub"; render(true, true); };
+    });
+    const openModalBtn = document.getElementById("btnProfileSettingsModal");
+    if (openModalBtn) openModalBtn.onclick = openSettingsModal;
+
+    const btnSync = document.getElementById("btnProfSync");
+    if (btnSync) {
+      btnSync.onclick = async () => {
+        if (pushDirty) await pushProfileNow(false);
+        await pullAndMerge(true, false);
+        render(false, false);
+      };
+    }
+    const btnOut = document.getElementById("btnProfLogout");
+    if (btnOut) btnOut.onclick = () => document.getElementById("btnLogout").click();
+
+    document.querySelectorAll("[data-prof-theme]").forEach((b) => {
+      b.onclick = () => {
+        const target = b.dataset.profTheme === "dark" ? document.getElementById("setThemeDark") : document.getElementById("setThemeLight");
+        if (target) target.click();
+        render(false, false);
+      };
+    });
+    document.querySelectorAll("[data-prof-size]").forEach((b) => {
+      b.onclick = () => {
+        const sz = b.dataset.profSize;
+        state.bookSize = sz;
+        localStorage.setItem(BOOK_SIZE_KEY, sz);
+        document.documentElement.style.setProperty("--book-size", sz);
+        syncSettingsUI();
+        render(false, false);
+      };
+    });
+    const btnExp = document.getElementById("btnProfExport");
+    if (btnExp) btnExp.onclick = () => document.getElementById("btnExportBackup").click();
+    const inpImp = document.getElementById("inputProfImport");
+    if (inpImp) {
+      inpImp.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const hiddenImp = document.getElementById("inputImportBackup");
+        if (hiddenImp) {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          hiddenImp.files = dt.files;
+          hiddenImp.dispatchEvent(new Event("change"));
+        }
+      };
+    }
+    const btnInst = document.getElementById("btnProfInstall");
+    if (btnInst) btnInst.onclick = triggerInstallPrompt;
   }
 
   function bindPracticeHubEvents() {
@@ -3042,11 +3287,19 @@
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
       syncSettingsUI();
+      updateChrome();
       requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching")));
     };
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       btn.onclick = () => applyTheme(btn.dataset.themeChoice);
     });
+    const btnThemeToggle = document.getElementById("btnThemeToggle");
+    if (btnThemeToggle) {
+      btnThemeToggle.onclick = () => {
+        applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
+        if (state.view === "profile") render(false, false);
+      };
+    }
 
     // Apply font size to CSS root token, live preview, and re-split active Reader slides immediately
     document.querySelectorAll("#settingsModal [data-font-size]").forEach((btn) => {
@@ -3066,9 +3319,16 @@
     });
 
     document.querySelectorAll("[data-rail-go]").forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if (!state.isAuthenticated) return;
-        state.view = btn.dataset.railGo;
+        const dest = btn.dataset.railGo;
+        if (dest === "quiz") {
+          await ensureAllCourseIndexes();
+          state.selectedQuizCourseId = null;
+          state.quizMode = null;
+          state.quizChapterId = null;
+        }
+        state.view = dest;
         render(true, true);
       };
     });
@@ -3084,8 +3344,10 @@
     document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
     document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
 
-    document.getElementById("railSettingsBtn").onclick = openSettingsModal;
-    document.getElementById("mobileSettingsBtn").onclick = openSettingsModal;
+    const railSettingsBtn = document.getElementById("railSettingsBtn");
+    if (railSettingsBtn) railSettingsBtn.onclick = openSettingsModal;
+    const mobileSettingsBtn = document.getElementById("mobileSettingsBtn");
+    if (mobileSettingsBtn) mobileSettingsBtn.onclick = openSettingsModal;
     const settingsModal = document.getElementById("settingsModal");
     document.getElementById("btnCloseSettingsModal").onclick = () => settingsModal.classList.remove("open");
     settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };

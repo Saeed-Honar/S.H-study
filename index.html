@@ -28,8 +28,11 @@
         <button type="button" class="rail-icon-btn" data-rail-go="hub" title="صفحه اصلی" aria-label="صفحه اصلی">
           <span class="ico-slot" data-ico="hub" aria-hidden="true"></span>
         </button>
-        <button type="button" class="rail-icon-btn" data-rail-go="practice" title="فراتر از پزشکی" aria-label="فراتر از پزشکی">
-          <span class="ico-slot" data-ico="roadmap" aria-hidden="true"></span>
+        <button type="button" class="rail-icon-btn" data-rail-go="learning" title="Learning" aria-label="Learning">
+          <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="تست" aria-label="تست">
+          <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -37,8 +40,8 @@
         <button type="button" class="rail-icon-btn" id="railInstallBtn" title="نصب وب‌اپ" aria-label="نصب وب‌اپ" style="display:none;">
           <span class="ico-slot" data-ico="install" aria-hidden="true"></span>
         </button>
-        <button type="button" class="rail-icon-btn" id="railSettingsBtn" title="تنظیمات و حساب" aria-label="تنظیمات و حساب">
-          <span class="ico-slot" data-ico="settings" aria-hidden="true"></span>
+        <button type="button" class="rail-icon-btn" data-rail-go="profile" id="railProfileBtn" title="پنل کاربری" aria-label="پنل کاربری">
+          <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
           <span class="sync-dot-badge" id="hudSyncDot" aria-hidden="true"></span>
         </button>
       </div>
@@ -60,21 +63,19 @@
 
           <div class="context-stats">
             <div class="stat-chip streak" title="روزهای پیوسته مطالعه">
-              <span class="ico-slot-sm" data-ico="flame" aria-hidden="true"></span>
+              <span class="badge-ico-slot" data-ico="flame" aria-hidden="true"></span>
               <bdi dir="ltr" id="hudStreakText">0</bdi>
             </div>
             <div class="stat-chip puzzle" title="امتیاز">
-              <span class="ico-slot-sm" data-ico="crystal" aria-hidden="true"></span>
+              <span class="badge-ico-slot" data-ico="crystal" aria-hidden="true"></span>
               <bdi dir="ltr" id="hudPuzzleText">0</bdi>
             </div>
             <button type="button" class="stat-chip timer" id="btnTimer" title="دقایق مطالعه" aria-label="توقف یا ادامه ثبت دقایق مطالعه">
               <span class="ico-slot-sm" data-ico="timer" aria-hidden="true"></span>
               <bdi dir="ltr" id="hudTimerText">0min</bdi>
             </button>
-            <button type="button" class="stat-chip mobile-only-btn" id="mobileSettingsBtn" title="تنظیمات و حساب" aria-label="تنظیمات و حساب">
-              <span class="ico-slot-sm" data-ico="settings" aria-hidden="true"></span>
-              <bdi dir="ltr" id="hudUserCodeMobile">...</bdi>
-              <span class="sync-dot-inline" id="mobileSyncDot" aria-hidden="true"></span>
+            <button type="button" class="btn-theme-toggle" id="btnThemeToggle" title="تغییر حالت روشن و تیره" aria-label="تغییر حالت روشن و تیره">
+              <img id="themeToggleArt" src="icons/sections/theme_dark.webp" alt="" width="24" height="24" />
             </button>
           </div>
         </div>
@@ -96,15 +97,23 @@
         <div class="empty-state">در حال بارگذاری...</div>
       </main>
 
-      <!-- Mobile Bottom Navigation: ONLY Home & Beyond Medicine -->
+      <!-- Mobile Bottom Navigation: Home, Learning, Quiz, Profile -->
       <nav class="mobile-nav" id="mobileNav" aria-label="منوی اصلی" style="display:none;">
         <button type="button" class="mnav-btn" data-rail-go="hub">
           <span class="ico-slot" data-ico="hub" aria-hidden="true"></span>
           <span>صفحه اصلی</span>
         </button>
-        <button type="button" class="mnav-btn" data-rail-go="practice">
-          <span class="ico-slot" data-ico="roadmap" aria-hidden="true"></span>
-          <span>فراتر از پزشکی</span>
+        <button type="button" class="mnav-btn" data-rail-go="learning">
+          <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
+          <span dir="ltr">Learning</span>
+        </button>
+        <button type="button" class="mnav-btn" data-rail-go="quiz">
+          <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
+          <span>تست</span>
+        </button>
+        <button type="button" class="mnav-btn" data-rail-go="profile">
+          <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
+          <span>پنل کاربری</span>
         </button>
       </nav>
     </div>
