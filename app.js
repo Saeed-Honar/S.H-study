@@ -182,15 +182,16 @@
       data: profile,
       updated_at: profile.updatedAt || new Date().toISOString()
     };
+    const payloadStr = JSON.stringify(body);
     const opts = {
       method: "POST",
       headers: supabaseHeaders(cfg.anonKey, {
         "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates"
+        Prefer: "resolution=merge-duplicates,return=minimal"
       }),
-      body: JSON.stringify(body)
+      body: payloadStr
     };
-    if (useKeepalive) opts.keepalive = true;
+    if (useKeepalive || payloadStr.length < 60000) opts.keepalive = true;
     const resp = await fetch(endpoint, opts);
     if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);
     lastKnownRemoteUpdatedAt = body.updated_at;
@@ -1104,6 +1105,7 @@
     state.activeCourseId = null;
     state.activeChapter = ch;
     state.showFullMicro = false;
+    state.mobileStepperOpen = window.innerWidth > 1024;
     state.view = "reader";
     setActiveMicro(microIndex, slideIdx);
     saveAndSync(state.profile);
@@ -1120,6 +1122,7 @@
     state.activeLessonMode = mode;
     state.activeChapter = normalizeCourseChapterForReader(meta, unitData, mode);
     state.showFullMicro = false;
+    state.mobileStepperOpen = window.innerWidth > 1024;
     state.view = "reader";
     setActiveMicro(microIndex, slideIdx);
     saveAndSync(state.profile);
