@@ -1,0 +1,312 @@
+/* Data Loader: index/chapter/question fetchers, in-flight dedup, loading UI & navigation */
+import { AVAILABLE_COURSES } from "./constants.js";
+import { hooks, state } from "./state.js";
+import { saveAndSync } from "./storage.js";
+import { splitMarkdownIntoSlides, stripDecorativeChapterBanner } from "./markdown.js";
+import { escapeHtml, estimateMinutes, showToast } from "./utils.js";
+
+const inFlightFetches = new Map();
+
+function dedupFetch(key, fetcher) {
+  if (inFlightFetches.has(key)) return inFlightFetches.get(key);
+  const p = fetcher().finally(() => inFlightFetches.delete(key));
+  inFlightFetches.set(key, p);
+  return p;
+}
+
+const ECG_PULSE_SVG = `
+  <svg class="md-ecg-svg" viewBox="0 0 180 34" aria-hidden="true">
+    <path class="md-ecg-track" d="M0,20 L54,20 L62,15 L70,20 L78,20 L84,25 L92,4 L100,30 L108,20 L122,20 L132,12 L142,20 L180,20" />
+    <path class="md-ecg-pulse" d="M0,20 L54,20 L62,15 L70,20 L78,20 L84,25 L92,4 L100,30 L108,20 L122,20 L132,12 L142,20 L180,20" />
+  </svg>
+`;
+
+export function buildInlineLoaderHtml(label = "در حال دریافت فصل...") {
+  return `
+    <div class="md-loader-inline" role="status" aria-live="polite">
+      <div class="md-loader-inline-head">
+        ${ECG_PULSE_SVG}
+        <span>${escapeHtml(label)}</span>
+      </div>
+      <div class="md-skel-grid">
+        <span class="md-skel-bar"></span>
+        <span class="md-skel-bar md-skel-short"></span>
+        <span class="md-skel-bar"></span>
+      </div>
+    </div>
+  `;
+}
+
+export function showScreenLoader(label = "در حال آماده‌سازی...") {
+  const root = document.getElementById("appRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="md-loader-screen" role="status" aria-live="polite">
+      <div class="md-loader-card">
+        ${ECG_PULSE_SVG}
+        <div class="md-loader-title">${escapeHtml(label)}</div>
+        <div class="md-loader-sub">لطفاً یک لحظه صبر کنید</div>
+      </div>
+    </div>
+  `;
+}
+
+/* Data loaders */
+export async function fetchIndex() {
+  if (state.index) return;
+  return dedupFetch("index", async () => {
+    const resp = await fetch("data/index.json");
+    if (!resp.ok) throw new Error("Failed to load data/index.json");
+    const data = await resp.json();
+    state.index = data;
+    state.microLookup.clear();
+    for (const part of data.parts) {
+      for (const ch of part.chapters) {
+        for (const m of ch.micro_titles) {
+          state.microLookup.set(m.id, {
+            chId: ch.id,
+            chTitle: ch.title_fa || ch.title,
+            chNum: ch.number,
+            microTitle: m.title,
+            readMinutes: m.read_minutes,
+            partId: part.id,
+            partTitle: part.title_fa || part.title
+          });
+        }
+      }
+    }
+  });
+}
+
+async function fetchCourseIndex(courseId) {
+  if (state.courseIndexCache.has(courseId)) return state.courseIndexCache.get(courseId);
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return null;
+  return dedupFetch(`cidx:${courseId}`, async () => {
+    try {
+      const resp = await fetch(meta.indexUrl);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseIndexCache.set(courseId, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+export async function ensureAllCourseIndexes() {
+  await Promise.all(AVAILABLE_COURSES.map((c) => fetchCourseIndex(c.id)));
+}
+
+export async function fetchCourseChapter(courseId, unitId) {
+  const key = `${courseId}:${unitId}`;
+  if (state.courseChapterCache.has(key)) return state.courseChapterCache.get(key);
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return null;
+  return dedupFetch(`cch:${key}`, async () => {
+    try {
+      const resp = await fetch(meta.chapterUrl(unitId));
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseChapterCache.set(key, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+export function prefetchCourseChapter(courseId, unitId) {
+  if (!courseId || !unitId) return;
+  const key = `${courseId}:${unitId}`;
+  if (state.courseChapterCache.has(key) || inFlightFetches.has(`cch:${key}`)) return;
+  fetchCourseChapter(courseId, unitId).catch(() => {});
+}
+
+export async function fetchCourseQuestions(courseId) {
+  if (state.courseQuestionsCache.has(courseId)) return state.courseQuestionsCache.get(courseId);
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return null;
+  return dedupFetch(`cq:${courseId}`, async () => {
+    try {
+      const resp = await fetch(meta.questionsUrl);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseQuestionsCache.set(courseId, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+function normalizeCourseChapterForReader(courseMeta, unitData, mode) {
+  const rawList = mode === "micro" ? (unitData.micro_lessons || []) : (unitData.comprehensive_lessons || []);
+  const modePrefix = mode === "micro" ? "micro" : "comp";
+  return {
+    sourceType: "course",
+    courseId: courseMeta.id,
+    courseTitle: courseMeta.titleFa,
+    lessonMode: mode,
+    unit_id: unitData.unit_id,
+    id: `${courseMeta.id}_${unitData.unit_id}_${modePrefix}`,
+    part_id: courseMeta.id,
+    part_title_fa: `${courseMeta.titleFa} · ${mode === "micro" ? "میکرودرسنامه" : "درسنامه جامع"}`,
+    number: unitData.number || 1,
+    title_fa: unitData.title_fa,
+    title: unitData.title_fa,
+    lang: "fa",
+    question_count: unitData.question_count || 0,
+    micro_lessons: rawList.map((l, idx) => ({
+      id: `${l.lesson_id}__${modePrefix}`,
+      raw_lesson_id: l.lesson_id,
+      index: l.index || idx + 1,
+      title: l.title,
+      markdown: l.markdown,
+      read_minutes: estimateMinutes(l.word_count)
+    }))
+  };
+}
+
+export function setActiveMicro(microIdx, slideIdx = 0) {
+  const ch = state.activeChapter;
+  state.activeMicroIndex = Math.max(0, Math.min(microIdx, ch.micro_lessons.length - 1));
+  const micro = ch.micro_lessons[state.activeMicroIndex];
+  const cleanMd = state.activeSourceType === "mcgee"
+    ? stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0)
+    : (micro.markdown || "");
+  state.activeSlides = splitMarkdownIntoSlides(cleanMd);
+  state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
+
+  state.profile.lastPosition = state.activeSourceType === "mcgee"
+    ? { sourceType: "mcgee", chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex }
+    : {
+        sourceType: "course",
+        courseId: ch.courseId,
+        unitId: ch.unit_id,
+        lessonMode: ch.lessonMode,
+        microIndex: state.activeMicroIndex,
+        microId: micro.id,
+        slideIdx: state.activeSlideIndex
+      };
+
+  if (!state.profile.slideProgress) state.profile.slideProgress = {};
+  state.profile.slideProgress[micro.id] = Math.max(state.profile.slideProgress[micro.id] || 0, state.activeSlideIndex + 1);
+}
+
+export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
+  let ch = state.chapterCache.get(chId);
+  if (!ch) {
+    showScreenLoader("در حال دریافت فصل از McGee...");
+    ch = await dedupFetch(`mch:${chId}`, async () => {
+      try {
+        const resp = await fetch(`data/chapters/${chId}.json`);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        state.chapterCache.set(chId, data);
+        return data;
+      } catch (_) {
+        return null;
+      }
+    });
+    if (!ch) {
+      showToast("خطا در بارگذاری فصل");
+      hooks.render(false, false);
+      return;
+    }
+  }
+  state.activeSourceType = "mcgee";
+  state.activeCourseId = null;
+  state.activeChapter = ch;
+  state.lastSlideDir = "";
+  state.showFullMicro = false;
+  state.mobileStepperOpen = window.innerWidth > 1024;
+  state.view = "reader";
+  setActiveMicro(microIndex, slideIdx);
+  saveAndSync(state.profile);
+  hooks.render(true, pushHistory);
+}
+
+export async function openCourseUnit(courseId, unitId, mode = "comprehensive", microIndex = 0, slideIdx = 0, pushHistory = true) {
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return;
+  const cached = state.courseChapterCache.get(`${courseId}:${unitId}`);
+  if (!cached) showScreenLoader("در حال آماده‌سازی درسنامه...");
+  const unitData = cached || await fetchCourseChapter(courseId, unitId);
+  if (!unitData) {
+    showToast("خطا در بارگذاری درس");
+    hooks.render(false, false);
+    return;
+  }
+  state.activeSourceType = "course";
+  state.activeCourseId = courseId;
+  state.activeLessonMode = mode;
+  state.activeChapter = normalizeCourseChapterForReader(meta, unitData, mode);
+  state.lastSlideDir = "";
+  state.showFullMicro = false;
+  state.mobileStepperOpen = window.innerWidth > 1024;
+  state.view = "reader";
+  setActiveMicro(microIndex, slideIdx);
+  saveAndSync(state.profile);
+  hooks.render(true, pushHistory);
+}
+
+export async function openCourseLessonById(courseId, unitId, lessonId, mode = "comprehensive", slideIdx = 0) {
+  const cached = state.courseChapterCache.get(`${courseId}:${unitId}`);
+  if (!cached) showScreenLoader("در حال یافتن مبحث...");
+  const unitData = cached || await fetchCourseChapter(courseId, unitId);
+  if (!unitData) {
+    showToast("درس پیدا نشد");
+    hooks.render(false, false);
+    return;
+  }
+  const list = mode === "micro" ? (unitData.micro_lessons || []) : (unitData.comprehensive_lessons || []);
+  const cleanTarget = String(lessonId || "").replace(/__(comp|micro)$/, "");
+  const idx = Math.max(0, list.findIndex((l) => l.lesson_id === cleanTarget));
+  await openCourseUnit(courseId, unitId, mode, idx, slideIdx, true);
+}
+
+export async function openMicroById(microId, slideIdx = 0) {
+  const meta = state.microLookup.get(microId);
+  if (!meta) return;
+  await openChapter(meta.chId, 0, 0, false);
+  const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);
+  if (idx >= 0) {
+    setActiveMicro(idx, slideIdx);
+    saveAndSync(state.profile);
+    hooks.render(true, true);
+  }
+}
+
+export function findNextChapterId(currChId) {
+  const allChs = state.index.parts.flatMap((p) => p.chapters);
+  const idx = allChs.findIndex((c) => c.id === currChId);
+  return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
+}
+
+export function getContinueTarget() {
+  const lp = state.profile.lastPosition;
+  if (lp && lp.sourceType === "course" && lp.courseId && lp.unitId) {
+    return {
+      isCourse: true,
+      courseId: lp.courseId,
+      unitId: lp.unitId,
+      lessonMode: lp.lessonMode || "comprehensive",
+      microIndex: lp.microIndex || 0,
+      slideIdx: lp.slideIdx || 0
+    };
+  }
+  if (lp && state.microLookup.has(lp.microId)) {
+    return { isCourse: false, ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
+  }
+  for (const part of state.index.parts) {
+    for (const ch of part.chapters) {
+      for (const m of ch.micro_titles) {
+        if (!state.profile.completed[m.id]) return { isCourse: false, ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
+      }
+    }
+  }
+  const firstCh = state.index.parts[0].chapters[0];
+  return { isCourse: false, ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
+}

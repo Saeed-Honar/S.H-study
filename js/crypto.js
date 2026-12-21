@@ -1,0 +1,24 @@
+/* Crypto: salted SHA-256 helper for cross-device auth */
+/* Salted SHA-256 helper for cross-device username + password login on Supabase */
+function bytesToHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function randomSaltHex() {
+  const arr = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+  else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+  return bytesToHex(arr);
+}
+
+export async function hashPassword(password, saltHex) {
+  const raw = new TextEncoder().encode(`${saltHex}:${password}`);
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", raw);
+    return bytesToHex(new Uint8Array(buf));
+  }
+  // Fallback for rare non-HTTPS local preview without subtle crypto
+  let h = 2166136261;
+  for (const b of raw) { h ^= b; h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}

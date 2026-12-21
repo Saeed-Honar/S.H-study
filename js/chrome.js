@@ -1,0 +1,178 @@
+/* Chrome: rail/topbar/mobile nav state, theme icon & real study/quiz timer */
+import { AVAILABLE_COURSES } from "./constants.js";
+import { state, syncMeta, ui } from "./state.js";
+import { saveAndSync } from "./storage.js";
+import { cleanTitle, showToast, touchStreak } from "./utils.js";
+
+const IDLE_LIMIT_MS = 3 * 60 * 1000;
+let lastActivityAt = Date.now();
+let activityBound = false;
+
+function bindActivityTracking() {
+  if (activityBound) return;
+  activityBound = true;
+  let lastWrite = 0;
+  const markActive = () => {
+    const now = Date.now();
+    if (now - lastWrite > 2000) {
+      lastWrite = now;
+      lastActivityAt = now;
+    }
+  };
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach((evt) => {
+    window.addEventListener(evt, markActive, { passive: true, capture: true });
+  });
+}
+
+export function isRealStudyActive() {
+  if (!state.isAuthenticated || !state.profile) return false;
+  if (state.view === "reader" && state.activeChapter) return true;
+  if (
+    state.view === "quiz" &&
+    state.selectedQuizCourseId &&
+    state.quizMode &&
+    (state.quizMode !== "chapter" || state.quizChapterId)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isTimerCurrentlyCounting() {
+  return (
+    state.timerRunning &&
+    !state.timerPausedByUser &&
+    document.visibilityState === "visible" &&
+    isRealStudyActive() &&
+    Date.now() - lastActivityAt < IDLE_LIMIT_MS
+  );
+}
+
+/* Chrome & Mobile Reader Lock */
+export function updateChrome() {
+  const rail = document.getElementById("sideRail");
+  const topbar = document.getElementById("topbar");
+  const mNav = document.getElementById("mobileNav");
+  const root = document.getElementById("appRoot");
+
+  const lockMobile = state.view === "reader" && !state.showFullMicro && state.isAuthenticated;
+  document.body.classList.toggle("reader-mobile-locked", lockMobile);
+
+  if (!state.isAuthenticated || !state.profile || state.view === "login") {
+    if (rail) rail.style.display = "none";
+    if (topbar) topbar.style.display = "none";
+    if (mNav) mNav.style.display = "none";
+    if (root) root.className = "container";
+    return;
+  }
+
+  if (rail) rail.style.display = "";
+  if (topbar) topbar.style.display = "";
+  if (mNav) mNav.style.display = state.view === "reader" ? "none" : "";
+  if (root) root.className = state.view === "reader" ? "container reader-container" : "container";
+
+  const p = state.profile;
+  const isDarkTheme = document.body.classList.contains("theme-dark");
+  const themeToggleArt = document.getElementById("themeToggleArt");
+  const btnThemeToggle = document.getElementById("btnThemeToggle");
+  if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/lamp_light.webp" : "icons/sections/lamp_night.webp";
+  if (btnThemeToggle) {
+    btnThemeToggle.title = isDarkTheme ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)";
+    btnThemeToggle.setAttribute("aria-label", btnThemeToggle.title);
+  }
+
+  const dot = document.getElementById("hudSyncDot");
+  if (dot) dot.className = `sync-dot-badge ${syncMeta.state}`;
+
+  const elPuzzle = document.getElementById("hudPuzzleText");
+  const elStreak = document.getElementById("hudStreakText");
+  if (elPuzzle) elPuzzle.textContent = `${p.puzzles || 0}`;
+  if (elStreak) elStreak.textContent = `${p.streak?.count || 0}`;
+
+  const elTimer = document.getElementById("hudTimerText");
+  const btnTimer = document.getElementById("btnTimer");
+  if (elTimer) elTimer.textContent = `${p.totalMinutes || 0}min`;
+  if (btnTimer) {
+    const counting = isTimerCurrentlyCounting();
+    btnTimer.classList.toggle("timer-running", counting);
+    btnTimer.classList.toggle("timer-standby", !counting);
+    if (state.timerPausedByUser) {
+      btnTimer.title = "ثبت زمان مطالعه متوقف شده است (برای ادامه کلیک کنید)";
+    } else if (counting) {
+      btnTimer.title = "در حال ثبت زمان واقعی مطالعه و تست";
+    } else {
+      btnTimer.title = "زمان مطالعه فقط حین خواندن درسنامه یا تست‌زنی ثبت می‌شود";
+    }
+  }
+
+  const ctxLabel = document.getElementById("contextLabel");
+  if (ctxLabel) {
+    if (state.view === "reader" && state.activeChapter) {
+      const chName = cleanTitle(state.activeChapter.title_fa || state.activeChapter.title);
+      if (state.activeSourceType === "course") {
+        const modeLbl = state.activeLessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع";
+        ctxLabel.textContent = `${state.activeChapter.courseTitle} · ${modeLbl} · ${chName}`;
+      } else {
+        ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
+      }
+    } else if (state.view === "learning") ctxLabel.textContent = "Learning";
+    else if (state.view === "profile") ctxLabel.textContent = "پنل کاربری";
+    else if (state.view === "practice") ctxLabel.textContent = "فراتر از پزشکی";
+    else if (state.view === "roadmap") ctxLabel.textContent = "فراتر از پزشکی · McGee";
+    else if (state.view === "comprehensive") {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+      ctxLabel.textContent = c ? `درسنامه جامع · ${c.titleFa}` : "درسنامه جامع";
+    } else if (state.view === "micro") {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+      ctxLabel.textContent = c ? `میکرودرسنامه · ${c.titleFa}` : "میکرودرسنامه";
+    } else if (state.view === "quiz") {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
+      ctxLabel.textContent = c ? `تست · ${c.titleFa}` : "تست";
+    } else if (state.view === "saved") ctxLabel.textContent = "هایلایت";
+    else ctxLabel.textContent = "Elite MD";
+  }
+
+  document.querySelectorAll("[data-rail-go]").forEach((btn) => {
+    const target = btn.dataset.railGo;
+    const isAct = state.view === target
+      || (target === "learning" && ["comprehensive", "micro"].includes(state.view))
+      || (target === "learning" && state.view === "reader" && state.activeSourceType === "course")
+      || (target === "hub" && ["practice", "roadmap", "saved"].includes(state.view));
+    btn.classList.toggle("active", isAct);
+  });
+
+  const railInst = document.getElementById("railInstallBtn");
+  const modalInst = document.getElementById("btnInstallFromModal");
+  if (railInst) railInst.style.display = ui.deferredInstallPrompt ? "grid" : "none";
+  if (modalInst) modalInst.style.display = ui.deferredInstallPrompt ? "inline-flex" : "none";
+}
+
+export function startStudyTicker() {
+  bindActivityTracking();
+  if (state.timerInterval) return;
+  let lastVisualState = null;
+  state.timerInterval = setInterval(() => {
+    const counting = isTimerCurrentlyCounting();
+    if (counting !== lastVisualState) {
+      lastVisualState = counting;
+      updateChrome();
+    }
+    if (!counting) return;
+    state.timerSecondsBuf++;
+    if (state.timerSecondsBuf >= 60) {
+      state.timerSecondsBuf = 0;
+      state.profile.totalMinutes = (state.profile.totalMinutes || 0) + 1;
+      touchStreak();
+      saveAndSync(state.profile);
+      updateChrome();
+    }
+  }, 1000);
+}
+
+export function toggleTimer() {
+  state.timerPausedByUser = !state.timerPausedByUser;
+  state.timerRunning = !state.timerPausedByUser;
+  if (state.timerRunning) lastActivityAt = Date.now();
+  updateChrome();
+  showToast(state.timerRunning ? "ثبت زمان مطالعه و تست فعال شد" : "ثبت زمان مطالعه متوقف شد");
+}

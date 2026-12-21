@@ -1,0 +1,392 @@
+/* Reader: full-viewport slide deck, mobile lock, double-tap highlight & controls */
+import { PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from "./constants.js";
+import { hooks, state } from "./state.js";
+import { saveAndSync } from "./storage.js";
+import { renderMarkdown, stripDecorativeChapterBanner } from "./markdown.js";
+import { findNextChapterId, fetchCourseQuestions, openChapter, openCourseUnit, setActiveMicro, showScreenLoader } from "./loader.js";
+import { Ico, cleanTitle, escapeHtml, hasPersian, showToast, spawnConfetti, touchStreak } from "./utils.js";
+
+/* 7. Full-Viewport Reader (pinned bottom red/green buttons & true mobile zero-page-scroll!) */
+export function renderReader() {
+  const ch = state.activeChapter;
+  const micro = ch.micro_lessons[state.activeMicroIndex];
+  const p = state.profile;
+  const chDone = ch.micro_lessons.filter((m) => p.completed?.[m.id]).length;
+  const isDone = Boolean(p.completed?.[micro.id]);
+  const hasNote = Boolean((p.notes?.[micro.id] || "").trim());
+  const isCourse = state.activeSourceType === "course";
+
+  const slides = state.activeSlides.length ? state.activeSlides : [micro.markdown];
+  const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
+  const isLastSlide = sIdx >= slides.length - 1;
+  const cleanFullMd = isCourse ? (micro.markdown || "") : stripDecorativeChapterBanner(micro.markdown, state.activeMicroIndex === 0);
+  const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
+  const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
+  const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
+  const chDisplayTitle = cleanTitle(ch.title_fa || ch.title);
+  const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
+  const isLastMicro = state.activeMicroIndex === ch.micro_lessons.length - 1;
+  const isChapterEnd = isCourse && isLastMicro && (state.showFullMicro || isLastSlide);
+  const cachedQBundle = isCourse ? state.courseQuestionsCache.get(ch.courseId) : null;
+  const chapterQCount = isCourse
+    ? (cachedQBundle
+        ? (cachedQBundle.questions || []).filter((q) => q.chapter_id === ch.unit_id).length
+        : (ch.question_count || 0))
+    : 0;
+  const showChapterQuizCta = isChapterEnd && chapterQCount > 0;
+
+  return `
+    <div class="reader-top-strip">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="btnBackHub">
+          <span class="ico-slot-xs" aria-hidden="true">${Ico("hub")}</span>
+          <span>خانه</span>
+        </button>
+        ${isCourse ? `
+          <button type="button" class="btn btn-sm" id="btnBackCourseList">
+            <span>فهرست فصل</span>
+          </button>
+          <button type="button" class="btn btn-sm" id="btnSwitchReaderMode">
+            <span>${state.activeLessonMode === "micro" ? "جامع" : "میکرو"}</span>
+          </button>
+        ` : `
+          <button type="button" class="btn btn-sm" id="btnBackRoadmap">
+            <span>McGee</span>
+          </button>
+        `}
+      </div>
+      <div class="pill-sm"><bdi dir="ltr">${chDone}/${ch.micro_lessons.length}</bdi></div>
+    </div>
+
+    <div class="reader-layout">
+      <aside class="card stepper-panel">
+        <button type="button" class="stepper-toggle-head" id="btnToggleStepper" style="width:100%;background:transparent;border:none;padding:0;text-align:start;">
+          <span style="font-weight:600;font-size:13px;color:var(--text-bright);">
+            مبحث <bdi dir="ltr">${micro.index}/${ch.micro_lessons.length}</bdi>
+          </span>
+          <span style="font-size:11px;color:var(--text-muted);" aria-hidden="true">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
+        </button>
+        <div class="progress-bar-wrap" style="height:4px;margin-top:7px;">
+          <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
+        </div>
+        ${(window.innerWidth > 1024 || state.mobileStepperOpen) ? `
+          <div class="stepper-list">
+            ${ch.micro_lessons.map((m, idx) => {
+              const done = Boolean(p.completed?.[m.id]);
+              return `
+                <button type="button" class="step-item ${hasPersian(m.title) ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
+                  <span class="step-status">${done ? "✓" : idx + 1}</span>
+                  <span class="step-title">${escapeHtml(cleanTitle(m.title))}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : ""}
+      </aside>
+
+      <article class="card lesson-card ${state.showFullMicro ? "full-scroll-mode" : ""}">
+        <div class="lesson-header-row ${isPersianContent ? "rtl-head" : ""}">
+          <div style="min-width:0;width:100%;">
+            <div class="lesson-kicker">
+              ${isCourse
+                ? `<img class="inline-sys-ico" src="${SECTION_ART.psychiatry}" alt="" width="22" height="22" />`
+                : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" width="22" height="22" />`
+              }
+              <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `McGee · فصل ${ch.number}`}</span>
+            </div>
+            <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
+            ${isDone ? `<div class="lesson-chips"><span style="color:var(--ok-text);font-weight:500;">تکمیل شد</span></div>` : ""}
+          </div>
+        </div>
+
+        <div class="lesson-body-scroll">
+          <div class="book-body ${isPersianContent ? "rtl-body" : ""} ${state.lastSlideDir === "next" ? "slide-anim-next" : (state.lastSlideDir === "prev" ? "slide-anim-prev" : "")}" id="lessonBody">
+            ${renderMarkdown(contentToRender, chunkPrefix, true)}
+          </div>
+          ${showChapterQuizCta ? `
+            <div class="chapter-end-quiz-bar">
+              <button type="button" class="btn btn-chapter-quiz" id="btnGoChapterQuiz">
+                <img src="${SECTION_ART.quiz}" alt="" width="24" height="24" />
+                <span>تست‌های این فصل</span>
+                <bdi dir="ltr" class="chapter-quiz-count">${chapterQCount}</bdi>
+              </button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="reader-thumb-tools">
+          <button type="button" class="thumb-tool-btn ${hasNote ? "has-data" : ""}" id="btnOpenNote" title="یادداشت شخصی" aria-label="یادداشت شخصی">
+            <span class="ico-slot-sm" aria-hidden="true">${Ico("note")}</span>
+            <span>یادداشت</span>
+          </button>
+
+          ${ch.references_md ? `
+            <button type="button" class="thumb-tool-btn" id="btnOpenRefs" title="منابع فصل" aria-label="منابع فصل">
+              <span class="ico-slot-sm" aria-hidden="true">${Ico("refs")}</span>
+            </button>
+          ` : `<span></span>`}
+
+          <button type="button" class="thumb-tool-btn ${state.showFullMicro ? "is-active-mode" : ""}" id="btnToggleFullMicro" title="${state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}" aria-label="${state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}">
+            <img class="thumb-tool-art" src="icons/sections/scroll_full.webp" alt="" width="20" height="20" />
+            <span>${state.showFullMicro ? "اسلاید" : "یکجا"}</span>
+          </button>
+        </div>
+
+        <div class="paged-nav-row">
+          <button type="button" class="btn nav-action-btn btn-prev-red" id="btnSlidePrev" ${canPrev ? "" : "disabled"}>قبلی</button>
+
+          <div class="paged-center-bar">
+            ${!state.showFullMicro && slides.length > 1 ? `
+              <div class="slide-dots">
+                ${slides.map((_, idx) => `<span class="slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}" data-jump-slide="${idx}" title="صفحه ${idx + 1}"></span>`).join("")}
+              </div>
+              <div class="slide-count-lbl"><bdi dir="ltr">${sIdx + 1} / ${slides.length}</bdi></div>
+            ` : `<div class="slide-count-lbl">${state.showFullMicro ? "نمای کامل" : `<bdi dir="ltr">1 / 1</bdi>`}</div>`}
+          </div>
+
+          ${!state.showFullMicro && !isLastSlide ? `
+            <button type="button" class="btn nav-action-btn btn-next-green" id="btnSlideNext">بعدی</button>
+          ` : (isDone ? `
+            <button type="button" class="btn nav-action-btn btn-next-green" id="btnNextLesson">بعدی</button>
+          ` : `
+            <button type="button" class="btn nav-action-btn btn-next-green" id="btnCompleteMicro">بعدی</button>
+          `)}
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+
+export function bindReaderEvents() {
+  document.getElementById("btnBackHub").onclick = () => { state.view = "hub"; hooks.render(true, true); };
+  const backRm = document.getElementById("btnBackRoadmap");
+  if (backRm) backRm.onclick = () => { state.view = "roadmap"; hooks.render(true, true); };
+  const backCourse = document.getElementById("btnBackCourseList");
+  if (backCourse) {
+    backCourse.onclick = () => {
+      state.selectedCourseId = state.activeCourseId;
+      state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+      hooks.render(true, true);
+    };
+  }
+  const switchMode = document.getElementById("btnSwitchReaderMode");
+  if (switchMode) {
+    switchMode.onclick = () => {
+      const nextMode = state.activeLessonMode === "micro" ? "comprehensive" : "micro";
+      openCourseUnit(state.activeCourseId, state.activeChapter.unit_id, nextMode, state.activeMicroIndex, 0, true);
+    };
+  }
+
+  const toggleStepperBtn = document.getElementById("btnToggleStepper");
+  if (toggleStepperBtn && window.innerWidth <= 1024) {
+    toggleStepperBtn.onclick = () => { state.mobileStepperOpen = !state.mobileStepperOpen; hooks.render(false, false); };
+  }
+  document.querySelectorAll("[data-step-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      if (window.innerWidth <= 1024) state.mobileStepperOpen = false;
+      setActiveMicro(Number(btn.dataset.stepIdx), 0);
+      saveAndSync(state.profile);
+      hooks.render(true, true);
+    };
+  });
+  document.querySelectorAll("[data-jump-slide]").forEach((dot) => {
+    dot.onclick = () => {
+      state.activeSlideIndex = Number(dot.dataset.jumpSlide);
+      setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+      saveAndSync(state.profile);
+      hooks.render(true, false);
+    };
+  });
+  document.getElementById("btnToggleFullMicro").onclick = () => {
+    state.lastSlideDir = "";
+    state.showFullMicro = !state.showFullMicro;
+    hooks.render(false, false);
+  };
+  document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
+    img.onclick = () => {
+      document.getElementById("imgModalTarget").src = img.dataset.zoom;
+      document.getElementById("imgModal").classList.add("open");
+    };
+  });
+
+  const ch = state.activeChapter;
+  const micro = ch.micro_lessons[state.activeMicroIndex];
+  document.getElementById("btnOpenNote").onclick = () => {
+    document.getElementById("noteModalSubtitle").textContent = `فصل ${ch.number} · ${cleanTitle(micro.title)}`;
+    document.getElementById("modalNoteInput").value = state.profile.notes?.[micro.id] || "";
+    document.getElementById("noteModal").classList.add("open");
+  };
+  const btnRefs = document.getElementById("btnOpenRefs");
+  if (btnRefs) {
+    btnRefs.onclick = () => {
+      document.getElementById("refsModalBody").innerHTML = renderMarkdown(ch.references_md);
+      document.getElementById("refsModal").classList.add("open");
+    };
+  }
+
+  // Lock selection/copy/right-click & allow only double-click / double-tap highlight
+  const lessonBody = document.getElementById("lessonBody");
+  if (lessonBody) {
+    const toggleChunkHighlight = async (chunkEl) => {
+      if (!chunkEl) return;
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      const cid = chunkEl.dataset.chunkId;
+      const cText = chunkEl.dataset.chunkText || chunkEl.textContent.trim();
+      if (state.profile.savedChunks[cid]) {
+        delete state.profile.savedChunks[cid];
+        state.profile.deletedChunks[cid] = Date.now();
+        chunkEl.classList.remove("saved");
+      } else {
+        delete state.profile.deletedChunks[cid];
+        state.profile.savedChunks[cid] = {
+          id: cid,
+          text: cText,
+          sourceType: state.activeSourceType,
+          courseId: ch.courseId || null,
+          unitId: ch.unit_id || null,
+          lessonMode: ch.lessonMode || null,
+          rawLessonId: micro.raw_lesson_id || null,
+          partId: ch.part_id,
+          partTitle: ch.part_title_fa || ch.part_title,
+          chapterId: ch.id,
+          chapterNum: ch.number,
+          chapterTitle: ch.title_fa || ch.title,
+          microId: micro.id,
+          microTitle: micro.title,
+          slideIdx: state.activeSlideIndex,
+          savedAt: Date.now()
+        };
+        chunkEl.classList.add("saved");
+      }
+      await saveAndSync(state.profile);
+    };
+
+    ["copy", "cut", "contextmenu", "selectstart"].forEach((evt) => {
+      lessonBody.addEventListener(evt, (e) => e.preventDefault());
+    });
+    lessonBody.ondblclick = (e) => {
+      const chunkEl = e.target.closest(".info-chunk");
+      if (chunkEl) toggleChunkHighlight(chunkEl);
+    };
+    let lastTapTime = 0;
+    let lastTapCid = "";
+    lessonBody.addEventListener("touchend", (e) => {
+      const chunkEl = e.target.closest(".info-chunk");
+      if (!chunkEl) return;
+      const now = Date.now();
+      const cid = chunkEl.dataset.chunkId;
+      if (cid === lastTapCid && now - lastTapTime < 340) {
+        e.preventDefault();
+        lastTapTime = 0;
+        lastTapCid = "";
+        toggleChunkHighlight(chunkEl);
+      } else {
+        lastTapTime = now;
+        lastTapCid = cid;
+      }
+    }, { passive: false });
+  }
+
+  document.getElementById("btnSlidePrev").onclick = () => {
+    if (!state.showFullMicro && state.activeSlideIndex > 0) {
+      state.lastSlideDir = "prev";
+      state.activeSlideIndex--;
+      setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+      saveAndSync(state.profile);
+      hooks.render(false, false);
+    } else if (state.activeMicroIndex > 0) {
+      state.lastSlideDir = "prev";
+      setActiveMicro(state.activeMicroIndex - 1, 0);
+      saveAndSync(state.profile);
+      hooks.render(true, true);
+    }
+  };
+  const btnSlideNext = document.getElementById("btnSlideNext");
+  if (btnSlideNext) {
+    btnSlideNext.onclick = () => {
+      if (state.activeSlideIndex < state.activeSlides.length - 1) {
+        state.lastSlideDir = "next";
+        state.activeSlideIndex++;
+        setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+        saveAndSync(state.profile);
+        hooks.render(false, false);
+      }
+    };
+  }
+
+  const advanceToNextLesson = async () => {
+    if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
+      setActiveMicro(state.activeMicroIndex + 1, 0);
+      await saveAndSync(state.profile);
+      hooks.render(true, true);
+    } else if (state.activeSourceType === "course") {
+      state.selectedCourseId = state.activeCourseId;
+      state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+      hooks.render(true, true);
+    } else {
+      const nextChId = findNextChapterId(ch.id);
+      if (nextChId) await openChapter(nextChId, 0, 0, true);
+      else { state.view = "roadmap"; hooks.render(true, true); }
+    }
+  };
+
+  document.querySelectorAll("#lessonBody .table-wrap").forEach((wrap) => {
+    requestAnimationFrame(() => {
+      if (wrap.scrollWidth > wrap.clientWidth + 4 && !wrap.previousElementSibling?.classList.contains("table-scroll-hint")) {
+        const hint = document.createElement("div");
+        hint.className = "table-scroll-hint";
+        hint.textContent = "برای دیدن ادامه جدول به کنار بکشید";
+        wrap.parentNode.insertBefore(hint, wrap);
+        wrap.dataset.scrollable = "true";
+      }
+    });
+  });
+
+  const markMicroCompleteIfNeeded = () => {
+    touchStreak();
+    if (!state.profile.completed[micro.id]) {
+      state.profile.completed[micro.id] = Date.now();
+      state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+      showToast(`+${PUZZLES_COMPLETE} امتیاز`);
+    }
+    if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) spawnConfetti();
+  };
+
+  const btnGoChapterQuiz = document.getElementById("btnGoChapterQuiz");
+  if (btnGoChapterQuiz) {
+    btnGoChapterQuiz.onclick = async () => {
+      markMicroCompleteIfNeeded();
+      await saveAndSync(state.profile);
+      const cached = state.courseQuestionsCache.get(ch.courseId);
+      if (!cached) showScreenLoader("در حال آماده‌سازی تست‌های فصل...");
+      const qBundle = cached || await fetchCourseQuestions(ch.courseId);
+      if (!qBundle) {
+        showToast("خطا در بارگذاری تست‌ها");
+        hooks.render(false, false);
+        return;
+      }
+      state.selectedQuizCourseId = ch.courseId;
+      state.quizMode = "chapter";
+      state.quizChapterId = ch.unit_id;
+      state.quizIndex = 0;
+      state.quizPaletteOpen = false;
+      state.quizShowMeta = false;
+      state.quizCurrentPick = null;
+      state.view = "quiz";
+      hooks.render(true, true);
+    };
+  }
+
+  const btnComplete = document.getElementById("btnCompleteMicro");
+  if (btnComplete) {
+    btnComplete.onclick = async () => {
+      markMicroCompleteIfNeeded();
+      await advanceToNextLesson();
+    };
+  }
+  const btnNextLesson = document.getElementById("btnNextLesson");
+  if (btnNextLesson) btnNextLesson.onclick = advanceToNextLesson;
+}
+
