@@ -1,6 +1,6 @@
 /* Storage: IndexedDB + LocalStorage profile persistence */
-import { DATA_RESET_EPOCH, PUZZLES_COMPLETE } from "./constants.js";
-import { hooks } from "./state.js";
+import { ACTIVE_USER_KEY, AUTH_RESET_EPOCH, AUTH_RESET_KEY, DATA_RESET_EPOCH, PUZZLES_COMPLETE } from "./constants.js";
+import { hooks, state } from "./state.js";
 import { schedulePush } from "./sync.js";
 
 /* IndexedDB + LocalStorage persistence */
@@ -119,4 +119,39 @@ export async function saveAndSync(profile, immediate = false) {
   profile.updatedAt = new Date().toISOString();
   await saveLocalOnly(profile);
   schedulePush(immediate, false);
+}
+
+export async function enforceAuthResetEpoch() {
+  const seen = Number(localStorage.getItem(AUTH_RESET_KEY) || 0);
+  if (seen >= AUTH_RESET_EPOCH) return false;
+  try {
+    localStorage.removeItem(ACTIVE_USER_KEY);
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("mcgee_profile_")) toRemove.push(k);
+    }
+    toRemove.forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(AUTH_RESET_KEY, String(AUTH_RESET_EPOCH));
+  } catch (_) {}
+  const db = await openDB();
+  if (db) {
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) {
+        resolve();
+      }
+    });
+  }
+  state.isAuthenticated = false;
+  state.userCode = "";
+  state.profile = null;
+  state.activeChapter = null;
+  state.view = "login";
+  state.authMode = "register";
+  return true;
 }

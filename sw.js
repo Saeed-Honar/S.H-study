@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v29";
+const CACHE_NAME = "mcgee-study-v30";
 const APP_SHELL = [
   "./",
   "./index.html",

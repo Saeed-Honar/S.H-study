@@ -2,7 +2,7 @@
 import { THEME_KEY } from "./js/constants.js";
 import { hooks, state, syncMeta } from "./js/state.js";
 import { escapeHtml, hydrateStaticIcons } from "./js/utils.js";
-import { loadLocalProfile } from "./js/storage.js";
+import { enforceAuthResetEpoch, loadLocalProfile } from "./js/storage.js";
 import { pullAndMerge, pushProfileNow, schedulePush } from "./js/sync.js";
 import { ensureAllCourseIndexes, fetchIndex } from "./js/loader.js";
 import { applyHashRoute, pushAppRoute } from "./js/router.js";
@@ -116,6 +116,8 @@ async function init() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
+
+  await enforceAuthResetEpoch();
 
   if (state.isAuthenticated && state.userCode) {
     state.profile = await loadLocalProfile(state.userCode);

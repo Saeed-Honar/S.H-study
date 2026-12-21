@@ -1,6 +1,8 @@
 /* Constants: app keys, course catalog, section & system art maps */
 export const PUZZLES_COMPLETE = 10;
 export const DATA_RESET_EPOCH = 1;
+export const AUTH_RESET_EPOCH = 1;
+export const AUTH_RESET_KEY = "elitemd_auth_reset_epoch";
 export const ACTIVE_USER_KEY = "sh_active_user";
 export const THEME_KEY = "elitemd_theme_v2";
 export const BOOK_SIZE_KEY = "sh_book_size";
