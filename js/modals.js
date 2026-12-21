@@ -6,6 +6,26 @@ import { normalizeProfile, saveAndSync } from "./storage.js";
 import { pullAndMerge, pushProfileNow } from "./sync.js";
 import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLessonById, openMicroById, setActiveMicro } from "./loader.js";
 import { cleanTitle, escapeHtml, showToast, todayKey } from "./utils.js";
+import { attachHoldConfirm, setButtonMorph, transitionThemeCircular } from "./motion.js";
+
+const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
+
+export function performLogout() {
+  localStorage.removeItem(ACTIVE_USER_KEY);
+  syncMeta.lastKnownRemoteUpdatedAt = "";
+  state.isAuthenticated = false;
+  state.authError = "";
+  state.authMode = "login";
+  state.openPartsInitialized = false;
+  state.openParts.clear();
+  state.expandedUnitId = null;
+  state.activeChapter = null;
+  state.timerSecondsBuf = 0;
+  state.view = "login";
+  const settingsModal = document.getElementById("settingsModal");
+  if (settingsModal) settingsModal.classList.remove("open");
+  hooks.render(true, true);
+}
 
 /* Settings, Search, Modals & Boot */
 export async function triggerInstallPrompt() {
@@ -46,25 +66,45 @@ export function closeAllModals() {
 
 
 export function bindGlobalControls() {
-  const applyTheme = (mode) => {
-    const isDark = mode === "dark";
-    document.documentElement.classList.add("theme-switching");
-    document.body.classList.toggle("theme-dark", isDark);
-    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
-    syncSettingsUI();
-    hooks.updateChrome();
-    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching")));
+  const applyTheme = (mode, originEl = null) => {
+    const run = () => {
+      const isDark = mode === "dark";
+      document.documentElement.classList.add("theme-switching");
+      document.body.classList.toggle("theme-dark", isDark);
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
+      syncSettingsUI();
+      hooks.updateChrome();
+      if (state.view === "profile") hooks.render(false, false);
+      requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching")));
+    };
+    if (originEl) transitionThemeCircular(originEl, run);
+    else run();
   };
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-    btn.onclick = () => applyTheme(btn.dataset.themeChoice);
+    btn.onclick = () => applyTheme(btn.dataset.themeChoice, btn);
   });
   const btnThemeToggle = document.getElementById("btnThemeToggle");
   if (btnThemeToggle) {
     btnThemeToggle.onclick = () => {
-      applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
-      if (state.view === "profile") hooks.render(false, false);
+      applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark", btnThemeToggle);
+    };
+  }
+
+  // Expandable Glassmorphic Side Rail toggle (desktop/tablet)
+  const sideRail = document.getElementById("sideRail");
+  const railExpandBtn = document.getElementById("railExpandBtn");
+  if (sideRail && railExpandBtn) {
+    const applyRail = (expanded) => {
+      sideRail.classList.toggle("is-expanded", expanded);
+      railExpandBtn.setAttribute("aria-expanded", String(expanded));
+    };
+    applyRail(localStorage.getItem(RAIL_EXPANDED_KEY) === "1");
+    railExpandBtn.onclick = () => {
+      const next = !sideRail.classList.contains("is-expanded");
+      localStorage.setItem(RAIL_EXPANDED_KEY, next ? "1" : "0");
+      applyRail(next);
     };
   }
 
@@ -125,25 +165,16 @@ export function bindGlobalControls() {
   document.getElementById("btnCloseSettingsModal").onclick = () => settingsModal.classList.remove("open");
   settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
 
-  document.getElementById("btnSyncNow").onclick = async () => {
+  const btnSyncNow = document.getElementById("btnSyncNow");
+  btnSyncNow.onclick = async () => {
+    setButtonMorph(btnSyncNow, "loading", "در حال همگام‌سازی...");
     if (syncMeta.pushDirty) await pushProfileNow(false);
     await pullAndMerge(true, false);
+    setButtonMorph(btnSyncNow, "done", "همگام شد ✓");
     openSettingsModal();
   };
 
-  document.getElementById("btnLogout").onclick = () => {
-    localStorage.removeItem(ACTIVE_USER_KEY);
-    syncMeta.lastKnownRemoteUpdatedAt = "";
-    state.isAuthenticated = false;
-    state.authError = "";
-    state.authMode = "login";
-    state.openPartsInitialized = false;
-    state.activeChapter = null;
-    state.timerSecondsBuf = 0;
-    state.view = "login";
-    settingsModal.classList.remove("open");
-    hooks.render(true, true);
-  };
+  attachHoldConfirm(document.getElementById("btnLogout"), performLogout, 800, "برای خروج دکمه را نگه دارید");
 
   document.getElementById("btnExportBackup").onclick = () => {
     const blob = new Blob([JSON.stringify(state.profile, null, 2)], { type: "application/json" });
@@ -177,14 +208,19 @@ export function bindGlobalControls() {
   const noteModal = document.getElementById("noteModal");
   document.getElementById("btnCloseNoteModal").onclick = () => noteModal.classList.remove("open");
   noteModal.onclick = (e) => { if (e.target === noteModal) noteModal.classList.remove("open"); };
-  document.getElementById("btnSaveNoteModal").onclick = async () => {
+  const btnSaveNote = document.getElementById("btnSaveNoteModal");
+  btnSaveNote.onclick = async () => {
+    setButtonMorph(btnSaveNote, "loading", "در حال ذخیره...");
     if (state.activeChapter) {
       const micro = state.activeChapter.micro_lessons[state.activeMicroIndex];
       state.profile.notes[micro.id] = document.getElementById("modalNoteInput").value;
       await saveAndSync(state.profile);
     }
-    noteModal.classList.remove("open");
-    hooks.render(false, false);
+    setButtonMorph(btnSaveNote, "done", "ذخیره شد ✓");
+    setTimeout(() => {
+      noteModal.classList.remove("open");
+      hooks.render(false, false);
+    }, 360);
   };
 
   const refsModal = document.getElementById("refsModal");

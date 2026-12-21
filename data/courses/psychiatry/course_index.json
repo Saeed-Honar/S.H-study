@@ -2,9 +2,9 @@
   "course_id": "psychiatry",
   "title_fa": "روانپزشکی بالینی",
   "title_en": "Clinical Psychiatry",
-  "version": "1.0.0",
-  "total_chapters": 7,
-  "total_questions": 192,
+  "version": "1.8.0",
+  "total_chapters": 9,
+  "total_questions": 254,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -54,6 +54,20 @@
       "title_fa": "اختلالات خلقی",
       "lesson_count": 9,
       "question_count": 51
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "اختلالات اضطرابی، وسواس و استرس",
+      "lesson_count": 10,
+      "question_count": 56
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "اختلالات انطباقی",
+      "lesson_count": 3,
+      "question_count": 6
     }
   ]
 }

@@ -5,6 +5,7 @@ import { saveAndSync } from "./storage.js";
 import { formatInline } from "./markdown.js";
 import { fetchCourseQuestions, openCourseLessonById, openMicroById } from "./loader.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
+import { showUndoToast } from "./motion.js";
 
 /* 8. Unified 3-Category Highlights Vault (درسنامه | تست | فراتر از پزشکی) — grouped by Subject & Chapter ONLY */
 function renderSavedTreeInner(q, category = "lessons") {
@@ -205,10 +206,18 @@ function bindSavedVaultListeners() {
   container.querySelectorAll("[data-del-chunk]").forEach((btn) => {
     btn.onclick = async () => {
       const cid = btn.dataset.delChunk;
+      const backup = state.profile.savedChunks[cid];
+      if (!backup) return;
       delete state.profile.savedChunks[cid];
       state.profile.deletedChunks[cid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
+      showUndoToast("هایلایت حذف شد", async () => {
+        delete state.profile.deletedChunks[cid];
+        state.profile.savedChunks[cid] = { ...backup, savedAt: Date.now() };
+        await saveAndSync(state.profile);
+        hooks.render(false, false);
+      }, 4500);
     };
   });
   container.querySelectorAll("[data-toggle-saved-q]").forEach((btn) => {
@@ -238,10 +247,18 @@ function bindSavedVaultListeners() {
   container.querySelectorAll("[data-del-saved-q]").forEach((btn) => {
     btn.onclick = async () => {
       const qid = btn.dataset.delSavedQ;
+      const backup = state.profile.savedQuestions[qid];
+      if (!backup) return;
       delete state.profile.savedQuestions[qid];
       state.profile.deletedQuestions[qid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
+      showUndoToast("تست نشان‌دار حذف شد", async () => {
+        delete state.profile.deletedQuestions[qid];
+        state.profile.savedQuestions[qid] = { ...backup, savedAt: Date.now() };
+        await saveAndSync(state.profile);
+        hooks.render(false, false);
+      }, 4500);
     };
   });
 }

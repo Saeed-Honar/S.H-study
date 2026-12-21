@@ -2793,3 +2793,306 @@ body.theme-dark .btn-amber { color: #161410; }
 }
 .chapter-acc-body:empty,
 .part-stage-slot:empty { display: none; }
+
+/* ========== Phase 1 & 2 Craft Motion System ========== */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Circular View Transition theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* Spring tactile feedback on interactive controls */
+.btn,
+.hub-sq-tile,
+.subject-card,
+.quiz-opt-btn,
+.lesson-row-btn,
+.chapter-acc-head,
+.filter-pill,
+.mnav-btn {
+  transition: transform 220ms var(--ease-spring), background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+.btn:active:not(:disabled),
+.hub-sq-tile:active,
+.subject-card:active,
+.quiz-opt-btn:active:not(:disabled),
+.lesson-row-btn:active,
+.mnav-btn:active {
+  transform: scale(0.965);
+}
+
+/* Tap Pill Glide for segmented controls */
+.segmented-ctrl.has-glide {
+  position: relative;
+  isolation: isolate;
+}
+.segmented-ctrl.has-glide .seg-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.seg-glide-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 280ms var(--ease-spring), width 260ms var(--ease-smooth);
+}
+
+/* Accordion Reveal (anti-clipping via grid-template-rows) */
+.chapter-acc-body,
+.part-stage-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms var(--ease-smooth), opacity 220ms ease;
+  opacity: 0;
+}
+.chapter-acc-body > *,
+.part-stage-slot > * {
+  overflow: hidden;
+  min-height: 0;
+}
+.chapter-acc-card.is-open .chapter-acc-body,
+.part-section.is-open .part-stage-slot {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.chapter-acc-body:empty,
+.part-stage-slot:empty {
+  display: none;
+}
+
+/* Skeleton Handoff reveal */
+.md-handoff-in {
+  animation: mdHandoffReveal 280ms var(--ease-smooth) both;
+}
+@keyframes mdHandoffReveal {
+  from { opacity: 0; transform: translateY(6px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Staggered List Cascade */
+.md-stagger-item {
+  animation: mdStaggerIn 320ms var(--ease-smooth) both;
+  animation-delay: calc(var(--stagger-i, 0) * 34ms);
+}
+@keyframes mdStaggerIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Undo Countdown Ring Toast */
+.toast.toast-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  pointer-events: auto;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.toast.toast-undo.is-leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+}
+.undo-ring-wrap {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.undo-ring-svg {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-90deg);
+}
+.undo-ring-track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  opacity: 0.22;
+}
+.undo-ring-progress {
+  fill: none;
+  stroke: var(--amber, #c98c24);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 59.7;
+  stroke-dashoffset: 0;
+  animation-name: mdUndoCountdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes mdUndoCountdown {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 59.7; }
+}
+.toast-undo-msg {
+  font-size: 13px;
+  font-weight: 500;
+}
+.toast-undo-btn {
+  border: 1px solid color-mix(in oklch, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.toast-undo-btn:hover { background: var(--accent); color: #fff; }
+
+/* Hold-to-Confirm fill bar (Logout safety) */
+.btn-hold-confirm {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.btn-hold-confirm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--danger, #c44343) 26%, transparent);
+  transform-origin: right center;
+  transform: scaleX(var(--hold-p, 0));
+  pointer-events: none;
+  transition: transform 90ms linear;
+}
+.btn-hold-confirm.is-holding::before { transition: none; }
+.btn-hold-confirm > * { position: relative; z-index: 1; }
+
+/* Button Morph states (Sync / Save Note) */
+.btn.is-morph-loading {
+  opacity: 0.78;
+  cursor: wait;
+}
+.btn.is-morph-loading::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  margin-inline-start: 6px;
+  animation: mdSpin 0.65s linear infinite;
+}
+@keyframes mdSpin {
+  to { transform: rotate(360deg); }
+}
+.btn.is-morph-done {
+  background: var(--ok) !important;
+  border-color: var(--ok) !important;
+  color: #fff !important;
+}
+
+/* Expandable Glassmorphic Side Rail (Desktop & Tablet only) */
+.rail-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.rail-brand-row .rail-logo-btn { margin-bottom: 0; flex-shrink: 0; }
+.rail-brand-name,
+.rail-label {
+  display: none;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rail-expand-btn {
+  display: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 240ms var(--ease-spring), color 160ms ease, background 160ms ease;
+}
+.rail-expand-btn:hover { color: var(--text-bright); background: var(--card-hover); }
+
+@media (min-width: 769px) {
+  .side-rail {
+    transition: width 280ms var(--ease-smooth), background 220ms ease, box-shadow 220ms ease;
+    background: color-mix(in oklch, var(--bg-elev) 82%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .rail-expand-btn { display: inline-flex; position: absolute; top: 22px; inset-inline-end: -13px; box-shadow: var(--shadow-sm); z-index: 2; }
+  .side-rail.is-expanded {
+    width: 214px;
+    align-items: stretch;
+    padding: 16px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  }
+  .side-rail.is-expanded .rail-top,
+  .side-rail.is-expanded .rail-bottom {
+    align-items: stretch;
+  }
+  .side-rail.is-expanded .rail-brand-row {
+    justify-content: flex-start;
+    padding-inline: 4px;
+  }
+  .side-rail.is-expanded .rail-brand-name {
+    display: inline-block;
+    color: var(--text-bright);
+    font-weight: 700;
+  }
+  .side-rail.is-expanded .rail-expand-btn {
+    transform: rotate(180deg);
+  }
+  .side-rail.is-expanded .rail-icon-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    padding-inline: 11px;
+  }
+  .side-rail.is-expanded .rail-label {
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-stagger-item,
+  .md-handoff-in,
+  .undo-ring-progress,
+  .btn.is-morph-loading::after {
+    animation: none !important;
+  }
+  .seg-glide-pill,
+  .chapter-acc-body,
+  .part-stage-slot,
+  .side-rail {
+    transition: none !important;
+  }
+}

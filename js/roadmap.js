@@ -105,7 +105,7 @@ function renderRoadmapPartsHtml(q) {
     const isOpen = q.length > 0 || filter !== "all" || state.openParts.has(part.id);
 
     return `
-      <section class="part-section" id="partSection_${part.id}">
+      <section class="part-section ${isOpen ? "is-open" : ""}" id="partSection_${part.id}">
         <button type="button" class="part-banner-pill ${isOpen ? "active-part" : ""}" data-toggle-part="${part.id}">
           <div class="part-banner-left">
             <div class="part-sys-icon"><img src="${PART_WEB_ICONS[part.id] || "icons/systems/intro.webp"}" alt="" width="42" height="42" loading="lazy" /></div>
@@ -184,11 +184,13 @@ function bindRoadmapPartsListeners() {
       if (state.openParts.has(pid)) {
         state.openParts.delete(pid);
         btn.classList.remove("active-part");
+        btn.closest(".part-section")?.classList.remove("is-open");
         if (chev) chev.textContent = "▼";
         if (slot) slot.innerHTML = "";
       } else {
         state.openParts.add(pid);
         btn.classList.add("active-part");
+        btn.closest(".part-section")?.classList.add("is-open");
         if (chev) chev.textContent = "▲";
         const part = state.index.parts.find((p) => p.id === pid);
         if (part && slot) {

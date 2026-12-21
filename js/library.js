@@ -3,6 +3,7 @@ import { AVAILABLE_COURSES } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { buildInlineLoaderHtml, fetchCourseChapter, openCourseUnit, prefetchCourseChapter } from "./loader.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
+import { playHandoff, playStagger } from "./motion.js";
 
 function renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix) {
   return `
@@ -236,6 +237,8 @@ export function bindCourseLibraryEvents() {
         const unit = idx?.chapters?.find((c) => c.unit_id === uid) || { unit_id: uid };
         body.innerHTML = renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix);
         bindLessonRowClicks(body);
+        playHandoff(body);
+        playStagger(body, ".lesson-row-btn");
       } else {
         body.innerHTML = `<div class="md-loader-inline"><span style="color:var(--text-muted);font-size:13px;">خطا در دریافت مباحث فصل. دوباره تلاش کنید.</span></div>`;
       }

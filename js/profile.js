@@ -3,7 +3,8 @@ import { BOOK_SIZE_KEY } from "./constants.js";
 import { hooks, state, syncMeta, ui } from "./state.js";
 import { pullAndMerge, pushProfileNow } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
-import { openSettingsModal, syncSettingsUI, triggerInstallPrompt } from "./modals.js";
+import { openSettingsModal, performLogout, syncSettingsUI, triggerInstallPrompt } from "./modals.js";
+import { attachHoldConfirm, setButtonMorph } from "./motion.js";
 
 /* 2c. User Panel & Settings View (replaces top-bar gear button) */
 export function renderProfileView() {
@@ -141,13 +142,17 @@ export function bindProfileViewEvents() {
   const btnSync = document.getElementById("btnProfSync");
   if (btnSync) {
     btnSync.onclick = async () => {
+      setButtonMorph(btnSync, "loading", "در حال همگام‌سازی...");
       if (syncMeta.pushDirty) await pushProfileNow(false);
       await pullAndMerge(true, false);
-      hooks.render(false, false);
+      setButtonMorph(btnSync, "done", "همگام شد ✓");
+      setTimeout(() => hooks.render(false, false), 420);
     };
   }
   const btnOut = document.getElementById("btnProfLogout");
-  if (btnOut) btnOut.onclick = () => document.getElementById("btnLogout").click();
+  if (btnOut) {
+    attachHoldConfirm(btnOut, () => performLogout(), 800, "برای خروج دکمه را نگه دارید");
+  }
 
   document.querySelectorAll("[data-prof-theme]").forEach((b) => {
     b.onclick = () => {

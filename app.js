@@ -16,6 +16,7 @@ import { renderRoadmap, bindRoadmapEvents } from "./js/roadmap.js";
 import { renderReader, bindReaderEvents } from "./js/reader.js";
 import { renderSavedVault, bindSavedEvents } from "./js/vault.js";
 import { bindGlobalControls } from "./js/modals.js";
+import { initSegmentedGlides, playStagger } from "./js/motion.js";
 
 /* Master Render */
 function render(scrollTop = true, pushHistory = true) {
@@ -82,6 +83,14 @@ function render(scrollTop = true, pushHistory = true) {
   }
 
   if (pushHistory) pushAppRoute(false);
+  initSegmentedGlides(root);
+  if (["hub", "learning", "practice"].includes(state.view)) {
+    playStagger(root, ".hub-sq-tile, .subject-card");
+  } else if (state.view === "comprehensive" || state.view === "micro") {
+    playStagger(root, ".subject-card, .chapter-acc-card");
+  } else if (state.view === "saved") {
+    playStagger(root, ".hub-sq-tile, .saved-chunk-card, .saved-q-card");
+  }
   if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

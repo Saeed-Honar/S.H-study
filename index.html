@@ -19,29 +19,39 @@
     <!-- Right-Start Navigation Rail in RTL (Tablet & Desktop) -->
     <aside class="side-rail" id="sideRail" aria-label="ناوبری اصلی" style="display:none;">
       <div class="rail-top">
-        <button type="button" class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
-          <img src="icons/logo-96.png?v=25" alt="Elite MD" width="40" height="40" />
-        </button>
+        <div class="rail-brand-row">
+          <button type="button" class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
+            <img src="icons/logo-96.png?v=25" alt="Elite MD" width="40" height="40" />
+          </button>
+          <span class="rail-brand-name" dir="ltr">Elite MD</span>
+          <button type="button" class="rail-expand-btn" id="railExpandBtn" title="باز یا بسته کردن منو" aria-label="باز یا بسته کردن منو" aria-expanded="false">‹</button>
+        </div>
         <button type="button" class="rail-icon-btn" id="railSearchBtn" title="جستجو ( / )" aria-label="جستجو">
           <span class="ico-slot" data-ico="search" aria-hidden="true"></span>
+          <span class="rail-label">جستجو</span>
         </button>
         <button type="button" class="rail-icon-btn" data-rail-go="hub" title="صفحه اصلی" aria-label="صفحه اصلی">
           <span class="ico-slot" data-ico="hub" aria-hidden="true"></span>
+          <span class="rail-label">صفحه اصلی</span>
         </button>
         <button type="button" class="rail-icon-btn" data-rail-go="learning" title="Learning" aria-label="Learning">
           <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
+          <span class="rail-label" dir="ltr">Learning</span>
         </button>
         <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="تست" aria-label="تست">
           <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
+          <span class="rail-label">تست</span>
         </button>
       </div>
 
       <div class="rail-bottom">
         <button type="button" class="rail-icon-btn" id="railInstallBtn" title="نصب وب‌اپ" aria-label="نصب وب‌اپ" style="display:none;">
           <span class="ico-slot" data-ico="install" aria-hidden="true"></span>
+          <span class="rail-label">نصب وب‌اپ</span>
         </button>
         <button type="button" class="rail-icon-btn" data-rail-go="profile" id="railProfileBtn" title="پنل کاربری" aria-label="پنل کاربری">
           <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
+          <span class="rail-label">پنل کاربری</span>
           <span class="sync-dot-badge" id="hudSyncDot" aria-hidden="true"></span>
         </button>
       </div>
