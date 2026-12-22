@@ -135,9 +135,11 @@ export function updateChrome() {
   if (elTimer) elTimer.textContent = `${p.totalMinutes || 0}min`;
   if (btnTimer) {
     const counting = isTimerCurrentlyCounting();
+    const paused = Boolean(state.timerPausedByUser);
     btnTimer.classList.toggle("timer-running", counting);
-    btnTimer.classList.toggle("timer-standby", !counting);
-    if (state.timerPausedByUser) {
+    btnTimer.classList.toggle("timer-paused", paused);
+    btnTimer.classList.toggle("timer-standby", !counting && !paused);
+    if (paused) {
       btnTimer.title = "ثبت زمان مطالعه متوقف شده است (برای ادامه کلیک کنید)";
     } else if (counting) {
       btnTimer.title = "در حال ثبت زمان واقعی مطالعه و تست";
@@ -145,32 +147,34 @@ export function updateChrome() {
       btnTimer.title = "زمان مطالعه فقط حین خواندن درسنامه یا تست‌زنی ثبت می‌شود";
     }
   }
+  const topbarEl = document.getElementById("topbar");
+  if (topbarEl) topbarEl.classList.toggle("is-study-live", isTimerCurrentlyCounting());
 
   const ctxLabel = document.getElementById("contextLabel");
   if (ctxLabel) {
     if (state.view === "reader" && state.activeChapter) {
       const chName = cleanTitle(state.activeChapter.title_fa || state.activeChapter.title);
       if (state.activeSourceType === "course") {
-        const modeLbl = state.activeLessonMode === "micro" ? "میکرودرسنامه" : "درسنامه جامع";
+        const modeLbl = state.activeLessonMode === "micro" ? "Flash" : "Deep";
         ctxLabel.textContent = `${state.activeChapter.courseTitle} · ${modeLbl} · ${chName}`;
       } else {
         ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
       }
     } else if (state.view === "learning") ctxLabel.textContent = "Learning";
     else if (state.view === "profile") ctxLabel.textContent = "پنل کاربری";
-    else if (state.view === "practice") ctxLabel.textContent = "فراتر از پزشکی";
-    else if (state.view === "roadmap") ctxLabel.textContent = "فراتر از پزشکی · McGee";
+    else if (state.view === "practice") ctxLabel.textContent = "M.D";
+    else if (state.view === "roadmap") ctxLabel.textContent = "M.D · McGee";
     else if (state.view === "comprehensive") {
       const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
-      ctxLabel.textContent = c ? `درسنامه جامع · ${c.titleFa}` : "درسنامه جامع";
+      ctxLabel.textContent = c ? `Deep · ${c.titleFa}` : "Deep";
     } else if (state.view === "micro") {
       const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
-      ctxLabel.textContent = c ? `میکرودرسنامه · ${c.titleFa}` : "میکرودرسنامه";
+      ctxLabel.textContent = c ? `Flash · ${c.titleFa}` : "Flash";
     } else if (state.view === "quiz") {
       const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
-      ctxLabel.textContent = c ? `تست · ${c.titleFa}` : "تست";
-    } else if (state.view === "saved") ctxLabel.textContent = "هایلایت";
-    else ctxLabel.textContent = "Elite MD";
+      ctxLabel.textContent = c ? `Bank · ${c.titleFa}` : "Bank";
+    } else if (state.view === "saved") ctxLabel.textContent = "Shelf";
+    else ctxLabel.textContent = "Scrub";
   }
 
   document.querySelectorAll("[data-rail-go]").forEach((btn) => {
@@ -181,6 +185,31 @@ export function updateChrome() {
       || (target === "hub" && ["practice", "roadmap", "saved"].includes(state.view));
     btn.classList.toggle("active", isAct);
   });
+
+  if (mNav && mNav.style.display !== "none") {
+    const activeTab = mNav.querySelector(".mnav-btn.active");
+    let glide = mNav.querySelector(".mnav-glide");
+    if (!glide) {
+      glide = document.createElement("span");
+      glide.className = "mnav-glide";
+      glide.setAttribute("aria-hidden", "true");
+      mNav.prepend(glide);
+    }
+    if (activeTab) {
+      requestAnimationFrame(() => {
+        const navRect = mNav.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        if (!navRect.width || !tabRect.width) return;
+        const barW = Math.min(36, tabRect.width * 0.45);
+        const x = tabRect.left - navRect.left + (tabRect.width - barW) / 2;
+        glide.style.width = `${Math.round(barW)}px`;
+        glide.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
+        glide.style.opacity = "1";
+      });
+    } else {
+      glide.style.opacity = "0";
+    }
+  }
 
   const railInst = document.getElementById("railInstallBtn");
   const modalInst = document.getElementById("btnInstallFromModal");

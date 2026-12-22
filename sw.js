@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v32";
+const CACHE_NAME = "mcgee-study-v36";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,9 +35,9 @@ const APP_SHELL = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
-  "./icons/logo-96.png?v=25",
+  "./icons/logo-96.png?v=35",
   "./icons/logo-05.webp",
-  "./icons/favicon-32.png?v=25",
+  "./icons/favicon-32.png?v=35",
   "./icons/sections/comprehensive.webp",
   "./icons/sections/micro.webp",
   "./icons/sections/quiz.webp",

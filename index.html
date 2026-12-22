@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Elite MD — دستیار مطالعه بالینی</title>
-  <meta name="description" content="درسنامه جامع، میکرودرسنامه، بانک تست طبقه‌بندی‌شده و هایلایت هوشمند برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
+  <title>Scrub — دستیار مطالعه بالینی</title>
+  <meta name="description" content="Deep، Flash، Bank و Shelf برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fa_IR" />
-  <meta property="og:title" content="Elite MD — دستیار مطالعه بالینی" />
-  <meta property="og:description" content="درسنامه جامع، میکرودرسنامه، بانک تست و هایلایت هوشمند پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
+  <meta property="og:title" content="Scrub — دستیار مطالعه بالینی" />
+  <meta property="og:description" content="Deep، Flash، Bank، M.D و Shelf برای مطالعه بالینی پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
   <meta property="og:image" content="icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Elite MD — دستیار مطالعه بالینی" />
-  <meta name="twitter:description" content="درسنامه جامع، میکرودرسنامه، تست و هایلایت هوشمند پزشکی." />
+  <meta name="twitter:title" content="Scrub — دستیار مطالعه بالینی" />
+  <meta name="twitter:description" content="Deep، Flash، Bank و Shelf برای مطالعه بالینی پزشکی." />
   <meta name="twitter:image" content="icons/icon-512.png" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=25" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <meta name="theme-color" content="#f6f4ef" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Elite MD" />
+  <meta name="apple-mobile-web-app-title" content="Scrub" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -31,9 +31,9 @@
       <div class="rail-top">
         <div class="rail-brand-row">
           <button type="button" class="rail-logo-btn" id="railLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
-            <img src="icons/logo-96.png?v=25" alt="Elite MD" width="40" height="40" />
+            <img src="icons/logo-96.png?v=35" alt="Scrub" width="40" height="40" />
           </button>
-          <span class="rail-brand-name" dir="ltr">Elite MD</span>
+          <span class="rail-brand-name" dir="ltr">Scrub</span>
           <button type="button" class="rail-expand-btn" id="railExpandBtn" title="باز یا بسته کردن منو" aria-label="باز یا بسته کردن منو" aria-expanded="false">‹</button>
         </div>
         <button type="button" class="rail-icon-btn" id="railSearchBtn" title="جستجو ( / )" aria-label="جستجو">
@@ -48,9 +48,9 @@
           <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
           <span class="rail-label" dir="ltr">Learning</span>
         </button>
-        <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="تست" aria-label="تست">
+        <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="Bank" aria-label="Bank">
           <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
-          <span class="rail-label">تست</span>
+          <span class="rail-label" dir="ltr">Bank</span>
         </button>
       </div>
 
@@ -73,11 +73,11 @@
         <div class="context-inner">
           <div class="context-start">
             <button type="button" class="mobile-logo-btn" id="mobileLogoBtn" title="صفحه اصلی" aria-label="صفحه اصلی">
-              <img src="icons/logo-96.png?v=25" alt="Elite MD" width="34" height="34" />
+              <img src="icons/logo-96.png?v=35" alt="Scrub" width="34" height="34" />
             </button>
             <div class="context-pill" id="contextPill">
               <span class="context-doc-ico ico-slot-sm" data-ico="pulseDoc" aria-hidden="true"></span>
-              <span class="context-label" id="contextLabel">Elite MD</span>
+              <span class="context-label" id="contextLabel">Scrub</span>
             </div>
           </div>
 
@@ -137,7 +137,7 @@
         </button>
         <button type="button" class="mnav-btn" data-rail-go="quiz">
           <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
-          <span>تست</span>
+          <span dir="ltr">Bank</span>
         </button>
         <button type="button" class="mnav-btn" data-rail-go="profile">
           <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
@@ -167,7 +167,7 @@
           <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono" id="modalActiveCode">-</bdi></div>
           <div><span class="kv-k">امتیاز کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
           <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr" id="modalDoneCount">0</bdi></div>
-          <div><span class="kv-k">هایلایت و تست نشان‌دار</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
+          <div><span class="kv-k">ذخیره‌های Shelf</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
           <div><span class="kv-k">زمان مطالعه</span><bdi dir="ltr" id="modalMinutes">0min</bdi></div>
           <div><span class="kv-k">وضعیت سرور</span><span id="modalSyncStatus">-</span></div>
         </div>
@@ -216,7 +216,7 @@
         <div class="settings-tools-grid">
           <button type="button" class="btn btn-amber" id="btnInstallFromModal" style="display:none;grid-column:1 / -1;">
             <span class="ico-slot-xs" data-ico="install" aria-hidden="true"></span>
-            <span>نصب وب‌اپ Elite MD</span>
+            <span>نصب وب‌اپ Scrub</span>
           </button>
           <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
           <label class="btn" style="cursor:pointer;">

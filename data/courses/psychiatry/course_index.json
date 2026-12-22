@@ -2,29 +2,29 @@
   "course_id": "psychiatry",
   "title_fa": "روانپزشکی بالینی",
   "title_en": "Clinical Psychiatry",
-  "version": "1.8.0",
-  "total_chapters": 9,
-  "total_questions": 254,
+  "version": "1.17.0",
+  "total_chapters": 18,
+  "total_questions": 474,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "مغز، ذهن و رفتار",
-      "lesson_count": 8,
+      "lesson_count": 5,
       "question_count": 7
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "علائم و نشانه‌های روانپزشکی",
-      "lesson_count": 12,
+      "lesson_count": 10,
       "question_count": 73
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "طبقه‌بندی در روانپزشکی",
-      "lesson_count": 6,
+      "lesson_count": 2,
       "question_count": 5
     },
     {
@@ -37,22 +37,22 @@
     {
       "unit_id": "ch_005",
       "number": 5,
-      "title_fa": "روانپزشکی جامعه‌نگر، فرهنگ و اپیدمیولوژی",
-      "lesson_count": 5,
+      "title_fa": "روانپزشکی جامعه‌نگر و اپیدمیولوژی",
+      "lesson_count": 4,
       "question_count": 4
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "اختلالات شخصیت",
-      "lesson_count": 7,
+      "lesson_count": 6,
       "question_count": 27
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "اختلالات خلقی",
-      "lesson_count": 9,
+      "lesson_count": 8,
       "question_count": 51
     },
     {
@@ -63,11 +63,74 @@
       "question_count": 56
     },
     {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "اسکیزوفرنی و اختلالات سایکوتیک",
+      "lesson_count": 10,
+      "question_count": 50
+    },
+    {
       "unit_id": "ch_010",
       "number": 10,
       "title_fa": "اختلالات انطباقی",
       "lesson_count": 3,
       "question_count": 6
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "دلیریوم و دمانس (اختلالات عصبی‌شناختی)",
+      "lesson_count": 8,
+      "question_count": 40
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "اختلالات علائم جسمی، سایکوسوماتیک و تمارض",
+      "lesson_count": 9,
+      "question_count": 37
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "اختلالات اعتیادی و مصرف مواد",
+      "lesson_count": 8,
+      "question_count": 49
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "اختلالات خواب و بیداری",
+      "lesson_count": 7,
+      "question_count": 21
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "اختلالات جنسی",
+      "lesson_count": 3,
+      "question_count": 4
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "اختلالات تجزیه‌ای",
+      "lesson_count": 4,
+      "question_count": 5
+    },
+    {
+      "unit_id": "ch_017",
+      "number": 17,
+      "title_fa": "اختلالات ایذایی، کنترل تکانه و سلوک",
+      "lesson_count": 4,
+      "question_count": 6
+    },
+    {
+      "unit_id": "ch_018",
+      "number": 18,
+      "title_fa": "روانپزشکی سالمندان",
+      "lesson_count": 3,
+      "question_count": 8
     }
   ]
 }

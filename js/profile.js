@@ -66,7 +66,7 @@ export function renderProfileView() {
         <div class="level-box settings-kv">
           <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono">${escapeHtml(p.code)}</bdi></div>
           <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr">${doneCnt}</bdi></div>
-          <div><span class="kv-k">هایلایت و نشان‌دار</span><bdi dir="ltr">${savedCnt}</bdi></div>
+          <div><span class="kv-k">ذخیره‌های Shelf</span><bdi dir="ltr">${savedCnt}</bdi></div>
         </div>
 
         <div class="settings-btn-row" style="margin-top:12px;">
@@ -114,7 +114,7 @@ export function renderProfileView() {
           ${ui.deferredInstallPrompt ? `
             <button type="button" class="btn btn-amber" id="btnProfInstall" style="grid-column:1 / -1;">
               <span class="ico-slot-xs" aria-hidden="true">${Ico("install")}</span>
-              <span>نصب وب‌اپ Elite MD</span>
+              <span>نصب وب‌اپ Scrub</span>
             </button>
           ` : ""}
           <button type="button" class="btn" id="btnProfExport">دانلود بکاپ</button>

@@ -47,7 +47,7 @@ export function renderReader() {
             <span>فهرست فصل</span>
           </button>
           <button type="button" class="btn btn-sm" id="btnSwitchReaderMode">
-            <span>${state.activeLessonMode === "micro" ? "جامع" : "میکرو"}</span>
+            <span dir="ltr">${state.activeLessonMode === "micro" ? "Deep" : "Flash"}</span>
           </button>
         ` : `
           <button type="button" class="btn btn-sm" id="btnBackRoadmap">
@@ -107,7 +107,7 @@ export function renderReader() {
             <div class="chapter-end-quiz-bar">
               <button type="button" class="btn btn-chapter-quiz" id="btnGoChapterQuiz">
                 <img src="${SECTION_ART.quiz}" alt="" width="24" height="24" />
-                <span>تست‌های این فصل</span>
+                <span>سؤالات <bdi dir="ltr">Bank</bdi> این فصل</span>
                 <bdi dir="ltr" class="chapter-quiz-count">${chapterQCount}</bdi>
               </button>
             </div>
@@ -314,6 +314,80 @@ export function bindReaderEvents() {
         hooks.render(false, false);
       }
     };
+  }
+
+  // Smooth 1:1 horizontal touch swipe between slides on phone/tablet (ignores tables & vertical scroll)
+  const scrollWrap = document.querySelector(".lesson-body-scroll");
+  if (scrollWrap && lessonBody && !state.showFullMicro) {
+    let sx = 0, sy = 0, dx = 0, tracking = false, axisLocked = "";
+    const resetDrag = () => {
+      tracking = false;
+      axisLocked = "";
+      dx = 0;
+      lessonBody.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+      lessonBody.style.transform = "";
+      setTimeout(() => { if (lessonBody) lessonBody.style.transition = ""; }, 240);
+    };
+    scrollWrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest(".table-wrap, pre, code")) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      dx = 0;
+      axisLocked = "";
+      tracking = true;
+      lessonBody.style.transition = "none";
+    }, { passive: true });
+    scrollWrap.addEventListener("touchmove", (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const curDx = e.touches[0].clientX - sx;
+      const curDy = e.touches[0].clientY - sy;
+      if (!axisLocked) {
+        if (Math.abs(curDx) < 10 && Math.abs(curDy) < 10) return;
+        axisLocked = Math.abs(curDx) > Math.abs(curDy) * 1.15 ? "x" : "y";
+        if (axisLocked === "y") { tracking = false; lessonBody.style.transition = ""; return; }
+      }
+      dx = curDx;
+      const canGoNext = state.activeSlideIndex < state.activeSlides.length - 1;
+      const canGoPrev = state.activeSlideIndex > 0 || state.activeMicroIndex > 0;
+      const goNextGesture = dx > 0; // RTL: swipe right advances, swipe left goes back
+      const resisted = (goNextGesture && !canGoNext) || (!goNextGesture && !canGoPrev) ? dx * 0.22 : dx * 0.6;
+      lessonBody.style.transform = `translate3d(${Math.round(Math.max(-96, Math.min(96, resisted)))}px, 0, 0)`;
+    }, { passive: true });
+    scrollWrap.addEventListener("touchend", () => {
+      if (!tracking) return;
+      const delta = dx;
+      const threshold = 58;
+      if (axisLocked === "x" && Math.abs(delta) >= threshold) {
+        const goNext = delta > 0;
+        if (goNext && state.activeSlideIndex < state.activeSlides.length - 1) {
+          state.lastSlideDir = "next";
+          state.activeSlideIndex++;
+          setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+          saveAndSync(state.profile);
+          hooks.render(false, false);
+          return;
+        }
+        if (!goNext) {
+          if (state.activeSlideIndex > 0) {
+            state.lastSlideDir = "prev";
+            state.activeSlideIndex--;
+            setActiveMicro(state.activeMicroIndex, state.activeSlideIndex);
+            saveAndSync(state.profile);
+            hooks.render(false, false);
+            return;
+          }
+          if (state.activeMicroIndex > 0) {
+            state.lastSlideDir = "prev";
+            setActiveMicro(state.activeMicroIndex - 1, 0);
+            saveAndSync(state.profile);
+            hooks.render(true, true);
+            return;
+          }
+        }
+      }
+      resetDrag();
+    }, { passive: true });
+    scrollWrap.addEventListener("touchcancel", resetDrag, { passive: true });
   }
 
   const advanceToNextLesson = async () => {

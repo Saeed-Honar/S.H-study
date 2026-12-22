@@ -152,7 +152,7 @@ function normalizeCourseChapterForReader(courseMeta, unitData, mode) {
     unit_id: unitData.unit_id,
     id: `${courseMeta.id}_${unitData.unit_id}_${modePrefix}`,
     part_id: courseMeta.id,
-    part_title_fa: `${courseMeta.titleFa} · ${mode === "micro" ? "میکرودرسنامه" : "درسنامه جامع"}`,
+    part_title_fa: `${courseMeta.titleFa} · ${mode === "micro" ? "Flash" : "Deep"}`,
     number: unitData.number || 1,
     title_fa: unitData.title_fa,
     title: unitData.title_fa,

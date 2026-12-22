@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Elite MD — دستیار مطالعه بالینی",
-  "short_name": "Elite MD",
-  "description": "میکرودرسنامه بالینی و نقشه راه مطالعه پزشکی با همگام‌سازی ابری",
+  "name": "Scrub — دستیار مطالعه بالینی",
+  "short_name": "Scrub",
+  "description": "Deep، Flash، Bank و Shelf برای مطالعه بالینی پزشکی با همگام‌سازی ابری",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

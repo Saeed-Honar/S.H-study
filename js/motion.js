@@ -61,15 +61,18 @@ export function initSegmentedGlides(rootEl = document) {
     }
     const updatePill = (instant = false) => {
       const target = ctrl.querySelector(".seg-btn.active");
-      if (!target || !target.offsetWidth) return;
+      if (!target) return;
+      const ctrlRect = ctrl.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      if (!targetRect.width || !ctrlRect.width) return;
+      const x = targetRect.left - ctrlRect.left;
       if (instant) pill.style.transition = "none";
       else if (!prefersReducedMotion()) {
         pill.classList.remove("is-squashing");
-        void pill.offsetWidth;
-        pill.classList.add("is-squashing");
+        requestAnimationFrame(() => pill.classList.add("is-squashing"));
       }
-      pill.style.width = `${target.offsetWidth}px`;
-      pill.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
+      pill.style.width = `${Math.round(targetRect.width)}px`;
+      pill.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
       if (instant) requestAnimationFrame(() => { pill.style.transition = ""; });
     };
     updatePill(true);
@@ -216,6 +219,17 @@ export function setButtonMorph(btn, status, labelText = null) {
     btn.disabled = false;
     if (span && btn.dataset.origLabel) span.textContent = btn.dataset.origLabel;
   }
+}
+
+/**
+ * Lightweight GPU-only arrival transition when switching primary views.
+ */
+export function playViewEnter(el) {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove("md-view-enter");
+  requestAnimationFrame(() => {
+    el.classList.add("md-view-enter");
+  });
 }
 
 /**

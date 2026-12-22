@@ -18,7 +18,7 @@ export function cleanTitle(str) {
 }
 
 export function getActiveLogoSrc() {
-  return "icons/logo-96.png?v=25";
+  return "icons/logo-96.png?v=35";
 }
 
 export function estimateMinutes(wordCount) {

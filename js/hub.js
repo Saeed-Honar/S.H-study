@@ -12,16 +12,16 @@ export function renderHub() {
   const syncLabel = getSyncStatusSummary();
 
   const tiles = [
-    { key: "comprehensive", title: "درسنامه جامع", art: SECTION_ART.comprehensive },
-    { key: "micro", title: "میکرودرسنامه", art: SECTION_ART.micro },
-    { key: "quiz", title: "تست", art: SECTION_ART.quiz },
-    { key: "practice", title: "فراتر از پزشکی", art: SECTION_ART.practice },
-    { key: "saved", title: "هایلایت", art: SECTION_ART.highlights }
+    { key: "comprehensive", title: "Deep", art: SECTION_ART.comprehensive },
+    { key: "micro", title: "Flash", art: SECTION_ART.micro },
+    { key: "quiz", title: "Bank", art: SECTION_ART.quiz },
+    { key: "practice", title: "M.D", art: SECTION_ART.practice },
+    { key: "saved", title: "Shelf", art: SECTION_ART.highlights }
   ];
 
   return `
     <div class="landing-top-row">
-      <h1 class="landing-title">Elite MD</h1>
+      <h1 class="landing-title" dir="ltr">Scrub</h1>
       ${hasHistory ? `
         <button type="button" class="btn-resume-compact" id="btnHubResume">
           ادامه مطالعه قبلی
@@ -35,7 +35,7 @@ export function renderHub() {
           <span class="hub-sq-art">
             <img src="${t.art}" alt="" width="112" height="112" fetchpriority="high" />
           </span>
-          <span class="hub-sq-title">${t.title}</span>
+          <span class="hub-sq-title" dir="ltr">${t.title}</span>
         </button>
       `).join("")}
     </section>
@@ -52,8 +52,8 @@ export function renderHub() {
 /* 2b. Learning Tab (Comprehensive + Micro Square Tiles) */
 export function renderLearningHub() {
   const learningTiles = [
-    { key: "comprehensive", title: "درسنامه جامع", art: SECTION_ART.comprehensive },
-    { key: "micro", title: "میکرودرسنامه", art: SECTION_ART.micro }
+    { key: "comprehensive", title: "Deep", art: SECTION_ART.comprehensive },
+    { key: "micro", title: "Flash", art: SECTION_ART.micro }
   ];
   return `
     <div class="breadcrumb-row">
@@ -78,7 +78,7 @@ export function renderLearningHub() {
           <span class="hub-sq-art">
             <img src="${t.art}" alt="" width="112" height="112" />
           </span>
-          <span class="hub-sq-title">${t.title}</span>
+          <span class="hub-sq-title" dir="ltr">${t.title}</span>
         </button>
       `).join("")}
     </section>
@@ -93,7 +93,7 @@ export function renderPracticeHub() {
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <span class="crumb-current">فراتر از پزشکی</span>
+      <span class="crumb-current" dir="ltr">M.D</span>
     </div>
 
     <div class="view-header-bar">
@@ -102,7 +102,7 @@ export function renderPracticeHub() {
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>بازگشت</span>
         </button>
-        <h1 class="view-title">فراتر از پزشکی</h1>
+        <h1 class="view-title" dir="ltr">M.D</h1>
       </div>
     </div>
 

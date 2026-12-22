@@ -36,7 +36,7 @@ export function renderQuizView() {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <span class="crumb-current">تست</span>
+        <span class="crumb-current" dir="ltr">Bank</span>
       </div>
 
       <div class="view-header-bar">
@@ -45,7 +45,7 @@ export function renderQuizView() {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
           </button>
-          <h1 class="view-title">تست</h1>
+          <h1 class="view-title" dir="ltr">Bank</h1>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export function renderQuizView() {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
         <span>/</span>
         <span class="crumb-current">${escapeHtml(courseMeta.titleFa)}</span>
       </div>
@@ -124,7 +124,7 @@ export function renderQuizView() {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
         <span>/</span>
         <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
         <span>/</span>
@@ -205,7 +205,7 @@ export function renderQuizView() {
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <button type="button" class="crumb-btn" id="btnBackQuizSubjects">تست</button>
+      <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
       <span>/</span>
       <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
       <span>/</span>
@@ -324,11 +324,11 @@ export function renderQuizView() {
           <div class="quiz-jump-bar">
             <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|comprehensive">
               <span class="ico-slot-xs" aria-hidden="true">${Ico("comprehensive")}</span>
-              <span>مرور درسنامه جامع</span>
+              <span>مرور <bdi dir="ltr">Deep</bdi></span>
             </button>
             <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|micro">
               <span class="ico-slot-xs" aria-hidden="true">${Ico("micro")}</span>
-              <span>مرور میکرودرسنامه</span>
+              <span>مرور <bdi dir="ltr">Flash</bdi></span>
             </button>
           </div>
         </div>

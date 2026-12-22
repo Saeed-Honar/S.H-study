@@ -33,7 +33,7 @@ function bindLessonRowClicks(scopeEl) {
 /* 3. Subject-First Course Library (Subject shows chapter count ONLY; Chapter shows topic count ONLY!) */
 export function renderCourseLibrary(mode) {
   const isMicro = mode === "micro";
-  const heading = isMicro ? "میکرودرسنامه" : "درسنامه جامع";
+  const heading = isMicro ? "Flash" : "Deep";
   const modeSuffix = isMicro ? "micro" : "comp";
   const selectedCourse = state.selectedCourseId
     ? AVAILABLE_COURSES.find((c) => c.id === state.selectedCourseId)
@@ -44,7 +44,7 @@ export function renderCourseLibrary(mode) {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <span class="crumb-current">${heading}</span>
+        <span class="crumb-current" dir="ltr">${heading}</span>
       </div>
 
       <div class="view-header-bar">
@@ -53,11 +53,11 @@ export function renderCourseLibrary(mode) {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
           </button>
-          <h1 class="view-title">${heading}</h1>
+          <h1 class="view-title" dir="ltr">${heading}</h1>
         </div>
         <div class="segmented-ctrl">
-          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
-          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive" dir="ltr">Deep</button>
+          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro" dir="ltr">Flash</button>
         </div>
       </div>
 

@@ -132,7 +132,7 @@ export function renderRoadmap() {
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <button type="button" class="crumb-btn" id="btnBackPractice">فراتر از پزشکی</button>
+      <button type="button" class="crumb-btn" id="btnBackPractice" dir="ltr">M.D</button>
       <span>/</span>
       <span class="crumb-current" dir="ltr">McGee</span>
     </div>

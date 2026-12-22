@@ -7,7 +7,7 @@ import { fetchCourseQuestions, openCourseLessonById, openMicroById } from "./loa
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 import { showUndoToast } from "./motion.js";
 
-/* 8. Unified 3-Category Highlights Vault (درسنامه | تست | فراتر از پزشکی) — grouped by Subject & Chapter ONLY */
+/* 8. Unified 3-Category Shelf Vault (Deep / Flash | Bank | M.D) — grouped by Subject & Chapter ONLY */
 function renderSavedTreeInner(q, category = "lessons") {
   const isPracticeCat = category === "practice";
   const allChunks = Object.values(state.profile.savedChunks || {}).filter((c) =>
@@ -32,14 +32,14 @@ function renderSavedTreeInner(q, category = "lessons") {
   if (!sortedParts.length) {
     const ctaHtml = allChunks.length
       ? `<button type="button" class="btn btn-sm empty-cta-btn" data-clear-vault-search>پاک کردن جستجو</button>`
-      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="${isPracticeCat ? "roadmap" : "comprehensive"}">${isPracticeCat ? "رفتن به McGee" : "رفتن به درسنامه"}</button>`;
+      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="${isPracticeCat ? "roadmap" : "comprehensive"}">${isPracticeCat ? "رفتن به McGee" : "رفتن به Deep"}</button>`;
     return `
       <div class="card empty-state">
         <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
         <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
           ${allChunks.length ? "موردی پیدا نشد" : "هنوز نکته‌ای اینجا ذخیره نشده است"}
         </div>
-        <small>${isPracticeCat ? "در بخش McGee روی هر جمله مهم دو بار کلیک یا لمس کنید." : "در درسنامه جامع، میکرودرسنامه یا پاسخنامه تست روی هر جمله دو بار کلیک یا لمس کنید."}</small>
+        <small>${isPracticeCat ? "در بخش M.D روی هر جمله مهم دو بار کلیک یا لمس کنید." : "در Deep، Flash یا پاسخنامه Bank روی هر جمله دو بار کلیک یا لمس کنید."}</small>
         <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
@@ -91,14 +91,14 @@ function renderSavedQuestionsInner(q) {
     const hasAnyQ = Object.keys(state.profile.savedQuestions || {}).length > 0;
     const ctaHtml = hasAnyQ
       ? `<button type="button" class="btn btn-sm empty-cta-btn" data-clear-vault-search>پاک کردن جستجو</button>`
-      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="quiz">رفتن به بخش تست</button>`;
+      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="quiz">رفتن به Bank</button>`;
     return `
       <div class="card empty-state">
         <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
         <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
-          ${hasAnyQ ? "تستی پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
+          ${hasAnyQ ? "موردی پیدا نشد" : "هنوز سؤالی نشان‌دار نشده است"}
         </div>
-        <small>در بخش تست روی آیکون نشانک بزنید تا اینجا ذخیره شود.</small>
+        <small>در بخش Bank روی آیکون نشانک بزنید تا در Shelf ذخیره شود.</small>
         <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
@@ -119,7 +119,7 @@ function renderSavedQuestionsInner(q) {
         ${revealed && ansText ? `<div class="saved-q-ans">پاسخ صحیح: ${formatInline(ansText)}</div>` : ""}
         <div class="saved-quote-actions">
           <button type="button" class="pill-sm" data-toggle-saved-q="${escapeHtml(it.q_id)}">${revealed ? "پنهان کردن پاسخ" : "نمایش پاسخ"}</button>
-          <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="color:var(--accent-text);">حل در تست</button>
+          <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="color:var(--accent-text);">حل در Bank</button>
           <button type="button" class="pill-sm" data-del-saved-q="${escapeHtml(it.q_id)}" style="color:var(--err-text);">
             <span class="ico-slot-xs" aria-hidden="true">${Ico("trash")}</span>
             <span>حذف</span>
@@ -135,15 +135,15 @@ export function renderSavedVault() {
 
   if (!state.savedCategory) {
     const catTiles = [
-      { key: "lessons", title: "درسنامه", art: SECTION_ART.comprehensive },
-      { key: "tests", title: "تست", art: SECTION_ART.quiz },
-      { key: "practice", title: "فراتر از پزشکی", art: SECTION_ART.practice }
+      { key: "lessons", title: "Deep / Flash", art: SECTION_ART.comprehensive },
+      { key: "tests", title: "Bank", art: SECTION_ART.quiz },
+      { key: "practice", title: "M.D", art: SECTION_ART.practice }
     ];
     return `
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <span class="crumb-current">هایلایت</span>
+        <span class="crumb-current" dir="ltr">Shelf</span>
       </div>
 
       <div class="view-header-bar">
@@ -152,31 +152,31 @@ export function renderSavedVault() {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
           </button>
-          <h1 class="view-title">هایلایت</h1>
+          <h1 class="view-title" dir="ltr">Shelf</h1>
         </div>
       </div>
 
-      <section class="vault-cat-grid" aria-label="دسته‌های هایلایت">
+      <section class="vault-cat-grid" aria-label="دسته‌های Shelf">
         ${catTiles.map((t) => `
           <button type="button" class="hub-sq-tile" data-vault-cat="${t.key}">
             <span class="hub-sq-art">
               <img src="${t.art}" alt="" width="112" height="112" />
             </span>
-            <span class="hub-sq-title">${t.title}</span>
+            <span class="hub-sq-title" dir="ltr">${t.title}</span>
           </button>
         `).join("")}
       </section>
     `;
   }
 
-  const catTitle = state.savedCategory === "tests" ? "تست" : (state.savedCategory === "practice" ? "فراتر از پزشکی" : "درسنامه");
+  const catTitle = state.savedCategory === "tests" ? "Bank" : (state.savedCategory === "practice" ? "M.D" : "Deep / Flash");
   return `
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <button type="button" class="crumb-btn" id="btnBackVaultCats">هایلایت</button>
+      <button type="button" class="crumb-btn" id="btnBackVaultCats" dir="ltr">Shelf</button>
       <span>/</span>
-      <span class="crumb-current">${catTitle}</span>
+      <span class="crumb-current" dir="ltr">${catTitle}</span>
     </div>
 
     <div class="view-header-bar">
@@ -185,11 +185,11 @@ export function renderSavedVault() {
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>بازگشت</span>
         </button>
-        <h1 class="view-title">هایلایت · ${catTitle}</h1>
+        <h1 class="view-title" dir="ltr">Shelf · ${catTitle}</h1>
       </div>
       <div class="search-expand-wrap ${state.savedSearch ? "has-value" : ""}">
         <span class="search-expand-ico" aria-hidden="true">${Ico("search")}</span>
-        <label class="sr-only" for="savedSearchInput">جستجو در هایلایت</label>
+        <label class="sr-only" for="savedSearchInput">جستجو در Shelf</label>
         <input class="search-input" id="savedSearchInput" placeholder="جستجو در ذخیره‌ها" value="${escapeHtml(state.savedSearch)}" />
       </div>
     </div>
@@ -222,7 +222,7 @@ function bindSavedVaultListeners() {
       state.profile.deletedChunks[cid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
-      showUndoToast("هایلایت حذف شد", async () => {
+      showUndoToast("از Shelf حذف شد", async () => {
         delete state.profile.deletedChunks[cid];
         state.profile.savedChunks[cid] = { ...backup, savedAt: Date.now() };
         await saveAndSync(state.profile);
@@ -283,7 +283,7 @@ function bindSavedVaultListeners() {
       state.profile.deletedQuestions[qid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
-      showUndoToast("تست نشان‌دار حذف شد", async () => {
+      showUndoToast("سؤال نشان‌دار از Shelf حذف شد", async () => {
         delete state.profile.deletedQuestions[qid];
         state.profile.savedQuestions[qid] = { ...backup, savedAt: Date.now() };
         await saveAndSync(state.profile);

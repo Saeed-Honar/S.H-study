@@ -15,9 +15,9 @@ export function renderLogin() {
       <div class="login-card">
         <div class="login-brand-head">
           <div class="login-emblem">
-            <img src="${getActiveLogoSrc()}" alt="Elite MD" width="64" height="64" />
+            <img src="${getActiveLogoSrc()}" alt="Scrub" width="64" height="64" />
           </div>
-          <h1 class="login-title">Elite MD</h1>
+          <h1 class="login-title" dir="ltr">Scrub</h1>
         </div>
 
         <div class="auth-tabs" role="tablist" aria-label="ورود یا ساخت حساب">

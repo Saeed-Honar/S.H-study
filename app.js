@@ -1,4 +1,4 @@
-/* Elite MD: Thin entry point — wires master render, hooks & boot */
+/* Scrub: Thin entry point — wires master render, hooks & boot */
 import { THEME_KEY } from "./js/constants.js";
 import { hooks, state, syncMeta } from "./js/state.js";
 import { escapeHtml, hydrateStaticIcons } from "./js/utils.js";
@@ -16,14 +16,18 @@ import { renderRoadmap, bindRoadmapEvents } from "./js/roadmap.js";
 import { renderReader, bindReaderEvents } from "./js/reader.js";
 import { renderSavedVault, bindSavedEvents } from "./js/vault.js";
 import { bindGlobalControls } from "./js/modals.js";
-import { initSegmentedGlides, playStagger } from "./js/motion.js";
+import { initSegmentedGlides, playStagger, playViewEnter } from "./js/motion.js";
+
+let lastRenderedView = "";
 
 /* Master Render */
 function render(scrollTop = true, pushHistory = true) {
+  const prevView = lastRenderedView;
   updateChrome();
   const root = document.getElementById("appRoot");
 
   if (!state.isAuthenticated || !state.profile || state.view === "login") {
+    lastRenderedView = "login";
     root.innerHTML = renderLogin();
     bindLoginEvents();
     if (pushHistory) pushAppRoute(true);
@@ -84,6 +88,10 @@ function render(scrollTop = true, pushHistory = true) {
 
   if (pushHistory) pushAppRoute(false);
   initSegmentedGlides(root);
+  if (prevView !== state.view) {
+    lastRenderedView = state.view;
+    playViewEnter(root);
+  }
   if (["hub", "learning", "practice"].includes(state.view)) {
     playStagger(root, ".hub-sq-tile, .subject-card");
   } else if (state.view === "comprehensive" || state.view === "micro") {
@@ -92,7 +100,7 @@ function render(scrollTop = true, pushHistory = true) {
     playStagger(root, ".hub-sq-tile, .saved-chunk-card, .saved-q-card");
   }
   if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 }
 
