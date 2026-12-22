@@ -224,7 +224,31 @@
       <div class="settings-section" style="margin-bottom:0;">
         <div class="settings-sec-title">
           <span class="ico-slot-xs" data-ico="archive" aria-hidden="true"></span>
-          <span>پشتیبان‌گیری و نصب</span>
+          <span>بسته آفلاین، پشتیبان‌گیری و نصب</span>
+        </div>
+        <div class="offline-pack-box" id="offlinePackBox">
+          <div class="offline-pack-head">
+            <span class="offline-pack-title">
+              <span class="ico-slot-xs" data-ico="download" aria-hidden="true"></span>
+              <span>ذخیره برای مطالعه بدون اینترنت</span>
+            </span>
+            <span class="offline-pack-badge" id="offlinePackBadge">در حال بررسی...</span>
+          </div>
+          <div class="offline-pack-status" id="offlinePackStatus"></div>
+          <div class="offline-progress-wrap" id="offlineProgressWrap" hidden>
+            <div class="offline-progress-track">
+              <div class="offline-progress-bar" id="offlineProgressBar"></div>
+            </div>
+            <div class="offline-progress-row">
+              <span class="offline-progress-label" id="offlineProgressLabel"></span>
+              <button type="button" class="btn btn-sm offline-cancel-btn" id="btnOfflineCancel" hidden>لغو</button>
+            </div>
+          </div>
+          <div class="offline-pack-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnOfflineFull">کامل با تصاویر</button>
+            <button type="button" class="btn btn-sm" id="btnOfflineText">متن و تست</button>
+            <button type="button" class="btn btn-sm btn-danger-ghost" id="btnOfflineClear" hidden>پاک‌کردن کش</button>
+          </div>
         </div>
         <div class="settings-tools-grid">
           <button type="button" class="btn btn-amber" id="btnInstallFromModal" style="display:none;grid-column:1 / -1;">
@@ -233,7 +257,7 @@
           </button>
           <button type="button" class="btn" id="btnCheckUpdate" style="grid-column:1 / -1;">
             <span class="ico-slot-xs" data-ico="refresh" aria-hidden="true"></span>
-            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v38</bdi>)</span>
+            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v39</bdi>)</span>
           </button>
           <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
           <label class="btn" style="cursor:pointer;">

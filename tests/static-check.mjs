@@ -138,6 +138,24 @@ if (!versionJson.version || !versionJson.cache) {
   }
 }
 
+// 7. Offline manifest entries exist on disk
+const offlineManifestPath = path.join(ROOT, "offline-manifest.json");
+if (!fs.existsSync(offlineManifestPath)) {
+  fail("offline-manifest.json missing");
+} else {
+  const om = JSON.parse(fs.readFileSync(offlineManifestPath, "utf8"));
+  const allEntries = [...(om.data || []), ...(om.images || [])];
+  let missing = 0;
+  for (const item of allEntries) {
+    const cleanRel = String(item.url || "").replace(/^\.\//, "");
+    if (!cleanRel || !fs.existsSync(path.join(ROOT, cleanRel))) {
+      fail(`offline-manifest.json missing file: ${item.url}`);
+      missing += 1;
+    }
+  }
+  if (missing === 0) ok(`offline-manifest.json verified (${om.data.length} data, ${om.images.length} images)`);
+}
+
 if (failures > 0) {
   console.error(`\nStatic check failed with ${failures} error(s).`);
   process.exit(1);

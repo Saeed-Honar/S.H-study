@@ -1,4 +1,5 @@
-const CACHE_NAME = "mcgee-study-v38";
+const CACHE_NAME = "mcgee-study-v39";
+const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,6 +15,7 @@ const APP_SHELL = [
   "./js/markdown.js",
   "./js/motion.js",
   "./js/updater.js",
+  "./js/offline.js",
   "./js/loader.js",
   "./js/router.js",
   "./js/chrome.js",
@@ -28,6 +30,7 @@ const APP_SHELL = [
   "./js/modals.js",
   "./supabase-config.js",
   "./manifest.json?v=38",
+  "./offline-manifest.json",
   "./data/index.json",
   "./data/courses/psychiatry/course_index.json",
   "./data/courses/psychiatry/questions.json",
@@ -94,7 +97,7 @@ self.addEventListener("message", (event) => {
     const port = event.ports && event.ports[0];
     event.waitUntil(
       caches.keys()
-        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then((keys) => Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k))))
         .then(() => { if (port) port.postMessage({ ok: true }); })
         .catch(() => { if (port) port.postMessage({ ok: false }); })
     );
@@ -104,7 +107,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

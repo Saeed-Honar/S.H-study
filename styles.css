@@ -3456,4 +3456,111 @@ body.theme-dark .btn-amber { color: #161410; }
     transition: none !important;
     transform: none !important;
   }
+  .offline-progress-bar {
+    transition: none !important;
+  }
+}
+
+/* Offline Pack panel inside Settings */
+.offline-pack-box {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.offline-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.offline-pack-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.offline-pack-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.offline-pack-badge.is-ready {
+  background: var(--ok-soft);
+  border-color: color-mix(in oklch, var(--ok) 34%, transparent);
+  color: var(--ok-text);
+}
+.offline-pack-badge.is-warn {
+  background: var(--ochre-soft);
+  border-color: color-mix(in oklch, var(--ochre) 38%, transparent);
+  color: var(--ochre);
+}
+.offline-pack-status {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.offline-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.offline-progress-wrap[hidden] { display: none !important; }
+.offline-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--border-strong) 80%, transparent);
+  overflow: hidden;
+}
+.offline-progress-bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 180ms var(--ease-out);
+}
+.offline-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.offline-progress-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.offline-cancel-btn {
+  padding: 3px 10px;
+}
+.offline-pack-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.offline-pack-actions .btn[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .offline-pack-actions .btn {
+    min-height: 44px;
+    flex: 1 1 calc(50% - 4px);
+  }
+  .offline-pack-actions #btnOfflineClear {
+    flex: 1 1 100%;
+  }
 }

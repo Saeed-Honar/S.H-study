@@ -1,5 +1,5 @@
 /* Updater: reliable PWA update detection (SW lifecycle + version.json) and clean one-tap upgrade */
-import { APP_VERSION } from "./constants.js";
+import { APP_VERSION, OFFLINE_CACHE_NAME } from "./constants.js";
 import { state, syncMeta } from "./state.js";
 import { pushProfileNow } from "./sync.js";
 import { showToast } from "./utils.js";
@@ -133,7 +133,8 @@ async function clearAllCaches() {
   if (typeof caches === "undefined") return;
   try {
     const keys = await caches.keys();
-    await Promise.all(keys.map((k) => caches.delete(k)));
+    // Preserve user-downloaded offline study pack across app updates.
+    await Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k)));
   } catch (_) {}
 }
 

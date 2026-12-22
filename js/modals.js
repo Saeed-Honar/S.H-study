@@ -8,6 +8,7 @@ import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLess
 import { cleanTitle, escapeHtml, showToast, todayKey } from "./utils.js";
 import { attachHoldConfirm, openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { checkForAppUpdate } from "./updater.js";
+import { bindOfflineControls, refreshOfflinePackUI } from "./offline.js";
 
 const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 
@@ -58,6 +59,7 @@ export function openSettingsModal(originEl = null) {
   document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
   document.getElementById("modalSyncStatus").textContent = getSyncStatusSummary();
   syncSettingsUI();
+  refreshOfflinePackUI();
   openModalFrom(modal, originEl);
 }
 
@@ -172,6 +174,7 @@ export function bindGlobalControls() {
       }
     };
   }
+  bindOfflineControls();
 
   const railSettingsBtn = document.getElementById("railSettingsBtn");
   if (railSettingsBtn) railSettingsBtn.onclick = () => openSettingsModal(railSettingsBtn);

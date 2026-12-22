@@ -62,6 +62,8 @@
 
     refresh: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4.5v4.9h-4.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
+    download: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.2v10.3m0 0-3.6-3.6M12 14.5l3.6-3.6M5 18.8h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
     signOut: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 4.5H6a1.8 1.8 0 0 0-1.8 1.8v11.4A1.8 1.8 0 0 0 6 19.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.2 8.2 18 12l-3.8 3.8M8.8 12H18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
     palette: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 2.1-.8 2.1-1.7 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-.9.8-1.6 1.8-1.6h2a3.8 3.8 0 0 0 3.8-3.8C20.6 6.8 16.7 3.2 12 3.2Z" stroke="currentColor" stroke-width="1.6"/><circle cx="8.2" cy="10.4" r="1.1" fill="currentColor"/><circle cx="11.6" cy="7.4" r="1.1" fill="currentColor"/><circle cx="15.6" cy="9" r="1.1" fill="currentColor"/></svg>`,
