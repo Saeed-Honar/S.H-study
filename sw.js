@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v37";
+const CACHE_NAME = "mcgee-study-v38";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -27,15 +27,15 @@ const APP_SHELL = [
   "./js/vault.js",
   "./js/modals.js",
   "./supabase-config.js",
-  "./manifest.json",
+  "./manifest.json?v=38",
   "./data/index.json",
   "./data/courses/psychiatry/course_index.json",
   "./data/courses/psychiatry/questions.json",
   "./data/courses/psychiatry/chapters/ch_001.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png?v=38",
+  "./icons/icon-512.png?v=38",
+  "./icons/icon-maskable-512.png?v=38",
+  "./icons/apple-touch-icon.png?v=38",
   "./icons/logo-96.png?v=35",
   "./icons/logo-05.webp",
   "./icons/favicon-32.png?v=35",

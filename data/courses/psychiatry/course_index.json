@@ -2,9 +2,9 @@
   "course_id": "psychiatry",
   "title_fa": "روانپزشکی بالینی",
   "title_en": "Clinical Psychiatry",
-  "version": "1.18.0",
-  "total_chapters": 19,
-  "total_questions": 506,
+  "version": "1.19.0",
+  "total_chapters": 20,
+  "total_questions": 526,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -138,6 +138,13 @@
       "title_fa": "روانپزشکی کودک و نوجوان",
       "lesson_count": 8,
       "question_count": 32
+    },
+    {
+      "unit_id": "ch_020",
+      "number": 20,
+      "title_fa": "اورژانس‌های روانپزشکی",
+      "lesson_count": 5,
+      "question_count": 20
     }
   ]
 }
