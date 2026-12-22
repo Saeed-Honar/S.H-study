@@ -4,7 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Elite MD</title>
+  <title>Elite MD — دستیار مطالعه بالینی</title>
+  <meta name="description" content="درسنامه جامع، میکرودرسنامه، بانک تست طبقه‌بندی‌شده و هایلایت هوشمند برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="Elite MD — دستیار مطالعه بالینی" />
+  <meta property="og:description" content="درسنامه جامع، میکرودرسنامه، بانک تست و هایلایت هوشمند پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
+  <meta property="og:image" content="icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Elite MD — دستیار مطالعه بالینی" />
+  <meta name="twitter:description" content="درسنامه جامع، میکرودرسنامه، تست و هایلایت هوشمند پزشکی." />
+  <meta name="twitter:image" content="icons/icon-512.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=25" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
@@ -103,6 +113,14 @@
         </svg>
       </header>
 
+      <div class="network-status-banner" id="networkStatusBanner" role="status" aria-live="polite" hidden>
+        <div class="net-banner-text">
+          <span class="net-banner-msg" id="netBannerMsg"></span>
+          <span class="net-banner-sub" id="netBannerSub" hidden></span>
+        </div>
+        <button type="button" class="btn btn-sm net-banner-btn" id="btnRetrySyncBanner">تلاش مجدد</button>
+      </div>
+
       <main class="container" id="appRoot">
         <div class="empty-state">در حال بارگذاری...</div>
       </main>
@@ -146,7 +164,7 @@
           <span>حساب و همگام‌سازی ابری</span>
         </div>
         <div class="level-box settings-kv">
-          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" id="modalActiveCode">-</bdi></div>
+          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono" id="modalActiveCode">-</bdi></div>
           <div><span class="kv-k">امتیاز کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
           <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr" id="modalDoneCount">0</bdi></div>
           <div><span class="kv-k">هایلایت و تست نشان‌دار</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
@@ -224,7 +242,7 @@
       <label class="sr-only" for="modalNoteInput">متن یادداشت شخصی</label>
       <textarea class="note-box" id="modalNoteInput" placeholder="نکته یا جمع‌بندی شخصی..." style="min-height:132px;"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-        <button type="button" class="btn btn-primary" id="btnSaveNoteModal">ذخیره</button>
+        <button type="button" class="btn btn-primary" id="btnSaveNoteModal">ذخیره یادداشت</button>
       </div>
     </div>
   </div>

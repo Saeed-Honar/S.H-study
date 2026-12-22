@@ -28,7 +28,7 @@ export function renderLogin() {
         <form id="authForm" novalidate>
           <div class="form-field">
             <label class="form-label" for="loginCodeInput">نام کاربری</label>
-            <input class="search-input" id="loginCodeInput" autocomplete="username" dir="ltr" placeholder="your_username" value="${escapeHtml(state.authDraftUser || "")}" required />
+            <input class="search-input code-mono" id="loginCodeInput" autocomplete="username" dir="ltr" placeholder="your_username" value="${escapeHtml(state.authDraftUser || "")}" required />
           </div>
 
           <div class="form-field">

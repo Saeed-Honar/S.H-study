@@ -30,6 +30,9 @@ function renderSavedTreeInner(q, category = "lessons") {
 
   const sortedParts = [...tree.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   if (!sortedParts.length) {
+    const ctaHtml = allChunks.length
+      ? `<button type="button" class="btn btn-sm empty-cta-btn" data-clear-vault-search>پاک کردن جستجو</button>`
+      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="${isPracticeCat ? "roadmap" : "comprehensive"}">${isPracticeCat ? "رفتن به McGee" : "رفتن به درسنامه"}</button>`;
     return `
       <div class="card empty-state">
         <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
@@ -37,6 +40,7 @@ function renderSavedTreeInner(q, category = "lessons") {
           ${allChunks.length ? "موردی پیدا نشد" : "هنوز نکته‌ای اینجا ذخیره نشده است"}
         </div>
         <small>${isPracticeCat ? "در بخش McGee روی هر جمله مهم دو بار کلیک یا لمس کنید." : "در درسنامه جامع، میکرودرسنامه یا پاسخنامه تست روی هر جمله دو بار کلیک یا لمس کنید."}</small>
+        <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
   }
@@ -84,13 +88,18 @@ function renderSavedQuestionsInner(q) {
     .filter((it) => !q || `${it.stem || ""} ${it.exam_label || ""} ${(it.topic_tags || []).join(" ")}`.toLowerCase().includes(q));
 
   if (!items.length) {
+    const hasAnyQ = Object.keys(state.profile.savedQuestions || {}).length > 0;
+    const ctaHtml = hasAnyQ
+      ? `<button type="button" class="btn btn-sm empty-cta-btn" data-clear-vault-search>پاک کردن جستجو</button>`
+      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="quiz">رفتن به بخش تست</button>`;
     return `
       <div class="card empty-state">
         <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
         <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
-          ${Object.keys(state.profile.savedQuestions || {}).length ? "تستی پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
+          ${hasAnyQ ? "تستی پیدا نشد" : "هنوز تستی نشان‌دار نشده است"}
         </div>
         <small>در بخش تست روی آیکون نشانک بزنید تا اینجا ذخیره شود.</small>
+        <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
   }
@@ -178,7 +187,8 @@ export function renderSavedVault() {
         </button>
         <h1 class="view-title">هایلایت · ${catTitle}</h1>
       </div>
-      <div style="flex:1;max-width:300px;">
+      <div class="search-expand-wrap ${state.savedSearch ? "has-value" : ""}">
+        <span class="search-expand-ico" aria-hidden="true">${Ico("search")}</span>
         <label class="sr-only" for="savedSearchInput">جستجو در هایلایت</label>
         <input class="search-input" id="savedSearchInput" placeholder="جستجو در ذخیره‌ها" value="${escapeHtml(state.savedSearch)}" />
       </div>
@@ -244,6 +254,26 @@ function bindSavedVaultListeners() {
       hooks.render(true, true);
     };
   });
+  container.querySelectorAll("[data-clear-vault-search]").forEach((btn) => {
+    btn.onclick = () => {
+      state.savedSearch = "";
+      const sIn = document.getElementById("savedSearchInput");
+      if (sIn) {
+        sIn.value = "";
+        sIn.closest(".search-expand-wrap")?.classList.remove("has-value");
+      }
+      container.innerHTML = state.savedCategory === "tests"
+        ? renderSavedQuestionsInner("")
+        : renderSavedTreeInner("", state.savedCategory || "lessons");
+      bindSavedVaultListeners();
+    };
+  });
+  container.querySelectorAll("[data-empty-go]").forEach((btn) => {
+    btn.onclick = () => {
+      state.view = btn.dataset.emptyGo;
+      hooks.render(true, true);
+    };
+  });
   container.querySelectorAll("[data-del-saved-q]").forEach((btn) => {
     btn.onclick = async () => {
       const qid = btn.dataset.delSavedQ;
@@ -283,6 +313,7 @@ export function bindSavedEvents() {
   if (sIn) {
     sIn.oninput = () => {
       state.savedSearch = sIn.value;
+      sIn.closest(".search-expand-wrap")?.classList.toggle("has-value", Boolean(sIn.value.trim()));
       const container = document.getElementById("savedVaultContainer");
       if (container) {
         const q = state.savedSearch.trim().toLowerCase();

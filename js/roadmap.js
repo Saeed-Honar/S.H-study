@@ -146,7 +146,8 @@ export function renderRoadmap() {
         <span class="header-mini-art"><img src="${SECTION_ART.mcgee}" alt="" width="38" height="38" /></span>
         <h1 class="view-title" dir="ltr">McGee</h1>
       </div>
-      <div style="flex:1;max-width:300px;">
+      <div class="search-expand-wrap ${state.searchQuery ? "has-value" : ""}">
+        <span class="search-expand-ico" aria-hidden="true">${Ico("search")}</span>
         <label class="sr-only" for="searchInput">جستجو در فصل‌ها</label>
         <input class="search-input" id="searchInput" placeholder="جستجو در فصل‌ها" value="${escapeHtml(state.searchQuery)}" />
       </div>
@@ -159,7 +160,7 @@ export function renderRoadmap() {
     </div>
 
     <div id="roadmapPartsContainer">
-      ${partsHtml || `<div class="card empty-state">فصلی با این فیلتر پیدا نشد.</div>`}
+      ${partsHtml || `<div class="card empty-state"><div>فصلی با این فیلتر پیدا نشد.</div><div class="empty-cta-wrap"><button type="button" class="btn btn-sm" data-clear-rm-filter>نمایش همه فصل‌ها</button></div></div>`}
     </div>
   `;
 }
@@ -204,6 +205,13 @@ function bindRoadmapPartsListeners() {
       }
     };
   });
+  container.querySelectorAll("[data-clear-rm-filter]").forEach((btn) => {
+    btn.onclick = () => {
+      state.searchQuery = "";
+      state.roadmapFilter = "all";
+      hooks.render(false, false);
+    };
+  });
   bindOpenChapterClicks(container);
 }
 
@@ -218,9 +226,10 @@ export function bindRoadmapEvents() {
   if (search) {
     search.oninput = () => {
       state.searchQuery = search.value;
+      search.closest(".search-expand-wrap")?.classList.toggle("has-value", Boolean(search.value.trim()));
       const container = document.getElementById("roadmapPartsContainer");
       if (container) {
-        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی پیدا نشد.</div>`;
+        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state"><div>فصلی پیدا نشد.</div><div class="empty-cta-wrap"><button type="button" class="btn btn-sm" data-clear-rm-filter>نمایش همه فصل‌ها</button></div></div>`;
         bindRoadmapPartsListeners();
       }
     };
@@ -231,7 +240,7 @@ export function bindRoadmapEvents() {
       document.querySelectorAll("[data-rm-filter]").forEach((p) => p.classList.toggle("active", p === pill));
       const container = document.getElementById("roadmapPartsContainer");
       if (container) {
-        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state">فصلی پیدا نشد.</div>`;
+        container.innerHTML = renderRoadmapPartsHtml(state.searchQuery.trim().toLowerCase()) || `<div class="card empty-state"><div>فصلی پیدا نشد.</div><div class="empty-cta-wrap"><button type="button" class="btn btn-sm" data-clear-rm-filter>نمایش همه فصل‌ها</button></div></div>`;
         bindRoadmapPartsListeners();
       }
     };

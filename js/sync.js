@@ -20,10 +20,107 @@ function supabaseHeaders(anonKey, extra = {}) {
 }
 
 
+const LAST_SYNC_KEY = "elitemd_last_sync_at";
+const RETRY_DELAYS_SEC = [5, 10, 20, 30];
+
 let syncInFlight = false;
 let pushRunning = false;
-
 let pushDebounceTimer = null;
+let retryAttempt = 0;
+let retryTickTimer = null;
+
+function isDeviceOffline() {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function recordSyncedNow() {
+  const iso = new Date().toISOString();
+  syncMeta.lastSyncedAt = iso;
+  try { localStorage.setItem(LAST_SYNC_KEY, iso); } catch (_) {}
+  cancelAutoRetry();
+}
+
+export function cancelAutoRetry() {
+  if (retryTickTimer) {
+    clearInterval(retryTickTimer);
+    retryTickTimer = null;
+  }
+  syncMeta.retryInSec = 0;
+  retryAttempt = 0;
+}
+
+function scheduleAutoRetry() {
+  if (isDeviceOffline() || retryTickTimer || !state.profile) return;
+  const delaySec = RETRY_DELAYS_SEC[Math.min(retryAttempt, RETRY_DELAYS_SEC.length - 1)];
+  retryAttempt += 1;
+  syncMeta.retryInSec = delaySec;
+  hooks.updateChrome();
+  retryTickTimer = setInterval(() => {
+    if (isDeviceOffline() || !state.isAuthenticated || !state.profile) {
+      cancelAutoRetry();
+      hooks.updateChrome();
+      return;
+    }
+    syncMeta.retryInSec = Math.max(0, syncMeta.retryInSec - 1);
+    if (syncMeta.retryInSec <= 0) {
+      clearInterval(retryTickTimer);
+      retryTickTimer = null;
+      retrySyncNow(true);
+    } else {
+      hooks.updateChrome();
+    }
+  }, 1000);
+}
+
+export function formatLastSyncTime(isoStr = syncMeta.lastSyncedAt) {
+  if (!isoStr) return "";
+  const ms = Date.parse(isoStr);
+  if (!ms) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diffSec < 60) return "همین الان";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} دقیقه پیش`;
+  try {
+    const d = new Date(ms);
+    return d.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  } catch (_) {
+    return "";
+  }
+}
+
+export function getSyncStatusSummary() {
+  const last = formatLastSyncTime();
+  if (isDeviceOffline() || syncMeta.isOffline) {
+    const q = syncMeta.pushDirty ? " · در صف همگام‌سازی" : "";
+    return `آفلاین · ذخیره روی دستگاه${q}`;
+  }
+  if (syncMeta.state === "syncing") return "در حال همگام‌سازی...";
+  if (syncMeta.state === "error") {
+    return syncMeta.retryInSec > 0
+      ? `خطای اتصال · تلاش مجدد تا ${syncMeta.retryInSec} ثانیه`
+      : "خطای اتصال سرور";
+  }
+  if (syncMeta.state === "synced") {
+    return last ? `همگام (${last})` : "همگام با سرور";
+  }
+  return syncMeta.pushDirty ? "ذخیره محلی · در صف همگام‌سازی" : "ذخیره محلی";
+}
+
+export async function retrySyncNow(quiet = false) {
+  if (retryTickTimer) {
+    clearInterval(retryTickTimer);
+    retryTickTimer = null;
+  }
+  syncMeta.retryInSec = 0;
+  syncMeta.isOffline = isDeviceOffline();
+  if (syncMeta.isOffline) {
+    syncMeta.state = "local";
+    hooks.updateChrome();
+    if (!quiet) showToast("اتصال اینترنت برقرار نیست؛ تغییرات روی دستگاه ذخیره می‌شوند");
+    return false;
+  }
+  if (syncMeta.pushDirty) await pushProfileNow(false);
+  return pullAndMerge(true, quiet);
+}
 
 export async function supabaseFetchProfile(code) {
   const cfg = getSupabaseConfig();
@@ -162,7 +259,9 @@ export function mergeProfiles(localP, remoteData) {
 export async function pullAndMerge(forceFull = false, quiet = true) {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled || !state.profile || syncInFlight || pushRunning) return false;
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+  syncMeta.isOffline = isDeviceOffline();
+  if (syncMeta.isOffline) {
+    cancelAutoRetry();
     syncMeta.state = "local";
     hooks.updateChrome();
     return false;
@@ -177,6 +276,7 @@ export async function pullAndMerge(forceFull = false, quiet = true) {
       const remoteStamp = await supabaseFetchUpdatedAt(state.profile.code);
       if (remoteStamp && remoteStamp === syncMeta.lastKnownRemoteUpdatedAt) {
         syncMeta.state = "synced";
+        recordSyncedNow();
         hooks.updateChrome();
         return false;
       }
@@ -204,14 +304,22 @@ export async function pullAndMerge(forceFull = false, quiet = true) {
     }
 
     syncMeta.state = "synced";
+    recordSyncedNow();
     hooks.updateChrome();
     if (changed) hooks.render(false, false);
     if (!quiet) showToast("همگام‌سازی کامل شد");
     return changed;
   } catch (_) {
-    syncMeta.state = typeof navigator !== "undefined" && navigator.onLine === false ? "local" : "error";
+    syncMeta.isOffline = isDeviceOffline();
+    if (syncMeta.isOffline) {
+      cancelAutoRetry();
+      syncMeta.state = "local";
+    } else {
+      syncMeta.state = "error";
+      scheduleAutoRetry();
+    }
     hooks.updateChrome();
-    if (!quiet) showToast("خطا در اتصال به سرور");
+    if (!quiet) showToast(syncMeta.isOffline ? "آفلاین هستید؛ تغییرات محلی حفظ شد" : "خطا در اتصال به سرور");
     return false;
   } finally {
     syncInFlight = false;
@@ -238,9 +346,11 @@ export async function pushProfileNow(useKeepalive = false) {
     hooks.updateChrome();
     return;
   }
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+  syncMeta.isOffline = isDeviceOffline();
+  if (syncMeta.isOffline) {
     syncMeta.pushDirty = true;
     syncMeta.state = "local";
+    cancelAutoRetry();
     hooks.updateChrome();
     return;
   }
@@ -256,9 +366,17 @@ export async function pushProfileNow(useKeepalive = false) {
       await supabaseUpsertProfile(state.profile, useKeepalive);
     }
     syncMeta.state = "synced";
+    recordSyncedNow();
   } catch (_) {
     syncMeta.pushDirty = true;
-    syncMeta.state = "error";
+    syncMeta.isOffline = isDeviceOffline();
+    if (syncMeta.isOffline) {
+      cancelAutoRetry();
+      syncMeta.state = "local";
+    } else {
+      syncMeta.state = "error";
+      scheduleAutoRetry();
+    }
   } finally {
     pushRunning = false;
     hooks.updateChrome();

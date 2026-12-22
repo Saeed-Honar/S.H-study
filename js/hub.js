@@ -2,16 +2,14 @@
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
 import { ensureAllCourseIndexes, getContinueTarget, openCourseUnit, openMicroById } from "./loader.js";
-import { pullAndMerge } from "./sync.js";
+import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
 /* 2. Clean Square-Tile Landing Hub (title + large bespoke emblem, NO counts or subtitles!) */
 
 export function renderHub() {
   const hasHistory = Boolean(state.profile.lastPosition);
-  const syncLabel = syncMeta.state === "synced"
-    ? "همگام با سرور"
-    : (syncMeta.state === "syncing" ? "در حال همگام‌سازی" : (syncMeta.state === "error" ? "خطای اتصال سرور" : "ذخیره محلی"));
+  const syncLabel = getSyncStatusSummary();
 
   const tiles = [
     { key: "comprehensive", title: "درسنامه جامع", art: SECTION_ART.comprehensive },
@@ -44,8 +42,8 @@ export function renderHub() {
 
     <div class="hub-foot-meta">
       <button type="button" class="hub-sync-link" id="hubSyncBadge" title="همگام‌سازی با سرور">
-        <span class="sync-dot-inline ${syncMeta.state}" aria-hidden="true"></span>
-        <span>${syncLabel}</span>
+        <span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span>
+        <span id="hubSyncText">${syncLabel}</span>
       </button>
     </div>
   `;

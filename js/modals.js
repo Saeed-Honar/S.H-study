@@ -3,15 +3,16 @@ import { ACTIVE_USER_KEY, AVAILABLE_COURSES, BOOK_SIZE_KEY, PART_WEB_ICONS, SECT
 import { hooks, state, syncMeta, ui } from "./state.js";
 import { toggleTimer } from "./chrome.js";
 import { normalizeProfile, saveAndSync } from "./storage.js";
-import { pullAndMerge, pushProfileNow } from "./sync.js";
+import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow } from "./sync.js";
 import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLessonById, openMicroById, setActiveMicro } from "./loader.js";
 import { cleanTitle, escapeHtml, showToast, todayKey } from "./utils.js";
-import { attachHoldConfirm, setButtonMorph, transitionThemeCircular } from "./motion.js";
+import { attachHoldConfirm, openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 
 const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 
 export function performLogout() {
   localStorage.removeItem(ACTIVE_USER_KEY);
+  cancelAutoRetry();
   syncMeta.lastKnownRemoteUpdatedAt = "";
   state.isAuthenticated = false;
   state.authError = "";
@@ -46,7 +47,7 @@ export function syncSettingsUI() {
   });
 }
 
-export function openSettingsModal() {
+export function openSettingsModal(originEl = null) {
   const modal = document.getElementById("settingsModal");
   document.getElementById("modalActiveCode").textContent = state.profile.code;
   document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
@@ -54,10 +55,9 @@ export function openSettingsModal() {
   const savedTotal = Object.keys(state.profile.savedChunks || {}).length + Object.keys(state.profile.savedQuestions || {}).length;
   document.getElementById("modalSavedChunks").textContent = savedTotal;
   document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
-  document.getElementById("modalSyncStatus").textContent =
-    syncMeta.state === "synced" ? "همگام" : (syncMeta.state === "syncing" ? "در حال ذخیره" : (syncMeta.state === "error" ? "خطای اتصال" : "آفلاین / محلی"));
+  document.getElementById("modalSyncStatus").textContent = getSyncStatusSummary();
   syncSettingsUI();
-  modal.classList.add("open");
+  openModalFrom(modal, originEl);
 }
 
 export function closeAllModals() {
@@ -88,6 +88,7 @@ export function bindGlobalControls() {
   const btnThemeToggle = document.getElementById("btnThemeToggle");
   if (btnThemeToggle) {
     btnThemeToggle.onclick = () => {
+      playLampTap(btnThemeToggle);
       applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark", btnThemeToggle);
     };
   }
@@ -158,9 +159,9 @@ export function bindGlobalControls() {
   document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
 
   const railSettingsBtn = document.getElementById("railSettingsBtn");
-  if (railSettingsBtn) railSettingsBtn.onclick = openSettingsModal;
+  if (railSettingsBtn) railSettingsBtn.onclick = () => openSettingsModal(railSettingsBtn);
   const mobileSettingsBtn = document.getElementById("mobileSettingsBtn");
-  if (mobileSettingsBtn) mobileSettingsBtn.onclick = openSettingsModal;
+  if (mobileSettingsBtn) mobileSettingsBtn.onclick = () => openSettingsModal(mobileSettingsBtn);
   const settingsModal = document.getElementById("settingsModal");
   document.getElementById("btnCloseSettingsModal").onclick = () => settingsModal.classList.remove("open");
   settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
@@ -228,13 +229,13 @@ export function bindGlobalControls() {
   refsModal.onclick = (e) => { if (e.target === refsModal) refsModal.classList.remove("open"); };
 
   const searchModal = document.getElementById("searchModal");
-  const openSearchModal = async () => {
+  const openSearchModal = async (originEl = null) => {
     if (!state.isAuthenticated) return;
     await fetchCourseChapter("psychiatry", "ch_001").catch(() => {});
-    searchModal.classList.add("open");
+    openModalFrom(searchModal, originEl);
     document.getElementById("globalSearchInput").focus();
   };
-  document.getElementById("railSearchBtn").onclick = openSearchModal;
+  document.getElementById("railSearchBtn").onclick = (e) => openSearchModal(e.currentTarget);
   document.getElementById("btnCloseSearchModal").onclick = () => searchModal.classList.remove("open");
   searchModal.onclick = (e) => { if (e.target === searchModal) searchModal.classList.remove("open"); };
   document.getElementById("globalSearchInput").oninput = (e) => {

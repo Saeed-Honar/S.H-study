@@ -9,7 +9,12 @@ export const hooks = {
 export const syncMeta = {
   state: "local",
   lastKnownRemoteUpdatedAt: "",
-  pushDirty: false
+  lastSyncedAt: (() => {
+    try { return localStorage.getItem("elitemd_last_sync_at") || ""; } catch (_) { return ""; }
+  })(),
+  pushDirty: false,
+  retryInSec: 0,
+  isOffline: typeof navigator !== "undefined" && navigator.onLine === false
 };
 
 

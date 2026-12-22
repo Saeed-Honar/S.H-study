@@ -52,6 +52,7 @@
   --bg-elev: oklch(0.949 0.007 88);
   --card: oklch(1 0 0);
   --card-hover: oklch(0.965 0.007 88);
+  --modal-bg: oklch(1 0 0);
   --art-bg: #fbfaf7;
   --cyl-glass: rgba(28, 32, 38, 0.045);
 
@@ -118,6 +119,7 @@ body.theme-dark {
   --bg-elev: oklch(0.218 0.004 80);
   --card: oklch(0.246 0.004 80);
   --card-hover: oklch(0.278 0.005 80);
+  --modal-bg: oklch(0.278 0.005 80);
   --art-bg: #f1eee7;
   --cyl-glass: rgba(0, 0, 0, 0.36);
 
@@ -170,7 +172,7 @@ html, body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.65;
   letter-spacing: 0;
@@ -624,8 +626,9 @@ p { text-wrap: pretty; }
   background: var(--bg-elev);
   color: var(--text-bright);
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   line-height: 1.4;
+  white-space: nowrap;
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
 .btn:has(> .ico-slot-xs:first-child),
@@ -634,7 +637,7 @@ p { text-wrap: pretty; }
 }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { opacity: 0.36; }
-.btn-sm { min-height: 36px; padding: 6px 13px; font-size: 12.5px; border-radius: 8px; }
+.btn-sm { min-height: 36px; padding: 6px 13px; font-size: 0.78125rem; border-radius: 8px; }
 @media (max-width: 640px) {
   .btn, .btn-sm { min-height: 40px; }
 }
@@ -766,6 +769,7 @@ body.theme-dark .btn-amber { color: #161410; }
 
 /* Login / Register Gate */
 .login-shell {
+  min-height: 100svh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -2499,7 +2503,7 @@ body.theme-dark .btn-amber { color: #161410; }
   max-width: 460px;
   max-height: 90dvh;
   overflow-y: auto;
-  background: var(--card);
+  background: var(--modal-bg);
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-float);
@@ -3093,6 +3097,159 @@ body.theme-dark .btn-amber { color: #161410; }
   .chapter-acc-body,
   .part-stage-slot,
   .side-rail {
+    transition: none !important;
+  }
+}
+
+/* ========== Category 1 & 2 Polish: Offline Banner, Units, Empty CTA, Craft Micro-Interactions ========== */
+.code-mono {
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0.02em;
+}
+
+.sync-dot-badge.offline,
+.sync-dot-inline.offline {
+  background: var(--ochre);
+}
+
+.network-status-banner {
+  max-width: 1040px;
+  width: calc(100% - 32px);
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.network-status-banner[hidden] { display: none !important; }
+.network-status-banner.is-offline {
+  background: color-mix(in oklch, var(--ochre-soft) 72%, var(--bg-elev));
+  border-color: color-mix(in oklch, var(--ochre) 35%, transparent);
+}
+.network-status-banner.is-error {
+  background: color-mix(in oklch, var(--err-soft) 78%, var(--bg-elev));
+  border-color: color-mix(in oklch, var(--err) 32%, transparent);
+}
+.net-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.net-banner-msg {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.net-banner-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.net-banner-btn { flex-shrink: 0; }
+
+.empty-cta-wrap {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Search expand: starts compact, unrolls smoothly on focus or when holding text */
+.search-expand-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 210px;
+  max-width: 100%;
+  transition: width 260ms var(--ease-smooth);
+}
+.search-expand-wrap:focus-within,
+.search-expand-wrap.has-value {
+  width: 300px;
+}
+.search-expand-ico {
+  position: absolute;
+  inset-inline-start: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+.search-expand-ico svg { width: 15px; height: 15px; }
+.search-expand-wrap .search-input {
+  padding-inline-start: 34px;
+}
+@media (max-width: 640px) {
+  .search-expand-wrap,
+  .search-expand-wrap:focus-within,
+  .search-expand-wrap.has-value {
+    width: 100%;
+  }
+}
+
+/* Toggle squash-and-stretch on segmented pill glide */
+.seg-glide-pill.is-squashing {
+  animation: mdPillSquash 280ms var(--ease-spring);
+}
+@keyframes mdPillSquash {
+  0% { scale: 1 1; }
+  40% { scale: 1.12 0.90; }
+  100% { scale: 1 1; }
+}
+
+/* Origin-aware modal subtle scale settle */
+.modal-backdrop .modal {
+  transform: translate3d(calc(var(--origin-x, 0px) * 0.14), calc(var(--origin-y, 0px) * 0.14), 0) scale(0.92);
+  transition: transform 240ms var(--ease-spring);
+}
+.modal-backdrop.open .modal {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Liquid bookmark fill settle */
+.icon-swap.bm-liquid-in svg {
+  animation: mdBookmarkFill 380ms var(--ease-spring);
+  transform-origin: center 70%;
+}
+.icon-swap.bm-liquid-out svg {
+  animation: mdBookmarkRelease 220ms var(--ease-smooth);
+}
+@keyframes mdBookmarkFill {
+  0% { transform: scale(0.72) translateY(3px); }
+  48% { transform: scale(1.18, 0.92) translateY(-2px); }
+  74% { transform: scale(0.94, 1.06) translateY(0); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes mdBookmarkRelease {
+  0% { transform: scale(1.08); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Theme lamp tap press */
+.btn-theme-toggle.lamp-tap img {
+  animation: mdLampTap 300ms var(--ease-spring);
+}
+@keyframes mdLampTap {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(0.84, 1.08) rotate(-10deg); }
+  72% { transform: scale(1.08, 0.94) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-glide-pill.is-squashing,
+  .icon-swap.bm-liquid-in svg,
+  .icon-swap.bm-liquid-out svg,
+  .btn-theme-toggle.lamp-tap img {
+    animation: none !important;
+  }
+  .search-expand-wrap,
+  .modal-backdrop .modal {
     transition: none !important;
   }
 }

@@ -1,7 +1,7 @@
 /* Profile: user panel, stats, theme/font controls & backup actions */
 import { BOOK_SIZE_KEY } from "./constants.js";
 import { hooks, state, syncMeta, ui } from "./state.js";
-import { pullAndMerge, pushProfileNow } from "./sync.js";
+import { getSyncStatusSummary, pullAndMerge, pushProfileNow } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 import { openSettingsModal, performLogout, syncSettingsUI, triggerInstallPrompt } from "./modals.js";
 import { attachHoldConfirm, setButtonMorph } from "./motion.js";
@@ -12,9 +12,7 @@ export function renderProfileView() {
   const isDark = document.body.classList.contains("theme-dark");
   const doneCnt = Object.keys(p.completed || {}).length;
   const savedCnt = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
-  const syncText = syncMeta.state === "synced"
-    ? "همگام با سرور"
-    : (syncMeta.state === "syncing" ? "در حال ذخیره" : (syncMeta.state === "error" ? "خطای اتصال" : "ذخیره محلی"));
+  const syncText = getSyncStatusSummary();
 
   return `
     <div class="breadcrumb-row">
@@ -44,7 +42,7 @@ export function renderProfileView() {
             <span class="ico-slot-sm" aria-hidden="true">${Ico("profile")}</span>
             <span>حساب و همگام‌سازی</span>
           </h2>
-          <span class="pill-sm"><span class="sync-dot-inline ${syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
+          <span class="pill-sm"><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
         </div>
 
         <div class="profile-stats-grid">
@@ -66,7 +64,7 @@ export function renderProfileView() {
         </div>
 
         <div class="level-box settings-kv">
-          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr">${escapeHtml(p.code)}</bdi></div>
+          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono">${escapeHtml(p.code)}</bdi></div>
           <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr">${doneCnt}</bdi></div>
           <div><span class="kv-k">هایلایت و نشان‌دار</span><bdi dir="ltr">${savedCnt}</bdi></div>
         </div>
@@ -76,7 +74,7 @@ export function renderProfileView() {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("syncCloud")}</span>
             <span>همگام‌سازی</span>
           </button>
-          <button type="button" class="btn btn-danger-ghost" id="btnProfLogout">
+          <button type="button" class="btn btn-danger-ghost" id="btnProfLogout" style="margin-inline-start:auto;">
             <span class="ico-slot-xs" aria-hidden="true">${Ico("signOut")}</span>
             <span>خروج</span>
           </button>

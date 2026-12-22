@@ -2,6 +2,7 @@
 import { AVAILABLE_COURSES } from "./constants.js";
 import { state, syncMeta, ui } from "./state.js";
 import { saveAndSync } from "./storage.js";
+import { formatLastSyncTime, getSyncStatusSummary, retrySyncNow } from "./sync.js";
 import { cleanTitle, showToast, touchStreak } from "./utils.js";
 
 const IDLE_LIMIT_MS = 3 * 60 * 1000;
@@ -82,7 +83,47 @@ export function updateChrome() {
   }
 
   const dot = document.getElementById("hudSyncDot");
-  if (dot) dot.className = `sync-dot-badge ${syncMeta.state}`;
+  if (dot) dot.className = `sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`;
+
+  const netBanner = document.getElementById("networkStatusBanner");
+  if (netBanner) {
+    const showOffline = syncMeta.isOffline;
+    const showErr = !showOffline && syncMeta.state === "error";
+    if (!showOffline && !showErr) {
+      netBanner.hidden = true;
+    } else {
+      netBanner.hidden = false;
+      netBanner.className = `network-status-banner ${showOffline ? "is-offline" : "is-error"}`;
+      const msgEl = document.getElementById("netBannerMsg");
+      const subEl = document.getElementById("netBannerSub");
+      const retryBtn = document.getElementById("btnRetrySyncBanner");
+      const lastStr = formatLastSyncTime();
+      if (msgEl) {
+        msgEl.textContent = showOffline
+          ? "آفلاین هستید — تغییرات روی این دستگاه ذخیره می‌شوند"
+          : "ارتباط با سرور همگام‌سازی برقرار نشد";
+      }
+      if (subEl) {
+        const parts = [];
+        if (lastStr) parts.push(`آخرین همگام‌سازی: ${lastStr}`);
+        if (syncMeta.pushDirty) parts.push("در صف همگام‌سازی");
+        if (showErr && syncMeta.retryInSec > 0) parts.push(`تلاش مجدد تا ${syncMeta.retryInSec} ثانیه`);
+        subEl.textContent = parts.join(" · ");
+        subEl.hidden = parts.length === 0;
+      }
+      if (retryBtn) {
+        retryBtn.onclick = () => retrySyncNow(false);
+        retryBtn.textContent = showOffline ? "بررسی اتصال" : "تلاش مجدد";
+      }
+    }
+  }
+
+  const hubSyncText = document.getElementById("hubSyncText");
+  if (hubSyncText) hubSyncText.textContent = getSyncStatusSummary();
+  const modalSyncEl = document.getElementById("modalSyncStatus");
+  if (modalSyncEl && document.getElementById("settingsModal")?.classList.contains("open")) {
+    modalSyncEl.textContent = getSyncStatusSummary();
+  }
 
   const elPuzzle = document.getElementById("hudPuzzleText");
   const elStreak = document.getElementById("hudStreakText");

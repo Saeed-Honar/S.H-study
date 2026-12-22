@@ -1,6 +1,7 @@
 /* Quiz: 3-branch flow, paginated palette, repeatable review & ok/err stats */
 import { AVAILABLE_COURSES, OPT_KEYS_FA, PUZZLES_COMPLETE } from "./constants.js";
 import { hooks, state } from "./state.js";
+import { playBookmarkLiquid } from "./motion.js";
 import { saveAndSync } from "./storage.js";
 import { formatInline, renderRichExplanation } from "./markdown.js";
 import { fetchCourseQuestions, openCourseLessonById, showScreenLoader } from "./loader.js";
@@ -565,6 +566,7 @@ export function bindQuizEvents() {
         state.profile.deletedQuestions[qid] = Date.now();
         bmBtn.classList.remove("has-data");
         triggerIconSwap(iconSlot, Ico("bookmark"));
+        playBookmarkLiquid(iconSlot, false);
       } else {
         delete state.profile.deletedQuestions[qid];
         state.profile.savedQuestions[qid] = {
@@ -581,6 +583,7 @@ export function bindQuizEvents() {
         };
         bmBtn.classList.add("has-data");
         triggerIconSwap(iconSlot, Ico("bookmarkFilled"));
+        playBookmarkLiquid(iconSlot, true);
       }
       await saveAndSync(state.profile);
     };

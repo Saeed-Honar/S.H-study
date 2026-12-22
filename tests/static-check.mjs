@@ -1,0 +1,125 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const ROOT = process.cwd();
+let failures = 0;
+
+function fail(msg) {
+  failures += 1;
+  console.error(`FAIL: ${msg}`);
+}
+
+function ok(msg) {
+  console.log(`PASS: ${msg}`);
+}
+
+// 1. JS syntax check across root and js/
+const jsFiles = [
+  "app.js",
+  "icons.js",
+  "sw.js",
+  "supabase-config.js",
+  ...fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js")).map((f) => `js/${f}`)
+];
+
+for (const rel of jsFiles) {
+  const full = path.join(ROOT, rel);
+  const src = fs.readFileSync(full, "utf8");
+  const isEsm = rel === "app.js" || rel.startsWith("js/");
+  const args = isEsm ? ["--input-type=module", "--check"] : ["--check", full];
+  const res = isEsm
+    ? spawnSync(process.execPath, args, { input: src, encoding: "utf8" })
+    : spawnSync(process.execPath, args, { encoding: "utf8" });
+  if (res.status !== 0) fail(`Syntax error in ${rel}: ${(res.stderr || res.stdout).trim()}`);
+}
+if (failures === 0) ok(`Syntax check passed for ${jsFiles.length} JS files`);
+
+// 2. ES module import/export integrity
+const exportMap = new Map();
+const esmFiles = jsFiles.filter((f) => f === "app.js" || f.startsWith("js/"));
+for (const rel of esmFiles) {
+  const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const names = new Set();
+  for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/g)) {
+    names.add(m[1]);
+  }
+  for (const m of src.matchAll(/export\s*\{([^}]+)\}/g)) {
+    for (const part of m[1].split(",")) {
+      const cleaned = part.trim().split(/\s+as\s+/i).pop()?.trim();
+      if (cleaned) names.add(cleaned);
+    }
+  }
+  exportMap.set(path.resolve(ROOT, rel), names);
+}
+
+let importErrors = 0;
+for (const rel of esmFiles) {
+  const full = path.resolve(ROOT, rel);
+  const src = fs.readFileSync(full, "utf8");
+  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*["'](\.[^"']+)["']/g)) {
+    const target = path.resolve(path.dirname(full), m[2]);
+    if (!fs.existsSync(target)) {
+      fail(`${rel}: missing import target ${m[2]}`);
+      importErrors += 1;
+      continue;
+    }
+    const exports = exportMap.get(target) || new Set();
+    for (const item of m[1].split(",")) {
+      const sym = item.trim().split(/\s+as\s+/i)[0]?.trim();
+      if (sym && !exports.has(sym)) {
+        fail(`${rel}: "${sym}" not exported by ${m[2]}`);
+        importErrors += 1;
+      }
+    }
+  }
+}
+if (importErrors === 0) ok("All relative ESM imports and named exports match");
+
+// 3. CSS brace balance & sanity
+const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+let depth = 0;
+for (let i = 0; i < css.length; i += 1) {
+  if (css[i] === "{") depth += 1;
+  else if (css[i] === "}") depth -= 1;
+  if (depth < 0) {
+    fail("styles.css has extra closing brace");
+    break;
+  }
+}
+if (depth !== 0) fail(`styles.css unbalanced braces (depth=${depth})`);
+else ok("styles.css braces balanced");
+
+// 4. sw.js APP_SHELL entries exist on disk
+const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+const shellMatch = swSrc.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+if (!shellMatch) {
+  fail("sw.js APP_SHELL array not found");
+} else {
+  const entries = [...shellMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  let missing = 0;
+  for (const entry of entries) {
+    if (entry === "./") continue;
+    const cleanRel = entry.replace(/^\.\//, "").split("?")[0];
+    if (!fs.existsSync(path.join(ROOT, cleanRel))) {
+      fail(`sw.js APP_SHELL missing file: ${entry}`);
+      missing += 1;
+    }
+  }
+  if (missing === 0) ok(`sw.js APP_SHELL verified (${entries.length} entries)`);
+}
+
+// 5. Highlight core markers intact
+const readerSrc = fs.readFileSync(path.join(ROOT, "js/reader.js"), "utf8");
+const mdSrc = fs.readFileSync(path.join(ROOT, "js/markdown.js"), "utf8");
+if (!mdSrc.includes("renderChunkedInline") || !mdSrc.includes("info-chunk") || !readerSrc.includes("toggleChunkHighlight")) {
+  fail("Highlight core markers missing in js/markdown.js or js/reader.js");
+} else {
+  ok("Highlight core markers intact");
+}
+
+if (failures > 0) {
+  console.error(`\nStatic check failed with ${failures} error(s).`);
+  process.exit(1);
+}
+console.log("\nAll static checks passed.");

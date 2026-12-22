@@ -3,7 +3,7 @@ import { THEME_KEY } from "./js/constants.js";
 import { hooks, state, syncMeta } from "./js/state.js";
 import { escapeHtml, hydrateStaticIcons } from "./js/utils.js";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./js/storage.js";
-import { pullAndMerge, pushProfileNow, schedulePush } from "./js/sync.js";
+import { cancelAutoRetry, pullAndMerge, pushProfileNow, schedulePush } from "./js/sync.js";
 import { ensureAllCourseIndexes, fetchIndex } from "./js/loader.js";
 import { applyHashRoute, pushAppRoute } from "./js/router.js";
 import { startStudyTicker, updateChrome } from "./js/chrome.js";
@@ -114,7 +114,14 @@ async function init() {
   window.addEventListener("pagehide", () => {
     if (state.isAuthenticated && state.profile && syncMeta.pushDirty) pushProfileNow(true);
   });
+  window.addEventListener("offline", () => {
+    syncMeta.isOffline = true;
+    cancelAutoRetry();
+    syncMeta.state = "local";
+    updateChrome();
+  });
   window.addEventListener("online", () => {
+    syncMeta.isOffline = false;
     if (!state.isAuthenticated) return;
     if (syncMeta.pushDirty) pushProfileNow(false);
     pullAndMerge(true, true);

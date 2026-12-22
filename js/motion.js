@@ -63,6 +63,11 @@ export function initSegmentedGlides(rootEl = document) {
       const target = ctrl.querySelector(".seg-btn.active");
       if (!target || !target.offsetWidth) return;
       if (instant) pill.style.transition = "none";
+      else if (!prefersReducedMotion()) {
+        pill.classList.remove("is-squashing");
+        void pill.offsetWidth;
+        pill.classList.add("is-squashing");
+      }
       pill.style.width = `${target.offsetWidth}px`;
       pill.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
       if (instant) requestAnimationFrame(() => { pill.style.transition = ""; });
@@ -221,4 +226,54 @@ export function playHandoff(el) {
   el.classList.remove("md-handoff-in");
   void el.offsetWidth;
   el.classList.add("md-handoff-in");
+}
+
+/**
+ * Origin-aware modal opening: grows smoothly from the clicked trigger element.
+ */
+export function openModalFrom(modalBackdrop, originEl = null) {
+  if (!modalBackdrop) return;
+  const dialog = modalBackdrop.querySelector(".modal");
+  if (dialog && originEl && typeof originEl.getBoundingClientRect === "function" && !prefersReducedMotion()) {
+    const r = originEl.getBoundingClientRect();
+    const ox = r.left + r.width / 2;
+    const oy = r.top + r.height / 2;
+    const dRect = dialog.getBoundingClientRect();
+    const cx = dRect.width ? (ox - dRect.left) : window.innerWidth / 2;
+    const cy = dRect.height ? (oy - dRect.top) : window.innerHeight / 2;
+    const tx = Math.max(-180, Math.min(180, ox - window.innerWidth / 2));
+    const ty = Math.max(-180, Math.min(180, oy - window.innerHeight / 2));
+    dialog.style.setProperty("--origin-x", `${Math.round(tx)}px`);
+    dialog.style.setProperty("--origin-y", `${Math.round(ty)}px`);
+    if (dRect.width && dRect.height) {
+      dialog.style.transformOrigin = `${Math.round(Math.max(0, Math.min(dRect.width, cx)))}px ${Math.round(Math.max(0, Math.min(dRect.height, cy)))}px`;
+    } else {
+      dialog.style.transformOrigin = "center center";
+    }
+  } else if (dialog) {
+    dialog.style.removeProperty("--origin-x");
+    dialog.style.removeProperty("--origin-y");
+    dialog.style.transformOrigin = "center center";
+  }
+  modalBackdrop.classList.add("open");
+}
+
+/**
+ * Liquid fill animation for bookmark icon toggles.
+ */
+export function playBookmarkLiquid(iconEl, isSaved) {
+  if (!iconEl || prefersReducedMotion()) return;
+  iconEl.classList.remove("bm-liquid-in", "bm-liquid-out");
+  void iconEl.offsetWidth;
+  iconEl.classList.add(isSaved ? "bm-liquid-in" : "bm-liquid-out");
+}
+
+/**
+ * Subtle squash/press animation on theme lamp toggle.
+ */
+export function playLampTap(btn) {
+  if (!btn || prefersReducedMotion()) return;
+  btn.classList.remove("lamp-tap");
+  void btn.offsetWidth;
+  btn.classList.add("lamp-tap");
 }
