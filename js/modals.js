@@ -7,6 +7,7 @@ import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow } f
 import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLessonById, openMicroById, setActiveMicro } from "./loader.js";
 import { cleanTitle, escapeHtml, showToast, todayKey } from "./utils.js";
 import { attachHoldConfirm, openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
+import { checkForAppUpdate } from "./updater.js";
 
 const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 
@@ -71,9 +72,12 @@ export function bindGlobalControls() {
       const isDark = mode === "dark";
       document.documentElement.classList.add("theme-switching");
       document.body.classList.toggle("theme-dark", isDark);
+      document.documentElement.classList.toggle("theme-dark-boot", isDark);
       localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", isDark ? "#151514" : "#f6f4ef");
+      const metaIosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (metaIosBar) metaIosBar.setAttribute("content", isDark ? "black" : "default");
       syncSettingsUI();
       hooks.updateChrome();
       if (state.view === "profile") hooks.render(false, false);
@@ -157,6 +161,17 @@ export function bindGlobalControls() {
   });
   document.getElementById("railInstallBtn").onclick = triggerInstallPrompt;
   document.getElementById("btnInstallFromModal").onclick = triggerInstallPrompt;
+  const btnCheckUpdate = document.getElementById("btnCheckUpdate");
+  if (btnCheckUpdate) {
+    btnCheckUpdate.onclick = async () => {
+      btnCheckUpdate.disabled = true;
+      try {
+        await checkForAppUpdate(true);
+      } finally {
+        btnCheckUpdate.disabled = false;
+      }
+    };
+  }
 
   const railSettingsBtn = document.getElementById("railSettingsBtn");
   if (railSettingsBtn) railSettingsBtn.onclick = () => openSettingsModal(railSettingsBtn);

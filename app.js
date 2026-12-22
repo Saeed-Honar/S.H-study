@@ -17,6 +17,7 @@ import { renderReader, bindReaderEvents } from "./js/reader.js";
 import { renderSavedVault, bindSavedEvents } from "./js/vault.js";
 import { bindGlobalControls } from "./js/modals.js";
 import { initSegmentedGlides, playStagger, playViewEnter } from "./js/motion.js";
+import { initAppUpdater, stripUpdateQueryParam } from "./js/updater.js";
 
 let lastRenderedView = "";
 
@@ -107,9 +108,12 @@ function render(scrollTop = true, pushHistory = true) {
 
 
 async function init() {
+  stripUpdateQueryParam();
   hydrateStaticIcons();
   document.documentElement.style.setProperty("--book-size", state.bookSize);
-  if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("theme-dark");
+  const isDarkBoot = localStorage.getItem(THEME_KEY) === "dark";
+  document.body.classList.toggle("theme-dark", isDarkBoot);
+  document.documentElement.classList.toggle("theme-dark-boot", isDarkBoot);
 
   bindGlobalControls();
 
@@ -136,10 +140,7 @@ async function init() {
   });
 
   startStudyTicker();
-
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
+  initAppUpdater();
 
   await enforceAuthResetEpoch();
 

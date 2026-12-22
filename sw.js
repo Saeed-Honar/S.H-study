@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v36";
+const CACHE_NAME = "mcgee-study-v37";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const APP_SHELL = [
   "./js/sync.js",
   "./js/markdown.js",
   "./js/motion.js",
+  "./js/updater.js",
   "./js/loader.js",
   "./js/router.js",
   "./js/chrome.js",
@@ -76,8 +77,28 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))
+    )
   );
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || typeof data !== "object") return;
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+  if (data.type === "PURGE_ALL_CACHES") {
+    const port = event.ports && event.ports[0];
+    event.waitUntil(
+      caches.keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then(() => { if (port) port.postMessage({ ok: true }); })
+        .catch(() => { if (port) port.postMessage({ ok: false }); })
+    );
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -92,6 +113,12 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Always check version metadata live from network so installed PWAs detect updates reliably.
+  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
+    event.respondWith(fetch(new Request(event.request, { cache: "no-store" })));
+    return;
+  }
 
   const isShell = url.pathname.endsWith("/") || (/\.(html|js|css|json)$/.test(url.pathname) && !url.pathname.includes("/data/chapters/"));
   if (isShell) {

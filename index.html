@@ -19,9 +19,22 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <meta name="theme-color" content="#f6f4ef" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Scrub" />
+  <meta name="format-detection" content="telephone=no" />
+  <script>
+    try {
+      if (localStorage.getItem("elitemd_theme_v2") === "dark") {
+        document.documentElement.classList.add("theme-dark-boot");
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute("content", "#151514");
+        var ms = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (ms) ms.setAttribute("content", "black");
+      }
+    } catch (_) {}
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -218,6 +231,10 @@
             <span class="ico-slot-xs" data-ico="install" aria-hidden="true"></span>
             <span>نصب وب‌اپ Scrub</span>
           </button>
+          <button type="button" class="btn" id="btnCheckUpdate" style="grid-column:1 / -1;">
+            <span class="ico-slot-xs" data-ico="refresh" aria-hidden="true"></span>
+            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v37</bdi>)</span>
+          </button>
           <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
           <label class="btn" style="cursor:pointer;">
             بازیابی بکاپ
@@ -280,6 +297,22 @@
   <!-- Image Lightbox Modal -->
   <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر">
     <img class="lightbox-img" id="imgModalTarget" src="" alt="" />
+  </div>
+
+  <div class="update-popup" id="updatePopup" role="alertdialog" aria-modal="false" aria-labelledby="updatePopupTitle" aria-describedby="updatePopupSub" hidden>
+    <div class="update-popup-ico" aria-hidden="true">
+      <span class="ico-slot-sm" data-ico="refresh"></span>
+    </div>
+    <div class="update-popup-body">
+      <div class="update-popup-title" id="updatePopupTitle">نسخه جدید آماده است</div>
+      <div class="update-popup-sub" id="updatePopupSub">برای دریافت آخرین تغییرات و محتوا بروزرسانی کنید</div>
+    </div>
+    <div class="update-popup-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdate">
+        <span data-morph-lbl>بروزرسانی</span>
+      </button>
+      <button type="button" class="btn btn-sm update-dismiss-btn" id="btnDismissUpdate" aria-label="بستن">بعداً</button>
+    </div>
   </div>
 
   <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>

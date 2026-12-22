@@ -118,6 +118,26 @@ if (!mdSrc.includes("renderChunkedInline") || !mdSrc.includes("info-chunk") || !
   ok("Highlight core markers intact");
 }
 
+// 6. PWA version & manifest sync
+const versionJson = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
+const constantsSrc = fs.readFileSync(path.join(ROOT, "js/constants.js"), "utf8");
+const appVerMatch = constantsSrc.match(/export const APP_VERSION = "([^"]+)"/);
+const cacheNameMatch = swSrc.match(/const CACHE_NAME = "([^"]+)"/);
+if (!versionJson.version || !versionJson.cache) {
+  fail("version.json missing version or cache fields");
+} else if (!appVerMatch || appVerMatch[1] !== versionJson.version) {
+  fail(`APP_VERSION (${appVerMatch?.[1]}) does not match version.json (${versionJson.version})`);
+} else if (!cacheNameMatch || cacheNameMatch[1] !== versionJson.cache) {
+  fail(`sw.js CACHE_NAME (${cacheNameMatch?.[1]}) does not match version.json (${versionJson.cache})`);
+} else {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
+  if (!manifest.display || !Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+    fail("manifest.json missing display or icons");
+  } else {
+    ok(`PWA version synced (${versionJson.version} / ${versionJson.cache}) and manifest valid`);
+  }
+}
+
 if (failures > 0) {
   console.error(`\nStatic check failed with ${failures} error(s).`);
   process.exit(1);
