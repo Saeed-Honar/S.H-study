@@ -1,0 +1,20 @@
+name: Elite MD Checks
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Static syntax, ESM imports, CSS & sw.js checks
+        run: node tests/static-check.mjs
+      - name: Unit tests (utils, markdown, sync merge)
+        run: node --test tests/unit.test.mjs
