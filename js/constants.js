@@ -1,5 +1,5 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v42";
+export const APP_VERSION = "v43";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;

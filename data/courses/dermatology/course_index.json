@@ -2,16 +2,16 @@
   "course_id": "dermatology",
   "title_fa": "بیماری‌های پوست",
   "title_en": "Dermatology",
-  "version": "1.11.4",
-  "total_chapters": 11,
-  "total_questions": 342,
+  "version": "1.26.0",
+  "total_chapters": 25,
+  "total_questions": 650,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "آناتومی و عملکرد پوست",
       "lesson_count": 4,
-      "question_count": 13
+      "question_count": 15
     },
     {
       "unit_id": "ch_002",
@@ -25,63 +25,161 @@
       "number": 3,
       "title_fa": "درمان‌های موضعی و مراقبت از پوست",
       "lesson_count": 4,
-      "question_count": 10
+      "question_count": 11
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "درماتیت و اگزما",
       "lesson_count": 7,
-      "question_count": 58
+      "question_count": 64
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "آکنه و روزاسه",
       "lesson_count": 5,
-      "question_count": 28
+      "question_count": 31
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "بیماری‌های اریتماتواسکواموس",
       "lesson_count": 5,
-      "question_count": 43
+      "question_count": 49
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "بیماری‌های وزیکولی و تاولی",
       "lesson_count": 4,
-      "question_count": 36
+      "question_count": 42
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "کهیر و آنژیوادم",
       "lesson_count": 4,
-      "question_count": 21
+      "question_count": 22
     },
     {
       "unit_id": "ch_009",
       "number": 9,
       "title_fa": "عفونت‌های قارچی پوست",
       "lesson_count": 6,
-      "question_count": 48
+      "question_count": 52
     },
     {
       "unit_id": "ch_010",
       "number": 10,
       "title_fa": "عفونت‌های باکتریایی پوست",
       "lesson_count": 5,
-      "question_count": 27
+      "question_count": 29
     },
     {
       "unit_id": "ch_011",
       "number": 11,
       "title_fa": "بیماری‌های ویروسی پوست",
       "lesson_count": 7,
-      "question_count": 49
+      "question_count": 51
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "سیفیلیس",
+      "lesson_count": 5,
+      "question_count": 7
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "بیماری ایدز",
+      "lesson_count": 7,
+      "question_count": 9
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "سل پوستی و جذام",
+      "lesson_count": 7,
+      "question_count": 21
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "لیشمانیوز (سالک)",
+      "lesson_count": 8,
+      "question_count": 22
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "گال و شپش",
+      "lesson_count": 6,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_017",
+      "number": 17,
+      "title_fa": "بیماری‌های مو و ناخن",
+      "lesson_count": 7,
+      "question_count": 44
+    },
+    {
+      "unit_id": "ch_018",
+      "number": 18,
+      "title_fa": "سندرم‌های افزایش حساسیت",
+      "lesson_count": 5,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_019",
+      "number": 19,
+      "title_fa": "واکنش‌های دارویی",
+      "lesson_count": 4,
+      "question_count": 9
+    },
+    {
+      "unit_id": "ch_020",
+      "number": 20,
+      "title_fa": "ویتیلیگو",
+      "lesson_count": 2,
+      "question_count": 6
+    },
+    {
+      "unit_id": "ch_021",
+      "number": 21,
+      "title_fa": "بیماری‌های بافت همبند",
+      "lesson_count": 4,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_022",
+      "number": 22,
+      "title_fa": "تومورهای پوست",
+      "lesson_count": 7,
+      "question_count": 36
+    },
+    {
+      "unit_id": "ch_023",
+      "number": 23,
+      "title_fa": "خال‌ها و ملانوم بدخیم",
+      "lesson_count": 6,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_024",
+      "number": 24,
+      "title_fa": "تظاهرات پوستی بیماری کووید-۱۹",
+      "lesson_count": 3,
+      "question_count": 4
+    },
+    {
+      "unit_id": "ch_025",
+      "number": 25,
+      "title_fa": "بیماری‌های روانی - پوستی",
+      "lesson_count": 4,
+      "question_count": 4
     }
   ]
 }
