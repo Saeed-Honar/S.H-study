@@ -2,9 +2,9 @@
   "course_id": "dermatology",
   "title_fa": "بیماری‌های پوست",
   "title_en": "Dermatology",
-  "version": "1.4.0",
-  "total_chapters": 4,
-  "total_questions": 90,
+  "version": "1.11.4",
+  "total_chapters": 11,
+  "total_questions": 342,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -33,6 +33,55 @@
       "title_fa": "درماتیت و اگزما",
       "lesson_count": 7,
       "question_count": 58
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "آکنه و روزاسه",
+      "lesson_count": 5,
+      "question_count": 28
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "بیماری‌های اریتماتواسکواموس",
+      "lesson_count": 5,
+      "question_count": 43
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "بیماری‌های وزیکولی و تاولی",
+      "lesson_count": 4,
+      "question_count": 36
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "کهیر و آنژیوادم",
+      "lesson_count": 4,
+      "question_count": 21
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "عفونت‌های قارچی پوست",
+      "lesson_count": 6,
+      "question_count": 48
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "عفونت‌های باکتریایی پوست",
+      "lesson_count": 5,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "بیماری‌های ویروسی پوست",
+      "lesson_count": 7,
+      "question_count": 49
     }
   ]
 }

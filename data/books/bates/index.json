@@ -2,9 +2,9 @@
   "book_id": "bates",
   "title": "Bates' Guide to Physical Examination and History Taking",
   "title_fa": "معاینه فیزیکی و شرح حال بیتس",
-  "version": "1.0.7",
-  "total_chapters": 7,
-  "total_micros": 41,
+  "version": "1.0.27",
+  "total_chapters": 27,
+  "total_micros": 206,
   "parts": [
     {
       "id": "part_01",
@@ -359,6 +359,1357 @@
               "title": "۷-۳. ارزیابی نقادانه شواهد، چهار سوگیری اصلی و ارتباط مؤثر با بیمار",
               "word_count": 936,
               "read_minutes": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_02",
+      "index": 2,
+      "title": "Regional Examinations",
+      "title_fa": "بخش ۲: معاینات منطقه‌ای",
+      "chapters": [
+        {
+          "id": "ch_008",
+          "number": 8,
+          "title": "General Survey, Vital Signs, and Pain",
+          "title_fa": "معاینه عمومی، علائم حیاتی و درد",
+          "micro_count": 5,
+          "micro_titles": [
+            {
+              "id": "bates_ch_008_m01",
+              "index": 1,
+              "title": "علائم سرشتی، بررسی تغییرات وزن و نقشه معاینه عمومی",
+              "word_count": 1520,
+              "read_minutes": 10
+            },
+            {
+              "id": "bates_ch_008_m02",
+              "index": 2,
+              "title": "ظاهر عمومی، نشانه‌های رفتاری، قد، وزن و محاسبه BMI",
+              "word_count": 1442,
+              "read_minutes": 10
+            },
+            {
+              "id": "bates_ch_008_m03",
+              "index": 3,
+              "title": "تجهیزات، تکنیک استاندارد، خطاها و تفسیر فشار خون",
+              "word_count": 2037,
+              "read_minutes": 13
+            },
+            {
+              "id": "bates_ch_008_m04",
+              "index": 4,
+              "title": "ارزیابی نبض، تنفس و روش‌های سنجش دمای بدن",
+              "word_count": 1084,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_008_m05",
+              "index": 5,
+              "title": "ارزیابی درد، مستندسازی معاینه عمومی و غربالگری پرفشاری خون",
+              "word_count": 1352,
+              "read_minutes": 9
+            }
+          ]
+        },
+        {
+          "id": "ch_009",
+          "number": 9,
+          "title": "Cognition, Behavior, and Mental Status",
+          "title_fa": "شناخت، رفتار و وضعیت روانی",
+          "micro_count": 6,
+          "micro_titles": [
+            {
+              "id": "bates_ch_009_m01",
+              "index": 1,
+              "title": "نوروبیولوژی سلامت روان، شرح‌حال روان‌پزشکی و بررسی اضطراب",
+              "word_count": 1260,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_009_m02",
+              "index": 2,
+              "title": "افسردگی، شکایات حافظه و علائم بدون توضیح پزشکی",
+              "word_count": 1073,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_009_m03",
+              "index": 3,
+              "title": "معاینه وضعیت روانی: ظاهر، زبان، خلق، خطر خودکشی، تفکر و ادراک",
+              "word_count": 1253,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_009_m04",
+              "index": 4,
+              "title": "آزمون‌های کارکرد شناختی و مستندسازی وضعیت روانی",
+              "word_count": 882,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_009_m05",
+              "index": 5,
+              "title": "غربالگری افسردگی، خطر خودکشی، دلیریوم (CAM) و مصرف مواد",
+              "word_count": 1119,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_009_m06",
+              "index": 6,
+              "title": "مدارهای مغزی اختلالات روانی، افتراق دلیریوم و دمانس و ابزارهای استاندارد",
+              "word_count": 1392,
+              "read_minutes": 9
+            }
+          ]
+        },
+        {
+          "id": "ch_010",
+          "number": 10,
+          "title": "Skin, Hair, and Nails",
+          "title_fa": "پوست، مو و ناخن",
+          "micro_count": 8,
+          "micro_titles": [
+            {
+              "id": "bates_ch_010_m01",
+              "index": 1,
+              "title": "آناتومی پوست، شرح‌حال و توصیف ساختاریافته ضایعات پوستی",
+              "word_count": 1760,
+              "read_minutes": 11
+            },
+            {
+              "id": "bates_ch_010_m02",
+              "index": 2,
+              "title": "معاینه کامل پوست (Full-Body Skin Examination)",
+              "word_count": 781,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_010_m03",
+              "index": 3,
+              "title": "تکنیک‌های اختصاصی، خودمعاینه، ارزیابی ریزش مو، زخم فشاری و مستندسازی",
+              "word_count": 972,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_010_m04",
+              "index": 4,
+              "title": "پیشگیری و غربالگری سرطان پوست و کاربرد عملی ABCDE و EFG",
+              "word_count": 1056,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_010_m05",
+              "index": 5,
+              "title": "اطلس ضایعات اولیه و ضایعات خوش‌خیم شایع پوست",
+              "word_count": 1028,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_010_m06",
+              "index": 6,
+              "title": "اطلس سرطان‌های پوست و تقلیدکننده‌های خوش‌خیم آن‌ها",
+              "word_count": 779,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_010_m07",
+              "index": 7,
+              "title": "ضایعات عروقی و پورپوریک، الگوهای ریزش مو و یافته‌های ناخن",
+              "word_count": 946,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_010_m08",
+              "index": 8,
+              "title": "تظاهرات پوستی بیماری‌های سیستمیک، آکنه، آسیب آفتاب و آسیب فشاری",
+              "word_count": 1380,
+              "read_minutes": 9
+            }
+          ]
+        },
+        {
+          "id": "ch_011",
+          "number": 11,
+          "title": "Head and Neck",
+          "title_fa": "سر و گردن",
+          "micro_count": 3,
+          "micro_titles": [
+            {
+              "id": "bates_ch_011_m01",
+              "index": 1,
+              "title": "آناتومی سر و گردن، گره‌های لنفاوی ده‌گانه و شرح‌حال بالینی",
+              "word_count": 855,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_011_m02",
+              "index": 2,
+              "title": "معاینه سر، گره‌های لنفاوی، نای، تیروئید و مستندسازی HEENT",
+              "word_count": 1017,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_011_m03",
+              "index": 3,
+              "title": "غربالگری تیروئید، ارزیابی ندول‌ها و ۶ چهره کلاسیک بالینی",
+              "word_count": 762,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_012",
+          "number": 12,
+          "title": "Eyes",
+          "title_fa": "چشم‌ها",
+          "micro_count": 7,
+          "micro_titles": [
+            {
+              "id": "bates_ch_012_m01",
+              "index": 1,
+              "title": "آناتومی چشم، مسیرهای بینایی، رفلکس‌های مردمک و حرکات چشم",
+              "word_count": 1058,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_012_m02",
+              "index": 2,
+              "title": "شرح‌حال چشمی، افت دید ناگهانی و آزمون‌های عملکرد بینایی",
+              "word_count": 1035,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_012_m03",
+              "index": 3,
+              "title": "معاینه بیرونی چشم، مردمک‌ها و حرکات خارج چشمی",
+              "word_count": 799,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_012_m04",
+              "index": 4,
+              "title": "اصول افتالموسکوپی، دیسک بینایی، عروق شبکیه و پاپیل‌ادم",
+              "word_count": 800,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_012_m05",
+              "index": 5,
+              "title": "تکنیک‌های تخصصی معاینه چشم، RAPD، ثبت گزارش و ارتقای سلامت",
+              "word_count": 756,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_012_m06",
+              "index": 6,
+              "title": "چشم قرمز، نقص‌های میدان بینایی، ضایعات پلک/قرنیه و اختلالات مردمک و نگاه",
+              "word_count": 870,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_012_m07",
+              "index": 7,
+              "title": "ناهنجاری‌های دیسک بینایی، تغییرات عروق شبکیه، خونریزی‌ها و لکه‌های روشن",
+              "word_count": 524,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_013",
+          "number": 13,
+          "title": "Ears and Nose",
+          "title_fa": "گوش و بینی",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_013_m01",
+              "index": 1,
+              "title": "آناتومی گوش و بینی، مکانیسم شنوایی/تعادل و ارزیابی علائم",
+              "word_count": 1055,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_013_m02",
+              "index": 2,
+              "title": "اتوسکوپی، نشانه‌های پرده صماخ و آزمون‌های شنوایی بالینی",
+              "word_count": 826,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_013_m03",
+              "index": 3,
+              "title": "معاینه بینی و سینوس‌ها، مستندسازی HEENT و غربالگری شنوایی",
+              "word_count": 761,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_013_m04",
+              "index": 4,
+              "title": "علل سرگیجه، ضایعات لاله گوش، آسیب‌های پرده صماخ و الگوی هدایتی",
+              "word_count": 726,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_014",
+          "number": 14,
+          "title": "Throat and Oral Cavity",
+          "title_fa": "حلق و حفره دهان",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_014_m01",
+              "index": 1,
+              "title": "آناتومی دهان و حلق، شماره‌گذاری دندان‌ها و ارزیابی علائم",
+              "word_count": 942,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_014_m02",
+              "index": 2,
+              "title": "معاینه فیزیکی دهان و حلق، اعصاب X و XII، ثبت HEENT و پیشگیری",
+              "word_count": 1123,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_014_m03",
+              "index": 3,
+              "title": "ضایعات لب، حلق، کام و مخاط دهان",
+              "word_count": 758,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_014_m04",
+              "index": 4,
+              "title": "ناهنجاری‌های لثه، دندان و زبان و ضایعات دهانی پرخطر",
+              "word_count": 712,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_015",
+          "number": 15,
+          "title": "Thorax and Lungs",
+          "title_fa": "قفسه سینه و ریه‌ها",
+          "micro_count": 8,
+          "micro_titles": [
+            {
+              "id": "bates_ch_015_m01",
+              "index": 1,
+              "title": "لندمارک‌های قفسه سینه، آناتومی ریه، جنب و مکانیک تنفس",
+              "word_count": 903,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_015_m02",
+              "index": 2,
+              "title": "شرح‌حال تنفسی، ارزیابی علائم و معاینه اولیه",
+              "word_count": 849,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_015_m03",
+              "index": 3,
+              "title": "معاینه خلف قفسه سینه: مشاهده، لمس و دق",
+              "word_count": 618,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_015_m04",
+              "index": 4,
+              "title": "سمع ریه: صداهای طبیعی، اضافی، اورژانس‌ها و صوت انتقالی",
+              "word_count": 626,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_015_m05",
+              "index": 5,
+              "title": "معاینه قدام قفسه سینه، تکنیک‌های خاص و مستندسازی",
+              "word_count": 514,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_015_m06",
+              "index": 6,
+              "title": "غربالگری سرطان ریه، سل نهفته و آپنه انسدادی خواب",
+              "word_count": 715,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_015_m07",
+              "index": 7,
+              "title": "تشخیص افتراقی تنگی نفس، سرفه، هموپتیزی و درد سینه",
+              "word_count": 649,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_015_m08",
+              "index": 8,
+              "title": "الگوهای تنفسی، تغییر شکل قفسه سینه و جمع‌بندی یافته‌ها",
+              "word_count": 686,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_016",
+          "number": 16,
+          "title": "Cardiovascular System",
+          "title_fa": "سیستم قلبی‌ـ‌عروقی",
+          "micro_count": 12,
+          "micro_titles": [
+            {
+              "id": "bates_ch_016_m01",
+              "index": 1,
+              "title": "آناتومی قلب، چرخه قلبی، صداهای اصلی و اضافه و کانون‌های سمع",
+              "word_count": 963,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_016_m02",
+              "index": 2,
+              "title": "هدایت الکتریکی، همودینامیک، فشار خون و فیزیولوژی امواج وریدی ژوگوالر",
+              "word_count": 662,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m03",
+              "index": 3,
+              "title": "علائم کلیدی قلبی و آمادگی برای معاینه عملکرد پمپ",
+              "word_count": 759,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m04",
+              "index": 4,
+              "title": "ترتیب معاینه قلب، علائم حیاتی و اندازه‌گیری دقیق فشار ورید ژوگوالر (`JVP`)",
+              "word_count": 646,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m05",
+              "index": 5,
+              "title": "سمع و لمس شریان کاروتید، پالسوس آلترنانس و پالسوس پارادوکس",
+              "word_count": 489,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_016_m06",
+              "index": 6,
+              "title": "مشاهده و لمس پرکوردیوم، ضربه بطنی و تعیین دقیق `PMI`",
+              "word_count": 652,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m07",
+              "index": 7,
+              "title": "اصول سمع قلب، تفکیک بل و دیافراگم و ویژگی‌های سوفل",
+              "word_count": 697,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m08",
+              "index": 8,
+              "title": "مانورهای بالینی کنار تخت و الگوی مستندسازی قلبی‌ـ‌عروقی",
+              "word_count": 541,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_016_m09",
+              "index": 9,
+              "title": "ارزیابی خطر قلبی‌ـ‌عروقی، نابرابری‌ها و راهبردهای پیشگیری",
+              "word_count": 689,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m10",
+              "index": 10,
+              "title": "ناهنجاری‌های ریتم، سنکوپ، امواج نبض شریانی و ایمپالس بطنی",
+              "word_count": 643,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_016_m11",
+              "index": 11,
+              "title": "تغییرات صداهای `S1` و `S2`، اسپلیتینگ پاتولوژیک و صداهای اضافه",
+              "word_count": 522,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_016_m12",
+              "index": 12,
+              "title": "تشخیص افتراقی سوفل‌های سیستولیک، دیاستولیک و صداهای مداوم غیردریچه‌ای",
+              "word_count": 589,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_017",
+          "number": 17,
+          "title": "Peripheral Vascular System",
+          "title_fa": "سیستم عروق محیطی",
+          "micro_count": 5,
+          "micro_titles": [
+            {
+              "id": "bates_ch_017_m01",
+              "index": 1,
+              "title": "آناتومی شریان‌ها، وریدها، لنفاتیک‌ها و مکانیسم آترواسکلروز و ادم",
+              "word_count": 819,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_017_m02",
+              "index": 2,
+              "title": "شرح‌حال علائم عروقی، بیماری شریانی محیطی (`PAD`) و ترومبوآمبولی وریدی",
+              "word_count": 509,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_017_m03",
+              "index": 3,
+              "title": "معاینه نبض‌های محیطی، گره‌های لنفاوی، وریدها و ادم پا",
+              "word_count": 752,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_017_m04",
+              "index": 4,
+              "title": "شاخص مچ‌پایی‌ـ‌بازویی (`ABI`)، تست آلن/باربو، مستندسازی و غربالگری عروقی",
+              "word_count": 575,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_017_m05",
+              "index": 5,
+              "title": "تشخیص افتراقی ادم، اختلالات شریانی/وریدی، اورژانس‌ها و زخم‌های پا",
+              "word_count": 656,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_018",
+          "number": 18,
+          "title": "Breasts and Axillae",
+          "title_fa": "پستان‌ها و زیربغل",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_018_m01",
+              "index": 1,
+              "title": "آناتومی و فیزیولوژی پستان، ساختار زیربغل و پستان مردانه",
+              "word_count": 867,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_018_m02",
+              "index": 2,
+              "title": "شرح‌حال سه‌شکایت شایع، زمان‌بندی طلایی و معاینه چشمی چهارحالته",
+              "word_count": 670,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_018_m03",
+              "index": 3,
+              "title": "لمس نواری عمودی، بررسی ترشح، زیربغل، پس از مستکتومی و مستندسازی",
+              "word_count": 891,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_018_m04",
+              "index": 4,
+              "title": "اپیدمیولوژی، سنجش خطر، غربالگری و افتراق توده‌های پستان",
+              "word_count": 984,
+              "read_minutes": 7
+            }
+          ]
+        },
+        {
+          "id": "ch_019",
+          "number": 19,
+          "title": "Abdomen",
+          "title_fa": "شکم",
+          "micro_count": 11,
+          "micro_titles": [
+            {
+              "id": "bates_ch_019_m01",
+              "index": 1,
+              "title": "آناتومی شکم، تقسیم‌بندی، فیزیولوژی مثانه و کلیات شرح‌حال",
+              "word_count": 789,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_019_m02",
+              "index": 2,
+              "title": "درد شکم، مکانیسم‌های سه‌گانه، GERD، علائم هشدار و تهوع و استفراغ",
+              "word_count": 934,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_019_m03",
+              "index": 3,
+              "title": "دیسفاژی، اختلالات اجابت مزاج، خونریزی گوارشی و یرقان",
+              "word_count": 820,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_019_m04",
+              "index": 4,
+              "title": "نشانه‌شناسی ادراری، بی‌اختیاری، درد پهلو و آماده‌سازی معاینه شکم",
+              "word_count": 643,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_019_m05",
+              "index": 5,
+              "title": "مشاهده، سمع، دق، لمس شکم و نشانه‌های پریتونیت",
+              "word_count": 627,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_019_m06",
+              "index": 6,
+              "title": "معاینه کبد، طحال، کلیه‌ها، مثانه و آئورت شکمی",
+              "word_count": 752,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_019_m07",
+              "index": 7,
+              "title": "آسیت، نشانه‌های آپاندیسیت، مورفی، فتق، تست کارنت و مستندسازی",
+              "word_count": 528,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_019_m08",
+              "index": 8,
+              "title": "پیشگیری از هپاتیت‌های ویروسی و غربالگری سرطان کولورکتال",
+              "word_count": 640,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_019_m09",
+              "index": 9,
+              "title": "تشخیص افتراقی علائم گوارشی: درد، دیسفاژی، اسهال، یبوست و خونریزی",
+              "word_count": 712,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_019_m10",
+              "index": 10,
+              "title": "تشخیص افتراقی تکرر ادرار، نوکتوری، پلی‌اوری و بی‌اختیاری",
+              "word_count": 361,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_019_m11",
+              "index": 11,
+              "title": "اطلس اختلالات شکم: فتق‌ها، کانتور، صداها، حساسیت و بزرگی کبد",
+              "word_count": 504,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_020",
+          "number": 20,
+          "title": "Male Genitalia",
+          "title_fa": "دستگاه تناسلی مردان",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_020_m01",
+              "index": 1,
+              "title": "آناتومی، لنفاوی، محور هورمونی، فیزیولوژی نعوظ و شرح‌حال تناسلی مردانه",
+              "word_count": 865,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_020_m02",
+              "index": 2,
+              "title": "معاینه آلت تناسلی، ترشحات مجرا، کیسه بیضه، بیضه‌ها و طناب اسپرماتیک",
+              "word_count": 470,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_020_m03",
+              "index": 3,
+              "title": "معاینه فتق‌های مغبنی، واریکوسل، ترانس‌ایلومیناسیون، TSE و سرطان بیضه",
+              "word_count": 711,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_020_m04",
+              "index": 4,
+              "title": "اطلس اختلالات آلت تناسلی، اسکروتوم، بیضه، اپیدیدیم و فتق‌های مغبنی",
+              "word_count": 584,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_021",
+          "number": 21,
+          "title": "Female Genitalia",
+          "title_fa": "دستگاه تناسلی زنان",
+          "micro_count": 7,
+          "micro_titles": [
+            {
+              "id": "bates_ch_021_m01",
+              "index": 1,
+              "title": "آناتومی دستگاه تناسلی زنانه، کف لگن و تخلیه لنفاوی",
+              "word_count": 864,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_021_m02",
+              "index": 2,
+              "title": "شرح‌حال قاعدگی، خونریزی غیرطبیعی، یائسگی و درد لگن",
+              "word_count": 1012,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_021_m03",
+              "index": 3,
+              "title": "آماده‌سازی معاینه لگن، اسپکولوم‌ها و معاینه خارجی",
+              "word_count": 708,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_021_m04",
+              "index": 4,
+              "title": "معاینه با اسپکولوم، بررسی دیواره‌های واژن و نمونه‌گیری سرویکس",
+              "word_count": 620,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_021_m05",
+              "index": 5,
+              "title": "معاینه دودستی، کف لگن، رکتوواژینال، فتق‌ها و مستندسازی",
+              "word_count": 821,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_021_m06",
+              "index": 6,
+              "title": "غربالگری سرطان سرویکس و تخمدان، واکسن HPV و هورمون‌درمانی یائسگی",
+              "word_count": 805,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_021_m07",
+              "index": 7,
+              "title": "اطلس اختلالات ولوا، واژن، پیشابراه، سرویکس، رحم و آدنکس",
+              "word_count": 1041,
+              "read_minutes": 7
+            }
+          ]
+        },
+        {
+          "id": "ch_022",
+          "number": 22,
+          "title": "Anus, Rectum, and Prostate",
+          "title_fa": "مقعد، رکتوم و پروستات",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_022_m01",
+              "index": 1,
+              "title": "آناتومی آنورکتال و پروستات، خط دندانه‌دار و شرح‌حال بالینی",
+              "word_count": 724,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_022_m02",
+              "index": 2,
+              "title": "تکنیک معاینه آنورکتال و پروستات (DRE) و مستندسازی",
+              "word_count": 755,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_022_m03",
+              "index": 3,
+              "title": "غربالگری سرطان پروستات، تصمیم‌گیری مشترک و نمره علائم BPH",
+              "word_count": 657,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_022_m04",
+              "index": 4,
+              "title": "اطلس اختلالات آنورکتال و پروستات",
+              "word_count": 601,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_023",
+          "number": 23,
+          "title": "Musculoskeletal System",
+          "title_fa": "دستگاه اسکلتی‌عضلانی",
+          "micro_count": 13,
+          "micro_titles": [
+            {
+              "id": "bates_ch_023_m01",
+              "index": 1,
+              "title": "آناتومی مفاصل و اصول ارزیابی بالینی درد مفصلی",
+              "word_count": 917,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_023_m02",
+              "index": 2,
+              "title": "درد گردن و کمر، اصول معاینه (IPROMS) و مفصل گیجگاهی‌ـ‌فکی (TMJ)",
+              "word_count": 755,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_023_m03",
+              "index": 3,
+              "title": "آناتومی شانه، معاینه بالینی و مانورهای تشخیصی",
+              "word_count": 760,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_023_m04",
+              "index": 4,
+              "title": "آناتومی و معاینه مفصل آرنج و آزمون‌های اپی‌کوندیلیت",
+              "word_count": 427,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_023_m05",
+              "index": 5,
+              "title": "آناتومی و معاینه مچ و دست، تنوسینوویت دکوروئن و سندرم تونل کارپ",
+              "word_count": 691,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_023_m06",
+              "index": 6,
+              "title": "آناتومی و معاینه ستون فقرات، دامنه حرکتی و تست اسپورلینگ",
+              "word_count": 551,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_023_m07",
+              "index": 7,
+              "title": "آناتومی و معاینه مفصل هیپ، گام‌برداری و مانورهای FABER و کندال",
+              "word_count": 509,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_023_m08",
+              "index": 8,
+              "title": "آناتومی زانو و اصول معاینه پایه (لمس کمپارتمان‌ها و تشخیص افیوژن)",
+              "word_count": 525,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_023_m09",
+              "index": 9,
+              "title": "مانورهای اختصاصی زانو: منیسک، رباط‌های جانبی و صلیبی و افیوژن",
+              "word_count": 439,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_023_m10",
+              "index": 10,
+              "title": "آناتومی و معاینه مچ و پا، قوانین اوتاوا و مستندسازی ارتوپدی",
+              "word_count": 591,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_023_m11",
+              "index": 11,
+              "title": "مدیریت کمردرد، پوکی استخوان (DEXA و FRAX) و پیشگیری از سقوط (STEADI)",
+              "word_count": 803,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_023_m12",
+              "index": 12,
+              "title": "تشخیص افتراقی دردهای مفصلی، نشانه‌های سیستمیک و درد گردن و کمر",
+              "word_count": 635,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_023_m13",
+              "index": 13,
+              "title": "اطلس ناهنجاری‌های شانه، آرنج، دست و پا",
+              "word_count": 689,
+              "read_minutes": 5
+            }
+          ]
+        },
+        {
+          "id": "ch_024",
+          "number": 24,
+          "title": "Nervous System",
+          "title_fa": "دستگاه عصبی",
+          "micro_count": 15,
+          "micro_titles": [
+            {
+              "id": "bates_ch_024_m01",
+              "index": 1,
+              "title": "آناتومی عصبی، اعصاب کرانیال، مسیرهای حرکتی/حسی و قوس رفلکس",
+              "word_count": 765,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_024_m02",
+              "index": 2,
+              "title": "شرح‌حال نورولوژیک، ارزیابی سردرد، معیارهای POUND و پرچم‌های قرمز",
+              "word_count": 563,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_024_m03",
+              "index": 3,
+              "title": "گیجی، ضعف، علائم حسی، سنکوپ، تشنج، لرزش‌ها و غربالگری AAN",
+              "word_count": 567,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_024_m04",
+              "index": 4,
+              "title": "معاینه کامل دوازده عصب مغزی (CN I تا CN XII)",
+              "word_count": 681,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_024_m05",
+              "index": 5,
+              "title": "سیستم حرکتی: حجم، تون، پروناتور دریفت و سنجش قدرت (MRC)",
+              "word_count": 471,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_024_m06",
+              "index": 6,
+              "title": "هماهنگی حرکتی، آنالیز راه رفتن (Gait) و آزمون رومبرگ",
+              "word_count": 291,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_024_m07",
+              "index": 7,
+              "title": "معاینه سیستم حسی، حس‌های تفکیکی و مکان‌یابی درماتومی",
+              "word_count": 357,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_024_m08",
+              "index": 8,
+              "title": "رفلکس‌های تاندونی عمقی (C5–S1)، کلونوس و رفلکس‌های سطحی (بابینسکی و آنال)",
+              "word_count": 359,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_024_m09",
+              "index": 9,
+              "title": "نشانه‌های مننژه، رادیکولوپاتی کمری‌ـ‌خاجی (SLR) و آستریکسیس",
+              "word_count": 295,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_024_m10",
+              "index": 10,
+              "title": "ارزیابی بیمار کوماتوز، رفلکس‌های ساقه مغز و مستندسازی عصبی",
+              "word_count": 511,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_024_m11",
+              "index": 11,
+              "title": "پیشگیری از سکته مغزی، TIA، تنگی کاروتید و غربالگری پای دیابتی (ADA)",
+              "word_count": 494,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_024_m12",
+              "index": 12,
+              "title": "افتراق ایستگاه‌های CNS و PNS، اختلالات گفتار و الگوهای راه رفتن",
+              "word_count": 365,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_024_m13",
+              "index": 13,
+              "title": "تشخیص افتراقی سردردها، قلمروهای عروقی سکته و طبقه‌بندی تشنج (ILAE 2010)",
+              "word_count": 548,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_024_m14",
+              "index": 14,
+              "title": "اطلس لرزش‌ها، حرکات غیرارادی، نیستاگموس و فلج مرکزی/محیطی عصب هفتم",
+              "word_count": 282,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_024_m15",
+              "index": 15,
+              "title": "اطلس وضعیت‌های غیرطبیعی بدن، اختلالات تون، GCS و مردمک‌ها در کما",
+              "word_count": 389,
+              "read_minutes": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_03",
+      "index": 3,
+      "title": "Special Populations",
+      "title_fa": "بخش ۳: جمعیت‌های خاص",
+      "chapters": [
+        {
+          "id": "ch_025",
+          "number": 25,
+          "title": "Children: Infancy through Adolescence",
+          "title_fa": "کودکان: نوزادی تا نوجوانی",
+          "micro_count": 27,
+          "micro_titles": [
+            {
+              "id": "bates_ch_025_m01",
+              "index": 1,
+              "title": "تکامل کودک، ضریب تکاملی (DQ) و ارتقای سلامت کودکان",
+              "word_count": 720,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_025_m02",
+              "index": 2,
+              "title": "شرح‌حال، مایلستون‌های سال اول و رویکرد معاینه نوزاد و شیرخوار",
+              "word_count": 693,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_025_m03",
+              "index": 3,
+              "title": "ارزیابی بدو تولد: آپگار، سن بارداری (Ballard) و وزن تولد",
+              "word_count": 545,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_025_m04",
+              "index": 4,
+              "title": "ارزیابی عمومی، منحنی‌های رشد، اختلال رشد (FTT) و علائم حیاتی نوزاد",
+              "word_count": 486,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_025_m05",
+              "index": 5,
+              "title": "یافته‌های پوستی نوزاد و شیرخوار: خوش‌خیم در برابر پرچم قرمز",
+              "word_count": 532,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_025_m06",
+              "index": 6,
+              "title": "یافته‌های سر، فونتانل‌ها، تورم‌های جمجمه و نشانه‌های چهره نوزاد",
+              "word_count": 476,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m07",
+              "index": 7,
+              "title": "معاینه چشم، گوش، بینی، دهان و گردن شیرخوار",
+              "word_count": 794,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_025_m08",
+              "index": 8,
+              "title": "معاینه تنفسی شیرخوار: الگوها، رتراکشن‌ها و افتراق انسداد",
+              "word_count": 371,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m09",
+              "index": 9,
+              "title": "معاینه قلب شیرخوار، نارسایی قلب و سوفل‌های خوش‌خیم و پاتولوژیک",
+              "word_count": 503,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_025_m10",
+              "index": 10,
+              "title": "معاینه پستان، شکم، بند ناف و دستگاه تناسلی شیرخوار",
+              "word_count": 430,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m11",
+              "index": 11,
+              "title": "معاینه اسکلتی‌ـ‌عضلانی، غربالگری DDH و ارزیابی پای شیرخوار",
+              "word_count": 343,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m12",
+              "index": 12,
+              "title": "معاینه عصبی شیرخوار، رفلکس‌های بدوی و مراقبت پیشگیرانه (Bright Futures)",
+              "word_count": 565,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_025_m13",
+              "index": 13,
+              "title": "شرح‌حال خانواده و مایلستون‌های تکاملی ۱ تا ۱۰ سالگی",
+              "word_count": 404,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m14",
+              "index": 14,
+              "title": "رویکرد معاینه کودک، رشد، چاقی و طبقه‌بندی فشار خون (AAP 2017)",
+              "word_count": 422,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m15",
+              "index": 15,
+              "title": "معاینه پوست، سر، چشم، گوش و شنوایی کودک",
+              "word_count": 291,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m16",
+              "index": 16,
+              "title": "معاینه بینی، دهان، دندان، حلق، اپی‌گلوتیت و گردن کودک",
+              "word_count": 347,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m17",
+              "index": 17,
+              "title": "معاینه قلبی–ریوی، سوفل‌های خوش‌خیم و شکم کودک",
+              "word_count": 298,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m18",
+              "index": 18,
+              "title": "معاینه دستگاه تناسلی و آنورکتال کودک و نشانه‌های سوءاستفاده",
+              "word_count": 224,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m19",
+              "index": 19,
+              "title": "معاینه اسکلتی‌ـ‌عضلانی و عصبی کودک (۱ تا ۱۰ سال)",
+              "word_count": 230,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m20",
+              "index": 20,
+              "title": "مستندسازی اطفال، مراقبت پیشگیرانه (۱–۱۰ سال) و بیماری مزمن",
+              "word_count": 225,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m21",
+              "index": 21,
+              "title": "شرح‌حال نوجوان، ابزار HEEADSSS، مراحل بلوغ روانی و مراقبت از نوجوانان LGBTQ",
+              "word_count": 431,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m22",
+              "index": 22,
+              "title": "معاینه عمومی، بلوغ پستان (تانر)، قلبی‌ـ‌ریوی و شکم نوجوان",
+              "word_count": 359,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_025_m23",
+              "index": 23,
+              "title": "معاینه تناسلی نوجوان و مراحل بلوغ جنسی (SMR / Tanner)",
+              "word_count": 306,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m24",
+              "index": 24,
+              "title": "اسکولیوز، معاینه ۲ دقیقه‌ای ورزشی و مراقبت پیشگیرانه نوجوان",
+              "word_count": 283,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m25",
+              "index": 25,
+              "title": "اطلس اختلالات ریتم، فشار خون و بیماری‌های پوستی کودکان",
+              "word_count": 186,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m26",
+              "index": 26,
+              "title": "اطلس ناهنجاری‌های سر، چهره، چشم، گوش، دهان، حلق و گریه نوزاد",
+              "word_count": 215,
+              "read_minutes": 2
+            },
+            {
+              "id": "bates_ch_025_m27",
+              "index": 27,
+              "title": "اطلس قلب مادرزادی، یافته‌های تناسلی/NAT، انحرافات پا و بیماری‌های واکسنی",
+              "word_count": 348,
+              "read_minutes": 3
+            }
+          ]
+        },
+        {
+          "id": "ch_026",
+          "number": 26,
+          "title": "Pregnant Woman",
+          "title_fa": "بارداری",
+          "micro_count": 8,
+          "micro_titles": [
+            {
+              "id": "bates_ch_026_m01",
+              "index": 1,
+              "title": "تغییرات فیزیولوژیک و آناتومیک در بارداری",
+              "word_count": 1051,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_026_m02",
+              "index": 2,
+              "title": "شرح‌حال اولیه و پیگیری بارداری، سن بارداری و TPAL",
+              "word_count": 1196,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_026_m03",
+              "index": 3,
+              "title": "آماده‌سازی معاینه، سندرم هایپوتنشن سوپاین، فشار خون و سر تا پستان",
+              "word_count": 889,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_026_m04",
+              "index": 4,
+              "title": "معاینه شکم، لگن، مقعد، اندام‌ها و رفلکس‌ها در بارداری",
+              "word_count": 812,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_026_m05",
+              "index": 5,
+              "title": "مانورهای لئوپولد و مستندسازی پرونده پره‌ناتال",
+              "word_count": 657,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_026_m06",
+              "index": 6,
+              "title": "مشاوره تغذیه، ورزش، مصرف مواد، خشونت خانگی، افسردگی و واکسیناسیون",
+              "word_count": 878,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_026_m07",
+              "index": 7,
+              "title": "غربالگری‌های آزمایشگاهی، عفونی، دیابت بارداری و ژنتیک",
+              "word_count": 786,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_026_m08",
+              "index": 8,
+              "title": "مکمل‌ها، روش‌های پیشگیری و جمع‌بندی تغییرات دستگاه‌های بدن",
+              "word_count": 582,
+              "read_minutes": 4
+            }
+          ]
+        },
+        {
+          "id": "ch_027",
+          "number": 27,
+          "title": "Older Adult",
+          "title_fa": "سالمندان",
+          "micro_count": 10,
+          "micro_titles": [
+            {
+              "id": "bates_ch_027_m01",
+              "index": 1,
+              "title": "فیزیولوژی سالمندی: اصول عمومی، علائم حیاتی، پوست، حواس و تنفس",
+              "word_count": 840,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_027_m02",
+              "index": 2,
+              "title": "فیزیولوژی سالمندی: قلب، عروق، شکم، ادراری‌تناسلی، عضلانی‌اسکلتی و اعصاب",
+              "word_count": 751,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_027_m03",
+              "index": 3,
+              "title": "ارتباط بالینی، شرح‌حال، تظاهرات غیرمعمول و مراقبت متناسب با فرهنگ",
+              "word_count": 528,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_027_m04",
+              "index": 4,
+              "title": "عملکرد (ADL/IADL)، ایمنی دارو، سبک زندگی، فرسودگی و مراقبت تسکینی",
+              "word_count": 615,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_027_m05",
+              "index": 5,
+              "title": "غربالگری ۱۰ دقیقه‌ای سالمندان، DIAPPERS، علائم حیاتی و معاینه پوست",
+              "word_count": 655,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_027_m06",
+              "index": 6,
+              "title": "معاینه چشم، گوش، دهان، گردن، قلب‌وریه، پستان، عروق محیطی و شکم",
+              "word_count": 606,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_027_m07",
+              "index": 7,
+              "title": "معاینه تناسلی، تحرک (`TUG`)، نورولوژیک (`TRAP`) و گزارش‌نویسی نمونه",
+              "word_count": 563,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_027_m08",
+              "index": 8,
+              "title": "غربالگری فردی‌سازی‌شده، ورزش `CDC`، ایمنی خانه، واکسیناسیون و سرطان",
+              "word_count": 536,
+              "read_minutes": 4
+            },
+            {
+              "id": "bates_ch_027_m09",
+              "index": 9,
+              "title": "سه «دی» (`3 Ds`): دلیریوم، دمانس، افسردگی و سوءرفتار با سالمندان",
+              "word_count": 476,
+              "read_minutes": 3
+            },
+            {
+              "id": "bates_ch_027_m10",
+              "index": 10,
+              "title": "جداول جمع‌بندی تغییرات دستگاه‌های بدن و مصاحبه متناسب با فرهنگ",
+              "word_count": 583,
+              "read_minutes": 4
             }
           ]
         }
