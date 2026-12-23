@@ -1,9 +1,11 @@
-/* Profile: user panel, daily-reset metrics, creative Jalali (Shamsi) pulse chart & backup actions */
-import { BOOK_SIZE_KEY, DAILY_MINUTES_GOAL, DAILY_SCORE_GOAL } from "./constants.js";
-import { hooks, state, syncMeta, ui } from "./state.js";
-import { getSyncStatusSummary, pullAndMerge, pushProfileNow } from "./sync.js";
+/* Profile: dedicated personal identity, progress dashboard & 3-mode چارت پیشرفت (no settings clutter) */
+import { AVAILABLE_COURSES, DAILY_MINUTES_GOAL, DAILY_SCORE_GOAL, PRACTICE_RESOURCES } from "./constants.js";
+import { hooks, state, syncMeta } from "./state.js";
+import { getActiveBookIndex } from "./loader.js";
+import { getSyncStatusSummary } from "./sync.js";
 import {
   Ico,
+  dateKey,
   dateKeyFromOffset,
   escapeHtml,
   getDayLog,
@@ -12,18 +14,119 @@ import {
   toJalaliParts,
   todayKey
 } from "./utils.js";
-import { openSettingsModal, performLogout, syncSettingsUI, triggerInstallPrompt } from "./modals.js";
-import { attachHoldConfirm, setButtonMorph } from "./motion.js";
 
-function buildJalaliSeries(profile, days = 14) {
+function buildDailyBuckets(profile, days = 14) {
   const list = [];
   for (let ago = days - 1; ago >= 0; ago--) {
     const key = dateKeyFromOffset(ago);
     const j = toJalaliParts(key);
     const log = getDayLog(profile, key);
-    list.push({ key, ...j, ...log, isToday: ago === 0 });
+    list.push({
+      key,
+      tick: String(j.day),
+      tickSub: ago === 0 ? "امروز" : j.weekdayShort,
+      title: j.fullLabel,
+      shortLabel: j.shortLabel,
+      badge: ago === 0 ? "امروز" : "روز انتخاب‌شده",
+      isCurrent: ago === 0,
+      ...log
+    });
   }
-  return list;
+  const monthNames = Array.from(new Set(list.map((d) => {
+    const j = toJalaliParts(d.key);
+    return `${j.monthName} ${j.year}`;
+  })));
+  return { list, subLabel: monthNames.join(" – ") };
+}
+
+function buildWeeklyBuckets(profile, weeks = 8) {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const offsetToSat = (today.getDay() + 1) % 7;
+  const currentWeekStart = new Date(today);
+  currentWeekStart.setDate(today.getDate() - offsetToSat);
+
+  const list = [];
+  for (let wAgo = weeks - 1; wAgo >= 0; wAgo--) {
+    const start = new Date(currentWeekStart);
+    start.setDate(currentWeekStart.getDate() - wAgo * 7);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+
+    let puzzles = 0;
+    let minutes = 0;
+    let questions = 0;
+    let lessons = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const log = getDayLog(profile, dateKey(d));
+      puzzles += log.puzzles;
+      minutes += log.minutes;
+      questions += log.questions;
+      lessons += log.lessons;
+    }
+
+    const js = toJalaliParts(start);
+    const je = toJalaliParts(end);
+    list.push({
+      key: `w_${dateKey(start)}`,
+      tick: String(js.day),
+      tickSub: wAgo === 0 ? "این هفته" : js.monthName,
+      title: `هفته ${js.day} ${js.monthName} تا ${je.day} ${je.monthName} ${je.year}`,
+      shortLabel: `${js.day} ${js.monthName}`,
+      badge: wAgo === 0 ? "این هفته" : "هفته انتخاب‌شده",
+      isCurrent: wAgo === 0,
+      puzzles,
+      minutes,
+      questions,
+      lessons
+    });
+  }
+  return { list, subLabel: `${weeks} هفته اخیر` };
+}
+
+function buildMonthlyBuckets(profile, months = 6) {
+  const byMonth = new Map();
+  const todayJ = toJalaliParts(todayKey());
+  const seenOrder = [];
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  const maxDaysBack = months * 32 + 10;
+
+  for (let ago = 0; ago < maxDaysBack; ago++) {
+    const cur = new Date(d);
+    cur.setDate(d.getDate() - ago);
+    const k = dateKey(cur);
+    const j = toJalaliParts(cur);
+    const mk = `${j.year}-${String(j.month).padStart(2, "0")}`;
+    if (!byMonth.has(mk)) {
+      if (seenOrder.length >= months) continue;
+      seenOrder.push(mk);
+      byMonth.set(mk, {
+        key: `m_${mk}`,
+        tick: j.monthName,
+        tickSub: String(j.year),
+        title: `${j.monthName} ${j.year}`,
+        shortLabel: j.monthName,
+        badge: (j.year === todayJ.year && j.month === todayJ.month) ? "این ماه" : "ماه انتخاب‌شده",
+        isCurrent: j.year === todayJ.year && j.month === todayJ.month,
+        puzzles: 0,
+        minutes: 0,
+        questions: 0,
+        lessons: 0
+      });
+    }
+    const log = getDayLog(profile, k);
+    const bucket = byMonth.get(mk);
+    bucket.puzzles += log.puzzles;
+    bucket.minutes += log.minutes;
+    bucket.questions += log.questions;
+    bucket.lessons += log.lessons;
+  }
+
+  const list = seenOrder.reverse().map((mk) => byMonth.get(mk));
+  return { list, subLabel: `${list.length} ماه اخیر` };
 }
 
 function buildDualPulseRingsHtml(todayScore, todayMins) {
@@ -50,7 +153,7 @@ function buildDualPulseRingsHtml(todayScore, todayMins) {
         </svg>
         <div class="pulse-ring-center">
           <bdi dir="ltr" class="pulse-ring-pct">${pctTotal}%</bdi>
-          <span class="pulse-ring-cap">هدف امروز</span>
+          <span class="pulse-ring-cap">امروز</span>
         </div>
       </div>
 
@@ -69,51 +172,40 @@ function buildDualPulseRingsHtml(todayScore, todayMins) {
             <span class="pulse-leg-val"><bdi dir="ltr">${todayMins} / ${DAILY_MINUTES_GOAL} min</bdi></span>
           </div>
         </div>
-        <div class="pulse-reset-hint">امتیاز و زمان مطالعه هر شب ساعت ۰۰:۰۰ به شکل خودکار ریست می‌شوند و سوابق در نمودار شمسی می‌مانند.</div>
       </div>
     </div>
   `;
 }
 
-function buildJalaliChartCard(profile) {
-  const range = state.profileChartRange === 30 ? 30 : 14;
-  const series = buildJalaliSeries(profile, range);
-  const todayK = todayKey();
-  const activeKey = series.some((d) => d.key === state.profileSelectedDay) ? state.profileSelectedDay : todayK;
-  const activeDay = series.find((d) => d.key === activeKey) || series[series.length - 1];
+function buildProgressChartCard(profile) {
+  const mode = ["weekly", "monthly"].includes(state.profileChartRange) ? state.profileChartRange : "daily";
+  const built = mode === "weekly"
+    ? buildWeeklyBuckets(profile, 8)
+    : (mode === "monthly" ? buildMonthlyBuckets(profile, 6) : buildDailyBuckets(profile, 14));
+  const series = built.list;
+
+  const selectedKey = series.some((d) => d.key === state.profileSelectedDay) ? state.profileSelectedDay : null;
+  const activeItem = selectedKey ? series.find((d) => d.key === selectedKey) : null;
 
   const todayScore = getTodayScore(profile);
   const todayMins = getTodayMinutes(profile);
 
-  const maxScore = Math.max(DAILY_SCORE_GOAL, ...series.map((d) => d.puzzles), 20);
-  const maxMins = Math.max(DAILY_MINUTES_GOAL, ...series.map((d) => d.minutes), 15);
+  const maxScore = Math.max(...series.map((d) => d.puzzles), mode === "daily" ? DAILY_SCORE_GOAL : (mode === "weekly" ? 200 : 500), 20);
+  const maxMins = Math.max(...series.map((d) => d.minutes), mode === "daily" ? DAILY_MINUTES_GOAL : (mode === "weekly" ? 120 : 300), 15);
   const totalRangeScore = series.reduce((s, d) => s + d.puzzles, 0);
   const totalRangeMins = series.reduce((s, d) => s + d.minutes, 0);
-  const activeDays = series.filter((d) => d.puzzles > 0 || d.minutes > 0 || d.questions > 0 || d.lessons > 0).length;
-  const peakDay = series.reduce((best, d) => ((d.puzzles + d.minutes) > (best.puzzles + best.minutes) ? d : best), series[0]);
 
-  const monthNames = Array.from(new Set(series.map((d) => `${d.monthName} ${d.year}`)));
-  const monthBadge = monthNames.join(" – ");
-
-  // SVG layout (RTL-friendly chronological flow: oldest on RIGHT, today on LEFT? Standard chart time axis goes left->right or right->left; in RTL Persian charts right->left feels super native, OR left->right with clear labels — let's use left->right with explicit Shamsi day ticks and scroll-end aligned to today on right!)
-  const colW = range === 30 ? 22 : 34;
+  const colW = mode === "daily" ? 36 : (mode === "weekly" ? 56 : 74);
   const padX = 18;
   const padTop = 18;
   const plotH = 128;
-  const padBot = 36;
+  const padBot = 38;
   const svgW = padX * 2 + series.length * colW;
   const svgH = padTop + plotH + padBot;
 
   const yScore = (v) => padTop + plotH - (v / maxScore) * plotH;
   const yMins = (v) => padTop + plotH - (v / maxMins) * plotH;
 
-  const linePts = series.map((d, i) => {
-    const cx = padX + i * colW + colW / 2;
-    const cy = yMins(d.minutes);
-    return `${cx.toFixed(1)},${cy.toFixed(1)}`;
-  });
-
-  // Smooth monotone-ish quadratic spline path for study minutes ECG/pulse curve
   let pulsePath = "";
   series.forEach((d, i) => {
     const x = padX + i * colW + colW / 2;
@@ -127,8 +219,7 @@ function buildJalaliChartCard(profile) {
     }
   });
 
-  const barW = range === 30 ? 9 : 14;
-  const showEvery = range === 30 ? 5 : 2;
+  const barW = mode === "daily" ? 14 : (mode === "weekly" ? 20 : 26);
 
   return `
     <section class="profile-card jalali-card" data-no-tab-swipe>
@@ -136,25 +227,26 @@ function buildJalaliChartCard(profile) {
         <div>
           <h2 class="profile-card-title">
             <span class="ico-slot-sm" aria-hidden="true">${Ico("pulseDoc")}</span>
-            <span>نبض مطالعه (تقویم شمسی)</span>
+            <span>چارت پیشرفت</span>
           </h2>
-          <div class="jalali-month-sub">${escapeHtml(monthBadge)}</div>
+          <div class="jalali-month-sub">${escapeHtml(built.subLabel)}</div>
         </div>
-        <div class="segmented-ctrl jalali-range-ctrl" role="group" aria-label="بازه نمودار">
-          <button type="button" class="seg-btn ${range === 14 ? "active" : ""}" data-chart-range="14">۱۴ روز</button>
-          <button type="button" class="seg-btn ${range === 30 ? "active" : ""}" data-chart-range="30">۳۰ روز</button>
+        <div class="segmented-ctrl jalali-range-ctrl" role="group" aria-label="بازه زمانی">
+          <button type="button" class="seg-btn ${mode === "daily" ? "active" : ""}" data-chart-range="daily">روزانه</button>
+          <button type="button" class="seg-btn ${mode === "weekly" ? "active" : ""}" data-chart-range="weekly">هفتگی</button>
+          <button type="button" class="seg-btn ${mode === "monthly" ? "active" : ""}" data-chart-range="monthly">ماهانه</button>
         </div>
       </div>
 
       ${buildDualPulseRingsHtml(todayScore, todayMins)}
 
       <div class="jalali-chart-legend">
-        <span class="jleg"><i class="jleg-bar"></i> امتیاز روزانه</span>
-        <span class="jleg"><i class="jleg-line"></i> خط زمان مطالعه (دقیقه)</span>
+        <span class="jleg"><i class="jleg-bar"></i> امتیاز</span>
+        <span class="jleg"><i class="jleg-line"></i> زمان مطالعه (دقیقه)</span>
       </div>
 
       <div class="jalali-chart-scroll" id="jalaliChartScroll">
-        <svg class="jalali-chart-svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="نمودار روزانه امتیاز و زمان مطالعه بر اساس تاریخ شمسی">
+        <svg class="jalali-chart-svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="چارت پیشرفت امتیاز و زمان مطالعه">
           <line class="jc-grid-line" x1="${padX}" y1="${padTop}" x2="${svgW - padX}" y2="${padTop}" />
           <line class="jc-grid-line" x1="${padX}" y1="${padTop + plotH / 2}" x2="${svgW - padX}" y2="${padTop + plotH / 2}" />
           <line class="jc-axis-line" x1="${padX}" y1="${padTop + plotH}" x2="${svgW - padX}" y2="${padTop + plotH}" />
@@ -163,14 +255,13 @@ function buildJalaliChartCard(profile) {
             const cx = padX + i * colW + colW / 2;
             const bTop = yScore(d.puzzles);
             const bH = Math.max(d.puzzles > 0 ? 5 : 2, padTop + plotH - bTop);
-            const isSel = d.key === activeKey;
-            const showTick = d.isToday || i === 0 || i % showEvery === 0;
+            const isSel = d.key === selectedKey;
             return `
-              <g class="jc-col ${isSel ? "is-selected" : ""} ${d.isToday ? "is-today" : ""}" data-select-day="${d.key}" tabindex="0" role="button" aria-label="${escapeHtml(d.fullLabel)}: ${d.puzzles} امتیاز، ${d.minutes} دقیقه">
-                <rect class="jc-hit" x="${(padX + i * colW).toFixed(1)}" y="0" width="${colW}" height="${svgH}" rx="6" />
+              <g class="jc-col ${isSel ? "is-selected" : ""} ${d.isCurrent ? "is-today" : ""}" data-select-day="${d.key}" tabindex="0" role="button" aria-label="${escapeHtml(d.title)}: ${d.puzzles} امتیاز، ${d.minutes} دقیقه">
+                <rect class="jc-hit" x="${(padX + i * colW).toFixed(1)}" y="0" width="${colW}" height="${svgH}" rx="8" />
                 <rect class="jc-bar ${d.puzzles === 0 ? "is-zero" : ""}" x="${(cx - barW / 2).toFixed(1)}" y="${bTop.toFixed(1)}" width="${barW}" height="${bH.toFixed(1)}" rx="${(barW / 2).toFixed(1)}" />
-                ${showTick ? `<text class="jc-tick" x="${cx.toFixed(1)}" y="${padTop + plotH + 17}" text-anchor="middle">${d.day}</text>` : ""}
-                ${d.isToday ? `<text class="jc-tick-sub" x="${cx.toFixed(1)}" y="${padTop + plotH + 30}" text-anchor="middle">امروز</text>` : (showTick && range === 14 ? `<text class="jc-tick-sub" x="${cx.toFixed(1)}" y="${padTop + plotH + 30}" text-anchor="middle">${escapeHtml(d.weekdayShort)}</text>` : "")}
+                <text class="jc-tick" x="${cx.toFixed(1)}" y="${padTop + plotH + 17}" text-anchor="middle">${escapeHtml(d.tick)}</text>
+                <text class="jc-tick-sub" x="${cx.toFixed(1)}" y="${padTop + plotH + 31}" text-anchor="middle">${escapeHtml(d.tickSub)}</text>
               </g>
             `;
           }).join("")}
@@ -179,64 +270,115 @@ function buildJalaliChartCard(profile) {
           ${series.map((d, i) => {
             const cx = padX + i * colW + colW / 2;
             const cy = yMins(d.minutes);
-            const isSel = d.key === activeKey;
-            return `<circle class="jc-mins-dot ${isSel ? "is-selected" : ""} ${d.minutes === 0 ? "is-zero" : ""}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 4.8 : (range === 30 ? 2.4 : 3.2)}" />`;
+            const isSel = d.key === selectedKey;
+            return `<circle class="jc-mins-dot ${isSel ? "is-selected" : ""} ${d.minutes === 0 ? "is-zero" : ""}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 5 : 3.4}" />`;
           }).join("")}
         </svg>
       </div>
 
-      <div class="jalali-inspector" id="jalaliInspector">
-        <div class="jalali-insp-date">
-          <span class="jalali-insp-badge">${activeDay.isToday ? "امروز" : "روز انتخاب‌شده"}</span>
-          <strong>${escapeHtml(activeDay.fullLabel)}</strong>
+      ${activeItem ? `
+        <div class="jalali-inspector" id="jalaliInspector">
+          <div class="jalali-insp-date">
+            <span class="jalali-insp-badge">${escapeHtml(activeItem.badge)}</span>
+            <strong>${escapeHtml(activeItem.title)}</strong>
+          </div>
+          <div class="jalali-insp-metrics">
+            <span class="jmet is-score"><bdi dir="ltr">${activeItem.puzzles}</bdi> امتیاز</span>
+            <span class="jmet is-mins"><bdi dir="ltr">${activeItem.minutes} min</bdi> مطالعه</span>
+            <span class="jmet"><bdi dir="ltr">${activeItem.questions}</bdi> تست</span>
+            <span class="jmet"><bdi dir="ltr">${activeItem.lessons}</bdi> درس</span>
+          </div>
         </div>
-        <div class="jalali-insp-metrics">
-          <span class="jmet is-score"><bdi dir="ltr">${activeDay.puzzles}</bdi> امتیاز</span>
-          <span class="jmet is-mins"><bdi dir="ltr">${activeDay.minutes} min</bdi> مطالعه</span>
-          <span class="jmet"><bdi dir="ltr">${activeDay.questions}</bdi> تست</span>
-          <span class="jmet"><bdi dir="ltr">${activeDay.lessons}</bdi> درس</span>
-        </div>
-      </div>
+      ` : `
+        <div class="jalali-tap-hint">برای دیدن تعداد تست‌ها و درس‌های هر ${mode === "weekly" ? "هفته" : (mode === "monthly" ? "ماه" : "روز")}، روی ستون آن بزنید.</div>
+      `}
 
-      <div class="jalali-rhythm-strip" aria-label="الگوی حضور روزانه">
-        ${series.map((d) => {
-          const load = d.puzzles + d.minutes * 2;
-          const lvl = load === 0 ? 0 : (load < 35 ? 1 : (load < 90 ? 2 : (load < 160 ? 3 : 4)));
-          return `<button type="button" class="rhythm-cell lvl-${lvl} ${d.key === activeKey ? "is-selected" : ""}" data-select-day="${d.key}" title="${escapeHtml(d.shortLabel)}: ${d.puzzles} امتیاز · ${d.minutes}min" aria-label="${escapeHtml(d.shortLabel)}"></button>`;
-        }).join("")}
-      </div>
-
-      <div class="jalali-summary-grid">
+      <div class="jalali-summary-grid jalali-summary-two">
         <div class="jsum-box">
           <span class="jsum-val"><bdi dir="ltr">${totalRangeScore}</bdi></span>
-          <span class="jsum-lbl">امتیاز ${range} روز</span>
+          <span class="jsum-lbl">امتیاز این بازه</span>
         </div>
         <div class="jsum-box">
           <span class="jsum-val"><bdi dir="ltr">${totalRangeMins}min</bdi></span>
-          <span class="jsum-lbl">مطالعه ${range} روز</span>
-        </div>
-        <div class="jsum-box">
-          <span class="jsum-val"><bdi dir="ltr">${activeDays}/${range}</bdi></span>
-          <span class="jsum-lbl">روزهای فعال</span>
-        </div>
-        <div class="jsum-box">
-          <span class="jsum-val">${(peakDay.puzzles + peakDay.minutes) > 0 ? escapeHtml(peakDay.shortLabel) : "—"}</span>
-          <span class="jsum-lbl">اوج عملکرد</span>
+          <span class="jsum-lbl">زمان مطالعه این بازه</span>
         </div>
       </div>
     </section>
   `;
 }
 
-/* 2c. User Panel & Settings View */
+function buildResourcesProgressHtml(p) {
+  const rows = [];
+  const completedKeys = Object.keys(p.completed || {});
+  const answeredKeys = Object.keys(p.quizAnswers || {});
+
+  for (const c of AVAILABLE_COURSES) {
+    const idx = state.courseIndexCache.get(c.id);
+    const totalCh = idx?.total_chapters || 0;
+    const totalQ = idx?.total_questions || 0;
+    const prefix = c.id === "psychiatry" ? "psy_" : (c.id === "dermatology" ? "derm_" : `${c.id}_`);
+    const qDone = answeredKeys.filter((k) => k.startsWith(prefix)).length;
+    const pct = totalQ > 0 ? Math.min(100, Math.round((qDone / totalQ) * 100)) : 0;
+    rows.push({
+      art: c.art,
+      title: c.titleFa,
+      sub: `${totalCh} فصل · ${qDone}/${totalQ} تست`,
+      pct,
+      accent: c.accent
+    });
+  }
+
+  for (const b of PRACTICE_RESOURCES) {
+    const bIdx = getActiveBookIndex(b.id);
+    const allMicros = (bIdx?.parts || []).flatMap((pt) => (pt.chapters || []).flatMap((ch) => ch.micro_titles || []));
+    const doneCnt = allMicros.filter((m) => p.completed?.[m.id]).length;
+    const pct = allMicros.length > 0 ? Math.min(100, Math.round((doneCnt / allMicros.length) * 100)) : 0;
+    rows.push({
+      art: b.art,
+      title: b.titleFa,
+      sub: `${bIdx?.total_chapters || 0} فصل · ${doneCnt}/${allMicros.length} مبحث`,
+      pct,
+      accent: b.accent
+    });
+  }
+
+  return `
+    <section class="profile-card prof-resources-card">
+      <div class="profile-card-head" style="margin-bottom:10px;">
+        <h2 class="profile-card-title">
+          <span class="ico-slot-sm" aria-hidden="true">${Ico("learning")}</span>
+          <span>پیشرفت منابع</span>
+        </h2>
+        <span class="prof-total-chip"><bdi dir="ltr">${completedKeys.length}</bdi> مبحث تکمیل‌شده</span>
+      </div>
+      <div class="prof-res-list">
+        ${rows.map((r) => `
+          <div class="prof-res-row">
+            <img class="prof-res-art" src="${r.art}" alt="" width="34" height="34" />
+            <div class="prof-res-main">
+              <div class="prof-res-top">
+                <span class="prof-res-title">${escapeHtml(r.title)}</span>
+                <span class="prof-res-pct"><bdi dir="ltr">${r.pct}%</bdi></span>
+              </div>
+              <div class="progress-bar-wrap" style="height:5px;">
+                <div class="progress-bar-fill" style="width:${r.pct}%;background:${r.accent};"></div>
+              </div>
+              <div class="prof-res-sub">${escapeHtml(r.sub)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+/* 2c. Dedicated Profile View: Personal Identity, Stats & چارت پیشرفت (ZERO settings controls) */
 export function renderProfileView() {
   const p = state.profile;
-  const isDark = document.body.classList.contains("theme-dark");
-  const doneCnt = Object.keys(p.completed || {}).length;
   const savedCnt = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
   const syncText = getSyncStatusSummary();
-  const todayScore = getTodayScore(p);
-  const todayMins = getTodayMinutes(p);
+  const initial = String(p.displayName || p.code || "S").trim().charAt(0).toUpperCase();
+  const todayJ = toJalaliParts(todayKey());
 
   return `
     <div class="breadcrumb-row">
@@ -245,127 +387,62 @@ export function renderProfileView() {
       <span class="crumb-current">پنل کاربری</span>
     </div>
 
-    <div class="view-header-bar">
-      <div class="view-header-start">
-        <button type="button" class="btn btn-sm" id="btnGoHubTop">
-          <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
-          <span>بازگشت</span>
-        </button>
-        <h1 class="view-title">پنل کاربری</h1>
+    <section class="profile-hero">
+      <div class="profile-hero-id">
+        <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+        <div class="profile-hero-text">
+          <h1 class="profile-hero-name"><bdi dir="ltr">${escapeHtml(p.displayName || p.code)}</bdi></h1>
+          <div class="profile-hero-meta">
+            <span>${escapeHtml(todayJ.fullLabel)}</span>
+            <span class="prof-meta-sep">·</span>
+            <span><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
+          </div>
+        </div>
       </div>
-      <button type="button" class="btn btn-sm" id="btnProfileSettingsModal" title="تنظیمات تکمیلی">
-        <span class="ico-slot-xs" aria-hidden="true">${Ico("settings")}</span>
-        <span>پنجره تنظیمات</span>
-      </button>
-    </div>
 
-    ${buildJalaliChartCard(p)}
-
-    <div class="profile-panel-grid" style="margin-top:14px;">
-      <section class="profile-card">
-        <div class="profile-card-head">
-          <h2 class="profile-card-title">
-            <span class="ico-slot-sm" aria-hidden="true">${Ico("profile")}</span>
-            <span>حساب و همگام‌سازی</span>
-          </h2>
-          <span class="pill-sm"><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
-        </div>
-
-        <div class="profile-stats-grid">
-          <div class="profile-stat-box">
-            <img class="badge-art-img-lg" src="icons/sections/score_diamond.svg?v=40" alt="" width="30" height="30" />
-            <span class="profile-stat-val"><bdi dir="ltr">${todayScore}</bdi></span>
-            <span class="profile-stat-lbl">امتیاز امروز</span>
-          </div>
-          <div class="profile-stat-box">
-            <img class="badge-art-img-lg" src="icons/sections/streak_pulse.svg?v=40" alt="" width="30" height="30" />
-            <span class="profile-stat-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></span>
-            <span class="profile-stat-lbl">روز پیوسته</span>
-          </div>
-          <div class="profile-stat-box">
-            <span class="ico-slot-sm" aria-hidden="true">${Ico("timer")}</span>
-            <span class="profile-stat-val"><bdi dir="ltr">${todayMins}min</bdi></span>
-            <span class="profile-stat-lbl">مطالعه امروز</span>
+      <div class="profile-hero-kpis">
+        <div class="hero-kpi">
+          <img src="icons/sections/score_diamond.svg?v=41" alt="" width="28" height="28" />
+          <div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${p.puzzles || 0}</bdi></div>
+            <div class="hero-kpi-lbl">امتیاز کل</div>
           </div>
         </div>
-
-        <div class="level-box settings-kv">
-          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono">${escapeHtml(p.code)}</bdi></div>
-          <div><span class="kv-k">امتیاز کل</span><bdi dir="ltr">${p.puzzles || 0}</bdi></div>
-          <div><span class="kv-k">زمان مطالعه کل</span><bdi dir="ltr">${p.totalMinutes || 0}min</bdi></div>
-          <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr">${doneCnt}</bdi></div>
-          <div><span class="kv-k">ذخیره‌های Bank</span><bdi dir="ltr">${savedCnt}</bdi></div>
-        </div>
-
-        <div class="settings-btn-row" style="margin-top:12px;">
-          <button type="button" class="btn btn-primary" id="btnProfSync">
-            <span class="ico-slot-xs" aria-hidden="true">${Ico("syncCloud")}</span>
-            <span>همگام‌سازی</span>
-          </button>
-          <button type="button" class="btn btn-danger-ghost" id="btnProfLogout" style="margin-inline-start:auto;">
-            <span class="ico-slot-xs" aria-hidden="true">${Ico("signOut")}</span>
-            <span>خروج</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="profile-card">
-        <div class="profile-card-head">
-          <h2 class="profile-card-title">
-            <span class="ico-slot-sm" aria-hidden="true">${Ico("palette")}</span>
-            <span>ظاهر، فونت و پشتیبان‌گیری</span>
-          </h2>
-        </div>
-
-        <div class="setting-row">
-          <span class="setting-label">پوسته</span>
-          <div class="segmented-ctrl" role="group" aria-label="انتخاب پوسته">
-            <button type="button" class="seg-btn ${!isDark ? "active" : ""}" data-prof-theme="light">روشن (کاغذی)</button>
-            <button type="button" class="seg-btn ${isDark ? "active" : ""}" data-prof-theme="dark">شب (گرافیت)</button>
+        <div class="hero-kpi">
+          <img src="icons/sections/streak_pulse.svg?v=40" alt="" width="28" height="28" />
+          <div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></div>
+            <div class="hero-kpi-lbl">روز پیوسته</div>
           </div>
         </div>
-
-        <div class="setting-row" style="margin-top:12px;">
-          <span class="setting-label">اندازه متن مطالعه</span>
-          <div class="segmented-ctrl" role="group" aria-label="انتخاب اندازه متن">
-            <button type="button" class="seg-btn ${state.bookSize === "14.5px" ? "active" : ""}" data-prof-size="14.5px">کوچک</button>
-            <button type="button" class="seg-btn ${state.bookSize === "16.5px" ? "active" : ""}" data-prof-size="16.5px">عادی</button>
-            <button type="button" class="seg-btn ${state.bookSize === "19px" ? "active" : ""}" data-prof-size="19px">درشت</button>
+        <div class="hero-kpi">
+          <span class="hero-kpi-ico" aria-hidden="true">${Ico("timer")}</span>
+          <div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${p.totalMinutes || 0}min</bdi></div>
+            <div class="hero-kpi-lbl">کل مطالعه</div>
           </div>
         </div>
-
-        <div class="font-size-preview" id="profFontSizePreview">
-          نمونه متن مطالعه: معاینه دقیق بالینی پایه تشخیص است.
+        <div class="hero-kpi">
+          <span class="hero-kpi-ico" aria-hidden="true">${Ico("bookmarkFilled")}</span>
+          <div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${savedCnt}</bdi></div>
+            <div class="hero-kpi-lbl">ذخیره‌های Bank</div>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="settings-tools-grid" style="margin-top:14px;">
-          ${ui.deferredInstallPrompt ? `
-            <button type="button" class="btn btn-amber" id="btnProfInstall" style="grid-column:1 / -1;">
-              <span class="ico-slot-xs" aria-hidden="true">${Ico("install")}</span>
-              <span>نصب وب‌اپ Scrub</span>
-            </button>
-          ` : ""}
-          <button type="button" class="btn" id="btnProfExport">دانلود بکاپ</button>
-          <label class="btn" style="cursor:pointer;">
-            بازیابی بکاپ
-            <input type="file" id="inputProfImport" accept=".json" hidden />
-          </label>
-        </div>
-      </section>
+    <div class="profile-body-stack">
+      ${buildProgressChartCard(p)}
+      ${buildResourcesProgressHtml(p)}
     </div>
   `;
 }
 
-
 export function bindProfileViewEvents() {
-  ["btnGoHub", "btnGoHubTop"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.view = "hub"; hooks.render(true, true); };
-  });
-  const openModalBtn = document.getElementById("btnProfileSettingsModal");
-  if (openModalBtn) openModalBtn.onclick = openSettingsModal;
+  const goHub = document.getElementById("btnGoHub");
+  if (goHub) goHub.onclick = () => { state.view = "hub"; hooks.render(true, true); };
 
-  // Scroll chart container to the newest (today) end on initial render
   const scroller = document.getElementById("jalaliChartScroll");
   if (scroller) {
     requestAnimationFrame(() => {
@@ -377,13 +454,16 @@ export function bindProfileViewEvents() {
 
   document.querySelectorAll("[data-chart-range]").forEach((btn) => {
     btn.onclick = () => {
-      state.profileChartRange = Number(btn.dataset.chartRange) === 30 ? 30 : 14;
+      const next = btn.dataset.chartRange;
+      state.profileChartRange = ["weekly", "monthly"].includes(next) ? next : "daily";
+      state.profileSelectedDay = null;
       hooks.render(false, false);
     };
   });
   document.querySelectorAll("[data-select-day]").forEach((el) => {
     const pick = () => {
-      state.profileSelectedDay = el.dataset.selectDay;
+      const key = el.dataset.selectDay;
+      state.profileSelectedDay = state.profileSelectedDay === key ? null : key;
       hooks.render(false, false);
     };
     el.onclick = pick;
@@ -393,55 +473,4 @@ export function bindProfileViewEvents() {
       };
     }
   });
-
-  const btnSync = document.getElementById("btnProfSync");
-  if (btnSync) {
-    btnSync.onclick = async () => {
-      setButtonMorph(btnSync, "loading", "در حال همگام‌سازی...");
-      if (syncMeta.pushDirty) await pushProfileNow(false);
-      await pullAndMerge(true, false);
-      setButtonMorph(btnSync, "done", "همگام شد ✓");
-      setTimeout(() => hooks.render(false, false), 420);
-    };
-  }
-  const btnOut = document.getElementById("btnProfLogout");
-  if (btnOut) {
-    attachHoldConfirm(btnOut, () => performLogout(), 800, "برای خروج دکمه را نگه دارید");
-  }
-
-  document.querySelectorAll("[data-prof-theme]").forEach((b) => {
-    b.onclick = () => {
-      const target = b.dataset.profTheme === "dark" ? document.getElementById("setThemeDark") : document.getElementById("setThemeLight");
-      if (target) target.click();
-      hooks.render(false, false);
-    };
-  });
-  document.querySelectorAll("[data-prof-size]").forEach((b) => {
-    b.onclick = () => {
-      const sz = b.dataset.profSize;
-      state.bookSize = sz;
-      localStorage.setItem(BOOK_SIZE_KEY, sz);
-      document.documentElement.style.setProperty("--book-size", sz);
-      syncSettingsUI();
-      hooks.render(false, false);
-    };
-  });
-  const btnExp = document.getElementById("btnProfExport");
-  if (btnExp) btnExp.onclick = () => document.getElementById("btnExportBackup").click();
-  const inpImp = document.getElementById("inputProfImport");
-  if (inpImp) {
-    inpImp.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const hiddenImp = document.getElementById("inputImportBackup");
-      if (hiddenImp) {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        hiddenImp.files = dt.files;
-        hiddenImp.dispatchEvent(new Event("change"));
-      }
-    };
-  }
-  const btnInst = document.getElementById("btnProfInstall");
-  if (btnInst) btnInst.onclick = triggerInstallPrompt;
 }

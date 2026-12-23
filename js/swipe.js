@@ -3,13 +3,14 @@ import { hooks, state } from "./state.js";
 import { ensureAllCourseIndexes } from "./loader.js";
 import { prefersReducedMotion } from "./motion.js";
 
-const PRIMARY_TABS = ["hub", "learning", "quiz", "profile"];
+const PRIMARY_TABS = ["hub", "learning", "quiz", "profile", "settings"];
 
 function getCurrentTabIndex() {
   if (state.view === "hub") return 0;
   if (state.view === "learning") return 1;
   if (state.view === "quiz" && !state.selectedQuizCourseId) return 2;
   if (state.view === "profile") return 3;
+  if (state.view === "settings") return 4;
   return -1;
 }
 

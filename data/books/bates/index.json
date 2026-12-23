@@ -2,9 +2,9 @@
   "book_id": "bates",
   "title": "Bates' Guide to Physical Examination and History Taking",
   "title_fa": "معاینه فیزیکی و شرح حال بیتس",
-  "version": "1.0.4",
-  "total_chapters": 4,
-  "total_micros": 27,
+  "version": "1.0.7",
+  "total_chapters": 7,
+  "total_micros": 41,
   "parts": [
     {
       "id": "part_01",
@@ -234,6 +234,131 @@
               "title": "۴-۴. تطبیق معاینه در شرایط خاص و ثبت جامع معاینه بیمار `MN`",
               "word_count": 1018,
               "read_minutes": 7
+            }
+          ]
+        },
+        {
+          "id": "ch_005",
+          "number": 5,
+          "title": "Clinical Reasoning, Assessment, and Plan",
+          "title_fa": "استدلال بالینی، ارزیابی و طرح درمان",
+          "micro_count": 5,
+          "micro_titles": [
+            {
+              "id": "bates_ch_005_m01",
+              "index": 1,
+              "title": "۵-۱. مبانی استدلال بالینی، پردازش دوگانه و بازنمایی مسئله",
+              "word_count": 1239,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_005_m02",
+              "index": 2,
+              "title": "۵-۲. تشخیص افتراقی، اسکریپت‌های بیماری و خطاهای شناختی",
+              "word_count": 1246,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_005_m03",
+              "index": 3,
+              "title": "۵-۳. مستندسازی ارزیابی و طرح درمان (`Assessment & Plan`)",
+              "word_count": 912,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_005_m04",
+              "index": 4,
+              "title": "۵-۴. ارزیابی و طرح درمان پرونده بیمار `MN`",
+              "word_count": 1319,
+              "read_minutes": 9
+            },
+            {
+              "id": "bates_ch_005_m05",
+              "index": 5,
+              "title": "۵-۵. یادداشت پیشرفت (`SOAP`)، فهرست مشکلات `EHR` و ارائه شفاهی",
+              "word_count": 1406,
+              "read_minutes": 9
+            }
+          ]
+        },
+        {
+          "id": "ch_006",
+          "number": 6,
+          "title": "Health Maintenance and Screening",
+          "title_fa": "حفظ سلامت و غربالگری",
+          "micro_count": 6,
+          "micro_titles": [
+            {
+              "id": "bates_ch_006_m01",
+              "index": 1,
+              "title": "۶-۱. اصول پیشگیری، درجه‌بندی شواهد، غربالگری و تغییر رفتار",
+              "word_count": 1563,
+              "read_minutes": 10
+            },
+            {
+              "id": "bates_ch_006_m02",
+              "index": 2,
+              "title": "۶-۲. غربالگری بزرگسالان: وزن ناسالم، دیابت، مصرف مواد و خشونت",
+              "word_count": 1251,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_006_m03",
+              "index": 3,
+              "title": "۶-۳. مدیریت وزن، تغذیه سالم و فعالیت بدنی",
+              "word_count": 1198,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_006_m04",
+              "index": 4,
+              "title": "۶-۴. غربالگری و مشاوره مصرف ناسالم الکل و دخانیات",
+              "word_count": 1136,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_006_m05",
+              "index": 5,
+              "title": "۶-۵. غربالگری، شرح حال جنسی و پیشگیری از `STI` و `HIV`",
+              "word_count": 1113,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_006_m06",
+              "index": 6,
+              "title": "۶-۶. ایمن‌سازی بزرگسالان و مراقبت پیشگیرانه در جمعیت‌های خاص",
+              "word_count": 1183,
+              "read_minutes": 8
+            }
+          ]
+        },
+        {
+          "id": "ch_007",
+          "number": 7,
+          "title": "Evaluating Clinical Evidence",
+          "title_fa": "ارزیابی شواهد بالینی",
+          "micro_count": 3,
+          "micro_titles": [
+            {
+              "id": "bates_ch_007_m01",
+              "index": 1,
+              "title": "۷-۱. اعتبار تشخیصی، جدول ۲×۲، `SnNOUT/SpPIN` و ارزش‌های اخباری",
+              "word_count": 1109,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_007_m02",
+              "index": 2,
+              "title": "۷-۲. نسبت‌های درست‌نمایی (`LR`)، ناموگرام فاگان، کاپا و دقت آزمایشگاهی",
+              "word_count": 1144,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_007_m03",
+              "index": 3,
+              "title": "۷-۳. ارزیابی نقادانه شواهد، چهار سوگیری اصلی و ارتباط مؤثر با بیمار",
+              "word_count": 936,
+              "read_minutes": 6
             }
           ]
         }

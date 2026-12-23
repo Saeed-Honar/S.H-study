@@ -53,7 +53,7 @@ export const state = {
   quizPalettePage: 0,
   quizShowMeta: false,
   quizCurrentPick: null,
-  profileChartRange: 14, // 14 | 30
+  profileChartRange: "daily", // "daily" | "weekly" | "monthly"
   profileSelectedDay: null,
   searchQuery: "",
   roadmapFilter: "all",

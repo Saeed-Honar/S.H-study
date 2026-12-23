@@ -77,6 +77,10 @@
           <span class="rail-label">پنل کاربری</span>
           <span class="sync-dot-badge" id="hudSyncDot" aria-hidden="true"></span>
         </button>
+        <button type="button" class="rail-icon-btn" data-rail-go="settings" id="railSettingsBtn" title="تنظیمات" aria-label="تنظیمات">
+          <span class="ico-slot" data-ico="settings" aria-hidden="true"></span>
+          <span class="rail-label">تنظیمات</span>
+        </button>
       </div>
     </aside>
 
@@ -100,7 +104,7 @@
               <bdi dir="ltr" id="hudStreakText">0</bdi>
             </div>
             <div class="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
-              <img class="badge-art-img" src="icons/sections/score_diamond.svg?v=40" alt="" width="24" height="24" />
+              <img class="badge-art-img" src="icons/sections/score_diamond.svg?v=41" alt="" width="24" height="24" />
               <bdi dir="ltr" id="hudPuzzleText">0</bdi>
             </div>
             <button type="button" class="stat-chip timer" id="btnTimer" title="دقایق مطالعه امروز" aria-label="توقف یا ادامه ثبت دقایق مطالعه">
@@ -138,11 +142,11 @@
         <div class="empty-state">در حال بارگذاری...</div>
       </main>
 
-      <!-- Mobile Bottom Navigation: Home, Learning, Quiz, Profile -->
+      <!-- Mobile Bottom Navigation: Home, Learning, Quiz, Profile, Settings -->
       <nav class="mobile-nav" id="mobileNav" aria-label="منوی اصلی" style="display:none;">
         <button type="button" class="mnav-btn" data-rail-go="hub">
           <span class="ico-slot" data-ico="hub" aria-hidden="true"></span>
-          <span>صفحه اصلی</span>
+          <span>خانه</span>
         </button>
         <button type="button" class="mnav-btn" data-rail-go="learning">
           <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
@@ -154,118 +158,13 @@
         </button>
         <button type="button" class="mnav-btn" data-rail-go="profile">
           <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
-          <span>پنل کاربری</span>
+          <span>پروفایل</span>
+        </button>
+        <button type="button" class="mnav-btn" data-rail-go="settings">
+          <span class="ico-slot" data-ico="settings" aria-hidden="true"></span>
+          <span>تنظیمات</span>
         </button>
       </nav>
-    </div>
-  </div>
-
-  <!-- Settings & Account Modal -->
-  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="settingsModalTitle" class="modal-title-row">
-          <span class="ico-slot-sm" data-ico="settings" aria-hidden="true"></span>
-          <span>تنظیمات و حساب کاربری</span>
-        </h3>
-        <button type="button" class="icon-btn" id="btnCloseSettingsModal" aria-label="بستن">✕</button>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-sec-title">
-          <span class="ico-slot-xs" data-ico="syncCloud" aria-hidden="true"></span>
-          <span>حساب و همگام‌سازی ابری</span>
-        </div>
-        <div class="level-box settings-kv">
-          <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono" id="modalActiveCode">-</bdi></div>
-          <div><span class="kv-k">امتیاز امروز / کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
-          <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr" id="modalDoneCount">0</bdi></div>
-          <div><span class="kv-k">ذخیره‌های Bank</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
-          <div><span class="kv-k">زمان امروز / کل</span><bdi dir="ltr" id="modalMinutes">0min</bdi></div>
-          <div><span class="kv-k">وضعیت سرور</span><span id="modalSyncStatus">-</span></div>
-        </div>
-        <div class="settings-btn-row">
-          <button type="button" class="btn btn-primary" id="btnSyncNow">
-            <span class="ico-slot-xs" data-ico="syncCloud" aria-hidden="true"></span>
-            <span>همگام‌سازی</span>
-          </button>
-          <button type="button" class="btn btn-danger-ghost" id="btnLogout" style="margin-inline-start:auto;">
-            <span class="ico-slot-xs" data-ico="signOut" aria-hidden="true"></span>
-            <span>خروج</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-sec-title">
-          <span class="ico-slot-xs" data-ico="palette" aria-hidden="true"></span>
-          <span>ظاهر و اندازه متن</span>
-        </div>
-        <div class="setting-row">
-          <span class="setting-label">پوسته</span>
-          <div class="segmented-ctrl" role="group" aria-label="انتخاب پوسته">
-            <button type="button" class="seg-btn" id="setThemeLight" data-theme-choice="light">روشن (کاغذی)</button>
-            <button type="button" class="seg-btn" id="setThemeDark" data-theme-choice="dark">شب (گرافیت)</button>
-          </div>
-        </div>
-        <div class="setting-row" style="margin-top:12px;">
-          <span class="setting-label">اندازه متن مطالعه</span>
-          <div class="segmented-ctrl" role="group" aria-label="انتخاب اندازه متن">
-            <button type="button" class="seg-btn" data-font-size="14.5px">کوچک</button>
-            <button type="button" class="seg-btn" data-font-size="16.5px">عادی</button>
-            <button type="button" class="seg-btn" data-font-size="19px">درشت</button>
-          </div>
-        </div>
-        <div class="font-size-preview" id="fontSizePreview">
-          نمونه متن مطالعه: معاینه دقیق بالینی پایه تشخیص است.
-        </div>
-      </div>
-
-      <div class="settings-section" style="margin-bottom:0;">
-        <div class="settings-sec-title">
-          <span class="ico-slot-xs" data-ico="archive" aria-hidden="true"></span>
-          <span>بسته آفلاین، پشتیبان‌گیری و نصب</span>
-        </div>
-        <div class="offline-pack-box" id="offlinePackBox">
-          <div class="offline-pack-head">
-            <span class="offline-pack-title">
-              <span class="ico-slot-xs" data-ico="download" aria-hidden="true"></span>
-              <span>ذخیره برای مطالعه بدون اینترنت</span>
-            </span>
-            <span class="offline-pack-badge" id="offlinePackBadge">در حال بررسی...</span>
-          </div>
-          <div class="offline-pack-status" id="offlinePackStatus"></div>
-          <div class="offline-progress-wrap" id="offlineProgressWrap" hidden>
-            <div class="offline-progress-track">
-              <div class="offline-progress-bar" id="offlineProgressBar"></div>
-            </div>
-            <div class="offline-progress-row">
-              <span class="offline-progress-label" id="offlineProgressLabel"></span>
-              <button type="button" class="btn btn-sm offline-cancel-btn" id="btnOfflineCancel" hidden>لغو</button>
-            </div>
-          </div>
-          <div class="offline-pack-actions">
-            <button type="button" class="btn btn-sm btn-primary" id="btnOfflineFull">کامل با تصاویر</button>
-            <button type="button" class="btn btn-sm" id="btnOfflineText">متن و تست</button>
-            <button type="button" class="btn btn-sm btn-danger-ghost" id="btnOfflineClear" hidden>پاک‌کردن کش</button>
-          </div>
-        </div>
-        <div class="settings-tools-grid">
-          <button type="button" class="btn btn-amber" id="btnInstallFromModal" style="display:none;grid-column:1 / -1;">
-            <span class="ico-slot-xs" data-ico="install" aria-hidden="true"></span>
-            <span>نصب وب‌اپ Scrub</span>
-          </button>
-          <button type="button" class="btn" id="btnCheckUpdate" style="grid-column:1 / -1;">
-            <span class="ico-slot-xs" data-ico="refresh" aria-hidden="true"></span>
-            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v40</bdi>)</span>
-          </button>
-          <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
-          <label class="btn" style="cursor:pointer;">
-            بازیابی بکاپ
-            <input type="file" id="inputImportBackup" accept=".json" hidden />
-          </label>
-        </div>
-      </div>
     </div>
   </div>
 

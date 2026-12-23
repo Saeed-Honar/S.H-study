@@ -121,9 +121,7 @@ export function updateChrome() {
   const hubSyncText = document.getElementById("hubSyncText");
   if (hubSyncText) hubSyncText.textContent = getSyncStatusSummary();
   const modalSyncEl = document.getElementById("modalSyncStatus");
-  if (modalSyncEl && document.getElementById("settingsModal")?.classList.contains("open")) {
-    modalSyncEl.textContent = getSyncStatusSummary();
-  }
+  if (modalSyncEl) modalSyncEl.textContent = getSyncStatusSummary();
 
   const elPuzzle = document.getElementById("hudPuzzleText");
   const elStreak = document.getElementById("hudStreakText");
@@ -165,6 +163,7 @@ export function updateChrome() {
       }
     } else if (state.view === "learning") ctxLabel.textContent = "Learning";
     else if (state.view === "profile") ctxLabel.textContent = "پنل کاربری";
+    else if (state.view === "settings") ctxLabel.textContent = "تنظیمات";
     else if (state.view === "practice") ctxLabel.textContent = "M.D";
     else if (state.view === "roadmap") {
       const bMeta = PRACTICE_RESOURCES.find((r) => r.id === (state.activeBookId || "mcgee"));

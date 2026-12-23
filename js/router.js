@@ -30,7 +30,7 @@ export function buildCurrentHash() {
   if (state.view === "roadmap" && state.activeBookId && state.activeBookId !== "mcgee") {
     return `#roadmap/${state.activeBookId}`;
   }
-  if (["learning", "profile", "practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
+  if (["learning", "profile", "settings", "practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
   return "#hub";
 }
 
@@ -118,7 +118,7 @@ export async function applyHashRoute(hashStr) {
     hooks.render(true, false);
     return;
   }
-  if (["learning", "profile", "practice", "roadmap", "saved", "comprehensive", "micro", "hub"].includes(clean)) {
+  if (["learning", "profile", "settings", "practice", "roadmap", "saved", "comprehensive", "micro", "hub"].includes(clean)) {
     if (clean === "comprehensive" || clean === "micro") {
       await ensureAllCourseIndexes();
       state.selectedCourseId = null;

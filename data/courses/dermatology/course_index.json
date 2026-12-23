@@ -2,9 +2,9 @@
   "course_id": "dermatology",
   "title_fa": "بیماری‌های پوست",
   "title_en": "Dermatology",
-  "version": "1.3.0",
-  "total_chapters": 3,
-  "total_questions": 32,
+  "version": "1.4.0",
+  "total_chapters": 4,
+  "total_questions": 90,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -26,6 +26,13 @@
       "title_fa": "درمان‌های موضعی و مراقبت از پوست",
       "lesson_count": 4,
       "question_count": 10
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "درماتیت و اگزما",
+      "lesson_count": 7,
+      "question_count": 58
     }
   ]
 }

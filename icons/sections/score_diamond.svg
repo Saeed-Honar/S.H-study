@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <!-- Radiant warm antique-gold merit medallion -->
-  <circle cx="40" cy="40" r="32" fill="#f6ebd2" stroke="#c4933b" stroke-width="3.2"/>
-  <circle cx="40" cy="40" r="25" fill="#c4933b" stroke="#22303c" stroke-width="2.2"/>
-  <!-- Crisp 8-point sparkling star crest -->
-  <path d="M40 16 L46.2 29.5 L60.5 28 L52.5 40 L60.5 52 L46.2 50.5 L40 64 L33.8 50.5 L19.5 52 L27.5 40 L19.5 28 L33.8 29.5 Z" fill="#fff8e8" stroke="#1f4d72" stroke-width="2.2" stroke-linejoin="round"/>
-  <!-- Prussian blue & teal faceted center gem -->
-  <circle cx="40" cy="40" r="9.5" fill="#1f4d72" stroke="#22303c" stroke-width="1.8"/>
-  <circle cx="37.2" cy="37.2" r="3.2" fill="#8fd3dc"/>
+  <!-- Charming Clinical Merit Shield (antique brass frame + Prussian-blue enamel + ivory medical cross) -->
+  <path d="M40 7 L68 18 V41 C68 57.5 55.5 68.5 40 74 C24.5 68.5 12 57.5 12 41 V18 Z"
+    fill="#c4933b" stroke="#22303c" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M40 13 L62 21.5 V40.5 C62 53.5 52 62.8 40 67.6 C28 62.8 18 53.5 18 40.5 V21.5 Z"
+    fill="#1f4d72" stroke="#f6ebd2" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Soft teal inner sheen band -->
+  <path d="M40 16.5 L58.5 23.8 V39.5 C58.5 50 51 58.2 40 62.8 Z"
+    fill="#2e8a96" opacity="0.42"/>
+  <!-- Bold rounded ivory medical cross -->
+  <rect x="33.5" y="23.5" width="13" height="32" rx="4" fill="#fffaf0"/>
+  <rect x="24" y="33" width="32" height="13" rx="4" fill="#fffaf0"/>
+  <!-- Subtle gold pulse line across cross center -->
+  <path d="M27.5 39.5 H33.8 L36.6 33.8 L41.2 45.2 L44.4 39.5 H52.5"
+    fill="none" stroke="#c4933b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny bright specular gleam -->
+  <circle cx="53.5" cy="24.5" r="2.6" fill="#fffaf0"/>
 </svg>

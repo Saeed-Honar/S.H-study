@@ -10,6 +10,7 @@ import { startStudyTicker, updateChrome } from "./js/chrome.js";
 import { renderLogin, bindLoginEvents } from "./js/auth.js";
 import { renderHub, renderLearningHub, renderPracticeHub, bindHubEvents, bindLearningHubEvents, bindPracticeHubEvents } from "./js/hub.js";
 import { renderProfileView, bindProfileViewEvents } from "./js/profile.js";
+import { renderSettingsView, bindSettingsViewEvents } from "./js/settings.js";
 import { renderCourseLibrary, bindCourseLibraryEvents } from "./js/library.js";
 import { renderQuizView, bindQuizEvents } from "./js/quiz.js";
 import { renderRoadmap, bindRoadmapEvents } from "./js/roadmap.js";
@@ -46,6 +47,10 @@ function render(scrollTop = true, pushHistory = true) {
     case "profile":
       root.innerHTML = renderProfileView();
       bindProfileViewEvents();
+      break;
+    case "settings":
+      root.innerHTML = renderSettingsView();
+      bindSettingsViewEvents();
       break;
     case "comprehensive":
       root.innerHTML = renderCourseLibrary("comprehensive");
