@@ -4,7 +4,7 @@ import { hooks, state, syncMeta } from "./js/state.js";
 import { escapeHtml, hydrateStaticIcons } from "./js/utils.js";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./js/storage.js";
 import { cancelAutoRetry, pullAndMerge, pushProfileNow, schedulePush } from "./js/sync.js";
-import { ensureAllCourseIndexes, fetchIndex } from "./js/loader.js";
+import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchIndex } from "./js/loader.js";
 import { applyHashRoute, pushAppRoute } from "./js/router.js";
 import { startStudyTicker, updateChrome } from "./js/chrome.js";
 import { renderLogin, bindLoginEvents } from "./js/auth.js";
@@ -18,6 +18,7 @@ import { renderSavedVault, bindSavedEvents } from "./js/vault.js";
 import { bindGlobalControls } from "./js/modals.js";
 import { initSegmentedGlides, playStagger, playViewEnter } from "./js/motion.js";
 import { initAppUpdater, stripUpdateQueryParam } from "./js/updater.js";
+import { consumeTabSlideDir, initTabSwipe, setNextTabSlideDir } from "./js/swipe.js";
 
 let lastRenderedView = "";
 
@@ -90,8 +91,15 @@ function render(scrollTop = true, pushHistory = true) {
   if (pushHistory) pushAppRoute(false);
   initSegmentedGlides(root);
   if (prevView !== state.view) {
+    const slideDir = consumeTabSlideDir();
     lastRenderedView = state.view;
-    playViewEnter(root);
+    root.classList.remove("md-tab-slide-left", "md-tab-slide-right", "md-view-enter");
+    if (slideDir) {
+      void root.offsetWidth;
+      root.classList.add(slideDir === "to-left" ? "md-tab-slide-left" : "md-tab-slide-right");
+    } else {
+      playViewEnter(root);
+    }
   }
   if (["hub", "learning", "practice"].includes(state.view)) {
     playStagger(root, ".hub-sq-tile, .subject-card");
@@ -116,6 +124,7 @@ async function init() {
   document.documentElement.classList.toggle("theme-dark-boot", isDarkBoot);
 
   bindGlobalControls();
+  initTabSwipe();
 
   window.addEventListener("popstate", () => applyHashRoute(location.hash));
   document.addEventListener("visibilitychange", () => {
@@ -146,7 +155,7 @@ async function init() {
 
   if (state.isAuthenticated && state.userCode) {
     state.profile = await loadLocalProfile(state.userCode);
-    await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
+    await Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()]);
     await applyHashRoute(location.hash);
     await pullAndMerge(true, true);
   } else {

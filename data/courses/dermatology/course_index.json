@@ -1,0 +1,31 @@
+{
+  "course_id": "dermatology",
+  "title_fa": "بیماری‌های پوست",
+  "title_en": "Dermatology",
+  "version": "1.3.0",
+  "total_chapters": 3,
+  "total_questions": 32,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "آناتومی و عملکرد پوست",
+      "lesson_count": 4,
+      "question_count": 13
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "خارش",
+      "lesson_count": 3,
+      "question_count": 9
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "درمان‌های موضعی و مراقبت از پوست",
+      "lesson_count": 4,
+      "question_count": 10
+    }
+  ]
+}

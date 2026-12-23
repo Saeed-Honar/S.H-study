@@ -1,10 +1,10 @@
 /* Reader: full-viewport slide deck, mobile lock, double-tap highlight & controls */
-import { PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from "./constants.js";
+import { AVAILABLE_COURSES, PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { renderMarkdown, stripDecorativeChapterBanner } from "./markdown.js";
-import { findNextChapterId, fetchCourseQuestions, openChapter, openCourseUnit, setActiveMicro, showScreenLoader } from "./loader.js";
-import { Ico, cleanTitle, escapeHtml, hasPersian, showToast, spawnConfetti, touchStreak } from "./utils.js";
+import { findNextChapterId, fetchCourseQuestions, getActiveBookMeta, openBookChapter, openCourseUnit, setActiveMicro, showScreenLoader } from "./loader.js";
+import { Ico, cleanTitle, escapeHtml, hasPersian, recordDailyActivity, showToast, spawnConfetti, touchStreak } from "./utils.js";
 
 /* 7. Full-Viewport Reader (pinned bottom red/green buttons & true mobile zero-page-scroll!) */
 export function renderReader() {
@@ -15,6 +15,8 @@ export function renderReader() {
   const isDone = Boolean(p.completed?.[micro.id]);
   const hasNote = Boolean((p.notes?.[micro.id] || "").trim());
   const isCourse = state.activeSourceType === "course";
+  const activeBookMeta = !isCourse ? getActiveBookMeta(ch.bookId || state.activeBookId || "mcgee") : null;
+  const activeCourseMeta = isCourse ? AVAILABLE_COURSES.find((c) => c.id === ch.courseId) : null;
 
   const slides = state.activeSlides.length ? state.activeSlides : [micro.markdown];
   const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
@@ -51,7 +53,7 @@ export function renderReader() {
           </button>
         ` : `
           <button type="button" class="btn btn-sm" id="btnBackRoadmap">
-            <span>McGee</span>
+            <span dir="ltr">${escapeHtml(activeBookMeta?.titleFa || "McGee")}</span>
           </button>
         `}
       </div>
@@ -89,10 +91,10 @@ export function renderReader() {
           <div style="min-width:0;width:100%;">
             <div class="lesson-kicker">
               ${isCourse
-                ? `<img class="inline-sys-ico" src="${SECTION_ART.psychiatry}" alt="" width="22" height="22" />`
-                : `<img class="inline-sys-ico" src="${PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp"}" alt="" width="22" height="22" />`
+                ? `<img class="inline-sys-ico" src="${activeCourseMeta?.art || SECTION_ART.psychiatry}" alt="" width="22" height="22" />`
+                : `<img class="inline-sys-ico" src="${activeBookMeta?.id === "bates" ? activeBookMeta.art : (PART_WEB_ICONS[ch.part_id] || "icons/systems/intro.webp")}" alt="" width="22" height="22" />`
               }
-              <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `McGee · فصل ${ch.number}`}</span>
+              <span>${isCourse ? `${escapeHtml(ch.courseTitle)} · فصل ${ch.number}` : `${escapeHtml(activeBookMeta?.titleFa || "McGee")} · فصل ${ch.number}`}</span>
             </div>
             <h1 class="lesson-h1">${escapeHtml(cleanTitle(micro.title))}</h1>
             ${isDone ? `<div class="lesson-chips"><span style="color:var(--ok-text);font-weight:500;">تکمیل شد</span></div>` : ""}
@@ -107,7 +109,7 @@ export function renderReader() {
             <div class="chapter-end-quiz-bar">
               <button type="button" class="btn btn-chapter-quiz" id="btnGoChapterQuiz">
                 <img src="${SECTION_ART.quiz}" alt="" width="24" height="24" />
-                <span>سؤالات <bdi dir="ltr">Bank</bdi> این فصل</span>
+                <span>سؤالات <bdi dir="ltr">Quiz</bdi> این فصل</span>
                 <bdi dir="ltr" class="chapter-quiz-count">${chapterQCount}</bdi>
               </button>
             </div>
@@ -238,12 +240,14 @@ export function bindReaderEvents() {
         delete state.profile.savedChunks[cid];
         state.profile.deletedChunks[cid] = Date.now();
         chunkEl.classList.remove("saved");
+        showToast("از Bank حذف شد");
       } else {
         delete state.profile.deletedChunks[cid];
         state.profile.savedChunks[cid] = {
           id: cid,
           text: cText,
           sourceType: state.activeSourceType,
+          bookId: state.activeSourceType === "course" ? null : (ch.bookId || state.activeBookId || "mcgee"),
           courseId: ch.courseId || null,
           unitId: ch.unit_id || null,
           lessonMode: ch.lessonMode || null,
@@ -259,6 +263,7 @@ export function bindReaderEvents() {
           savedAt: Date.now()
         };
         chunkEl.classList.add("saved");
+        showToast("در Bank ذخیره شد");
       }
       await saveAndSync(state.profile);
     };
@@ -272,13 +277,15 @@ export function bindReaderEvents() {
     };
     let lastTapTime = 0;
     let lastTapCid = "";
-    lessonBody.addEventListener("touchend", (e) => {
+    lessonBody.addEventListener("touchstart", (e) => {
       const chunkEl = e.target.closest(".info-chunk");
       if (!chunkEl) return;
       const now = Date.now();
       const cid = chunkEl.dataset.chunkId;
-      if (cid === lastTapCid && now - lastTapTime < 340) {
+      if (cid === lastTapCid && now - lastTapTime < 360) {
         e.preventDefault();
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
         lastTapTime = 0;
         lastTapCid = "";
         toggleChunkHighlight(chunkEl);
@@ -400,8 +407,9 @@ export function bindReaderEvents() {
       state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
       hooks.render(true, true);
     } else {
-      const nextChId = findNextChapterId(ch.id);
-      if (nextChId) await openChapter(nextChId, 0, 0, true);
+      const targetBookId = ch.bookId || state.activeBookId || "mcgee";
+      const nextChId = findNextChapterId(ch.id, targetBookId);
+      if (nextChId) await openBookChapter(targetBookId, nextChId, 0, 0, true);
       else { state.view = "roadmap"; hooks.render(true, true); }
     }
   };
@@ -423,6 +431,7 @@ export function bindReaderEvents() {
     if (!state.profile.completed[micro.id]) {
       state.profile.completed[micro.id] = Date.now();
       state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+      recordDailyActivity(state.profile, { lessons: 1, puzzles: PUZZLES_COMPLETE });
       showToast(`+${PUZZLES_COMPLETE} امتیاز`);
     }
     if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) spawnConfetti();

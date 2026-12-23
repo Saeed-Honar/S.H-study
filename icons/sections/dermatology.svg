@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <!-- Soft grounded wash -->
+  <ellipse cx="128" cy="214" rx="74" ry="12" fill="#e6dfd0" opacity="0.72"/>
+
+  <!-- Charming rounded layered skin cross-section cushion -->
+  <g transform="translate(0, 4)">
+    <!-- Hypodermis / soft warm base -->
+    <rect x="44" y="128" width="168" height="72" rx="22" fill="#f3e5c7" stroke="#22303c" stroke-width="4.5"/>
+    <!-- Dermis warm terracotta-sand layer -->
+    <path d="M44 136 C44 123, 55 114, 68 114 L188 114 C201 114, 212 123, 212 136 L212 152 C190 160, 168 144, 144 152 C120 160, 96 144, 72 152 C58 156, 48 154, 44 152 Z" fill="#e4c6aa" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Epidermis delicate cream-rose top wave -->
+    <path d="M44 118 C44 104, 56 94, 70 94 L186 94 C200 94, 212 104, 212 118 L212 126 C188 135, 166 118, 140 127 C114 136, 92 118, 68 127 C56 131, 48 129, 44 126 Z" fill="#f7e6d6" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Subtle subcutaneous beads -->
+    <circle cx="80" cy="176" r="10" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/>
+    <circle cx="110" cy="180" r="8" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/>
+    <circle cx="176" cy="175" r="9.5" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/>
+    <!-- Cute teal follicle & little botanical sprout rising gently -->
+    <path d="M144 168 C144 148, 148 134, 148 106" stroke="#1f4d72" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M148 106 C148 86, 158 72, 174 68 C172 86, 162 98, 148 106 Z" fill="#2e8a96" stroke="#22303c" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M148 110 C134 104, 124 94, 122 80 C136 84, 145 94, 148 110 Z" fill="#81b9bf" stroke="#22303c" stroke-width="3.4" stroke-linejoin="round"/>
+    <!-- Tiny dermal vessel loops -->
+    <path d="M68 158 C78 148, 92 152, 98 160" stroke="#a83832" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+    <path d="M160 156 C170 148, 184 150, 192 158" stroke="#1f4d72" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+  </g>
+
+  <!-- Charming Brass & Prussian-Blue Dermatoscope Magnifier inspecting skin -->
+  <g transform="translate(114, 90) rotate(-26)">
+    <!-- Handle -->
+    <rect x="-12" y="34" width="24" height="58" rx="10" fill="#1f4d72" stroke="#22303c" stroke-width="4.2"/>
+    <rect x="-12" y="42" width="24" height="10" fill="#c4933b" stroke="#22303c" stroke-width="3"/>
+    <line x1="-4" y1="62" x2="-4" y2="82" stroke="#2e8a96" stroke-width="3" stroke-linecap="round"/>
+    <line x1="4" y1="62" x2="4" y2="82" stroke="#2e8a96" stroke-width="3" stroke-linecap="round"/>
+    <!-- Outer brass bezel ring -->
+    <circle cx="0" cy="-6" r="44" fill="#c4933b" stroke="#22303c" stroke-width="4.5"/>
+    <!-- Prussian inner collar -->
+    <circle cx="0" cy="-6" r="35" fill="#1f4d72" stroke="#22303c" stroke-width="3"/>
+    <!-- Teal optical crystal lens -->
+    <circle cx="0" cy="-6" r="29" fill="#d8eff1" stroke="#2e8a96" stroke-width="2.6"/>
+    <!-- Cute magnifying reticle crosshair -->
+    <circle cx="0" cy="-6" r="14" fill="none" stroke="#1f4d72" stroke-width="2.2" stroke-dasharray="4 4" opacity="0.7"/>
+    <!-- Bright lens gleam -->
+    <path d="M-16 -18 C-11 -26, -1 -28, 8 -25" stroke="#fbfaf7" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="-18" cy="-8" r="3.5" fill="#fbfaf7"/>
+  </g>
+
+  <!-- Subtle editorial sparkle dots -->
+  <path d="M194 58l3.5 9.5 9.5 3.5-9.5 3.5-3.5 9.5-3.5-9.5-9.5-3.5 9.5-3.5Z" fill="#c4933b"/>
+  <circle cx="66" cy="64" r="4.5" fill="#2e8a96" opacity="0.8"/>
+</svg>

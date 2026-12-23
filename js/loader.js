@@ -1,5 +1,5 @@
 /* Data Loader: index/chapter/question fetchers, in-flight dedup, loading UI & navigation */
-import { AVAILABLE_COURSES } from "./constants.js";
+import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { splitMarkdownIntoSlides, stripDecorativeChapterBanner } from "./markdown.js";
@@ -78,7 +78,54 @@ export async function fetchIndex() {
   });
 }
 
-async function fetchCourseIndex(courseId) {
+export function getActiveBookMeta(bookId = state.activeBookId) {
+  return PRACTICE_RESOURCES.find((r) => r.id === bookId) || PRACTICE_RESOURCES[0];
+}
+
+export function getActiveBookIndex(bookId = state.activeBookId) {
+  if (bookId === "mcgee") return state.index;
+  return state.bookIndexCache.get(bookId) || null;
+}
+
+export async function fetchBookIndex(bookId) {
+  if (bookId === "mcgee") { await fetchIndex(); return state.index; }
+  if (state.bookIndexCache.has(bookId)) return state.bookIndexCache.get(bookId);
+  const meta = getActiveBookMeta(bookId);
+  if (!meta) return null;
+  return dedupFetch(`bidx:${bookId}`, async () => {
+    try {
+      const resp = await fetch(meta.indexUrl);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.bookIndexCache.set(bookId, data);
+      for (const part of (data.parts || [])) {
+        for (const ch of (part.chapters || [])) {
+          for (const m of (ch.micro_titles || [])) {
+            state.bookMicroLookup.set(`${bookId}:${m.id}`, {
+              bookId,
+              chId: ch.id,
+              chTitle: ch.title_fa || ch.title,
+              chNum: ch.number,
+              microTitle: m.title,
+              readMinutes: m.read_minutes,
+              partId: part.id,
+              partTitle: part.title_fa || part.title
+            });
+          }
+        }
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+export async function ensureAllBookIndexes() {
+  await Promise.all(PRACTICE_RESOURCES.map((b) => fetchBookIndex(b.id)));
+}
+
+export async function fetchCourseIndex(courseId) {
   if (state.courseIndexCache.has(courseId)) return state.courseIndexCache.get(courseId);
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
   if (!meta) return null;
@@ -180,7 +227,7 @@ export function setActiveMicro(microIdx, slideIdx = 0) {
   state.activeSlideIndex = Math.max(0, Math.min(slideIdx, state.activeSlides.length - 1));
 
   state.profile.lastPosition = state.activeSourceType === "mcgee"
-    ? { sourceType: "mcgee", chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex }
+    ? { sourceType: "mcgee", bookId: state.activeBookId || "mcgee", chapterId: ch.id, microId: micro.id, slideIdx: state.activeSlideIndex }
     : {
         sourceType: "course",
         courseId: ch.courseId,
@@ -195,6 +242,48 @@ export function setActiveMicro(microIdx, slideIdx = 0) {
   state.profile.slideProgress[micro.id] = Math.max(state.profile.slideProgress[micro.id] || 0, state.activeSlideIndex + 1);
 }
 
+export async function openBookChapter(bookId, chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
+  const safeBookId = bookId || "mcgee";
+  if (safeBookId === "mcgee") {
+    return openChapter(chId, microIndex, slideIdx, pushHistory);
+  }
+  const meta = getActiveBookMeta(safeBookId);
+  await fetchBookIndex(safeBookId);
+  const cacheKey = `${safeBookId}:${chId}`;
+  let ch = state.bookChapterCache.get(cacheKey);
+  if (!ch) {
+    showScreenLoader(`در حال دریافت فصل از ${meta.titleFa}...`);
+    ch = await dedupFetch(`bch:${cacheKey}`, async () => {
+      try {
+        const resp = await fetch(meta.chapterUrl(chId));
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        data.bookId = safeBookId;
+        state.bookChapterCache.set(cacheKey, data);
+        return data;
+      } catch (_) {
+        return null;
+      }
+    });
+    if (!ch) {
+      showToast("خطا در بارگذاری فصل");
+      hooks.render(false, false);
+      return;
+    }
+  }
+  state.activeSourceType = "mcgee";
+  state.activeBookId = safeBookId;
+  state.activeCourseId = null;
+  state.activeChapter = ch;
+  state.lastSlideDir = "";
+  state.showFullMicro = false;
+  state.mobileStepperOpen = window.innerWidth > 1024;
+  state.view = "reader";
+  setActiveMicro(microIndex, slideIdx);
+  saveAndSync(state.profile);
+  hooks.render(true, pushHistory);
+}
+
 export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
   let ch = state.chapterCache.get(chId);
   if (!ch) {
@@ -204,6 +293,7 @@ export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistor
         const resp = await fetch(`data/chapters/${chId}.json`);
         if (!resp.ok) return null;
         const data = await resp.json();
+        data.bookId = "mcgee";
         state.chapterCache.set(chId, data);
         return data;
       } catch (_) {
@@ -217,6 +307,7 @@ export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistor
     }
   }
   state.activeSourceType = "mcgee";
+  state.activeBookId = "mcgee";
   state.activeCourseId = null;
   state.activeChapter = ch;
   state.lastSlideDir = "";
@@ -267,6 +358,21 @@ export async function openCourseLessonById(courseId, unitId, lessonId, mode = "c
   await openCourseUnit(courseId, unitId, mode, idx, slideIdx, true);
 }
 
+export async function openBookMicroById(bookId, microId, slideIdx = 0) {
+  const safeBookId = bookId || "mcgee";
+  if (safeBookId === "mcgee") return openMicroById(microId, slideIdx);
+  await fetchBookIndex(safeBookId);
+  const meta = state.bookMicroLookup.get(`${safeBookId}:${microId}`);
+  if (!meta) return;
+  await openBookChapter(safeBookId, meta.chId, 0, 0, false);
+  const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);
+  if (idx >= 0) {
+    setActiveMicro(idx, slideIdx);
+    saveAndSync(state.profile);
+    hooks.render(true, true);
+  }
+}
+
 export async function openMicroById(microId, slideIdx = 0) {
   const meta = state.microLookup.get(microId);
   if (!meta) return;
@@ -279,8 +385,10 @@ export async function openMicroById(microId, slideIdx = 0) {
   }
 }
 
-export function findNextChapterId(currChId) {
-  const allChs = state.index.parts.flatMap((p) => p.chapters);
+export function findNextChapterId(currChId, bookId = state.activeBookId) {
+  const idxObj = getActiveBookIndex(bookId);
+  if (!idxObj) return null;
+  const allChs = (idxObj.parts || []).flatMap((p) => p.chapters || []);
   const idx = allChs.findIndex((c) => c.id === currChId);
   return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
 }
@@ -297,16 +405,26 @@ export function getContinueTarget() {
       slideIdx: lp.slideIdx || 0
     };
   }
+  if (lp && lp.bookId && lp.bookId !== "mcgee" && lp.microId) {
+    const meta = state.bookMicroLookup.get(`${lp.bookId}:${lp.microId}`);
+    return {
+      isCourse: false,
+      bookId: lp.bookId,
+      chId: lp.chapterId || meta?.chId || "ch_001",
+      microId: lp.microId,
+      slideIdx: lp.slideIdx || 0
+    };
+  }
   if (lp && state.microLookup.has(lp.microId)) {
-    return { isCourse: false, ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
+    return { isCourse: false, bookId: "mcgee", ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
   }
   for (const part of state.index.parts) {
     for (const ch of part.chapters) {
       for (const m of ch.micro_titles) {
-        if (!state.profile.completed[m.id]) return { isCourse: false, ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
+        if (!state.profile.completed[m.id]) return { isCourse: false, bookId: "mcgee", ...state.microLookup.get(m.id), microId: m.id, slideIdx: 0 };
       }
     }
   }
   const firstCh = state.index.parts[0].chapters[0];
-  return { isCourse: false, ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
+  return { isCourse: false, bookId: "mcgee", ...state.microLookup.get(firstCh.micro_titles[0].id), microId: firstCh.micro_titles[0].id, slideIdx: 0 };
 }

@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <title>Scrub — دستیار مطالعه بالینی</title>
-  <meta name="description" content="Deep، Flash، Bank و Shelf برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
+  <meta name="description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fa_IR" />
   <meta property="og:title" content="Scrub — دستیار مطالعه بالینی" />
-  <meta property="og:description" content="Deep، Flash، Bank، M.D و Shelf برای مطالعه بالینی پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
+  <meta property="og:description" content="Deep، Flash، Quiz، M.D و Bank برای مطالعه بالینی پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
   <meta property="og:image" content="icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Scrub — دستیار مطالعه بالینی" />
-  <meta name="twitter:description" content="Deep، Flash، Bank و Shelf برای مطالعه بالینی پزشکی." />
+  <meta name="twitter:description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی." />
   <meta name="twitter:image" content="icons/icon-512.png" />
-  <link rel="manifest" href="manifest.json?v=38" />
+  <link rel="manifest" href="manifest.json?v=40" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=38" />
   <meta name="theme-color" content="#f6f4ef" />
@@ -61,9 +61,9 @@
           <span class="ico-slot" data-ico="learning" aria-hidden="true"></span>
           <span class="rail-label" dir="ltr">Learning</span>
         </button>
-        <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="Bank" aria-label="Bank">
+        <button type="button" class="rail-icon-btn" data-rail-go="quiz" title="Quiz" aria-label="Quiz">
           <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
-          <span class="rail-label" dir="ltr">Bank</span>
+          <span class="rail-label" dir="ltr">Quiz</span>
         </button>
       </div>
 
@@ -96,19 +96,19 @@
 
           <div class="context-stats">
             <div class="stat-chip streak" title="روزهای پیوسته مطالعه">
-              <img class="badge-art-img" src="icons/sections/streak_pulse.svg" alt="" width="24" height="24" />
+              <img class="badge-art-img" src="icons/sections/streak_pulse.svg?v=40" alt="" width="24" height="24" />
               <bdi dir="ltr" id="hudStreakText">0</bdi>
             </div>
-            <div class="stat-chip puzzle" title="امتیاز">
-              <img class="badge-art-img" src="icons/sections/score_diamond.svg" alt="" width="24" height="24" />
+            <div class="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
+              <img class="badge-art-img" src="icons/sections/score_diamond.svg?v=40" alt="" width="24" height="24" />
               <bdi dir="ltr" id="hudPuzzleText">0</bdi>
             </div>
-            <button type="button" class="stat-chip timer" id="btnTimer" title="دقایق مطالعه" aria-label="توقف یا ادامه ثبت دقایق مطالعه">
+            <button type="button" class="stat-chip timer" id="btnTimer" title="دقایق مطالعه امروز" aria-label="توقف یا ادامه ثبت دقایق مطالعه">
               <span class="ico-slot-sm" data-ico="timer" aria-hidden="true"></span>
               <bdi dir="ltr" id="hudTimerText">0min</bdi>
             </button>
             <button type="button" class="btn-theme-toggle" id="btnThemeToggle" title="تغییر حالت روشن و تیره" aria-label="تغییر حالت روشن و تیره">
-              <img id="themeToggleArt" src="icons/sections/lamp_night.webp" alt="" width="28" height="28" />
+              <img id="themeToggleArt" src="icons/sections/lamp_night.svg?v=40" alt="" width="32" height="32" />
             </button>
           </div>
         </div>
@@ -150,7 +150,7 @@
         </button>
         <button type="button" class="mnav-btn" data-rail-go="quiz">
           <span class="ico-slot" data-ico="quiz" aria-hidden="true"></span>
-          <span dir="ltr">Bank</span>
+          <span dir="ltr">Quiz</span>
         </button>
         <button type="button" class="mnav-btn" data-rail-go="profile">
           <span class="ico-slot" data-ico="profile" aria-hidden="true"></span>
@@ -178,10 +178,10 @@
         </div>
         <div class="level-box settings-kv">
           <div><span class="kv-k">نام کاربری</span><bdi dir="ltr" class="code-mono" id="modalActiveCode">-</bdi></div>
-          <div><span class="kv-k">امتیاز کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
+          <div><span class="kv-k">امتیاز امروز / کل</span><bdi dir="ltr" id="modalPuzzles">0</bdi></div>
           <div><span class="kv-k">مباحث تکمیل‌شده</span><bdi dir="ltr" id="modalDoneCount">0</bdi></div>
-          <div><span class="kv-k">ذخیره‌های Shelf</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
-          <div><span class="kv-k">زمان مطالعه</span><bdi dir="ltr" id="modalMinutes">0min</bdi></div>
+          <div><span class="kv-k">ذخیره‌های Bank</span><bdi dir="ltr" id="modalSavedChunks">0</bdi></div>
+          <div><span class="kv-k">زمان امروز / کل</span><bdi dir="ltr" id="modalMinutes">0min</bdi></div>
           <div><span class="kv-k">وضعیت سرور</span><span id="modalSyncStatus">-</span></div>
         </div>
         <div class="settings-btn-row">
@@ -257,7 +257,7 @@
           </button>
           <button type="button" class="btn" id="btnCheckUpdate" style="grid-column:1 / -1;">
             <span class="ico-slot-xs" data-ico="refresh" aria-hidden="true"></span>
-            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v39</bdi>)</span>
+            <span>بررسی بروزرسانی (<bdi dir="ltr" id="modalAppVersion">v40</bdi>)</span>
           </button>
           <button type="button" class="btn" id="btnExportBackup">دانلود بکاپ</button>
           <label class="btn" style="cursor:pointer;">

@@ -40,6 +40,8 @@ function defaultProfile(code) {
     deletedQuestions: {},
     quizAnswers: {},
     quizStats: {},
+    quizProgress: {},
+    dailyLog: {},
     slideProgress: {},
     totalMinutes: 0,
     lastPosition: null,
@@ -56,6 +58,8 @@ export function normalizeProfile(raw, code) {
   if (!p.deletedQuestions) p.deletedQuestions = {};
   if (!p.quizAnswers) p.quizAnswers = {};
   if (!p.quizStats) p.quizStats = {};
+  if (!p.quizProgress) p.quizProgress = {};
+  if (!p.dailyLog) p.dailyLog = {};
   if (!p.slideProgress) p.slideProgress = {};
   if (typeof p.resetEpoch !== "number") p.resetEpoch = 0;
   if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;

@@ -1,9 +1,9 @@
 /* Chrome: rail/topbar/mobile nav state, theme icon & real study/quiz timer */
-import { AVAILABLE_COURSES } from "./constants.js";
+import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants.js";
 import { state, syncMeta, ui } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { formatLastSyncTime, getSyncStatusSummary, retrySyncNow } from "./sync.js";
-import { cleanTitle, showToast, touchStreak } from "./utils.js";
+import { cleanTitle, getTodayMinutes, getTodayScore, showToast, touchStreak, recordDailyActivity } from "./utils.js";
 
 const IDLE_LIMIT_MS = 3 * 60 * 1000;
 let lastActivityAt = Date.now();
@@ -76,7 +76,7 @@ export function updateChrome() {
   const isDarkTheme = document.body.classList.contains("theme-dark");
   const themeToggleArt = document.getElementById("themeToggleArt");
   const btnThemeToggle = document.getElementById("btnThemeToggle");
-  if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/lamp_light.webp" : "icons/sections/lamp_night.webp";
+  if (themeToggleArt) themeToggleArt.src = isDarkTheme ? "icons/sections/lamp_light.svg?v=40" : "icons/sections/lamp_night.svg?v=40";
   if (btnThemeToggle) {
     btnThemeToggle.title = isDarkTheme ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)";
     btnThemeToggle.setAttribute("aria-label", btnThemeToggle.title);
@@ -127,12 +127,14 @@ export function updateChrome() {
 
   const elPuzzle = document.getElementById("hudPuzzleText");
   const elStreak = document.getElementById("hudStreakText");
-  if (elPuzzle) elPuzzle.textContent = `${p.puzzles || 0}`;
+  const todayScore = getTodayScore(p);
+  const todayMins = getTodayMinutes(p);
+  if (elPuzzle) elPuzzle.textContent = `${todayScore}`;
   if (elStreak) elStreak.textContent = `${p.streak?.count || 0}`;
 
   const elTimer = document.getElementById("hudTimerText");
   const btnTimer = document.getElementById("btnTimer");
-  if (elTimer) elTimer.textContent = `${p.totalMinutes || 0}min`;
+  if (elTimer) elTimer.textContent = `${todayMins}min`;
   if (btnTimer) {
     const counting = isTimerCurrentlyCounting();
     const paused = Boolean(state.timerPausedByUser);
@@ -158,12 +160,16 @@ export function updateChrome() {
         const modeLbl = state.activeLessonMode === "micro" ? "Flash" : "Deep";
         ctxLabel.textContent = `${state.activeChapter.courseTitle} · ${modeLbl} · ${chName}`;
       } else {
-        ctxLabel.textContent = `McGee · فصل ${state.activeChapter.number} · ${chName}`;
+        const bMeta = PRACTICE_RESOURCES.find((r) => r.id === (state.activeChapter.bookId || state.activeBookId || "mcgee"));
+        ctxLabel.textContent = `${bMeta?.titleFa || "McGee"} · فصل ${state.activeChapter.number} · ${chName}`;
       }
     } else if (state.view === "learning") ctxLabel.textContent = "Learning";
     else if (state.view === "profile") ctxLabel.textContent = "پنل کاربری";
     else if (state.view === "practice") ctxLabel.textContent = "M.D";
-    else if (state.view === "roadmap") ctxLabel.textContent = "M.D · McGee";
+    else if (state.view === "roadmap") {
+      const bMeta = PRACTICE_RESOURCES.find((r) => r.id === (state.activeBookId || "mcgee"));
+      ctxLabel.textContent = `M.D · ${bMeta?.titleFa || "McGee"}`;
+    }
     else if (state.view === "comprehensive") {
       const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
       ctxLabel.textContent = c ? `Deep · ${c.titleFa}` : "Deep";
@@ -172,8 +178,8 @@ export function updateChrome() {
       ctxLabel.textContent = c ? `Flash · ${c.titleFa}` : "Flash";
     } else if (state.view === "quiz") {
       const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
-      ctxLabel.textContent = c ? `Bank · ${c.titleFa}` : "Bank";
-    } else if (state.view === "saved") ctxLabel.textContent = "Shelf";
+      ctxLabel.textContent = c ? `Quiz · ${c.titleFa}` : "Quiz";
+    } else if (state.view === "saved") ctxLabel.textContent = "Bank";
     else ctxLabel.textContent = "Scrub";
   }
 
@@ -232,6 +238,7 @@ export function startStudyTicker() {
     if (state.timerSecondsBuf >= 60) {
       state.timerSecondsBuf = 0;
       state.profile.totalMinutes = (state.profile.totalMinutes || 0) + 1;
+      recordDailyActivity(state.profile, { minutes: 1 });
       touchStreak();
       saveAndSync(state.profile);
       updateChrome();

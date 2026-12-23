@@ -49,14 +49,116 @@ export function hydrateStaticIcons() {
 
 
 /* Helpers */
-export function todayKey() {
-  const d = new Date();
+export function dateKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+export function todayKey() {
+  return dateKey(new Date());
+}
+export function dateKeyFromOffset(daysAgo = 0) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - daysAgo);
+  return dateKey(d);
+}
+export function parseDateKey(key) {
+  const [y, m, d] = String(key || "").split("-").map(Number);
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d, 12, 0, 0, 0);
 }
 function yesterdayKey() {
-  const d = new Date(Date.now() - 86400000);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return dateKeyFromOffset(1);
 }
+
+const FA_PERSIAN_MONTHS = [
+  "", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+  "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+];
+const FA_WEEKDAYS_SHORT = ["یک", "دو", "سه", "چهار", "پنج", "جمعه", "شنبه"];
+const FA_WEEKDAYS_FULL = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه"];
+
+function faDigitsToEn(str) {
+  return String(str || "")
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660));
+}
+
+export function toJalaliParts(dateInput = new Date()) {
+  const d = typeof dateInput === "string" ? parseDateKey(dateInput) : dateInput;
+  const weekdayIdx = d.getDay();
+  let jy = 1400;
+  let jm = 1;
+  let jd = 1;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    }).formatToParts(d);
+    const get = (t) => Number(faDigitsToEn(parts.find((p) => p.type === t)?.value || "0"));
+    jy = get("year");
+    jm = get("month");
+    jd = get("day");
+  } catch (_) {}
+  if (!jy || !jm || !jd) {
+    // Pure arithmetic fallback (Gregorian -> Jalali, Kazimierz Borkowski algorithm)
+    const gy = d.getFullYear();
+    const gm = d.getMonth() + 1;
+    const gd = d.getDate();
+    const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+    jy = -1595 + (33 * Math.floor(days / 12053));
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    if (days < 186) { jm = 1 + Math.floor(days / 31); jd = 1 + (days % 31); }
+    else { jm = 7 + Math.floor((days - 186) / 30); jd = 1 + ((days - 186) % 30); }
+  }
+  const monthName = FA_PERSIAN_MONTHS[jm] || "";
+  const weekdayShort = FA_WEEKDAYS_SHORT[weekdayIdx] || "";
+  const weekdayFull = FA_WEEKDAYS_FULL[weekdayIdx] || "";
+  return {
+    year: jy,
+    month: jm,
+    day: jd,
+    monthName,
+    weekdayShort,
+    weekdayFull,
+    shortLabel: `${jd} ${monthName}`,
+    fullLabel: `${weekdayFull} ${jd} ${monthName} ${jy}`
+  };
+}
+
+export function getDayLog(profile, key = todayKey()) {
+  const entry = profile?.dailyLog?.[key];
+  return {
+    puzzles: Number(entry?.puzzles) || 0,
+    minutes: Number(entry?.minutes) || 0,
+    questions: Number(entry?.questions) || 0,
+    lessons: Number(entry?.lessons) || 0
+  };
+}
+export function getTodayScore(profile) {
+  return getDayLog(profile, todayKey()).puzzles;
+}
+export function getTodayMinutes(profile) {
+  return getDayLog(profile, todayKey()).minutes;
+}
+export function recordDailyActivity(profile, delta = {}) {
+  if (!profile) return;
+  const key = todayKey();
+  if (!profile.dailyLog) profile.dailyLog = {};
+  const curr = profile.dailyLog[key] || { puzzles: 0, minutes: 0, questions: 0, lessons: 0 };
+  profile.dailyLog[key] = {
+    puzzles: (Number(curr.puzzles) || 0) + (Number(delta.puzzles) || 0),
+    minutes: (Number(curr.minutes) || 0) + (Number(delta.minutes) || 0),
+    questions: (Number(curr.questions) || 0) + (Number(delta.questions) || 0),
+    lessons: (Number(curr.lessons) || 0) + (Number(delta.lessons) || 0)
+  };
+}
+
 export function touchStreak() {
   const today = todayKey();
   const yest = yesterdayKey();

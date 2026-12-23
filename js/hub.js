@@ -1,7 +1,7 @@
 /* Hubs: main landing tiles, Learning hub & Beyond Medicine hub */
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
-import { ensureAllCourseIndexes, getContinueTarget, openCourseUnit, openMicroById } from "./loader.js";
+import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
@@ -14,9 +14,9 @@ export function renderHub() {
   const tiles = [
     { key: "comprehensive", title: "Deep", art: SECTION_ART.comprehensive },
     { key: "micro", title: "Flash", art: SECTION_ART.micro },
-    { key: "quiz", title: "Bank", art: SECTION_ART.quiz },
+    { key: "quiz", title: "Quiz", art: SECTION_ART.quiz },
     { key: "practice", title: "M.D", art: SECTION_ART.practice },
-    { key: "saved", title: "Shelf", art: SECTION_ART.highlights }
+    { key: "saved", title: "Bank", art: SECTION_ART.highlights }
   ];
 
   return `
@@ -86,9 +86,8 @@ export function renderLearningHub() {
 }
 
 
-/* 4. Beyond Medicine Hub (McGee shows chapter count ONLY) */
+/* 4. Beyond Medicine Hub (McGee + Bates show chapter counts ONLY) */
 export function renderPracticeHub() {
-  const idx = state.index;
   return `
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
@@ -107,15 +106,19 @@ export function renderPracticeHub() {
     </div>
 
     <div class="subject-grid">
-      ${PRACTICE_RESOURCES.map((res) => `
-        <button type="button" class="subject-card" data-open-practice="${res.id}">
-          <span class="subject-art">
-            <img src="${res.art}" alt="${escapeHtml(res.titleFa)}" width="104" height="104" />
-          </span>
-          <span class="subject-name" dir="ltr">${escapeHtml(res.titleFa)}</span>
-          <span class="subject-count-pill"><bdi dir="ltr">${idx.total_chapters}</bdi> فصل</span>
-        </button>
-      `).join("")}
+      ${PRACTICE_RESOURCES.map((res) => {
+        const bIdx = getActiveBookIndex(res.id);
+        const chCount = bIdx ? (bIdx.total_chapters || (bIdx.parts || []).reduce((s, p) => s + (p.chapters || []).length, 0)) : 1;
+        return `
+          <button type="button" class="subject-card" data-open-practice="${res.id}">
+            <span class="subject-art">
+              <img src="${res.art}" alt="${escapeHtml(res.titleFa)}" width="104" height="104" />
+            </span>
+            <span class="subject-name" dir="ltr">${escapeHtml(res.titleFa)}</span>
+            <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
+          </button>
+        `;
+      }).join("")}
     </div>
   `;
 }
@@ -128,6 +131,7 @@ export function bindHubEvents() {
     btnRes.onclick = () => {
       const cont = getContinueTarget();
       if (cont.isCourse) openCourseUnit(cont.courseId, cont.unitId, cont.lessonMode, cont.microIndex, cont.slideIdx, true);
+      else if (cont.bookId && cont.bookId !== "mcgee") openBookMicroById(cont.bookId, cont.microId, cont.slideIdx || 0);
       else openMicroById(cont.microId, cont.slideIdx || 0);
     };
   }
@@ -141,6 +145,7 @@ export function bindHubEvents() {
         await ensureAllCourseIndexes();
         state.selectedQuizCourseId = null;
         state.quizMode = null;
+        state.quizExamGroup = null;
         state.quizChapterId = null;
         state.quizPaletteOpen = false;
         state.quizShowMeta = false;
@@ -148,6 +153,8 @@ export function bindHubEvents() {
         await ensureAllCourseIndexes();
         state.selectedCourseId = null;
         state.expandedUnitId = null;
+      } else if (sec === "practice") {
+        await ensureAllBookIndexes();
       } else if (sec === "roadmap") {
         state.openParts.clear();
       }
@@ -180,8 +187,13 @@ export function bindPracticeHubEvents() {
     if (el) el.onclick = () => { state.view = "hub"; hooks.render(true, true); };
   });
   document.querySelectorAll("[data-open-practice]").forEach((card) => {
-    card.onclick = () => {
+    card.onclick = async () => {
+      const bookId = card.dataset.openPractice || "mcgee";
+      await fetchBookIndex(bookId);
+      state.activeBookId = bookId;
       state.openParts.clear();
+      state.searchQuery = "";
+      state.roadmapFilter = "all";
       state.view = "roadmap";
       hooks.render(true, true);
     };

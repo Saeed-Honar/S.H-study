@@ -1,77 +1,32 @@
-/* McGee Roadmap: accordion parts (all closed by default), winding path SVG & chapter nodes */
-import { PART_WEB_ICONS, SECTION_ART } from "./constants.js";
+/* Practice Books Roadmap (McGee & Bates): collapsible parts & clean Deep-matched chapter rows */
+import { PART_WEB_ICONS } from "./constants.js";
 import { hooks, state } from "./state.js";
-import { getContinueTarget, openChapter } from "./loader.js";
+import { getActiveBookIndex, getActiveBookMeta, getContinueTarget, openBookChapter } from "./loader.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 
-function buildWindingPathSvg(chapters, offsets, accentColor) {
-  if (chapters.length < 2) return "";
-  const rowHeight = 104;
-  const gap = 28;
-  const centerX = 350;
-  const totalH = chapters.length * rowHeight + (chapters.length - 1) * gap + 36;
-  const segs = [];
-  for (let i = 0; i < chapters.length - 1; i++) {
-    const x1 = centerX + offsets[i];
-    const y1 = 18 + i * (rowHeight + gap) + rowHeight / 2;
-    const x2 = centerX + offsets[i + 1];
-    const y2 = 18 + (i + 1) * (rowHeight + gap) + rowHeight / 2;
-    const midY = (y1 + y2) / 2;
-    const chCurr = chapters[i];
-    const chDone = chCurr.micro_titles.filter((m) => state.profile.completed?.[m.id]).length === chCurr.micro_count;
-    const chStarted = chCurr.micro_titles.some((m) => state.profile.completed?.[m.id]);
-    const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-    segs.push(`<path d="${d}" fill="none" stroke="var(--border)" stroke-width="6" stroke-linecap="round" />`);
-    const innerColor = chDone ? "var(--ok)" : (chStarted ? accentColor : "var(--border-strong)");
-    const dash = chDone ? "" : (chStarted ? 'stroke-dasharray="9 6"' : 'stroke-dasharray="3 8"');
-    segs.push(`<path d="${d}" fill="none" stroke="${innerColor}" stroke-width="${chDone ? 2.6 : 1.9}" stroke-linecap="round" ${dash} opacity="${chDone ? 0.9 : 0.72}" />`);
-  }
-  return `<svg class="winding-svg" viewBox="0 0 700 ${totalH}" preserveAspectRatio="xMidYMin meet">${segs.join("")}</svg>`;
-}
-
-function buildPartStageHtml(part, matched, activeChId, partAccent) {
-  const isNarrow = window.innerWidth <= 580;
-  const sinPattern = isNarrow ? [0, 12, 18, 12, 0, -12, -18, -12] : [0, 56, 82, 56, 0, -56, -82, -56];
-  const offsets = matched.map((_, i) => sinPattern[i % sinPattern.length]);
-
+function buildPartStageHtml(part, matched, activeChId) {
   return `
-    <div class="winding-stage">
-      ${buildWindingPathSvg(matched, offsets, partAccent)}
-      <div class="winding-nodes">
-        ${matched.map((ch, idx) => {
+    <div class="mcgee-part-body">
+      <div class="lesson-rows-grid">
+        ${matched.map((ch) => {
           const doneCnt = ch.micro_titles.filter((m) => state.profile.completed?.[m.id]).length;
-          const fullDone = doneCnt === ch.micro_count;
+          const totalCnt = ch.micro_count || ch.micro_titles.length || 1;
+          const fullDone = doneCnt >= totalCnt && totalCnt > 0;
           const isCurr = ch.id === activeChId && !fullDone;
-          const ox = offsets[idx];
-          const labelSide = ox >= 0 ? "on-left" : "on-right";
-          const nodeState = fullDone ? "done" : (isCurr ? "current" : (doneCnt > 0 ? "started" : "untouched"));
+          const pct = Math.min(100, Math.round((doneCnt / totalCnt) * 100));
           const chTitleText = cleanTitle(ch.title_fa || ch.title);
-          const imgSrc = PART_WEB_ICONS[part.id] || "icons/systems/intro.webp";
-
-          const amoSvg = window.SH_ICONS
-            ? window.SH_ICONS.buildAmorphousNodeHtml(ch.number + idx, imgSrc, partAccent, nodeState, ch.id)
-            : "";
-          const cylSvg = window.SH_ICONS
-            ? window.SH_ICONS.buildWaterCylinderHtml(ch.micro_count, doneCnt, isCurr, fullDone, partAccent, ch.id)
-            : "";
 
           return `
-            <div class="path-node-row">
-              <div class="node-anchor" style="--offset-x:${ox}px;">
-                <button type="button" class="amorphous-station" data-open-ch="${ch.id}" aria-label="فصل ${ch.number}: ${escapeHtml(chTitleText)}">
-                  <span class="amorphous-wrap">
-                    ${amoSvg}
-                    ${isCurr ? `<span class="active-beacon-tag">ادامه</span>` : ""}
-                  </span>
-                  ${cylSvg}
-                </button>
-                <button type="button" class="node-label ${labelSide}" data-open-ch="${ch.id}">
-                  <div class="node-ch-kicker">فصل ${ch.number}</div>
-                  <div class="node-ch-title">${escapeHtml(chTitleText)}</div>
-                  <div class="node-ch-meta"><bdi dir="ltr">${ch.micro_count}</bdi> مبحث</div>
-                </button>
-              </div>
-            </div>
+            <button type="button" class="lesson-row-btn mcgee-ch-row ${fullDone ? "done" : ""} ${isCurr ? "is-current" : ""}" data-open-ch="${ch.id}">
+              <span class="lesson-row-num">${fullDone ? "✓" : ch.number}</span>
+              <span class="mcgee-ch-main">
+                <span class="lesson-row-title">${escapeHtml(chTitleText)}</span>
+                <span class="mcgee-ch-meta">
+                  <span class="mcgee-ch-prog-track"><span class="mcgee-ch-prog-fill" style="width:${pct}%"></span></span>
+                  <bdi dir="ltr">${doneCnt}/${totalCnt}</bdi>
+                </span>
+              </span>
+            </button>
           `;
         }).join("")}
       </div>
@@ -92,13 +47,14 @@ function getMatchedChaptersForPart(part, q, filter) {
 }
 
 function renderRoadmapPartsHtml(q) {
+  const idxObj = getActiveBookIndex(state.activeBookId);
+  if (!idxObj || !Array.isArray(idxObj.parts)) return "";
   const cont = getContinueTarget();
-  const activeChId = cont.isCourse ? null : cont.chId;
+  const activeChId = cont.isCourse ? null : (cont.bookId === state.activeBookId ? cont.chId : null);
   const filter = state.roadmapFilter;
 
-  return state.index.parts.map((part) => {
+  return idxObj.parts.map((part) => {
     const partDisplayTitle = cleanTitle(part.title_fa || part.title);
-    const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "var(--accent)";
     const matched = getMatchedChaptersForPart(part, q, filter);
     if (!matched.length) return "";
 
@@ -117,7 +73,7 @@ function renderRoadmapPartsHtml(q) {
           <span class="part-chevron" style="color:var(--text-muted);font-size:11px;" aria-hidden="true">${isOpen ? "▲" : "▼"}</span>
         </button>
         <div class="part-stage-slot" data-part-slot="${part.id}">
-          ${isOpen ? buildPartStageHtml(part, matched, activeChId, partAccent) : ""}
+          ${isOpen ? buildPartStageHtml(part, matched, activeChId) : ""}
         </div>
       </section>
     `;
@@ -125,6 +81,7 @@ function renderRoadmapPartsHtml(q) {
 }
 
 export function renderRoadmap() {
+  const bookMeta = getActiveBookMeta(state.activeBookId);
   const q = state.searchQuery.trim().toLowerCase();
   const partsHtml = renderRoadmapPartsHtml(q);
 
@@ -134,7 +91,7 @@ export function renderRoadmap() {
       <span>/</span>
       <button type="button" class="crumb-btn" id="btnBackPractice" dir="ltr">M.D</button>
       <span>/</span>
-      <span class="crumb-current" dir="ltr">McGee</span>
+      <span class="crumb-current" dir="ltr">${escapeHtml(bookMeta.titleFa)}</span>
     </div>
 
     <div class="view-header-bar">
@@ -143,8 +100,8 @@ export function renderRoadmap() {
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>بازگشت</span>
         </button>
-        <span class="header-mini-art"><img src="${SECTION_ART.mcgee}" alt="" width="38" height="38" /></span>
-        <h1 class="view-title" dir="ltr">McGee</h1>
+        <span class="header-mini-art"><img src="${bookMeta.art}" alt="" width="38" height="38" /></span>
+        <h1 class="view-title" dir="ltr">${escapeHtml(bookMeta.titleFa)}</h1>
       </div>
       <div class="search-expand-wrap ${state.searchQuery ? "has-value" : ""}">
         <span class="search-expand-ico" aria-hidden="true">${Ico("search")}</span>
@@ -167,7 +124,7 @@ export function renderRoadmap() {
 
 function bindOpenChapterClicks(scope) {
   scope.querySelectorAll("[data-open-ch]").forEach((el) => {
-    el.onclick = () => openChapter(el.dataset.openCh, 0, 0, true);
+    el.onclick = () => openBookChapter(state.activeBookId || "mcgee", el.dataset.openCh, 0, 0, true);
   });
 }
 
@@ -193,13 +150,13 @@ function bindRoadmapPartsListeners() {
         btn.classList.add("active-part");
         btn.closest(".part-section")?.classList.add("is-open");
         if (chev) chev.textContent = "▲";
-        const part = state.index.parts.find((p) => p.id === pid);
+        const idxObj = getActiveBookIndex(state.activeBookId);
+        const part = idxObj?.parts?.find((p) => p.id === pid);
         if (part && slot) {
           const cont = getContinueTarget();
-          const activeChId = cont.isCourse ? null : cont.chId;
-          const partAccent = window.SH_ICONS ? window.SH_ICONS.getPartAccent(part.id) : "var(--accent)";
+          const activeChId = cont.isCourse ? null : (cont.bookId === state.activeBookId ? cont.chId : null);
           const matched = getMatchedChaptersForPart(part, q, filter);
-          slot.innerHTML = buildPartStageHtml(part, matched, activeChId, partAccent);
+          slot.innerHTML = buildPartStageHtml(part, matched, activeChId);
           bindOpenChapterClicks(slot);
         }
       }

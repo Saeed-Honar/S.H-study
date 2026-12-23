@@ -5,10 +5,11 @@ import { toggleTimer } from "./chrome.js";
 import { normalizeProfile, saveAndSync } from "./storage.js";
 import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow } from "./sync.js";
 import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLessonById, openMicroById, setActiveMicro } from "./loader.js";
-import { cleanTitle, escapeHtml, showToast, todayKey } from "./utils.js";
+import { cleanTitle, escapeHtml, getTodayMinutes, getTodayScore, showToast, todayKey } from "./utils.js";
 import { attachHoldConfirm, openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { checkForAppUpdate } from "./updater.js";
 import { bindOfflineControls, refreshOfflinePackUI } from "./offline.js";
+import { setNextTabSlideDir } from "./swipe.js";
 
 const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 
@@ -52,11 +53,11 @@ export function syncSettingsUI() {
 export function openSettingsModal(originEl = null) {
   const modal = document.getElementById("settingsModal");
   document.getElementById("modalActiveCode").textContent = state.profile.code;
-  document.getElementById("modalPuzzles").textContent = state.profile.puzzles || 0;
+  document.getElementById("modalPuzzles").textContent = `${getTodayScore(state.profile)} (کل: ${state.profile.puzzles || 0})`;
   document.getElementById("modalDoneCount").textContent = Object.keys(state.profile.completed || {}).length;
   const savedTotal = Object.keys(state.profile.savedChunks || {}).length + Object.keys(state.profile.savedQuestions || {}).length;
   document.getElementById("modalSavedChunks").textContent = savedTotal;
-  document.getElementById("modalMinutes").textContent = `${state.profile.totalMinutes || 0}min`;
+  document.getElementById("modalMinutes").textContent = `${getTodayMinutes(state.profile)}min (کل: ${state.profile.totalMinutes || 0}min)`;
   document.getElementById("modalSyncStatus").textContent = getSyncStatusSummary();
   syncSettingsUI();
   refreshOfflinePackUI();
@@ -140,6 +141,7 @@ export function bindGlobalControls() {
         await ensureAllCourseIndexes();
         state.selectedQuizCourseId = null;
         state.quizMode = null;
+        state.quizExamGroup = null;
         state.quizChapterId = null;
         state.quizPaletteOpen = false;
         state.quizShowMeta = false;
@@ -148,6 +150,7 @@ export function bindGlobalControls() {
       } else if (dest === "roadmap") {
         state.openParts.clear();
       }
+      setNextTabSlideDir(state.view, dest);
       state.view = dest;
       hooks.render(true, true);
     };

@@ -1,13 +1,13 @@
 /* Highlights Vault: 3-category highlights & saved questions */
-import { OPT_KEYS_FA, PART_WEB_ICONS, SECTION_ART } from "./constants.js";
+import { AVAILABLE_COURSES, OPT_KEYS_FA, PART_WEB_ICONS, SECTION_ART } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { formatInline } from "./markdown.js";
-import { fetchCourseQuestions, openCourseLessonById, openMicroById } from "./loader.js";
+import { fetchCourseQuestions, openBookMicroById, openCourseLessonById } from "./loader.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 import { showUndoToast } from "./motion.js";
 
-/* 8. Unified 3-Category Shelf Vault (Deep / Flash | Bank | M.D) — grouped by Subject & Chapter ONLY */
+/* 8. Unified 3-Category Bank Vault (Deep / Flash | Quiz | M.D) — grouped by Subject & Chapter ONLY */
 function renderSavedTreeInner(q, category = "lessons") {
   const isPracticeCat = category === "practice";
   const allChunks = Object.values(state.profile.savedChunks || {}).filter((c) =>
@@ -21,7 +21,7 @@ function renderSavedTreeInner(q, category = "lessons") {
   const tree = new Map();
   for (const item of filtered) {
     const pKey = item.partId || (item.sourceType === "course" ? item.courseId || "psychiatry" : "part_00");
-    if (!tree.has(pKey)) tree.set(pKey, { partTitle: item.partTitle || (item.sourceType === "course" ? "روانپزشکی" : "McGee"), isCourse: item.sourceType === "course", chapters: new Map() });
+    if (!tree.has(pKey)) tree.set(pKey, { bookId: item.bookId || "mcgee", partTitle: item.partTitle || (item.sourceType === "course" ? "روانپزشکی" : (item.bookId === "bates" ? "Bates" : "McGee")), isCourse: item.sourceType === "course", chapters: new Map() });
     const pNode = tree.get(pKey);
     const cKey = item.chapterId || item.unitId || "ch_000";
     if (!pNode.chapters.has(cKey)) pNode.chapters.set(cKey, { chapterNum: item.chapterNum || 0, chapterTitle: item.chapterTitle || "فصل", items: [] });
@@ -39,7 +39,7 @@ function renderSavedTreeInner(q, category = "lessons") {
         <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
           ${allChunks.length ? "موردی پیدا نشد" : "هنوز نکته‌ای اینجا ذخیره نشده است"}
         </div>
-        <small>${isPracticeCat ? "در بخش M.D روی هر جمله مهم دو بار کلیک یا لمس کنید." : "در Deep، Flash یا پاسخنامه Bank روی هر جمله دو بار کلیک یا لمس کنید."}</small>
+        <small>${isPracticeCat ? "در بخش M.D روی هر جمله مهم دو بار کلیک یا لمس کنید." : "در Deep، Flash یا پاسخنامه Quiz روی هر جمله دو بار کلیک یا لمس کنید."}</small>
         <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
@@ -50,7 +50,7 @@ function renderSavedTreeInner(q, category = "lessons") {
     return `
       <section class="saved-tree-part">
         <div class="saved-part-head">
-          <img class="inline-sys-ico" src="${pNode.isCourse ? SECTION_ART.psychiatry : (PART_WEB_ICONS[pId] || "icons/systems/intro.webp")}" alt="" width="22" height="22" />
+          <img class="inline-sys-ico" src="${pNode.isCourse ? (AVAILABLE_COURSES.find((c) => c.id === pId)?.art || SECTION_ART.psychiatry) : (pNode.bookId === "bates" ? SECTION_ART.bates : (PART_WEB_ICONS[pId] || "icons/systems/intro.webp"))}" alt="" width="22" height="22" />
           <span>${escapeHtml(cleanTitle(pNode.partTitle))}</span>
         </div>
         ${sortedChs.map(([, cNode]) => `
@@ -61,7 +61,7 @@ function renderSavedTreeInner(q, category = "lessons") {
                 ? (it.rawLessonId
                   ? `data-jump-course="${escapeHtml(it.courseId || "")}|${escapeHtml(it.unitId || "")}|${escapeHtml(it.rawLessonId || "")}|${escapeHtml(it.lessonMode || "comprehensive")}|${it.slideIdx || 0}"`
                   : "")
-                : `data-jump-chunk-mid="${escapeHtml(it.microId || "")}" data-jump-chunk-sidx="${it.slideIdx || 0}"`;
+                : `data-jump-chunk-book="${escapeHtml(it.bookId || "mcgee")}" data-jump-chunk-mid="${escapeHtml(it.microId || "")}" data-jump-chunk-sidx="${it.slideIdx || 0}"`;
               return `
                 <div class="saved-quote-card">
                   <div>${escapeHtml(it.text)}</div>
@@ -91,14 +91,14 @@ function renderSavedQuestionsInner(q) {
     const hasAnyQ = Object.keys(state.profile.savedQuestions || {}).length > 0;
     const ctaHtml = hasAnyQ
       ? `<button type="button" class="btn btn-sm empty-cta-btn" data-clear-vault-search>پاک کردن جستجو</button>`
-      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="quiz">رفتن به Bank</button>`;
+      : `<button type="button" class="btn btn-primary btn-sm empty-cta-btn" data-empty-go="quiz">رفتن به Quiz</button>`;
     return `
       <div class="card empty-state">
         <div class="empty-scene-svg">${Ico("emptySavedScene")}</div>
         <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">
           ${hasAnyQ ? "موردی پیدا نشد" : "هنوز سؤالی نشان‌دار نشده است"}
         </div>
-        <small>در بخش Bank روی آیکون نشانک بزنید تا در Shelf ذخیره شود.</small>
+        <small>در بخش Quiz روی آیکون نشانک بزنید تا در Bank ذخیره شود.</small>
         <div class="empty-cta-wrap">${ctaHtml}</div>
       </div>
     `;
@@ -119,7 +119,7 @@ function renderSavedQuestionsInner(q) {
         ${revealed && ansText ? `<div class="saved-q-ans">پاسخ صحیح: ${formatInline(ansText)}</div>` : ""}
         <div class="saved-quote-actions">
           <button type="button" class="pill-sm" data-toggle-saved-q="${escapeHtml(it.q_id)}">${revealed ? "پنهان کردن پاسخ" : "نمایش پاسخ"}</button>
-          <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="color:var(--accent-text);">حل در Bank</button>
+          <button type="button" class="pill-sm" data-open-saved-q="${escapeHtml(it.course_id || "psychiatry")}|${escapeHtml(it.q_id)}" style="color:var(--accent-text);">حل در Quiz</button>
           <button type="button" class="pill-sm" data-del-saved-q="${escapeHtml(it.q_id)}" style="color:var(--err-text);">
             <span class="ico-slot-xs" aria-hidden="true">${Ico("trash")}</span>
             <span>حذف</span>
@@ -136,14 +136,14 @@ export function renderSavedVault() {
   if (!state.savedCategory) {
     const catTiles = [
       { key: "lessons", title: "Deep / Flash", art: SECTION_ART.comprehensive },
-      { key: "tests", title: "Bank", art: SECTION_ART.quiz },
+      { key: "tests", title: "Quiz", art: SECTION_ART.quiz },
       { key: "practice", title: "M.D", art: SECTION_ART.practice }
     ];
     return `
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <span class="crumb-current" dir="ltr">Shelf</span>
+        <span class="crumb-current" dir="ltr">Bank</span>
       </div>
 
       <div class="view-header-bar">
@@ -152,11 +152,11 @@ export function renderSavedVault() {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
           </button>
-          <h1 class="view-title" dir="ltr">Shelf</h1>
+          <h1 class="view-title" dir="ltr">Bank</h1>
         </div>
       </div>
 
-      <section class="vault-cat-grid" aria-label="دسته‌های Shelf">
+      <section class="vault-cat-grid" aria-label="دسته‌های Bank">
         ${catTiles.map((t) => `
           <button type="button" class="hub-sq-tile" data-vault-cat="${t.key}">
             <span class="hub-sq-art">
@@ -169,12 +169,12 @@ export function renderSavedVault() {
     `;
   }
 
-  const catTitle = state.savedCategory === "tests" ? "Bank" : (state.savedCategory === "practice" ? "M.D" : "Deep / Flash");
+  const catTitle = state.savedCategory === "tests" ? "Quiz" : (state.savedCategory === "practice" ? "M.D" : "Deep / Flash");
   return `
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <button type="button" class="crumb-btn" id="btnBackVaultCats" dir="ltr">Shelf</button>
+      <button type="button" class="crumb-btn" id="btnBackVaultCats" dir="ltr">Bank</button>
       <span>/</span>
       <span class="crumb-current" dir="ltr">${catTitle}</span>
     </div>
@@ -185,11 +185,11 @@ export function renderSavedVault() {
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>بازگشت</span>
         </button>
-        <h1 class="view-title" dir="ltr">Shelf · ${catTitle}</h1>
+        <h1 class="view-title" dir="ltr">Bank · ${catTitle}</h1>
       </div>
       <div class="search-expand-wrap ${state.savedSearch ? "has-value" : ""}">
         <span class="search-expand-ico" aria-hidden="true">${Ico("search")}</span>
-        <label class="sr-only" for="savedSearchInput">جستجو در Shelf</label>
+        <label class="sr-only" for="savedSearchInput">جستجو در Bank</label>
         <input class="search-input" id="savedSearchInput" placeholder="جستجو در ذخیره‌ها" value="${escapeHtml(state.savedSearch)}" />
       </div>
     </div>
@@ -205,7 +205,7 @@ function bindSavedVaultListeners() {
   const container = document.getElementById("savedVaultContainer");
   if (!container) return;
   container.querySelectorAll("[data-jump-chunk-mid]").forEach((btn) => {
-    btn.onclick = () => openMicroById(btn.dataset.jumpChunkMid, Number(btn.dataset.jumpChunkSidx || 0));
+    btn.onclick = () => openBookMicroById(btn.dataset.jumpChunkBook || "mcgee", btn.dataset.jumpChunkMid, Number(btn.dataset.jumpChunkSidx || 0));
   });
   container.querySelectorAll("[data-jump-course]").forEach((btn) => {
     btn.onclick = () => {
@@ -222,7 +222,7 @@ function bindSavedVaultListeners() {
       state.profile.deletedChunks[cid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
-      showUndoToast("از Shelf حذف شد", async () => {
+      showUndoToast("از Bank حذف شد", async () => {
         delete state.profile.deletedChunks[cid];
         state.profile.savedChunks[cid] = { ...backup, savedAt: Date.now() };
         await saveAndSync(state.profile);
@@ -247,6 +247,7 @@ function bindSavedVaultListeners() {
       const ordList = qBundle.orders?.exam_desc || qBundle.questions.map((x) => x.q_id);
       state.selectedQuizCourseId = cId;
       state.quizMode = "exam_desc";
+      state.quizExamGroup = null;
       state.quizChapterId = null;
       state.quizCurrentPick = null;
       state.quizIndex = Math.max(0, ordList.indexOf(qId));
@@ -283,7 +284,7 @@ function bindSavedVaultListeners() {
       state.profile.deletedQuestions[qid] = Date.now();
       await saveAndSync(state.profile);
       hooks.render(false, false);
-      showUndoToast("سؤال نشان‌دار از Shelf حذف شد", async () => {
+      showUndoToast("سؤال نشان‌دار از Bank حذف شد", async () => {
         delete state.profile.deletedQuestions[qid];
         state.profile.savedQuestions[qid] = { ...backup, savedAt: Date.now() };
         await saveAndSync(state.profile);

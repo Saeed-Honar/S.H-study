@@ -1,0 +1,243 @@
+{
+  "book_id": "bates",
+  "title": "Bates' Guide to Physical Examination and History Taking",
+  "title_fa": "معاینه فیزیکی و شرح حال بیتس",
+  "version": "1.0.4",
+  "total_chapters": 4,
+  "total_micros": 27,
+  "parts": [
+    {
+      "id": "part_01",
+      "index": 1,
+      "title": "Foundations of Health Assessment",
+      "title_fa": "بخش ۱: شالوده‌های ارزیابی سلامت",
+      "chapters": [
+        {
+          "id": "ch_001",
+          "number": 1,
+          "title": "Approach to the Clinical Encounter",
+          "title_fa": "رویکرد به برخورد بالینی",
+          "micro_count": 9,
+          "micro_titles": [
+            {
+              "id": "bates_ch_001_m01",
+              "index": 1,
+              "title": "۱-۱. شالوده‌های برخورد بالینی و آغاز ویزیت",
+              "word_count": 1336,
+              "read_minutes": 9
+            },
+            {
+              "id": "bates_ch_001_m02",
+              "index": 2,
+              "title": "۱-۲. برقراری ارتباط با جمعیت‌های خاص بالینی",
+              "word_count": 1128,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_001_m03",
+              "index": 3,
+              "title": "۱-۳. گردآوری اطلاعات، دستور کار، `FIFE` و `NURSE`",
+              "word_count": 990,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_001_m04",
+              "index": 4,
+              "title": "۱-۴. معاینه فیزیکی، برنامه‌ریزی مشترک و پایان ویزیت",
+              "word_count": 705,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_001_m05",
+              "index": 5,
+              "title": "۱-۵. نابرابری‌های سلامت، سوگیری و تواضع فرهنگی",
+              "word_count": 916,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_001_m06",
+              "index": 6,
+              "title": "۱-۶. معنویت، اخلاق پزشکی و ظرفیت تصمیم‌گیری",
+              "word_count": 869,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_001_m07",
+              "index": 7,
+              "title": "۱-۷. حل دوراهی‌های اخلاقی و تحلیل پرونده `RG`",
+              "word_count": 680,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_001_m08",
+              "index": 8,
+              "title": "۱-۸. مستندسازی بالینی و پرونده الکترونیک سلامت (`EHR`)",
+              "word_count": 759,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_001_m09",
+              "index": 9,
+              "title": "۱-۹. پرونده بالینی جامع: تحلیل موردی بیمار `MN`",
+              "word_count": 1202,
+              "read_minutes": 8
+            }
+          ]
+        },
+        {
+          "id": "ch_002",
+          "number": 2,
+          "title": "Interviewing, Communication, and Interpersonal Skills",
+          "title_fa": "مصاحبه، ارتباط و مهارت‌های بین‌فردی",
+          "micro_count": 7,
+          "micro_titles": [
+            {
+              "id": "bates_ch_002_m01",
+              "index": 1,
+              "title": "۲-۱. مصاحبه ماهرانه و ۱۱ تکنیک بنیادین ارتباط بالینی",
+              "word_count": 1372,
+              "read_minutes": 9
+            },
+            {
+              "id": "bates_ch_002_m02",
+              "index": 2,
+              "title": "۲-۲. ارتباط کلامی، زبان اول-انسان و زبان غیرکلامی",
+              "word_count": 865,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_002_m03",
+              "index": 3,
+              "title": "۲-۳. ارتباطات حساس و پیشرفته: از رضایت آگاهانه تا `SPIKES` و `SBAR`",
+              "word_count": 1314,
+              "read_minutes": 9
+            },
+            {
+              "id": "bates_ch_002_m04",
+              "index": 4,
+              "title": "۲-۴. مدیریت رفتارهای چالش‌برانگیز بیمار و حفظ مرزهای حرفه‌ای",
+              "word_count": 1185,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_002_m05",
+              "index": 5,
+              "title": "۲-۵. موانع ارتباطی حسی، شناختی، سواد سلامت و مراقبت پایان حیات",
+              "word_count": 1117,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_002_m06",
+              "index": 6,
+              "title": "۲-۶. بیمارمحوری در عصر `EHR` و یادگیری از بیماران استانداردشده (`SPs`)",
+              "word_count": 685,
+              "read_minutes": 5
+            },
+            {
+              "id": "bates_ch_002_m07",
+              "index": 7,
+              "title": "۲-۷. تحلیل موردی کاربردی: مصاحبه انگیزشی (`MI`) و گزارش اورژانسی `SBAR`",
+              "word_count": 951,
+              "read_minutes": 6
+            }
+          ]
+        },
+        {
+          "id": "ch_003",
+          "number": 3,
+          "title": "Health History",
+          "title_fa": "شرح حال سلامت",
+          "micro_count": 7,
+          "micro_titles": [
+            {
+              "id": "bates_ch_003_m01",
+              "index": 1,
+              "title": "۳-۱. دامنه، ساختار و اجزای هفت‌گانه شرح حال بزرگسالان",
+              "word_count": 820,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_003_m02",
+              "index": 2,
+              "title": "۳-۲. شرح حال بیماری فعلی (`HPI`)، هفت ویژگی علامت و نگارش حرفه‌ای",
+              "word_count": 949,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_003_m03",
+              "index": 3,
+              "title": "۳-۳. سابقه پزشکی گذشته (`PMH`)، داروها، آلرژی و تاریخچه خانوادگی (`FH`)",
+              "word_count": 820,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_003_m04",
+              "index": 4,
+              "title": "۳-۴. بافت اجتماعی، `ADLs/IADLs`، `SOGI`، ایمنی و غربالگری مصرف مواد",
+              "word_count": 956,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_003_m05",
+              "index": 5,
+              "title": "۳-۵. شرح حال جنسی (`5Ps+`)، معنوی (`FICA`) و ۱۶ دامنه سابقه اجتماعی",
+              "word_count": 829,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_003_m06",
+              "index": 6,
+              "title": "۳-۶. بررسی جامع سیستم‌ها (`ROS` — ۱۴ دستگاه) و پرونده کامل بیمار `MN`",
+              "word_count": 1136,
+              "read_minutes": 8
+            },
+            {
+              "id": "bates_ch_003_m07",
+              "index": 7,
+              "title": "۳-۷. تعدیل مصاحبه در محیط‌های بالینی مختلف و سه الگوی نگارش `HPI`",
+              "word_count": 803,
+              "read_minutes": 6
+            }
+          ]
+        },
+        {
+          "id": "ch_004",
+          "number": 4,
+          "title": "Physical Examination",
+          "title_fa": "معاینه فیزیکی",
+          "micro_count": 4,
+          "micro_titles": [
+            {
+              "id": "bates_ch_004_m01",
+              "index": 1,
+              "title": "۴-۱. جایگاه، دامنه، آماده‌سازی و ابزارهای معاینه فیزیکی",
+              "word_count": 946,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_004_m02",
+              "index": 2,
+              "title": "۴-۲. راحتی بیمار، وضعیت‌دهی، درپینگ و کنترل عفونت (`CDC`)",
+              "word_count": 849,
+              "read_minutes": 6
+            },
+            {
+              "id": "bates_ch_004_m03",
+              "index": 3,
+              "title": "۴-۳. تکنیک‌های چهارگانه معاینه و توالی سر تا پا (`Head-to-Toe`)",
+              "word_count": 978,
+              "read_minutes": 7
+            },
+            {
+              "id": "bates_ch_004_m04",
+              "index": 4,
+              "title": "۴-۴. تطبیق معاینه در شرایط خاص و ثبت جامع معاینه بیمار `MN`",
+              "word_count": 1018,
+              "read_minutes": 7
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

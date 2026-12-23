@@ -1,7 +1,9 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v39";
+export const APP_VERSION = "v40";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
+export const DAILY_SCORE_GOAL = 100;
+export const DAILY_MINUTES_GOAL = 60;
 export const DATA_RESET_EPOCH = 1;
 export const AUTH_RESET_EPOCH = 1;
 export const AUTH_RESET_KEY = "elitemd_auth_reset_epoch";
@@ -11,13 +13,15 @@ export const BOOK_SIZE_KEY = "sh_book_size";
 export const OPT_KEYS_FA = ["الف", "ب", "ج", "د"];
 
 export const SECTION_ART = {
-  comprehensive: "icons/sections/comprehensive.webp",
-  micro: "icons/sections/micro.webp",
-  quiz: "icons/sections/quiz.webp",
+  comprehensive: "icons/sections/comprehensive.webp?v=40",
+  micro: "icons/sections/micro.webp?v=40",
+  quiz: "icons/sections/quiz.svg?v=40",
   practice: "icons/sections/practice.webp",
-  highlights: "icons/sections/highlights.webp",
-  psychiatry: "icons/sections/psychiatry.webp",
-  mcgee: "icons/sections/mcgee.webp"
+  highlights: "icons/sections/highlights.webp?v=40",
+  psychiatry: "icons/sections/psychiatry.svg?v=40",
+  dermatology: "icons/sections/dermatology.svg?v=40",
+  mcgee: "icons/sections/mcgee.webp?v=40",
+  bates: "icons/sections/bates.svg?v=40"
 };
 
 export const AVAILABLE_COURSES = [
@@ -30,6 +34,16 @@ export const AVAILABLE_COURSES = [
     questionsUrl: "data/courses/psychiatry/questions.json",
     chapterUrl: (unitId) => `data/courses/psychiatry/chapters/${unitId}.json`,
     accent: "oklch(0.45 0.080 242)"
+  },
+  {
+    id: "dermatology",
+    titleFa: "بیماری‌های پوست",
+    titleEn: "Dermatology",
+    art: SECTION_ART.dermatology,
+    indexUrl: "data/courses/dermatology/course_index.json",
+    questionsUrl: "data/courses/dermatology/questions.json",
+    chapterUrl: (unitId) => `data/courses/dermatology/chapters/${unitId}.json`,
+    accent: "oklch(0.52 0.085 48)"
   }
 ];
 
@@ -39,7 +53,18 @@ export const PRACTICE_RESOURCES = [
     titleFa: "McGee",
     titleEn: "Evidence-Based Physical Diagnosis",
     art: SECTION_ART.mcgee,
+    indexUrl: "data/index.json",
+    chapterUrl: (chId) => `data/chapters/${chId}.json`,
     accent: "var(--ok)"
+  },
+  {
+    id: "bates",
+    titleFa: "Bates",
+    titleEn: "Bates' Guide to Physical Examination",
+    art: SECTION_ART.bates,
+    indexUrl: "data/books/bates/index.json",
+    chapterUrl: (chId) => `data/books/bates/chapters/${chId}.json`,
+    accent: "oklch(0.47 0.082 210)"
   }
 ];
 

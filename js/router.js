@@ -1,6 +1,6 @@
 /* Hash Router: URL hash sync & deep-link restoration */
 import { hooks, state } from "./state.js";
-import { ensureAllCourseIndexes, fetchCourseQuestions, openChapter, openCourseUnit, showScreenLoader } from "./loader.js";
+import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, fetchCourseQuestions, openBookChapter, openChapter, openCourseUnit, showScreenLoader } from "./loader.js";
 
 /* Hash Router */
 export function buildCurrentHash() {
@@ -9,6 +9,10 @@ export function buildCurrentHash() {
     if (state.activeSourceType === "course" && state.activeCourseId) {
       return `#course/${state.activeCourseId}/${state.activeLessonMode}/${state.activeChapter.unit_id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
     }
+    const bId = state.activeChapter.bookId || state.activeBookId || "mcgee";
+    if (bId !== "mcgee") {
+      return `#book/${bId}/${state.activeChapter.id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
+    }
     return `#reader/${state.activeChapter.id}/${state.activeMicroIndex}/${state.activeSlideIndex}`;
   }
   if (state.view === "quiz") {
@@ -16,10 +20,15 @@ export function buildCurrentHash() {
     if (!state.quizMode) return `#quiz/${state.selectedQuizCourseId}`;
     if (state.quizMode === "chapter" && !state.quizChapterId) return `#quiz/${state.selectedQuizCourseId}/chapter`;
     if (state.quizMode === "chapter" && state.quizChapterId) return `#quiz/${state.selectedQuizCourseId}/chapter/${state.quizChapterId}/${state.quizIndex}`;
+    if (state.quizMode === "exam_desc" && !state.quizExamGroup) return `#quiz/${state.selectedQuizCourseId}/exam_desc`;
+    if (state.quizMode === "exam_desc" && state.quizExamGroup) return `#quiz/${state.selectedQuizCourseId}/exam_desc/${state.quizExamGroup}/${state.quizIndex}`;
     return `#quiz/${state.selectedQuizCourseId}/${state.quizMode}/${state.quizIndex}`;
   }
   if (state.view === "comprehensive" || state.view === "micro") {
     return state.selectedCourseId ? `#${state.view}/${state.selectedCourseId}` : `#${state.view}`;
+  }
+  if (state.view === "roadmap" && state.activeBookId && state.activeBookId !== "mcgee") {
+    return `#roadmap/${state.activeBookId}`;
   }
   if (["learning", "profile", "practice", "roadmap", "saved"].includes(state.view)) return `#${state.view}`;
   return "#hub";
@@ -41,6 +50,20 @@ export async function applyHashRoute(hashStr) {
     return;
   }
   const clean = (hashStr || "#hub").replace(/^#/, "");
+  if (clean.startsWith("book/")) {
+    const [, bId, chId, mIdx, sIdx] = clean.split("/");
+    if (bId && chId) { await openBookChapter(bId, chId, Number(mIdx || 0), Number(sIdx || 0), false); return; }
+  }
+  if (clean.startsWith("roadmap/")) {
+    const [, bId] = clean.split("/");
+    const targetBook = bId || "mcgee";
+    await fetchBookIndex(targetBook);
+    state.activeBookId = targetBook;
+    state.openParts.clear();
+    state.view = "roadmap";
+    hooks.render(true, false);
+    return;
+  }
   if (clean.startsWith("reader/")) {
     const parts = clean.split("/");
     if (parts[1]) { await openChapter(parts[1], Number(parts[2] || 0), Number(parts[3] || 0), false); return; }
@@ -65,9 +88,20 @@ export async function applyHashRoute(hashStr) {
     state.quizShowMeta = false;
     state.quizCurrentPick = null;
     if (state.quizMode === "chapter") {
+      state.quizExamGroup = null;
       state.quizChapterId = parts[3] || null;
       state.quizIndex = Math.max(0, Number(parts[4] || 0));
+    } else if (state.quizMode === "exam_desc") {
+      state.quizChapterId = null;
+      if (parts[3] === "residency" || parts[3] === "pre_internship") {
+        state.quizExamGroup = parts[3];
+        state.quizIndex = Math.max(0, Number(parts[4] || 0));
+      } else {
+        state.quizExamGroup = null;
+        state.quizIndex = Math.max(0, Number(parts[3] || 0));
+      }
     } else {
+      state.quizExamGroup = null;
       state.quizChapterId = null;
       state.quizIndex = Math.max(0, Number(parts[3] || 0));
     }
@@ -90,7 +124,10 @@ export async function applyHashRoute(hashStr) {
       state.selectedCourseId = null;
       state.expandedUnitId = null;
     } else if (clean === "roadmap") {
+      state.activeBookId = "mcgee";
       state.openParts.clear();
+    } else if (clean === "practice") {
+      await ensureAllBookIndexes();
     }
     state.view = clean;
     hooks.render(true, false);

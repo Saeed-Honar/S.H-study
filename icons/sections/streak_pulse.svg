@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <circle cx="40" cy="40" r="30" fill="#f3e5c7" stroke="#c4933b" stroke-width="2.6"/>
-  <circle cx="40" cy="40" r="25" fill="#1f4d72" stroke="#1b2836" stroke-width="2.4"/>
-  <path d="M18 42 L29 42 L34 25 L41 55 L46 37 L50 42 L62 42" fill="none" stroke="#fbfaf7" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="40" cy="10" r="5" fill="#a83832" stroke="#1b2836" stroke-width="1.8"/>
+  <!-- Soft warm ember backdrop -->
+  <circle cx="40" cy="42" r="31" fill="#fbe9dc" stroke="#d98c66" stroke-width="2.4"/>
+  <!-- Outer vivid terracotta-crimson flame -->
+  <path d="M41.5 11 C43 22, 59 29, 59 47 C59 60.2 50.4 69 40 69 C28.8 69 21 60.4 21 48 C21 38.5 27 31 32 25.5 C32.5 31 35 34 37.5 34 C37 26, 38.8 17.5 41.5 11 Z" fill="#c74331" stroke="#22303c" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Inner warm amber-gold tongue -->
+  <path d="M41 29 C45 36.5 51.5 41.5 51.5 50.5 C51.5 58 46.5 63.5 40 63.5 C33.5 63.5 29 58 29 51 C29 44.5 33.5 39.5 37 35 C37.2 38.8 39 40.5 40.2 40.5 C40.5 37 40.8 32.5 41 29 Z" fill="#f0b044"/>
+  <!-- Bright cream core spark -->
+  <path d="M40 46 C43 50 45 53 45 56.5 C45 60 42.8 62.5 40 62.5 C37.2 62.5 35 60 35 56.5 C35 53 37 50 40 46 Z" fill="#fff7e2"/>
+  <!-- Tiny rising ember dot -->
+  <circle cx="56" cy="20" r="3.4" fill="#e07c3e"/>
 </svg>

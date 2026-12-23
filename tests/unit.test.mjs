@@ -27,6 +27,7 @@ if (!globalThis.navigator) {
 const utils = await import("../js/utils.js");
 const md = await import("../js/markdown.js");
 const sync = await import("../js/sync.js");
+const quiz = await import("../js/quiz.js");
 
 test("cleanTitle normalizes Arabic letters and extra spaces", () => {
   assert.equal(utils.cleanTitle("`كتاب  طبي`"), "کتاب طبی");
@@ -123,4 +124,50 @@ test("mergeProfiles prefers higher resetEpoch over newer timestamp", () => {
   assert.equal(merged.resetEpoch, 2);
   assert.deepEqual(merged.completed, {});
   assert.equal(merged.pwHash, "h2");
+});
+
+test("toJalaliParts converts Gregorian dates to valid Jalali date metadata", () => {
+  const j = utils.toJalaliParts("2026-03-21"); // Nowruz 1405
+  assert.equal(j.year, 1405);
+  assert.equal(j.month, 1);
+  assert.equal(j.day, 1);
+  assert.equal(j.monthName, "فروردین");
+});
+
+test("recordDailyActivity tracks daily score/minutes and resets on a new day key", () => {
+  const profile = { dailyLog: { "2020-01-01": { puzzles: 50, minutes: 20, questions: 5, lessons: 1 } } };
+  assert.equal(utils.getTodayScore(profile), 0);
+  assert.equal(utils.getTodayMinutes(profile), 0);
+  utils.recordDailyActivity(profile, { puzzles: 10, minutes: 3, questions: 1 });
+  assert.equal(utils.getTodayScore(profile), 10);
+  assert.equal(utils.getTodayMinutes(profile), 3);
+  assert.equal(profile.dailyLog["2020-01-01"].puzzles, 50);
+});
+
+test("mergeProfiles merges dailyLog counters and quizProgress cleanly", () => {
+  const local = {
+    code: "reza",
+    resetEpoch: 1,
+    updatedAt: "2026-12-23T08:00:00.000Z",
+    dailyLog: { "2026-12-23": { puzzles: 30, minutes: 12, questions: 3, lessons: 1 } },
+    quizProgress: { "exam:psychiatry:residency": { lastIndex: 4, round: 1, seenIds: ["q1", "q2"], updatedAt: 100 } }
+  };
+  const remote = {
+    code: "reza",
+    resetEpoch: 1,
+    updatedAt: "2026-12-23T09:00:00.000Z",
+    dailyLog: { "2026-12-23": { puzzles: 20, minutes: 18, questions: 5, lessons: 0 } },
+    quizProgress: { "exam:psychiatry:residency": { lastIndex: 7, round: 1, seenIds: ["q2", "q3"], updatedAt: 200 } }
+  };
+  const merged = sync.mergeProfiles(local, remote);
+  assert.deepEqual(merged.dailyLog["2026-12-23"], { puzzles: 30, minutes: 18, questions: 5, lessons: 1 });
+  assert.equal(merged.quizProgress["exam:psychiatry:residency"].lastIndex, 7);
+  assert.deepEqual(merged.quizProgress["exam:psychiatry:residency"].seenIds.sort(), ["q1", "q2", "q3"]);
+});
+
+test("isResidencyQuestion classifies residency vs pre-internship accurately", () => {
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "دستیاری", exam_label: "دستیاری - ۱۴۰۳" }), true);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "پرانترنی", exam_label: "پرانترنی - شهریور ۱۴۰۱" }), false);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "درون‌دانشگاهی", topic_tags: ["آزمون دستیاری"] }), true);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "پایان‌ترم", topic_tags: ["روانپزشکی"] }), false);
 });

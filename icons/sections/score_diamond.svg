@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
-  <rect x="19" y="19" width="42" height="42" rx="6" transform="rotate(45 40 40)" fill="#1f4d72" stroke="#1b2836" stroke-width="2.6"/>
-  <rect x="25" y="25" width="30" height="30" rx="3.5" transform="rotate(45 40 40)" fill="#2e8a96" stroke="#c4933b" stroke-width="2.4"/>
-  <path d="M40 27 L44.5 35.5 L53 40 L44.5 44.5 L40 53 L35.5 44.5 L27 40 L35.5 35.5 Z" fill="#fbfaf7"/>
-  <circle cx="40" cy="40" r="3.6" fill="#c4933b"/>
+  <!-- Radiant warm antique-gold merit medallion -->
+  <circle cx="40" cy="40" r="32" fill="#f6ebd2" stroke="#c4933b" stroke-width="3.2"/>
+  <circle cx="40" cy="40" r="25" fill="#c4933b" stroke="#22303c" stroke-width="2.2"/>
+  <!-- Crisp 8-point sparkling star crest -->
+  <path d="M40 16 L46.2 29.5 L60.5 28 L52.5 40 L60.5 52 L46.2 50.5 L40 64 L33.8 50.5 L19.5 52 L27.5 40 L19.5 28 L33.8 29.5 Z" fill="#fff8e8" stroke="#1f4d72" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Prussian blue & teal faceted center gem -->
+  <circle cx="40" cy="40" r="9.5" fill="#1f4d72" stroke="#22303c" stroke-width="1.8"/>
+  <circle cx="37.2" cy="37.2" r="3.2" fill="#8fd3dc"/>
 </svg>

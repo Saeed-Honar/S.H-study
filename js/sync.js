@@ -229,6 +229,32 @@ export function mergeProfiles(localP, remoteData) {
     };
   }
 
+  const mergedQuizProgress = { ...(localP.quizProgress || {}) };
+  for (const [scope, prog] of Object.entries(remoteP.quizProgress || {})) {
+    const lp = mergedQuizProgress[scope];
+    if (!lp || (prog?.updatedAt || 0) >= (lp.updatedAt || 0)) {
+      const seen = Array.from(new Set([...(lp?.seenIds || []), ...(prog?.seenIds || [])]));
+      const sameRound = lp && prog && (lp.round || 1) === (prog.round || 1);
+      mergedQuizProgress[scope] = {
+        lastIndex: (prog?.updatedAt || 0) >= (lp?.updatedAt || 0) ? (prog?.lastIndex || 0) : (lp?.lastIndex || 0),
+        round: Math.max(lp?.round || 1, prog?.round || 1),
+        seenIds: sameRound ? seen : ((prog?.round || 1) >= (lp?.round || 1) ? (prog?.seenIds || []) : (lp?.seenIds || [])),
+        updatedAt: Math.max(lp?.updatedAt || 0, prog?.updatedAt || 0)
+      };
+    }
+  }
+
+  const mergedDailyLog = { ...(localP.dailyLog || {}) };
+  for (const [dayKey, entry] of Object.entries(remoteP.dailyLog || {})) {
+    const le = mergedDailyLog[dayKey] || { puzzles: 0, minutes: 0, questions: 0, lessons: 0 };
+    mergedDailyLog[dayKey] = {
+      puzzles: Math.max(le.puzzles || 0, Number(entry?.puzzles) || 0),
+      minutes: Math.max(le.minutes || 0, Number(entry?.minutes) || 0),
+      questions: Math.max(le.questions || 0, Number(entry?.questions) || 0),
+      lessons: Math.max(le.lessons || 0, Number(entry?.lessons) || 0)
+    };
+  }
+
   const correctQuizCount = Object.values(mergedQuizAns).filter((a) => a && a.correctEver).length;
   const minPuzzles = (Object.keys(mergedCompleted).length + correctQuizCount) * PUZZLES_COMPLETE;
 
@@ -247,6 +273,8 @@ export function mergeProfiles(localP, remoteData) {
     deletedQuestions: mergedDelQ,
     quizAnswers: mergedQuizAns,
     quizStats: mergedQuizStats,
+    quizProgress: mergedQuizProgress,
+    dailyLog: mergedDailyLog,
     notes: mergedNotes,
     bookmarks: { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) },
     slideProgress: mergedSlideProg,
@@ -290,6 +318,8 @@ export async function pullAndMerge(forceFull = false, quiet = true) {
         s: Object.keys(p.savedChunks || {}).length,
         sq: Object.keys(p.savedQuestions || {}).length,
         qa: Object.keys(p.quizAnswers || {}).length,
+        qp: Object.keys(p.quizProgress || {}).length,
+        dl: p.dailyLog || {},
         p: p.puzzles,
         m: p.totalMinutes,
         n: p.notes

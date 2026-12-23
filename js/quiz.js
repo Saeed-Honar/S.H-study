@@ -1,13 +1,98 @@
-/* Quiz: 3-branch flow, paginated palette, repeatable review & ok/err stats */
+/* Quiz: 3-branch flow, residency/pre-internship split, smart unanswered resume, locked highlight & stats */
 import { AVAILABLE_COURSES, OPT_KEYS_FA, PUZZLES_COMPLETE } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { playBookmarkLiquid } from "./motion.js";
 import { saveAndSync } from "./storage.js";
 import { formatInline, renderRichExplanation } from "./markdown.js";
 import { fetchCourseQuestions, openCourseLessonById, showScreenLoader } from "./loader.js";
-import { Ico, cleanTitle, escapeHtml, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
+import { Ico, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
 
-/* 5. Quiz 3-Branch Flow: Subject -> [فصل به فصل | طبق آزمون | مختلط] -> Chapters/Questions */
+export function isResidencyQuestion(q) {
+  if (!q) return false;
+  if (String(q.exam_type || "").includes("دستیاری")) return true;
+  if (String(q.exam_label || "").includes("دستیاری")) return true;
+  if (Array.isArray(q.topic_tags) && q.topic_tags.some((t) => String(t).includes("آزمون دستیاری") || String(t).trim() === "دستیاری")) return true;
+  return false;
+}
+
+function getQuizScopeKey() {
+  if (!state.selectedQuizCourseId || !state.quizMode) return "";
+  if (state.quizMode === "chapter" && state.quizChapterId) return `chapter:${state.selectedQuizCourseId}:${state.quizChapterId}`;
+  if (state.quizMode === "exam_desc" && state.quizExamGroup) return `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
+  if (state.quizMode === "mixed") return `mixed:${state.selectedQuizCourseId}`;
+  return "";
+}
+
+function getNextUnansweredIndex(list, scopeKey) {
+  if (!Array.isArray(list) || !list.length) return 0;
+  const prog = state.profile?.quizProgress?.[scopeKey] || { lastIndex: -1, seenIds: [], round: 1 };
+  const answers = state.profile?.quizAnswers || {};
+  const startFrom = typeof prog.lastIndex === "number" ? (prog.lastIndex + 1) % list.length : 0;
+
+  // First pass: find the next globally unanswered question starting after lastIndex (wrapping once)
+  const unansweredIndices = [];
+  for (let i = 0; i < list.length; i++) {
+    const ans = answers[list[i].q_id];
+    if (typeof ans?.selectedIndex !== "number") unansweredIndices.push(i);
+  }
+  if (unansweredIndices.length > 0) {
+    const nextAfter = unansweredIndices.find((i) => i >= startFrom);
+    return typeof nextAfter === "number" ? nextAfter : unansweredIndices[0];
+  }
+
+  // All questions answered globally: continue current review round from unseen items
+  const seenSet = new Set(Array.isArray(prog.seenIds) ? prog.seenIds : []);
+  const unseenIndices = [];
+  for (let i = 0; i < list.length; i++) {
+    if (!seenSet.has(list[i].q_id)) unseenIndices.push(i);
+  }
+  if (unseenIndices.length > 0) {
+    const nextAfter = unseenIndices.find((i) => i >= startFrom);
+    return typeof nextAfter === "number" ? nextAfter : unseenIndices[0];
+  }
+
+  // Round completed: wrap cleanly back to beginning
+  return 0;
+}
+
+function recordQuizScopeProgress(scopeKey, list, qIdx, qId) {
+  if (!scopeKey || !state.profile || !Array.isArray(list) || !list.length) return;
+  if (!state.profile.quizProgress) state.profile.quizProgress = {};
+  const prev = state.profile.quizProgress[scopeKey] || { lastIndex: -1, seenIds: [], round: 1, updatedAt: 0 };
+  const allAnswered = list.every((q) => typeof state.profile.quizAnswers?.[q.q_id]?.selectedIndex === "number");
+
+  let nextSeen = Array.isArray(prev.seenIds) ? [...prev.seenIds] : [];
+  let nextRound = Number(prev.round) || 1;
+  if (allAnswered) {
+    if (nextSeen.length >= list.length) {
+      nextSeen = [];
+      nextRound += 1;
+    }
+    if (!nextSeen.includes(qId)) nextSeen.push(qId);
+  } else if (!nextSeen.includes(qId)) {
+    nextSeen.push(qId);
+  }
+
+  state.profile.quizProgress[scopeKey] = {
+    lastIndex: qIdx,
+    seenIds: nextSeen,
+    round: nextRound,
+    updatedAt: Date.now()
+  };
+}
+
+function getExamGroupQuestions(qBundle, group) {
+  if (!qBundle || !Array.isArray(qBundle.questions)) return [];
+  const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
+  const ids = qBundle.orders?.exam_desc || [];
+  const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+  const base = ordered.length ? ordered : qBundle.questions;
+  if (group === "residency") return base.filter(isResidencyQuestion);
+  if (group === "pre_internship") return base.filter((q) => !isResidencyQuestion(q));
+  return base;
+}
+
+/* 5. Quiz 3-Branch Flow: Subject -> [فصل به فصل | طبق آزمون (دستیاری / پیش‌کارورزی) | مختلط] -> Questions */
 function getActiveQuizQuestions(qBundle) {
   if (!qBundle || !Array.isArray(qBundle.questions)) return [];
   const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
@@ -15,9 +100,7 @@ function getActiveQuizQuestions(qBundle) {
     return qBundle.questions.filter((q) => q.chapter_id === state.quizChapterId);
   }
   if (state.quizMode === "exam_desc") {
-    const ids = qBundle.orders?.exam_desc || [];
-    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
-    return ordered.length ? ordered : qBundle.questions;
+    return getExamGroupQuestions(qBundle, state.quizExamGroup);
   }
   if (state.quizMode === "mixed") {
     if (state.quizMixedIds.length !== qBundle.questions.length) {
@@ -29,6 +112,12 @@ function getActiveQuizQuestions(qBundle) {
   return qBundle.questions;
 }
 
+function getExamGroupStats(list) {
+  const answers = state.profile?.quizAnswers || {};
+  const answered = list.filter((q) => typeof answers[q.q_id]?.selectedIndex === "number").length;
+  return { total: list.length, answered };
+}
+
 export function renderQuizView() {
   // Stage 1: Subject picker (shows chapter count ONLY)
   if (!state.selectedQuizCourseId) {
@@ -36,7 +125,7 @@ export function renderQuizView() {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <span class="crumb-current" dir="ltr">Bank</span>
+        <span class="crumb-current" dir="ltr">Quiz</span>
       </div>
 
       <div class="view-header-bar">
@@ -45,7 +134,7 @@ export function renderQuizView() {
             <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
             <span>بازگشت</span>
           </button>
-          <h1 class="view-title" dir="ltr">Bank</h1>
+          <h1 class="view-title" dir="ltr">Quiz</h1>
         </div>
       </div>
 
@@ -76,7 +165,7 @@ export function renderQuizView() {
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Quiz</button>
         <span>/</span>
         <span class="crumb-current">${escapeHtml(courseMeta.titleFa)}</span>
       </div>
@@ -102,7 +191,7 @@ export function renderQuizView() {
         <button type="button" class="quiz-mode-card" data-pick-qmode="exam_desc">
           <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("calendar")}</span>
           <h2 class="quiz-mode-title">طبق آزمون</h2>
-          <p class="quiz-mode-sub">مرتب‌شده از جدیدترین آزمون به قدیمی‌ترین</p>
+          <p class="quiz-mode-sub">تفکیک آزمون‌های دستیاری و پیش‌کارورزی</p>
         </button>
 
         <button type="button" class="quiz-mode-card" data-pick-qmode="mixed">
@@ -117,14 +206,69 @@ export function renderQuizView() {
   const qBundle = state.courseQuestionsCache.get(courseMeta.id);
   if (!qBundle) return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
 
-  // Stage 3a: Chapter picker inside "فصل به فصل"
+  // Stage 3a: Exam group picker inside "طبق آزمون" (دستیاری / پیش‌کارورزی)
+  if (state.quizMode === "exam_desc" && !state.quizExamGroup) {
+    const resStats = getExamGroupStats(getExamGroupQuestions(qBundle, "residency"));
+    const preStats = getExamGroupStats(getExamGroupQuestions(qBundle, "pre_internship"));
+    const pct = (s) => (s.total ? Math.round((s.answered / s.total) * 100) : 0);
+
+    return `
+      <div class="breadcrumb-row">
+        <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Quiz</button>
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
+        <span>/</span>
+        <span class="crumb-current">طبق آزمون</span>
+      </div>
+
+      <div class="view-header-bar">
+        <div class="view-header-start">
+          <button type="button" class="btn btn-sm" id="btnBackQuizModesTop">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>بازگشت</span>
+          </button>
+          <h1 class="view-title">طبق آزمون · ${escapeHtml(courseMeta.titleFa)}</h1>
+        </div>
+      </div>
+
+      <div class="quiz-exam-split-grid">
+        <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="residency">
+          <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("stethoscope")}</span>
+          <h2 class="quiz-mode-title">دستیاری</h2>
+          <p class="quiz-mode-sub">سوالات تگ‌شده با آزمون دستیاری</p>
+          <div class="quiz-exam-progress">
+            <div class="progress-bar-wrap" style="height:5px;">
+              <div class="progress-bar-fill" style="width:${pct(resStats)}%;background:var(--ochre);"></div>
+            </div>
+            <span class="subject-count-pill"><bdi dir="ltr">${resStats.answered} / ${resStats.total}</bdi> تست</span>
+          </div>
+        </button>
+
+        <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="pre_internship">
+          <span class="quiz-mode-ico" aria-hidden="true">${Ico("calendar")}</span>
+          <h2 class="quiz-mode-title">پیش‌کارورزی</h2>
+          <p class="quiz-mode-sub">پرانترنی، درون‌دانشگاهی و باقی آزمون‌ها</p>
+          <div class="quiz-exam-progress">
+            <div class="progress-bar-wrap" style="height:5px;">
+              <div class="progress-bar-fill" style="width:${pct(preStats)}%;"></div>
+            </div>
+            <span class="subject-count-pill"><bdi dir="ltr">${preStats.answered} / ${preStats.total}</bdi> تست</span>
+          </div>
+        </button>
+      </div>
+    `;
+  }
+
+  // Stage 3b: Chapter picker inside "فصل به فصل"
   if (state.quizMode === "chapter" && !state.quizChapterId) {
     const chapters = courseIdx?.chapters || [];
     return `
       <div class="breadcrumb-row">
         <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
         <span>/</span>
-        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
+        <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Quiz</button>
         <span>/</span>
         <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
         <span>/</span>
@@ -164,7 +308,7 @@ export function renderQuizView() {
                 <div>
                   <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
                   <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
-                  <div class="unified-chapter-meta"><bdi dir="ltr">${chQs.length}</bdi> تست</div>
+                  <div class="unified-chapter-meta"><bdi dir="ltr">${answeredInCh} / ${chQs.length}</bdi> تست</div>
                 </div>
               </div>
               <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
@@ -175,7 +319,7 @@ export function renderQuizView() {
     `;
   }
 
-  // Stage 3b: Active Quiz Runner (repeatable review mode, paginated 20/page palette, exam-only header + ok/err counters)
+  // Stage 4: Active Quiz Runner (repeatable review mode, paginated 20/page palette, exam-only header + ok/err counters)
   const list = getActiveQuizQuestions(qBundle);
   if (!list.length) return `<div class="card empty-state">هنوز تستی برای این بخش ثبت نشده است.</div>`;
 
@@ -192,7 +336,11 @@ export function renderQuizView() {
     ok: legacyAns && typeof legacyAns.selectedIndex === "number" && legacyAns.selectedIndex === q.correct_index ? 1 : (legacyAns?.correctEver ? 1 : 0),
     err: legacyAns && typeof legacyAns.selectedIndex === "number" && legacyAns.selectedIndex !== q.correct_index ? 1 : 0
   };
-  const modeLabel = state.quizMode === "exam_desc" ? "طبق آزمون" : (state.quizMode === "mixed" ? "مختلط" : "فصل به فصل");
+  const examGroupLabel = state.quizExamGroup === "residency" ? "دستیاری" : "پیش‌کارورزی";
+  const modeLabel = state.quizMode === "exam_desc" ? examGroupLabel : (state.quizMode === "mixed" ? "مختلط" : "فصل به فصل");
+  const backBtnId = state.quizMode === "chapter"
+    ? "btnBackQuizChapters"
+    : (state.quizMode === "exam_desc" ? "btnBackExamGroups" : "btnBackQuizModesTop");
 
   const PAGE_SIZE = 20;
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -205,16 +353,20 @@ export function renderQuizView() {
     <div class="breadcrumb-row">
       <button type="button" class="crumb-btn" id="btnGoHub">صفحه اصلی</button>
       <span>/</span>
-      <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Bank</button>
+      <button type="button" class="crumb-btn" id="btnBackQuizSubjects" dir="ltr">Quiz</button>
       <span>/</span>
       <button type="button" class="crumb-btn" id="btnBackQuizModes">${escapeHtml(courseMeta.titleFa)}</button>
+      ${state.quizMode === "exam_desc" ? `
+        <span>/</span>
+        <button type="button" class="crumb-btn" id="btnBackExamGroupsCrumb">طبق آزمون</button>
+      ` : ""}
       <span>/</span>
       <span class="crumb-current">${modeLabel}</span>
     </div>
 
     <div class="view-header-bar">
       <div class="view-header-start">
-        <button type="button" class="btn btn-sm" id="${state.quizMode === "chapter" ? "btnBackQuizChapters" : "btnBackQuizModesTop"}">
+        <button type="button" class="btn btn-sm" id="${backBtnId}">
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>بازگشت</span>
         </button>
@@ -259,7 +411,7 @@ export function renderQuizView() {
       </div>
     ` : ""}
 
-    <article class="card quiz-card">
+    <article class="card quiz-card" id="activeQuizCard">
       <div class="quiz-meta-row">
         <div class="quiz-badges">
           <span class="exam-badge">${escapeHtml(q.exam_label || q.exam_type || "آزمون")}</span>
@@ -351,22 +503,27 @@ export function bindQuizEvents() {
   });
   ["btnBackQuizSubjects", "btnBackQuizSubjectsTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizChapterId = null; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; hooks.render(true, true); };
   });
   ["btnBackQuizModes", "btnBackQuizModesTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.quizMode = null; state.quizChapterId = null; state.quizIndex = 0; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizIndex = 0; hooks.render(true, true); };
+  });
+  ["btnBackExamGroups", "btnBackExamGroupsCrumb"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.onclick = () => { state.quizExamGroup = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
   });
   const backQCh = document.getElementById("btnBackQuizChapters");
-  if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizIndex = 0; hooks.render(true, true); };
+  if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
 
   document.querySelectorAll("[data-select-quiz-course]").forEach((card) => {
     card.onclick = async () => {
       const cId = card.dataset.selectQuizCourse;
-      if (!state.courseQuestionsCache.has(cId)) showScreenLoader("در حال دریافت بانک تست...");
+      if (!state.courseQuestionsCache.has(cId)) showScreenLoader("در حال دریافت تست‌ها...");
       await fetchCourseQuestions(cId);
       state.selectedQuizCourseId = cId;
       state.quizMode = null;
+      state.quizExamGroup = null;
       state.quizChapterId = null;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
@@ -381,32 +538,76 @@ export function bindQuizEvents() {
       if (!state.courseQuestionsCache.has(state.selectedQuizCourseId)) showScreenLoader("در حال آماده‌سازی تست‌ها...");
       const qBundle = await fetchCourseQuestions(state.selectedQuizCourseId);
       state.quizMode = mode;
+      state.quizExamGroup = null;
       state.quizChapterId = null;
-      state.quizIndex = 0;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
-      if (mode === "mixed" && qBundle) state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+      if (mode === "mixed" && qBundle) {
+        state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+        const list = getActiveQuizQuestions(qBundle);
+        state.quizIndex = getNextUnansweredIndex(list, `mixed:${state.selectedQuizCourseId}`);
+        state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      } else {
+        state.quizIndex = 0;
+      }
+      hooks.render(true, true);
+    };
+  });
+
+  document.querySelectorAll("[data-pick-exam-group]").forEach((card) => {
+    card.onclick = () => {
+      const group = card.dataset.pickExamGroup;
+      state.quizExamGroup = group;
+      state.quizPaletteOpen = false;
+      state.quizShowMeta = false;
+      state.quizCurrentPick = null;
+      const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
+      const list = getExamGroupQuestions(qBundle, group);
+      state.quizIndex = getNextUnansweredIndex(list, `exam:${state.selectedQuizCourseId}:${group}`);
+      state.quizPalettePage = Math.floor(state.quizIndex / 20);
       hooks.render(true, true);
     };
   });
 
   document.querySelectorAll("[data-pick-qch]").forEach((card) => {
     card.onclick = () => {
-      state.quizChapterId = card.dataset.pickQch;
-      state.quizIndex = 0;
+      const chId = card.dataset.pickQch;
+      state.quizChapterId = chId;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
+      const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
+      const list = qBundle ? qBundle.questions.filter((q) => q.chapter_id === chId) : [];
+      state.quizIndex = getNextUnansweredIndex(list, `chapter:${state.selectedQuizCourseId}:${chId}`);
+      state.quizPalettePage = Math.floor(state.quizIndex / 20);
       hooks.render(true, true);
     };
   });
 
-  if (!state.selectedQuizCourseId || !state.quizMode || (state.quizMode === "chapter" && !state.quizChapterId)) return;
+  if (
+    !state.selectedQuizCourseId ||
+    !state.quizMode ||
+    (state.quizMode === "chapter" && !state.quizChapterId) ||
+    (state.quizMode === "exam_desc" && !state.quizExamGroup)
+  ) return;
 
   const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
   const list = getActiveQuizQuestions(qBundle);
   const currentQ = list[state.quizIndex];
+  const scopeKey = getQuizScopeKey();
+
+  // Lock native browser text selection / Chrome tap-to-search across the quiz card
+  const quizCard = document.getElementById("activeQuizCard");
+  if (quizCard) {
+    ["copy", "cut", "contextmenu", "selectstart"].forEach((evt) => {
+      quizCard.addEventListener(evt, (e) => {
+        const tag = e.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        e.preventDefault();
+      });
+    });
+  }
 
   const reshuffleBtn = document.getElementById("btnReshuffleQuiz");
   if (reshuffleBtn && qBundle) {
@@ -491,6 +692,8 @@ export function bindQuizEvents() {
         correctEver: Boolean(isCorrect || (prev && prev.correctEver)),
         answeredAt: Date.now()
       };
+      recordQuizScopeProgress(scopeKey, list, state.quizIndex, currentQ.q_id);
+      recordDailyActivity(state.profile, { questions: 1, puzzles: firstCorrect ? PUZZLES_COMPLETE : 0 });
       touchStreak();
       if (firstCorrect) {
         state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
@@ -501,7 +704,7 @@ export function bindQuizEvents() {
     };
   });
 
-  // Double-click / double-tap highlight inside Quiz Explanation -> saves snippet into Lessons Vault (NOT bookmarking the question!)
+  // Double-click / double-tap highlight inside Quiz Explanation -> saves snippet into Bank
   const expEl = document.getElementById("quizExpContent");
   if (expEl && currentQ) {
     const saveExpChunk = async (chunkEl) => {
@@ -514,6 +717,7 @@ export function bindQuizEvents() {
         delete state.profile.savedChunks[cid];
         state.profile.deletedChunks[cid] = Date.now();
         chunkEl.classList.remove("saved");
+        showToast("از Bank حذف شد");
       } else {
         delete state.profile.deletedChunks[cid];
         const courseMeta = AVAILABLE_COURSES.find((c) => c.id === currentQ.course_id);
@@ -539,20 +743,31 @@ export function bindQuizEvents() {
           savedAt: Date.now()
         };
         chunkEl.classList.add("saved");
+        showToast("در Bank ذخیره شد");
       }
       await saveAndSync(state.profile);
     };
+    ["copy", "cut", "contextmenu", "selectstart"].forEach((evt) => {
+      expEl.addEventListener(evt, (e) => e.preventDefault());
+    });
     expEl.ondblclick = (e) => {
       const chunkEl = e.target.closest(".info-chunk");
       if (chunkEl) saveExpChunk(chunkEl);
     };
     let lt = 0; let lc = "";
-    expEl.addEventListener("touchend", (e) => {
+    expEl.addEventListener("touchstart", (e) => {
       const chunkEl = e.target.closest(".info-chunk");
       if (!chunkEl) return;
       const now = Date.now(); const cid = chunkEl.dataset.chunkId;
-      if (cid === lc && now - lt < 340) { e.preventDefault(); lt = 0; lc = ""; saveExpChunk(chunkEl); }
-      else { lt = now; lc = cid; }
+      if (cid === lc && now - lt < 360) {
+        e.preventDefault();
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+        lt = 0; lc = "";
+        saveExpChunk(chunkEl);
+      } else {
+        lt = now; lc = cid;
+      }
     }, { passive: false });
   }
 
@@ -567,6 +782,7 @@ export function bindQuizEvents() {
         bmBtn.classList.remove("has-data");
         triggerIconSwap(iconSlot, Ico("bookmark"));
         playBookmarkLiquid(iconSlot, false);
+        showToast("از Bank حذف شد");
       } else {
         delete state.profile.deletedQuestions[qid];
         state.profile.savedQuestions[qid] = {
@@ -584,6 +800,7 @@ export function bindQuizEvents() {
         bmBtn.classList.add("has-data");
         triggerIconSwap(iconSlot, Ico("bookmarkFilled"));
         playBookmarkLiquid(iconSlot, true);
+        showToast("در Bank ذخیره شد");
       }
       await saveAndSync(state.profile);
     };
@@ -601,4 +818,3 @@ export function bindQuizEvents() {
   if (prevBtn) prevBtn.onclick = () => { if (state.quizIndex > 0) { state.quizIndex--; state.quizCurrentPick = null; hooks.render(true, true); } };
   if (nextBtn) nextBtn.onclick = () => { if (state.quizIndex < list.length - 1) { state.quizIndex++; state.quizCurrentPick = null; hooks.render(true, true); } };
 }
-

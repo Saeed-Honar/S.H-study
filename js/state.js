@@ -27,6 +27,9 @@ export const state = {
   index: null,
   chapterCache: new Map(),
   microLookup: new Map(),
+  bookIndexCache: new Map(),
+  bookChapterCache: new Map(),
+  bookMicroLookup: new Map(),
   courseIndexCache: new Map(),
   courseChapterCache: new Map(),
   courseQuestionsCache: new Map(),
@@ -39,9 +42,10 @@ export const state = {
   view: "hub", // "login" | "hub" | "comprehensive" | "micro" | "quiz" | "practice" | "roadmap" | "reader" | "saved"
   selectedCourseId: null,
   expandedUnitId: null,
-  // Quiz navigation: null -> subjects | course chosen & quizMode null -> 3 modes | chapter mode & quizChapterId null -> chapters | active quiz
+  // Quiz navigation: null -> subjects | course chosen & quizMode null -> 3 modes | exam_desc & quizExamGroup null -> residency/pre_internship | chapter mode & quizChapterId null -> chapters | active quiz
   selectedQuizCourseId: null,
   quizMode: null, // null | "chapter" | "exam_desc" | "mixed"
+  quizExamGroup: null, // null | "residency" | "pre_internship"
   quizChapterId: null,
   quizMixedIds: [],
   quizIndex: 0,
@@ -49,6 +53,8 @@ export const state = {
   quizPalettePage: 0,
   quizShowMeta: false,
   quizCurrentPick: null,
+  profileChartRange: 14, // 14 | 30
+  profileSelectedDay: null,
   searchQuery: "",
   roadmapFilter: "all",
   savedTab: "chunks",
@@ -58,6 +64,7 @@ export const state = {
   openParts: new Set(),
   openPartsInitialized: false,
   activeSourceType: "mcgee",
+  activeBookId: "mcgee",
   activeCourseId: null,
   activeLessonMode: "comprehensive",
   activeChapter: null,

@@ -436,19 +436,19 @@ p { text-wrap: pretty; }
 .badge-art-img {
   width: 24px;
   height: 24px;
-  border-radius: 6px;
-  background: var(--art-bg);
-  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  border: none;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
 }
 .badge-art-img-lg {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--art-bg);
-  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
   object-fit: contain;
   display: block;
 }
@@ -457,24 +457,30 @@ p { text-wrap: pretty; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 2px;
-  border-radius: 10px;
-  background: var(--art-bg);
-  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  border: 1.5px solid color-mix(in oklch, var(--accent) 42%, transparent);
+  box-shadow: 0 2px 6px rgba(20, 36, 54, 0.14);
   overflow: hidden;
   flex-shrink: 0;
-  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.btn-theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px); }
-.btn-theme-toggle:active { transform: scale(0.95); }
+body.theme-dark .btn-theme-toggle {
+  border-color: color-mix(in oklch, var(--ochre) 68%, transparent);
+  box-shadow: 0 0 0 2px rgba(217, 159, 53, 0.18), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.btn-theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px) scale(1.04); }
+body.theme-dark .btn-theme-toggle:hover { border-color: var(--ochre); }
+.btn-theme-toggle:active { transform: scale(0.94); }
 .btn-theme-toggle img {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   display: block;
-  border-radius: 6px;
+  border-radius: 999px;
 }
 
 .stat-chip.streak { cursor: default; color: var(--ok-text); font-weight: 600; }
@@ -1506,14 +1512,24 @@ body.theme-dark .btn-amber { color: #161410; }
   color: var(--text-muted);
   border: 1px solid var(--border);
 }
+.quiz-stem,
+.quiz-options,
+.quiz-opt-btn,
+.quiz-explanation-box,
+.quiz-exp-content,
+.quiz-exp-core,
+.exp-options-list,
+.info-chunk {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .quiz-stem {
   font-family: var(--font-fa-book);
   font-size: var(--book-size);
   line-height: 1.85;
   color: var(--text-bright);
   max-width: 72ch;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .quiz-options { display: flex; flex-direction: column; gap: 9px; }
 .quiz-opt-btn {
@@ -3562,5 +3578,476 @@ body.theme-dark .btn-amber { color: #161410; }
   }
   .offline-pack-actions #btnOfflineClear {
     flex: 1 1 100%;
+  }
+}
+
+/* ========== v40 Enhancements: McGee Deep-matched rows, Exam split, Tab swipe, Jalali Pulse Chart ========== */
+
+/* Clean McGee chapter rows inside collapsible part card (matches Deep) */
+.mcgee-part-body {
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.mcgee-part-body .lesson-rows-grid {
+  margin-top: 0;
+}
+.mcgee-ch-row {
+  align-items: flex-start;
+  width: 100%;
+}
+.mcgee-ch-row.is-current {
+  border-color: color-mix(in oklch, var(--accent) 44%, transparent);
+  background: var(--accent-soft);
+}
+.mcgee-ch-row .lesson-row-num {
+  margin-top: 2px;
+}
+.mcgee-ch-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mcgee-ch-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mcgee-ch-prog-track {
+  flex: 1;
+  max-width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--border-strong) 80%, transparent);
+  overflow: hidden;
+}
+.mcgee-ch-prog-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width var(--dur-move) var(--ease-out);
+}
+.mcgee-ch-row.done .mcgee-ch-prog-fill {
+  background: var(--ok);
+}
+@media (max-width: 640px) {
+  .mcgee-part-body {
+    padding: 10px;
+  }
+}
+
+/* 2-option Exam Group Picker (دستیاری / پیش‌کارورزی) */
+.quiz-exam-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .quiz-exam-split-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+.quiz-exam-card {
+  padding: 26px 20px;
+}
+.quiz-exam-progress {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Smooth horizontal tab swipe arrival transitions */
+.md-tab-slide-left {
+  animation: mdTabSlideLeft 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.md-tab-slide-right {
+  animation: mdTabSlideRight 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mdTabSlideLeft {
+  from { opacity: 0.65; transform: translate3d(-26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mdTabSlideRight {
+  from { opacity: 0.65; transform: translate3d(26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Highlight tap feedback inside reader & quiz explanation */
+.info-chunk:active {
+  background: color-mix(in oklch, var(--hl-bg) 70%, transparent);
+}
+
+/* Creative Jalali (Shamsi) Study Rhythm Dashboard ("نبض مطالعه") */
+.jalali-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jalali-card-head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.jalali-month-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.jalali-range-ctrl {
+  flex-shrink: 0;
+}
+
+/* Today Dual Concentric Pulse Rings */
+.pulse-rings-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.pulse-ring-visual {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+.pulse-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pulse-ring-track {
+  fill: none;
+  stroke: color-mix(in oklch, var(--border-strong) 68%, transparent);
+  stroke-width: 8;
+}
+.pulse-ring-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pulse-ring-fill.is-score { stroke: var(--accent); }
+.pulse-ring-fill.is-mins { stroke: var(--teal); }
+.pulse-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+.pulse-ring-pct {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-ring-cap {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.pulse-ring-legend {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pulse-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pulse-leg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.pulse-leg-dot.is-score { background: var(--accent); }
+.pulse-leg-dot.is-mins { background: var(--teal); }
+.pulse-leg-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+}
+.pulse-leg-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.pulse-leg-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-reset-hint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* Dual-Metric Jalali Timeline SVG */
+.jalali-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.jleg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jleg-bar {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0.78;
+}
+.jleg-line {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--teal);
+}
+.jalali-chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  direction: ltr;
+  padding-bottom: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.jalali-chart-svg {
+  display: block;
+  min-width: 100%;
+  height: auto;
+}
+.jc-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.jc-axis-line {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.jc-col {
+  cursor: pointer;
+  outline: none;
+}
+.jc-hit {
+  fill: transparent;
+  transition: fill var(--dur-fast) ease;
+}
+.jc-col:hover .jc-hit,
+.jc-col:focus-visible .jc-hit {
+  fill: color-mix(in oklch, var(--accent) 7%, transparent);
+}
+.jc-col.is-selected .jc-hit {
+  fill: color-mix(in oklch, var(--accent) 12%, transparent);
+}
+.jc-bar {
+  fill: color-mix(in oklch, var(--accent) 74%, transparent);
+  transition: fill var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+.jc-bar.is-zero {
+  fill: color-mix(in oklch, var(--border-strong) 80%, transparent);
+}
+.jc-col.is-selected .jc-bar:not(.is-zero),
+.jc-col.is-today .jc-bar:not(.is-zero) {
+  fill: var(--accent);
+}
+.jc-mins-line {
+  stroke: var(--teal);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.jc-mins-dot {
+  fill: var(--card);
+  stroke: var(--teal);
+  stroke-width: 2;
+  pointer-events: none;
+  transition: r var(--dur-fast) ease;
+}
+.jc-mins-dot.is-zero {
+  opacity: 0.45;
+}
+.jc-mins-dot.is-selected {
+  fill: var(--teal);
+  stroke: var(--card);
+  stroke-width: 2.2;
+}
+.jc-tick {
+  fill: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.jc-tick-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 9px;
+  opacity: 0.85;
+}
+.jc-col.is-today .jc-tick,
+.jc-col.is-selected .jc-tick {
+  fill: var(--text-bright);
+  font-weight: 700;
+}
+.jc-col.is-today .jc-tick-sub {
+  fill: var(--accent-text);
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Selected Day Inspector Strip */
+.jalali-inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklch, var(--accent) 24%, transparent);
+  background: var(--accent-soft);
+}
+.jalali-insp-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-bright);
+}
+.jalali-insp-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+}
+.jalali-insp-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.jmet {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.jmet.is-score { color: var(--accent-text); }
+.jmet.is-mins { color: var(--teal); }
+
+/* Dot-Matrix Presence Rhythm Strip */
+.jalali-rhythm-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  direction: ltr;
+}
+.rhythm-cell {
+  height: 10px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: color-mix(in oklch, var(--border-strong) 55%, transparent);
+  transition: transform var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.rhythm-cell.lvl-1 { background: color-mix(in oklch, var(--teal) 28%, var(--bg-elev)); }
+.rhythm-cell.lvl-2 { background: color-mix(in oklch, var(--teal) 54%, var(--bg-elev)); }
+.rhythm-cell.lvl-3 { background: color-mix(in oklch, var(--accent) 68%, var(--bg-elev)); }
+.rhythm-cell.lvl-4 { background: var(--accent); }
+.rhythm-cell.is-selected {
+  border-color: var(--ochre);
+  transform: scaleY(1.35);
+}
+
+/* Summary Stats Strip */
+.jalali-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 580px) {
+  .jalali-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.jsum-box {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.jsum-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-bright);
+  font-variant-numeric: tabular-nums;
+}
+.jsum-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-tab-slide-left,
+  .md-tab-slide-right {
+    animation: none !important;
+  }
+  .pulse-ring-fill,
+  .mcgee-ch-prog-fill {
+    transition: none !important;
   }
 }

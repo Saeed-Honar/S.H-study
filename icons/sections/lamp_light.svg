@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- High-contrast sunlit amber disc (shown in DARK mode -> switch to LIGHT mode) -->
+  <circle cx="32" cy="32" r="29" fill="#d99f35" stroke="#fff3cf" stroke-width="3"/>
+  <circle cx="32" cy="32" r="23" fill="#f2bc52"/>
+  <!-- Crisp bright sun core -->
+  <circle cx="32" cy="32" r="10.5" fill="#fffdf5" stroke="#7a4c0b" stroke-width="2.4"/>
+  <!-- Bold unmistakable rays -->
+  <g stroke="#fffdf5" stroke-width="4.2" stroke-linecap="round">
+    <line x1="32" y1="10" x2="32" y2="15.5"/>
+    <line x1="32" y1="48.5" x2="32" y2="54"/>
+    <line x1="10" y1="32" x2="15.5" y2="32"/>
+    <line x1="48.5" y1="32" x2="54" y2="32"/>
+    <line x1="16.4" y1="16.4" x2="20.2" y2="20.2"/>
+    <line x1="43.8" y1="43.8" x2="47.6" y2="47.6"/>
+    <line x1="47.6" y1="16.4" x2="43.8" y2="20.2"/>
+    <line x1="20.2" y1="43.8" x2="16.4" y2="47.6"/>
+  </g>
+</svg>

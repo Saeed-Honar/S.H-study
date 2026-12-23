@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <!-- Soft grounded wash -->
+  <ellipse cx="128" cy="214" rx="68" ry="11" fill="#e6dfd0" opacity="0.72"/>
+
+  <!-- Soft outer aura halo -->
+  <circle cx="128" cy="126" r="82" fill="#e8f0f0" opacity="0.8"/>
+  <circle cx="128" cy="126" r="70" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.55"/>
+
+  <!-- Serene Brass & Prussian-Blue Mind Lantern Base -->
+  <rect x="86" y="190" width="84" height="16" rx="8" fill="#1f4d72" stroke="#22303c" stroke-width="4.2"/>
+  <rect x="98" y="178" width="60" height="14" rx="5" fill="#c4933b" stroke="#22303c" stroke-width="3.8"/>
+
+  <!-- Glass Terrarium Dome cradling a poetic Neural-Botanical Mind Tree -->
+  <path d="M62 128 C62 84, 91 52, 128 52 C165 52, 194 84, 194 128 C194 156, 178 176, 158 178 L98 178 C78 176, 62 156, 62 128 Z" fill="#fcfaf4" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/>
+  <!-- Soft teal inner glass wash -->
+  <path d="M72 128 C72 90, 97 62, 128 62 C159 62, 184 90, 184 128 C184 150, 171 166, 155 168 L101 168 C85 166, 72 150, 72 128 Z" fill="#dfeff0" opacity="0.65"/>
+
+  <!-- Top brass finial cap -->
+  <path d="M108 56 C112 40, 144 40, 148 56 Z" fill="#c4933b" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="128" cy="36" r="7" fill="#1f4d72" stroke="#22303c" stroke-width="3.6"/>
+
+  <!-- Stylized Symmetrical Botanical Mind-Tree (echoing brain hemispheres + calm growth) -->
+  <path d="M128 170 L128 112" stroke="#1f4d72" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M128 148 C114 142, 102 132, 98 122" stroke="#1f4d72" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M128 148 C142 142, 154 132, 158 122" stroke="#1f4d72" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M128 128 C118 118, 112 106, 114 96" stroke="#1f4d72" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M128 128 C138 118, 144 106, 142 96" stroke="#1f4d72" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Left hemisphere soft watercolor botanical clouds -->
+  <circle cx="101" cy="122" r="19" fill="#2e8a96" stroke="#22303c" stroke-width="3.4"/>
+  <circle cx="111" cy="99" r="16" fill="#4aa0aa" stroke="#22303c" stroke-width="3.2"/>
+  <circle cx="96" cy="107" r="10" fill="#77bbc2"/>
+  <!-- Right hemisphere soft Prussian-teal canopy -->
+  <circle cx="155" cy="122" r="19" fill="#1f4d72" stroke="#22303c" stroke-width="3.4"/>
+  <circle cx="145" cy="99" r="16" fill="#2e8a96" stroke="#22303c" stroke-width="3.2"/>
+  <circle cx="160" cy="107" r="10" fill="#4a82a8"/>
+  <!-- Center golden blossom / mind-spark core -->
+  <circle cx="128" cy="106" r="14" fill="#c4933b" stroke="#22303c" stroke-width="3.4"/>
+  <path d="M128 96l2.6 6.8 6.8 2.6-6.8 2.6-2.6 6.8-2.6-6.8-6.8-2.6 6.8-2.6Z" fill="#fbfaf7"/>
+
+  <!-- Gentle floating glass reflection & tiny calm stars -->
+  <path d="M84 96 C88 80, 99 69, 113 65" stroke="#fbfaf7" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+  <circle cx="102" cy="120" r="3" fill="#f7f2e7"/>
+  <circle cx="154" cy="120" r="3" fill="#f7f2e7"/>
+  <!-- Warm crescent charm floating upper right -->
+  <path d="M202 68 A12 12 0 1 0 214 82 A9 9 0 1 1 202 68 Z" fill="#c4933b" stroke="#22303c" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="56" cy="82" r="4" fill="#2e8a96"/>
+  <circle cx="48" cy="96" r="2.5" fill="#c4933b"/>
+</svg>
