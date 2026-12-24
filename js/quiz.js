@@ -190,9 +190,8 @@ export function renderQuizView() {
           <span class="header-mini-art"><img src="${courseMeta.art}" alt="" width="38" height="38" /></span>
           <h1 class="view-title">${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}">
+        <button type="button" class="chart-halo-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}" title="نمودار">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار</span>
         </button>
       </div>
 
@@ -293,9 +292,8 @@ export function renderQuizView() {
           </button>
           <h1 class="view-title">فصل‌های ${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}">
+        <button type="button" class="chart-halo-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}" title="نمودار">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار</span>
         </button>
       </div>
 

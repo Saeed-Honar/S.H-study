@@ -166,7 +166,7 @@ export function bindGlobalControls() {
   let gSearchFilter = "";
   let gSearchTimer = null;
 
-  const paintGlobalSearch = async (ensureFirst = false) => {
+  const paintGlobalSearch = (includeBody = true) => {
     if (!gSearchInput || !gSearchBox) return;
     const val = gSearchInput.value;
     if (gClearTextBtn) gClearTextBtn.hidden = !val.length;
@@ -174,12 +174,7 @@ export function bindGlobalControls() {
       gSearchBox.innerHTML = "";
       return;
     }
-    if (ensureFirst && !isSearchCorpusReady()) {
-      gSearchBox.innerHTML = `<div class="srch-loading-row">در حال جستجو...</div>`;
-      await ensureSearchCorpus();
-      if (gSearchInput.value !== val) return;
-    }
-    gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter);
+    gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter, { includeBody, allowFuzzy: includeBody });
     bindSearchResultsActions(gSearchBox, {
       onNavigate: () => searchModal.classList.remove("open"),
       onSuggestion: (term) => {
@@ -189,7 +184,7 @@ export function bindGlobalControls() {
       },
       onFilter: (nextFilter) => {
         gSearchFilter = nextFilter;
-        paintGlobalSearch(false);
+        paintGlobalSearch(true);
       }
     });
   };
@@ -197,10 +192,12 @@ export function bindGlobalControls() {
   const openSearchModal = async (originEl = null) => {
     if (!state.isAuthenticated) return;
     openModalFrom(searchModal, originEl);
-    ensureSearchCorpus().then(() => {
-      if (searchModal.classList.contains("open") && gSearchInput.value.trim()) paintGlobalSearch(false);
-    }).catch(() => {});
-    paintGlobalSearch(false);
+    if (!isSearchCorpusReady()) {
+      ensureSearchCorpus(() => {
+        if (searchModal.classList.contains("open") && gSearchInput.value.trim()) paintGlobalSearch(true);
+      }).catch(() => {});
+    }
+    paintGlobalSearch(true);
     gSearchInput.focus();
   };
   document.getElementById("railSearchBtn").onclick = (e) => openSearchModal(e.currentTarget);
@@ -224,7 +221,7 @@ export function bindGlobalControls() {
       gSearchBox.innerHTML = "";
       return;
     }
-    gSearchTimer = setTimeout(() => paintGlobalSearch(true), 320);
+    gSearchTimer = setTimeout(() => paintGlobalSearch(true), 75);
   };
   gSearchInput.onkeydown = (e) => {
     if (e.key === "Enter") {

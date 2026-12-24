@@ -35,7 +35,7 @@ export function renderHub() {
         <div class="hub-search-shell" id="hubSearchShell">
           <div class="hub-search-bar" id="hubSearchBar">
             <button type="button" class="hub-search-char" id="btnHubSearchToggle" aria-label="جستجو" aria-expanded="false">
-              <img src="icons/sections/search_lens.svg?v=47" alt="" width="30" height="30" />
+              <img src="icons/sections/search_lens.svg?v=48" alt="" width="30" height="30" />
             </button>
             <label class="sr-only" for="hubSearchInput">Search</label>
             <input
@@ -181,16 +181,49 @@ export function bindHubEvents() {
       if (clearTextBtn) clearTextBtn.hidden = !hasText;
     };
 
+    const paintResults = (includeBody = true) => {
+      const val = searchInput.value;
+      syncBarControls();
+      if (!val.trim()) {
+        searchPanel.hidden = true;
+        searchPanel.innerHTML = "";
+        return;
+      }
+      searchPanel.hidden = false;
+      searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter, { includeBody, allowFuzzy: includeBody });
+      bindSearchResultsActions(searchPanel, {
+        onNavigate: () => closeSearch(true),
+        onSuggestion: (term) => {
+          searchInput.value = term;
+          hubSearchFilter = "";
+          paintResults(true);
+        },
+        onFilter: (nextFilter) => {
+          hubSearchFilter = nextFilter;
+          paintResults(true);
+        }
+      });
+    };
+
+    const warmCorpusLive = () => {
+      if (isSearchCorpusReady()) return;
+      ensureSearchCorpus(() => {
+        if (searchShell.classList.contains("is-expanded") && searchInput.value.trim()) {
+          paintResults(true);
+        }
+      }).catch(() => {});
+    };
+
     const expandSearch = () => {
       searchShell.classList.add("is-expanded");
       topRow?.classList.add("is-searching");
       searchToggle.setAttribute("aria-expanded", "true");
       searchInput.tabIndex = 0;
       if (closeBtn) closeBtn.tabIndex = 0;
-      ensureSearchCorpus().catch(() => {});
+      warmCorpusLive();
       syncBarControls();
       requestAnimationFrame(() => searchInput.focus());
-      if (searchInput.value.trim()) paintResults(false);
+      if (searchInput.value.trim()) paintResults(true);
     };
 
     const closeSearch = (clearQuery = true) => {
@@ -210,35 +243,6 @@ export function bindHubEvents() {
       syncBarControls();
     };
 
-    const paintResults = async (ensureFirst = false) => {
-      const val = searchInput.value;
-      syncBarControls();
-      if (!val.trim()) {
-        searchPanel.hidden = true;
-        searchPanel.innerHTML = "";
-        return;
-      }
-      searchPanel.hidden = false;
-      if (ensureFirst && !isSearchCorpusReady()) {
-        searchPanel.innerHTML = `<div class="srch-loading-row">در حال جستجو...</div>`;
-        await ensureSearchCorpus();
-        if (searchInput.value !== val) return;
-      }
-      searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter);
-      bindSearchResultsActions(searchPanel, {
-        onNavigate: () => closeSearch(true),
-        onSuggestion: (term) => {
-          searchInput.value = term;
-          hubSearchFilter = "";
-          paintResults(true);
-        },
-        onFilter: (nextFilter) => {
-          hubSearchFilter = nextFilter;
-          paintResults(false);
-        }
-      });
-    };
-
     searchToggle.onclick = () => {
       if (!searchShell.classList.contains("is-expanded")) expandSearch();
       else searchInput.focus();
@@ -247,13 +251,16 @@ export function bindHubEvents() {
     searchInput.addEventListener("input", () => {
       if (hubSearchTimer) clearTimeout(hubSearchTimer);
       syncBarControls();
-      if (!searchInput.value.trim()) {
+      const val = searchInput.value.trim();
+      if (!val) {
         hubSearchFilter = "";
         searchPanel.hidden = true;
         searchPanel.innerHTML = "";
         return;
       }
-      hubSearchTimer = setTimeout(() => paintResults(true), 320);
+      warmCorpusLive();
+      // Instant snappy feedback: titles/tags/prefixes immediately at 75ms
+      hubSearchTimer = setTimeout(() => paintResults(true), 75);
     });
 
     searchInput.addEventListener("keydown", (e) => {

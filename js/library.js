@@ -9,9 +9,8 @@ import { playHandoff, playStagger } from "./motion.js";
 function renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix) {
   return `
     <div class="chapter-acc-drawer-bar">
-      <button type="button" class="btn btn-sm chart-trigger-btn chapter-drawer-chart-btn" data-open-chapter-chart="${selectedCourse.id}|${unit.unit_id}" aria-label="نمودار فصل ${unit.number || ""}">
+      <button type="button" class="chart-halo-btn is-drawer" data-open-chapter-chart="${selectedCourse.id}|${unit.unit_id}" aria-label="نمودار فصل ${unit.number || ""}" title="نمودار">
         <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-        <span>نمودار</span>
       </button>
     </div>
     <div class="lesson-rows-grid">
@@ -113,13 +112,12 @@ export function renderCourseLibrary(mode) {
         <h1 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h1>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${selectedCourse.id}" aria-label="نمودار ${escapeHtml(selectedCourse.titleFa)}">
+        <button type="button" class="chart-halo-btn" data-open-course-chart="${selectedCourse.id}" aria-label="نمودار ${escapeHtml(selectedCourse.titleFa)}" title="نمودار">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار</span>
         </button>
         <div class="segmented-ctrl">
-          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
-          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive" dir="ltr">Deep</button>
+          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro" dir="ltr">Flash</button>
         </div>
       </div>
     </div>

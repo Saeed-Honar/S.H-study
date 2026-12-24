@@ -194,7 +194,17 @@ test("damerauLevenshtein and search return hierarchical trees, focused quiz hits
       { q_id: "q2", chapter_id: "ch_001", lesson_id: "", stem: "داروی انتخابی برای اضطراب کدام است؟", options: ["آلفا", "بتا", "گاما", "دلتا"], explanation_fa: "در پاسخنامه نام پسوریازیس آمده است.", topic_tags: ["دارو"], exam_label: "پرانترنی ۱۴۰۲" }
     ]
   });
+  state.courseIndexCache.set("psychiatry", {
+    course_id: "psychiatry",
+    total_chapters: 1,
+    chapters: [{ unit_id: "ch_001", number: 1, title_fa: "اسکیزوفرنی و رفتار", lesson_count: 1, question_count: 2 }]
+  });
   search.rebuildSearchIndex();
+
+  // Prefix matching: "اسکی" immediately finds "اسکیزوفرنی"
+  const prefix = search.runFullSearch("اسکی");
+  assert.ok(prefix.counts.comp >= 1);
+  assert.ok(prefix.suggestions.some((t) => t.startsWith("اسکیزوفرنی")));
 
   const exact = search.runFullSearch("آمیگدال");
   assert.ok(exact.counts.comp >= 1);

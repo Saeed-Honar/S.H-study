@@ -4456,18 +4456,52 @@ body.theme-dark .seg-glide-pill {
   color: var(--accent-text);
 }
 
+.chart-halo-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--accent) 28%, transparent);
+  background: color-mix(in oklch, var(--accent) 10%, var(--card));
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--accent) 14%, transparent);
+  transition: transform 180ms var(--ease-out), background 180ms ease, box-shadow 200ms ease, color 180ms ease, border-color 180ms ease;
+}
+.chart-halo-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.chart-halo-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in oklch, var(--accent) 16%, transparent), 0 4px 14px color-mix(in oklch, var(--accent) 28%, transparent);
+  transform: translateY(-1px);
+}
+.chart-halo-btn:active {
+  transform: scale(0.92);
+}
+.chart-halo-btn.is-drawer {
+  width: 34px;
+  height: 34px;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 8%, transparent);
+}
+body.theme-dark .chart-halo-btn {
+  background: color-mix(in oklch, var(--accent) 20%, var(--card));
+  border-color: color-mix(in oklch, var(--accent) 44%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 12%, transparent), 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+body.theme-dark .chart-halo-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
 .chapter-acc-drawer-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 0 8px;
-}
-.chapter-drawer-chart-btn {
-  min-height: 32px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 2px 2px 8px;
 }
 .chapter-acc-head-row {
   display: flex;
@@ -5636,7 +5670,7 @@ body.theme-dark .srch-filter-row {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 240ms var(--ease-smooth), opacity 180ms ease;
+  transition: grid-template-rows 160ms var(--ease-smooth), opacity 130ms ease;
 }
 .srch-acc-course.is-open > .srch-acc-body,
 .srch-acc-ch.is-open > .srch-acc-body,
@@ -5794,19 +5828,25 @@ body.theme-dark .srch-filter-row {
   line-height: 1.45;
   overflow-wrap: break-word;
 }
-.srch-suggest-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 9px 10px;
-  border-radius: 12px;
-  border: 1px dashed var(--border-strong);
-  background: var(--bg-elev);
+.srch-warm-line {
+  display: block;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: srchWarmSlide 900ms ease-in-out infinite;
+  margin: -4px 0 2px;
 }
-.srch-suggest-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
+@keyframes srchWarmSlide {
+  0% { background-position: -40% 0; }
+  100% { background-position: 140% 0; }
+}
+.srch-suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .srch-item-art {
   width: 28px;
