@@ -6,9 +6,11 @@ function bytesToHex(bytes) {
 
 export function randomSaltHex() {
   const arr = new Uint8Array(16);
-  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
-  else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
-  return bytesToHex(arr);
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    window.crypto.getRandomValues(arr);
+    return bytesToHex(arr);
+  }
+  throw new Error("Secure random generator unavailable in this browser context.");
 }
 
 export async function hashPassword(password, saltHex) {

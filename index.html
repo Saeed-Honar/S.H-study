@@ -217,6 +217,23 @@
     </div>
   </div>
 
+  <!-- Question Distribution & Quick-Launch Chart Modal -->
+  <div class="modal-backdrop qchart-backdrop" id="qchartModal" role="dialog" aria-modal="true" aria-labelledby="qchartModalTitle">
+    <div class="modal qchart-modal" id="qchartModalPanel">
+      <div class="modal-head qchart-modal-head">
+        <div class="qchart-head-title-wrap">
+          <h3 id="qchartModalTitle" class="modal-title-row">
+            <span class="ico-slot-sm qchart-head-ico" data-ico="yieldChart" aria-hidden="true"></span>
+            <span id="qchartTitleText">توزیع تست‌ها</span>
+          </h3>
+          <div class="qchart-subtitle" id="qchartSubtitle"></div>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseQchartModal" aria-label="بستن">✕</button>
+      </div>
+      <div class="qchart-modal-body" id="qchartModalBody"></div>
+    </div>
+  </div>
+
   <!-- Image Lightbox Modal -->
   <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر">
     <img class="lightbox-img" id="imgModalTarget" src="" alt="" />

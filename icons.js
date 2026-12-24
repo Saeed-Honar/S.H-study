@@ -58,6 +58,8 @@
 
     pulseDoc: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12.5h4l1.8-4.5 2.8 8 2.2-5.5 1.4 2H21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
+    yieldChart: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 5v14.5h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="10.5" width="2.8" height="6.2" rx="1" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4"/><rect x="12.5" y="6.8" width="2.8" height="9.9" rx="1" fill="currentColor" fill-opacity="0.85" stroke="currentColor" stroke-width="1.4"/><rect x="17" y="12.6" width="2.8" height="4.1" rx="1" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4"/></svg>`,
+
     syncCloud: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 17.5h9.3a3.8 3.8 0 0 0 .7-7.5A5.3 5.3 0 0 0 6.8 8.7a4 4 0 0 0 .4 8.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 12.5 12 10.1l2.4 2.4M12 10.1v5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
     refresh: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4.5v4.9h-4.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,

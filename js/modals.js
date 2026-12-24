@@ -1,10 +1,11 @@
 /* Modals & Global Controls: rail/mobile nav, theme toggle, note, refs, search, lightbox & keyboard */
-import { ACTIVE_USER_KEY, AVAILABLE_COURSES, PART_WEB_ICONS, SECTION_ART, THEME_KEY } from "./constants.js";
+import { ACTIVE_USER_KEY, THEME_KEY } from "./constants.js";
 import { hooks, state, syncMeta, ui } from "./state.js";
 import { toggleTimer } from "./chrome.js";
 import { saveAndSync } from "./storage.js";
 import { cancelAutoRetry } from "./sync.js";
-import { ensureAllCourseIndexes, fetchCourseChapter, openChapter, openCourseLessonById, openMicroById } from "./loader.js";
+import { ensureAllCourseIndexes, openChapter, openCourseLessonById, openMicroById } from "./loader.js";
+import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml, renderSearchSuggestionsHtml } from "./search.js";
 import { cleanTitle, escapeHtml } from "./utils.js";
 import { openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { setNextTabSlideDir } from "./swipe.js";
@@ -106,6 +107,7 @@ export function bindGlobalControls() {
         state.quizMode = null;
         state.quizExamGroup = null;
         state.quizChapterId = null;
+        state.quizLessonId = null;
         state.quizPaletteOpen = false;
         state.quizShowMeta = false;
       } else if (dest === "comprehensive" || dest === "micro" || dest === "learning") {
@@ -158,61 +160,53 @@ export function bindGlobalControls() {
   refsModal.onclick = (e) => { if (e.target === refsModal) refsModal.classList.remove("open"); };
 
   const searchModal = document.getElementById("searchModal");
+  const gSearchInput = document.getElementById("globalSearchInput");
+  const gSearchBox = document.getElementById("globalSearchResults");
+  let gSearchFilter = "all";
+  let gSearchTimer = null;
+
+  const paintGlobalSearch = async (ensureFirst = false) => {
+    if (!gSearchInput || !gSearchBox) return;
+    const val = gSearchInput.value;
+    if (!val.trim()) {
+      gSearchBox.innerHTML = renderSearchSuggestionsHtml("");
+    } else {
+      if (ensureFirst && !isSearchCorpusReady()) {
+        gSearchBox.innerHTML = `<div class="srch-loading-row">در حال آماده‌سازی همه درس‌ها و تست‌ها...</div>`;
+        await ensureSearchCorpus();
+        if (gSearchInput.value !== val) return;
+      }
+      gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter);
+    }
+    bindSearchResultsActions(gSearchBox, {
+      onNavigate: () => searchModal.classList.remove("open"),
+      onSample: (term) => {
+        gSearchInput.value = term;
+        gSearchFilter = "all";
+        paintGlobalSearch(true);
+      },
+      onFilter: (nextFilter) => {
+        gSearchFilter = nextFilter;
+        paintGlobalSearch(false);
+      }
+    });
+  };
+
   const openSearchModal = async (originEl = null) => {
     if (!state.isAuthenticated) return;
-    await fetchCourseChapter("psychiatry", "ch_001").catch(() => {});
     openModalFrom(searchModal, originEl);
-    document.getElementById("globalSearchInput").focus();
+    ensureSearchCorpus().then(() => {
+      if (searchModal.classList.contains("open") && gSearchInput.value.trim()) paintGlobalSearch(false);
+    }).catch(() => {});
+    paintGlobalSearch(false);
+    gSearchInput.focus();
   };
   document.getElementById("railSearchBtn").onclick = (e) => openSearchModal(e.currentTarget);
   document.getElementById("btnCloseSearchModal").onclick = () => searchModal.classList.remove("open");
   searchModal.onclick = (e) => { if (e.target === searchModal) searchModal.classList.remove("open"); };
-  document.getElementById("globalSearchInput").oninput = (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const box = document.getElementById("globalSearchResults");
-    if (!q || !state.index) { box.innerHTML = ""; return; }
-    const hits = [];
-    for (const c of AVAILABLE_COURSES) {
-      const unitData = state.courseChapterCache.get(`${c.id}:ch_001`);
-      if (unitData) {
-        for (const l of (unitData.comprehensive_lessons || [])) {
-          if (`${l.title} ${unitData.title_fa} ${c.titleFa}`.toLowerCase().includes(q)) {
-            hits.push({ type: "course", courseId: c.id, art: c.art, unitId: unitData.unit_id, lessonId: l.lesson_id, label: l.title, sub: `${c.titleFa} · فصل ${unitData.number}` });
-          }
-        }
-      }
-    }
-    for (const part of state.index.parts) {
-      const partName = part.title_fa || part.title;
-      for (const ch of part.chapters) {
-        const chName = ch.title_fa || ch.title;
-        if (`${ch.title} ${ch.title_fa || ""}`.toLowerCase().includes(q)) {
-          hits.push({ type: "mcgee", partId: part.id, chId: ch.id, label: `فصل ${ch.number}: ${chName}`, sub: `McGee · ${partName}` });
-        }
-        for (const m of ch.micro_titles) {
-          if (m.title.toLowerCase().includes(q)) {
-            hits.push({ type: "mcgee", partId: part.id, mid: m.id, label: m.title, sub: `فصل ${ch.number}: ${chName}` });
-          }
-        }
-      }
-    }
-    box.innerHTML = hits.slice(0, 20).map((h) => `
-      <button type="button" class="step-item rtl-step" data-gs-type="${h.type}" data-gs-chid="${h.chId || ""}" data-gs-mid="${h.mid || ""}" data-gs-course="${h.courseId || ""}|${h.unitId || ""}|${h.lessonId || ""}">
-        <img class="inline-sys-ico" src="${h.type === "course" ? (h.art || SECTION_ART.psychiatry) : (PART_WEB_ICONS[h.partId] || "icons/systems/intro.webp")}" alt="" width="22" height="22" />
-        <span class="step-title"><strong>${escapeHtml(cleanTitle(h.label))}</strong><br><small style="color:var(--text-muted);">${escapeHtml(cleanTitle(h.sub))}</small></span>
-      </button>
-    `).join("") || `<div class="empty-state" style="padding:14px;">موردی پیدا نشد.</div>`;
-
-    box.querySelectorAll("[data-gs-type]").forEach((btn) => {
-      btn.onclick = () => {
-        searchModal.classList.remove("open");
-        if (btn.dataset.gsType === "course") {
-          const [cId, uId, lId] = btn.dataset.gsCourse.split("|");
-          openCourseLessonById(cId, uId, lId, "comprehensive", 0);
-        } else if (btn.dataset.gsMid) openMicroById(btn.dataset.gsMid, 0);
-        else openChapter(btn.dataset.gsChid, 0, 0, true);
-      };
-    });
+  gSearchInput.oninput = () => {
+    if (gSearchTimer) clearTimeout(gSearchTimer);
+    gSearchTimer = setTimeout(() => paintGlobalSearch(true), 120);
   };
 
   document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");

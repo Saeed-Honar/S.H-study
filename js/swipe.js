@@ -1,4 +1,4 @@
-/* Smooth horizontal tab swipe slider between primary RTL destinations: hub -> learning -> quiz -> profile */
+/* Smooth horizontal tab swipe slider between primary RTL destinations: hub -> learning -> quiz -> profile -> settings */
 import { hooks, state } from "./state.js";
 import { ensureAllCourseIndexes } from "./loader.js";
 import { prefersReducedMotion } from "./motion.js";
@@ -14,13 +14,34 @@ function getCurrentTabIndex() {
   return -1;
 }
 
+function hasScrollableHorizontalAncestor(el) {
+  let cur = el;
+  while (cur && cur !== document.body && cur.id !== "appShell") {
+    if (cur.nodeType === 1) {
+      if (cur.scrollWidth > cur.clientWidth + 6) {
+        const ox = window.getComputedStyle(cur).overflowX;
+        if (ox === "auto" || ox === "scroll") return true;
+      }
+    }
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
 function canSwipeFromEvent(e) {
   if (!state.isAuthenticated || !state.profile) return false;
   if (getCurrentTabIndex() < 0) return false;
   if (document.querySelector(".modal-backdrop.open")) return false;
-  if (e.target.closest("input, textarea, select, .table-wrap, .roadmap-filter-bar, .segmented-ctrl, .jalali-chart-scroll, [data-no-tab-swipe], .quiz-palette-drawer")) {
+  const target = e.target;
+  if (!target || !target.closest) return false;
+  if (
+    target.closest(
+      "input, textarea, select, option, .side-rail, .context-bar, .mobile-nav, .modal-backdrop, .update-popup, .roadmap-filter-bar, .segmented-ctrl, [data-no-tab-swipe], .quiz-palette-drawer"
+    )
+  ) {
     return false;
   }
+  if (hasScrollableHorizontalAncestor(target)) return false;
   return true;
 }
 
@@ -37,7 +58,7 @@ export function setNextTabSlideDir(prevView, nextView) {
   const prevIdx = PRIMARY_TABS.indexOf(prevView);
   const nextIdx = PRIMARY_TABS.indexOf(nextView);
   if (prevIdx < 0 || nextIdx < 0 || prevIdx === nextIdx) return;
-  // RTL order: hub (0, right) -> learning (1) -> quiz (2) -> profile (3, left)
+  // RTL order: hub (0, right) -> learning (1) -> quiz (2) -> profile (3) -> settings (4, left)
   pendingSlideDir = nextIdx > prevIdx ? "to-left" : "to-right";
 }
 
@@ -45,8 +66,9 @@ export function initTabSwipe() {
   if (bound) return;
   bound = true;
 
+  const shell = document.querySelector(".main-column") || document.getElementById("appShell");
   const root = document.getElementById("appRoot");
-  if (!root) return;
+  if (!shell || !root) return;
 
   let startX = 0;
   let startY = 0;
@@ -54,71 +76,95 @@ export function initTabSwipe() {
   let dx = 0;
   let tracking = false;
   let axis = "";
+  let resetTimer = null;
+
+  const clearInlineTransform = () => {
+    root.style.transition = "";
+    root.style.transform = "";
+    root.style.opacity = "";
+  };
 
   const reset = () => {
     tracking = false;
     axis = "";
     dx = 0;
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
     if (prefersReducedMotion()) {
-      root.style.transform = "";
-      root.style.opacity = "";
-      root.style.transition = "";
+      clearInlineTransform();
       return;
     }
-    root.style.transition = "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
+    root.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease";
     root.style.transform = "";
     root.style.opacity = "";
-    setTimeout(() => {
+    resetTimer = setTimeout(() => {
       if (!tracking) root.style.transition = "";
-    }, 260);
+      resetTimer = null;
+    }, 240);
   };
 
-  root.addEventListener("touchstart", (e) => {
-    if (e.touches.length !== 1 || !canSwipeFromEvent(e)) return;
+  shell.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1 || !canSwipeFromEvent(e)) {
+      tracking = false;
+      return;
+    }
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     startAt = Date.now();
     dx = 0;
     axis = "";
     tracking = true;
-    root.style.transition = "none";
   }, { passive: true });
 
-  root.addEventListener("touchmove", (e) => {
+  shell.addEventListener("touchmove", (e) => {
     if (!tracking || e.touches.length !== 1) return;
     const curDx = e.touches[0].clientX - startX;
     const curDy = e.touches[0].clientY - startY;
     if (!axis) {
-      if (Math.abs(curDx) < 12 && Math.abs(curDy) < 12) return;
-      axis = Math.abs(curDx) > Math.abs(curDy) * 1.3 ? "x" : "y";
+      if (Math.abs(curDx) < 10 && Math.abs(curDy) < 10) return;
+      axis = Math.abs(curDx) > Math.abs(curDy) * 1.15 ? "x" : "y";
       if (axis === "y") {
         tracking = false;
         root.style.transition = "";
         return;
       }
+      root.style.transition = "none";
     }
+    if (axis !== "x") return;
     dx = curDx;
     const tabIdx = getCurrentTabIndex();
-    // In RTL bottom nav: drag RIGHT (+dx) pulls the LEFT tab in (tabIdx + 1)
-    // drag LEFT (-dx) pulls the RIGHT tab in (tabIdx - 1)
+    if (tabIdx < 0) {
+      reset();
+      return;
+    }
+    // In RTL bottom nav:
+    // Drag RIGHT (+dx) pulls the LEFT tab in (tabIdx + 1)
+    // Drag LEFT (-dx) pulls the RIGHT tab in (tabIdx - 1)
     const goingNext = dx > 0;
     const blocked = (goingNext && tabIdx >= PRIMARY_TABS.length - 1) || (!goingNext && tabIdx <= 0);
-    const resisted = blocked ? dx * 0.2 : dx * 0.58;
-    const clamped = Math.max(-120, Math.min(120, resisted));
+    const resisted = blocked ? dx * 0.16 : dx * 0.52;
+    const clamped = Math.max(-110, Math.min(110, resisted));
     if (!prefersReducedMotion()) {
       root.style.transform = `translate3d(${Math.round(clamped)}px, 0, 0)`;
-      const fade = blocked ? 0.04 : Math.min(0.24, Math.abs(clamped) / 420);
+      const fade = blocked ? 0.03 : Math.min(0.2, Math.abs(clamped) / 460);
       root.style.opacity = (1 - fade).toFixed(3);
     }
   }, { passive: true });
 
-  root.addEventListener("touchend", async () => {
+  const finishSwipe = () => {
     if (!tracking) return;
+    const wasX = axis === "x";
     const delta = dx;
     const elapsed = Math.max(1, Date.now() - startAt);
     const velocity = Math.abs(delta) / elapsed;
     const tabIdx = getCurrentTabIndex();
-    const shouldSwitch = axis === "x" && (Math.abs(delta) >= 68 || (Math.abs(delta) >= 38 && velocity > 0.48));
+    const shouldSwitch = wasX && (Math.abs(delta) >= 56 || (Math.abs(delta) >= 32 && velocity > 0.36));
 
     if (shouldSwitch && tabIdx >= 0) {
       const goingNext = delta > 0;
@@ -129,17 +175,20 @@ export function initTabSwipe() {
         tracking = false;
         axis = "";
         dx = 0;
-        root.style.transition = "";
-        root.style.transform = "";
-        root.style.opacity = "";
+        clearInlineTransform();
         if (dest === "quiz") {
-          await ensureAllCourseIndexes();
           state.selectedQuizCourseId = null;
           state.quizMode = null;
           state.quizExamGroup = null;
           state.quizChapterId = null;
+          state.quizLessonId = null;
           state.quizPaletteOpen = false;
           state.quizShowMeta = false;
+          if (!state.courseIndexCache.size) {
+            ensureAllCourseIndexes().then(() => {
+              if (state.view === "quiz" && !state.selectedQuizCourseId) hooks.render(false, false);
+            });
+          }
         } else if (dest === "learning") {
           state.expandedUnitId = null;
         }
@@ -149,7 +198,8 @@ export function initTabSwipe() {
       }
     }
     reset();
-  }, { passive: true });
+  };
 
-  root.addEventListener("touchcancel", reset, { passive: true });
+  shell.addEventListener("touchend", finishSwipe, { passive: true });
+  shell.addEventListener("touchcancel", reset, { passive: true });
 }

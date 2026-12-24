@@ -2,8 +2,12 @@
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
+import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml, renderSearchSuggestionsHtml } from "./search.js";
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
+
+let hubSearchFilter = "all";
+let hubSearchTimer = null;
 
 /* 2. Clean Square-Tile Landing Hub (title + large bespoke emblem, NO counts or subtitles!) */
 
@@ -28,6 +32,27 @@ export function renderHub() {
         </button>
       ` : ""}
     </div>
+
+    <section class="hub-search-shell" id="hubSearchShell" aria-label="جستجوی سریع">
+      <div class="hub-search-bar" id="hubSearchBar">
+        <span class="hub-search-char" aria-hidden="true">
+          <img src="icons/sections/search_lens.svg?v=45" alt="" width="34" height="34" />
+        </span>
+        <label class="sr-only" for="hubSearchInput">جستجو در درسنامه، میکرودرسنامه و تست</label>
+        <input
+          type="search"
+          id="hubSearchInput"
+          class="hub-search-input"
+          placeholder="جستجوی مبحث، فصل یا تست..."
+          autocomplete="off"
+          enterkeyhint="search"
+          maxlength="80"
+        />
+        <button type="button" class="hub-search-clear" id="btnHubSearchClear" aria-label="پاک کردن جستجو" hidden>✕</button>
+        <kbd class="hub-search-kbd" aria-hidden="true">/</kbd>
+      </div>
+      <div class="hub-search-panel" id="hubSearchPanel" hidden></div>
+    </section>
 
     <section class="hub-square-grid" aria-label="بخش‌های اصلی">
       ${tiles.map((t) => `
@@ -76,7 +101,7 @@ export function renderLearningHub() {
       ${learningTiles.map((t) => `
         <button type="button" class="hub-sq-tile" data-open-learn="${t.key}">
           <span class="hub-sq-art">
-            <img src="${t.art}" alt="" width="112" height="112" />
+            <img src="${t.art}" alt="" width="112" height="112" loading="lazy" decoding="async" />
           </span>
           <span class="hub-sq-title" dir="ltr">${t.title}</span>
         </button>
@@ -112,7 +137,7 @@ export function renderPracticeHub() {
         return `
           <button type="button" class="subject-card" data-open-practice="${res.id}">
             <span class="subject-art">
-              <img src="${res.art}" alt="${escapeHtml(res.titleFa)}" width="104" height="104" />
+              <img src="${res.art}" alt="${escapeHtml(res.titleFa)}" width="104" height="104" loading="lazy" decoding="async" />
             </span>
             <span class="subject-name" dir="ltr">${escapeHtml(res.titleFa)}</span>
             <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
@@ -138,6 +163,74 @@ export function bindHubEvents() {
   const syncBadge = document.getElementById("hubSyncBadge");
   if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
 
+  // Bespoke Home Search Box (lazy-loads full corpus on first focus/input)
+  const searchShell = document.getElementById("hubSearchShell");
+  const searchInput = document.getElementById("hubSearchInput");
+  const searchPanel = document.getElementById("hubSearchPanel");
+  const clearBtn = document.getElementById("btnHubSearchClear");
+
+  if (searchShell && searchInput && searchPanel) {
+    const closePanel = () => {
+      searchPanel.hidden = true;
+      searchShell.classList.remove("is-active");
+    };
+    const paintResults = async (ensureFirst = false) => {
+      const val = searchInput.value;
+      if (clearBtn) clearBtn.hidden = !val.length;
+      searchPanel.hidden = false;
+      searchShell.classList.add("is-active");
+      if (!val.trim()) {
+        searchPanel.innerHTML = renderSearchSuggestionsHtml("");
+      } else {
+        if (ensureFirst && !isSearchCorpusReady()) {
+          searchPanel.innerHTML = `<div class="srch-loading-row">در حال آماده‌سازی همه درس‌ها و تست‌ها...</div>`;
+          await ensureSearchCorpus();
+          if (searchInput.value !== val) return;
+        }
+        searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter);
+      }
+      bindSearchResultsActions(searchPanel, {
+        onNavigate: closePanel,
+        onSample: (term) => {
+          searchInput.value = term;
+          hubSearchFilter = "all";
+          paintResults(true);
+        },
+        onFilter: (nextFilter) => {
+          hubSearchFilter = nextFilter;
+          paintResults(false);
+        }
+      });
+    };
+
+    searchInput.addEventListener("focus", () => {
+      ensureSearchCorpus().catch(() => {});
+      paintResults(false);
+    });
+    searchInput.addEventListener("input", () => {
+      if (hubSearchTimer) clearTimeout(hubSearchTimer);
+      if (clearBtn) clearBtn.hidden = !searchInput.value.length;
+      hubSearchTimer = setTimeout(() => paintResults(true), 120);
+    });
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        searchInput.value = "";
+        hubSearchFilter = "all";
+        clearBtn.hidden = true;
+        searchInput.focus();
+        paintResults(false);
+      };
+    }
+    const onOutside = (e) => {
+      if (!document.body.contains(searchShell)) {
+        document.removeEventListener("pointerdown", onOutside);
+        return;
+      }
+      if (!searchShell.contains(e.target)) closePanel();
+    };
+    document.addEventListener("pointerdown", onOutside);
+  }
+
   document.querySelectorAll("[data-go-sec]").forEach((card) => {
     card.onclick = async () => {
       const sec = card.dataset.goSec;
@@ -147,6 +240,7 @@ export function bindHubEvents() {
         state.quizMode = null;
         state.quizExamGroup = null;
         state.quizChapterId = null;
+        state.quizLessonId = null;
         state.quizPaletteOpen = false;
         state.quizShowMeta = false;
       } else if (sec === "comprehensive" || sec === "micro") {

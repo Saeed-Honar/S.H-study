@@ -22,6 +22,43 @@ import { initAppUpdater, stripUpdateQueryParam } from "./js/updater.js";
 import { consumeTabSlideDir, initTabSwipe, setNextTabSlideDir } from "./js/swipe.js";
 
 let lastRenderedView = "";
+const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v1";
+
+function saveBootSnapshot() {
+  try {
+    const courseSummaries = {};
+    for (const [k, v] of state.courseIndexCache.entries()) {
+      if (v) courseSummaries[k] = { course_id: v.course_id, total_chapters: v.total_chapters, total_questions: v.total_questions, title_fa: v.title_fa };
+    }
+    const bookSummaries = {};
+    for (const [k, v] of state.bookIndexCache.entries()) {
+      if (v) bookSummaries[k] = { total_chapters: v.total_chapters, total_micros: v.total_micros };
+    }
+    localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify({
+      ts: Date.now(),
+      courseSummaries,
+      bookSummaries
+    }));
+  } catch (_) {}
+}
+
+function hydrateBootSnapshot() {
+  try {
+    const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw);
+    if (!snap || typeof snap !== "object") return false;
+    for (const [k, v] of Object.entries(snap.courseSummaries || {})) {
+      if (!state.courseIndexCache.has(k)) state.courseIndexCache.set(k, v);
+    }
+    for (const [k, v] of Object.entries(snap.bookSummaries || {})) {
+      if (!state.bookIndexCache.has(k)) state.bookIndexCache.set(k, v);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /* Master Render */
 function render(scrollTop = true, pushHistory = true) {
@@ -37,7 +74,7 @@ function render(scrollTop = true, pushHistory = true) {
     return;
   }
 
-  if (!state.index) return;
+  if (!state.index && ["roadmap", "reader"].includes(state.view)) return;
 
   switch (state.view) {
     case "learning":
@@ -160,9 +197,27 @@ async function init() {
 
   if (state.isAuthenticated && state.userCode) {
     state.profile = await loadLocalProfile(state.userCode);
-    await Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()]);
-    await applyHashRoute(location.hash);
-    await pullAndMerge(true, true);
+    const bootHash = (location.hash || "#hub").replace(/^#/, "");
+    const fastViews = ["", "hub", "learning", "profile", "settings"];
+    const hasFastView = fastViews.includes(bootHash);
+
+    if (hasFastView && hydrateBootSnapshot()) {
+      // Optimistic cold start: render immediately from local snapshot, then revalidate in background
+      state.view = bootHash || "hub";
+      render(true, false);
+      Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()])
+        .then(() => {
+          saveBootSnapshot();
+          if (["profile", "learning", "practice", "hub"].includes(state.view)) render(false, false);
+          return pullAndMerge(true, true);
+        })
+        .catch(() => {});
+    } else {
+      await Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()]);
+      saveBootSnapshot();
+      await applyHashRoute(location.hash);
+      pullAndMerge(true, true).catch(() => {});
+    }
   } else {
     state.view = "login";
     render(true, true);

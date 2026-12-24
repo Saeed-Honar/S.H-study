@@ -47,6 +47,7 @@ export const state = {
   quizMode: null, // null | "chapter" | "exam_desc" | "mixed"
   quizExamGroup: null, // null | "residency" | "pre_internship"
   quizChapterId: null,
+  quizLessonId: null,
   quizMixedIds: [],
   quizIndex: 0,
   quizPaletteOpen: false,
@@ -54,6 +55,7 @@ export const state = {
   quizShowMeta: false,
   quizCurrentPick: null,
   profileChartRange: "daily", // "daily" | "weekly" | "monthly"
+  profileChartMetric: "score", // "score" | "minutes"
   profileSelectedDay: null,
   searchQuery: "",
   roadmapFilter: "all",

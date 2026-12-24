@@ -5,6 +5,7 @@ import { playBookmarkLiquid } from "./motion.js";
 import { saveAndSync } from "./storage.js";
 import { formatInline, renderRichExplanation } from "./markdown.js";
 import { fetchCourseQuestions, openCourseLessonById, showScreenLoader } from "./loader.js";
+import { bindChartTriggerButtons } from "./qchart.js";
 import { Ico, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
 
 export function isResidencyQuestion(q) {
@@ -17,7 +18,11 @@ export function isResidencyQuestion(q) {
 
 function getQuizScopeKey() {
   if (!state.selectedQuizCourseId || !state.quizMode) return "";
-  if (state.quizMode === "chapter" && state.quizChapterId) return `chapter:${state.selectedQuizCourseId}:${state.quizChapterId}`;
+  if (state.quizMode === "chapter" && state.quizChapterId) {
+    return state.quizLessonId
+      ? `lesson:${state.selectedQuizCourseId}:${state.quizChapterId}:${state.quizLessonId}`
+      : `chapter:${state.selectedQuizCourseId}:${state.quizChapterId}`;
+  }
   if (state.quizMode === "exam_desc" && state.quizExamGroup) return `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
   if (state.quizMode === "mixed") return `mixed:${state.selectedQuizCourseId}`;
   return "";
@@ -97,7 +102,8 @@ function getActiveQuizQuestions(qBundle) {
   if (!qBundle || !Array.isArray(qBundle.questions)) return [];
   const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
   if (state.quizMode === "chapter" && state.quizChapterId) {
-    return qBundle.questions.filter((q) => q.chapter_id === state.quizChapterId);
+    const chQs = qBundle.questions.filter((q) => q.chapter_id === state.quizChapterId);
+    return state.quizLessonId ? chQs.filter((q) => q.lesson_id === state.quizLessonId) : chQs;
   }
   if (state.quizMode === "exam_desc") {
     return getExamGroupQuestions(qBundle, state.quizExamGroup);
@@ -143,13 +149,18 @@ export function renderQuizView() {
           const idx = state.courseIndexCache.get(course.id);
           const chCount = idx ? idx.total_chapters : 1;
           return `
-            <button type="button" class="subject-card" data-select-quiz-course="${course.id}">
-              <span class="subject-art">
-                <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" />
-              </span>
-              <span class="subject-name">${escapeHtml(course.titleFa)}</span>
-              <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
-            </button>
+            <div class="subject-card-shell">
+              <button type="button" class="subject-card" data-select-quiz-course="${course.id}">
+                <span class="subject-art">
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" loading="lazy" decoding="async" />
+                </span>
+                <span class="subject-name">${escapeHtml(course.titleFa)}</span>
+                <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
+              </button>
+              <button type="button" class="chart-fab-btn" data-open-course-chart="${course.id}" title="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}" aria-label="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+              </button>
+            </div>
           `;
         }).join("")}
       </div>
@@ -179,6 +190,10 @@ export function renderQuizView() {
           <span class="header-mini-art"><img src="${courseMeta.art}" alt="" width="38" height="38" /></span>
           <h1 class="view-title">${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(courseMeta.titleFa)}">
+          <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+          <span>نمودار تست‌ها</span>
+        </button>
       </div>
 
       <div class="quiz-modes-grid">
@@ -283,6 +298,10 @@ export function renderQuizView() {
           </button>
           <h1 class="view-title">فصل‌های ${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(courseMeta.titleFa)}">
+          <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+          <span>نمودار تست‌ها</span>
+        </button>
       </div>
 
       <div class="chapter-stations-list">
@@ -299,20 +318,25 @@ export function renderQuizView() {
             : "";
 
           return `
-            <button type="button" class="unified-chapter-card" data-pick-qch="${unit.unit_id}">
-              <div class="unified-chapter-start">
-                <div class="unified-chapter-node">
-                  <div class="amorphous-wrap">${amoSvg}</div>
-                  ${cylSvg}
+            <div class="unified-chapter-shell">
+              <button type="button" class="unified-chapter-card" data-pick-qch="${unit.unit_id}">
+                <div class="unified-chapter-start">
+                  <div class="unified-chapter-node">
+                    <div class="amorphous-wrap">${amoSvg}</div>
+                    ${cylSvg}
+                  </div>
+                  <div>
+                    <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
+                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                    <div class="unified-chapter-meta"><bdi dir="ltr">${answeredInCh} / ${chQs.length}</bdi> تست</div>
+                  </div>
                 </div>
-                <div>
-                  <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
-                  <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
-                  <div class="unified-chapter-meta"><bdi dir="ltr">${answeredInCh} / ${chQs.length}</bdi> تست</div>
-                </div>
-              </div>
-              <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
-            </button>
+                <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
+              </button>
+              <button type="button" class="chart-row-btn" data-open-chapter-chart="${courseMeta.id}|${unit.unit_id}" title="نمودار تست‌های مباحث فصل ${unit.number}" aria-label="نمودار تست‌های مباحث فصل ${unit.number}">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+              </button>
+            </div>
           `;
         }).join("")}
       </div>
@@ -337,7 +361,16 @@ export function renderQuizView() {
     err: legacyAns && typeof legacyAns.selectedIndex === "number" && legacyAns.selectedIndex !== q.correct_index ? 1 : 0
   };
   const examGroupLabel = state.quizExamGroup === "residency" ? "دستیاری" : "پیش‌کارورزی";
-  const modeLabel = state.quizMode === "exam_desc" ? examGroupLabel : (state.quizMode === "mixed" ? "مختلط" : "فصل به فصل");
+  const lessonFilterMeta = state.quizLessonId
+    ? (() => {
+        const chData = state.courseChapterCache.get(`${courseMeta.id}:${state.quizChapterId}`);
+        const found = (chData?.comprehensive_lessons || chData?.micro_lessons || []).find((l) => l.lesson_id === state.quizLessonId);
+        return found ? cleanTitle(found.title) : "مبحث انتخاب‌شده";
+      })()
+    : null;
+  const modeLabel = state.quizMode === "exam_desc"
+    ? examGroupLabel
+    : (state.quizMode === "mixed" ? "مختلط" : (lessonFilterMeta || "فصل به فصل"));
   const backBtnId = state.quizMode === "chapter"
     ? "btnBackQuizChapters"
     : (state.quizMode === "exam_desc" ? "btnBackExamGroups" : "btnBackQuizModesTop");
@@ -497,24 +530,25 @@ export function renderQuizView() {
 
 
 export function bindQuizEvents() {
+  bindChartTriggerButtons(document);
   ["btnGoHub", "btnGoHubTop"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.onclick = () => { state.view = "hub"; hooks.render(true, true); };
   });
   ["btnBackQuizSubjects", "btnBackQuizSubjectsTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizLessonId = null; hooks.render(true, true); };
   });
   ["btnBackQuizModes", "btnBackQuizModesTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizIndex = 0; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizLessonId = null; state.quizIndex = 0; hooks.render(true, true); };
   });
   ["btnBackExamGroups", "btnBackExamGroupsCrumb"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.quizExamGroup = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.quizExamGroup = null; state.quizLessonId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
   });
   const backQCh = document.getElementById("btnBackQuizChapters");
-  if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
+  if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizLessonId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
 
   document.querySelectorAll("[data-select-quiz-course]").forEach((card) => {
     card.onclick = async () => {
@@ -525,6 +559,7 @@ export function bindQuizEvents() {
       state.quizMode = null;
       state.quizExamGroup = null;
       state.quizChapterId = null;
+      state.quizLessonId = null;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
@@ -540,6 +575,7 @@ export function bindQuizEvents() {
       state.quizMode = mode;
       state.quizExamGroup = null;
       state.quizChapterId = null;
+      state.quizLessonId = null;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
@@ -574,6 +610,7 @@ export function bindQuizEvents() {
     card.onclick = () => {
       const chId = card.dataset.pickQch;
       state.quizChapterId = chId;
+      state.quizLessonId = null;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;

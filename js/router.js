@@ -90,9 +90,11 @@ export async function applyHashRoute(hashStr) {
     if (state.quizMode === "chapter") {
       state.quizExamGroup = null;
       state.quizChapterId = parts[3] || null;
+      state.quizLessonId = null;
       state.quizIndex = Math.max(0, Number(parts[4] || 0));
     } else if (state.quizMode === "exam_desc") {
       state.quizChapterId = null;
+      state.quizLessonId = null;
       if (parts[3] === "residency" || parts[3] === "pre_internship") {
         state.quizExamGroup = parts[3];
         state.quizIndex = Math.max(0, Number(parts[4] || 0));
@@ -103,6 +105,7 @@ export async function applyHashRoute(hashStr) {
     } else {
       state.quizExamGroup = null;
       state.quizChapterId = null;
+      state.quizLessonId = null;
       state.quizIndex = Math.max(0, Number(parts[3] || 0));
     }
     state.view = "quiz";

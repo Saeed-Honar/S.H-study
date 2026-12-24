@@ -129,107 +129,96 @@ function buildMonthlyBuckets(profile, months = 6) {
   return { list, subLabel: `${list.length} ماه اخیر` };
 }
 
-function buildDualPulseRingsHtml(todayScore, todayMins) {
-  const rOuter = 44;
-  const rInner = 32;
-  const cOuter = 2 * Math.PI * rOuter;
-  const cInner = 2 * Math.PI * rInner;
-  const scoreRatio = Math.min(1, todayScore / DAILY_SCORE_GOAL);
-  const minsRatio = Math.min(1, todayMins / DAILY_MINUTES_GOAL);
-  const scoreOff = (cOuter * (1 - scoreRatio)).toFixed(2);
-  const minsOff = (cInner * (1 - minsRatio)).toFixed(2);
-  const pctTotal = Math.round(((scoreRatio + minsRatio) / 2) * 100);
+function buildTodayMetersHtml(todayScore, todayMins) {
+  const scorePct = Math.min(100, Math.round((todayScore / DAILY_SCORE_GOAL) * 100));
+  const minsPct = Math.min(100, Math.round((todayMins / DAILY_MINUTES_GOAL) * 100));
 
   return `
-    <div class="pulse-rings-row">
-      <div class="pulse-ring-visual" aria-label="پیشرفت امروز: ${pctTotal} درصد">
-        <svg viewBox="0 0 112 112" class="pulse-ring-svg">
-          <circle class="pulse-ring-track" cx="56" cy="56" r="${rOuter}" />
-          <circle class="pulse-ring-fill is-score" cx="56" cy="56" r="${rOuter}"
-            stroke-dasharray="${cOuter.toFixed(2)}" stroke-dashoffset="${scoreOff}" />
-          <circle class="pulse-ring-track" cx="56" cy="56" r="${rInner}" />
-          <circle class="pulse-ring-fill is-mins" cx="56" cy="56" r="${rInner}"
-            stroke-dasharray="${cInner.toFixed(2)}" stroke-dashoffset="${minsOff}" />
-        </svg>
-        <div class="pulse-ring-center">
-          <bdi dir="ltr" class="pulse-ring-pct">${pctTotal}%</bdi>
-          <span class="pulse-ring-cap">امروز</span>
+    <div class="pr-today-row">
+      <div class="pr-meter">
+        <div class="pr-meter-head">
+          <span class="pr-meter-label"><i class="pr-swatch is-score"></i>امتیاز امروز</span>
+          <span class="pr-meter-num"><bdi dir="ltr"><strong>${todayScore}</strong><span class="pr-meter-goal"> / ${DAILY_SCORE_GOAL}</span></bdi></span>
+        </div>
+        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayScore}" aria-valuemin="0" aria-valuemax="${DAILY_SCORE_GOAL}">
+          <span class="pr-meter-fill is-score" style="width:${scorePct}%"></span>
         </div>
       </div>
 
-      <div class="pulse-ring-legend">
-        <div class="pulse-leg-item">
-          <span class="pulse-leg-dot is-score"></span>
-          <div class="pulse-leg-copy">
-            <span class="pulse-leg-label">امتیاز امروز</span>
-            <span class="pulse-leg-val"><bdi dir="ltr">${todayScore} / ${DAILY_SCORE_GOAL}</bdi></span>
-          </div>
+      <div class="pr-meter">
+        <div class="pr-meter-head">
+          <span class="pr-meter-label"><i class="pr-swatch is-mins"></i>زمان مطالعه امروز</span>
+          <span class="pr-meter-num"><bdi dir="ltr"><strong>${todayMins}</strong><span class="pr-meter-goal"> / ${DAILY_MINUTES_GOAL} min</span></bdi></span>
         </div>
-        <div class="pulse-leg-item">
-          <span class="pulse-leg-dot is-mins"></span>
-          <div class="pulse-leg-copy">
-            <span class="pulse-leg-label">زمان مطالعه امروز</span>
-            <span class="pulse-leg-val"><bdi dir="ltr">${todayMins} / ${DAILY_MINUTES_GOAL} min</bdi></span>
-          </div>
+        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayMins}" aria-valuemin="0" aria-valuemax="${DAILY_MINUTES_GOAL}">
+          <span class="pr-meter-fill is-mins" style="width:${minsPct}%"></span>
         </div>
       </div>
     </div>
   `;
 }
 
+function getNiceCeiling(rawMax, floorVal) {
+  const base = Math.max(rawMax, floorVal, 10);
+  if (base <= 20) return Math.ceil(base / 5) * 5;
+  if (base <= 100) return Math.ceil(base / 20) * 20;
+  if (base <= 250) return Math.ceil(base / 50) * 50;
+  return Math.ceil(base / 100) * 100;
+}
+
 function buildProgressChartCard(profile) {
   const mode = ["weekly", "monthly"].includes(state.profileChartRange) ? state.profileChartRange : "daily";
+  const metric = state.profileChartMetric === "minutes" ? "minutes" : "score";
+  const isScorePrimary = metric === "score";
+
   const built = mode === "weekly"
     ? buildWeeklyBuckets(profile, 8)
     : (mode === "monthly" ? buildMonthlyBuckets(profile, 6) : buildDailyBuckets(profile, 14));
   const series = built.list;
 
-  const selectedKey = series.some((d) => d.key === state.profileSelectedDay) ? state.profileSelectedDay : null;
-  const activeItem = selectedKey ? series.find((d) => d.key === selectedKey) : null;
+  const fallbackCurrent = series[series.length - 1] || null;
+  const selectedKey = series.some((d) => d.key === state.profileSelectedDay)
+    ? state.profileSelectedDay
+    : (fallbackCurrent ? fallbackCurrent.key : null);
+  const activeItem = series.find((d) => d.key === selectedKey) || fallbackCurrent;
 
   const todayScore = getTodayScore(profile);
   const todayMins = getTodayMinutes(profile);
 
-  const maxScore = Math.max(...series.map((d) => d.puzzles), mode === "daily" ? DAILY_SCORE_GOAL : (mode === "weekly" ? 200 : 500), 20);
-  const maxMins = Math.max(...series.map((d) => d.minutes), mode === "daily" ? DAILY_MINUTES_GOAL : (mode === "weekly" ? 120 : 300), 15);
   const totalRangeScore = series.reduce((s, d) => s + d.puzzles, 0);
   const totalRangeMins = series.reduce((s, d) => s + d.minutes, 0);
+  const totalRangeQs = series.reduce((s, d) => s + d.questions, 0);
+  const totalRangeLessons = series.reduce((s, d) => s + d.lessons, 0);
 
-  const colW = mode === "daily" ? 36 : (mode === "weekly" ? 56 : 74);
-  const padX = 18;
-  const padTop = 18;
-  const plotH = 128;
-  const padBot = 38;
-  const svgW = padX * 2 + series.length * colW;
-  const svgH = padTop + plotH + padBot;
+  const primaryVals = series.map((d) => (isScorePrimary ? d.puzzles : d.minutes));
+  const secondaryVals = series.map((d) => (isScorePrimary ? d.minutes : d.puzzles));
 
-  const yScore = (v) => padTop + plotH - (v / maxScore) * plotH;
-  const yMins = (v) => padTop + plotH - (v / maxMins) * plotH;
+  const primaryFloor = isScorePrimary
+    ? (mode === "daily" ? DAILY_SCORE_GOAL : (mode === "weekly" ? 200 : 400))
+    : (mode === "daily" ? DAILY_MINUTES_GOAL : (mode === "weekly" ? 120 : 300));
+  const primaryMax = getNiceCeiling(Math.max(...primaryVals, 0), primaryFloor);
+  const secondaryMax = Math.max(...secondaryVals, 1);
 
-  let pulsePath = "";
-  series.forEach((d, i) => {
-    const x = padX + i * colW + colW / 2;
-    const y = yMins(d.minutes);
-    if (i === 0) pulsePath = `M ${x.toFixed(1)} ${y.toFixed(1)}`;
-    else {
-      const px = padX + (i - 1) * colW + colW / 2;
-      const py = yMins(series[i - 1].minutes);
-      const mx = (px + x) / 2;
-      pulsePath += ` C ${mx.toFixed(1)} ${py.toFixed(1)}, ${mx.toFixed(1)} ${y.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-  });
+  const primaryAvg = primaryVals.length ? (primaryVals.reduce((s, v) => s + v, 0) / primaryVals.length) : 0;
+  const activeIdx = Math.max(0, series.findIndex((d) => d.key === selectedKey));
+  const activeDaysCount = series.filter((d) => d.puzzles > 0 || d.minutes > 0 || d.questions > 0 || d.lessons > 0).length;
 
-  const barW = mode === "daily" ? 14 : (mode === "weekly" ? 20 : 26);
+  const unitLabel = mode === "weekly" ? "هفته" : (mode === "monthly" ? "ماه" : "روز");
+  const primaryLabel = isScorePrimary ? "امتیاز" : "زمان مطالعه (دقیقه)";
+  const secondaryLabel = isScorePrimary ? "زمان مطالعه" : "امتیاز";
+  const primaryUnit = isScorePrimary ? "" : "m";
+  const primaryColorCls = isScorePrimary ? "is-score" : "is-mins";
+  const secondaryColorCls = isScorePrimary ? "is-mins" : "is-score";
 
   return `
-    <section class="profile-card jalali-card" data-no-tab-swipe>
-      <div class="profile-card-head jalali-card-head">
+    <section class="profile-card pr-report-card">
+      <div class="pr-report-head">
         <div>
           <h2 class="profile-card-title">
             <span class="ico-slot-sm" aria-hidden="true">${Ico("pulseDoc")}</span>
             <span>چارت پیشرفت</span>
           </h2>
-          <div class="jalali-month-sub">${escapeHtml(built.subLabel)}</div>
+          <div class="pr-date-sub">${escapeHtml(built.subLabel)}</div>
         </div>
         <div class="segmented-ctrl jalali-range-ctrl" role="group" aria-label="بازه زمانی">
           <button type="button" class="seg-btn ${mode === "daily" ? "active" : ""}" data-chart-range="daily">روزانه</button>
@@ -238,69 +227,121 @@ function buildProgressChartCard(profile) {
         </div>
       </div>
 
-      ${buildDualPulseRingsHtml(todayScore, todayMins)}
+      ${buildTodayMetersHtml(todayScore, todayMins)}
 
-      <div class="jalali-chart-legend">
-        <span class="jleg"><i class="jleg-bar"></i> امتیاز</span>
-        <span class="jleg"><i class="jleg-line"></i> زمان مطالعه (دقیقه)</span>
-      </div>
+      <div class="pr-chart-shell">
+        <div class="pr-chart-controls">
+          <div class="pr-metric-tabs" role="tablist" aria-label="معیار نمودار">
+            <button type="button" role="tab" aria-selected="${isScorePrimary}" class="pr-metric-tab ${isScorePrimary ? "active is-score" : ""}" data-chart-metric="score">
+              <i class="pr-swatch is-score"></i>
+              <span>امتیاز</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${!isScorePrimary}" class="pr-metric-tab ${!isScorePrimary ? "active is-mins" : ""}" data-chart-metric="minutes">
+              <i class="pr-swatch is-mins"></i>
+              <span>زمان مطالعه</span>
+            </button>
+          </div>
+          <div class="pr-avg-meta">
+            <span>میانگین:</span>
+            <bdi dir="ltr"><strong>${Math.round(primaryAvg)}${primaryUnit}</strong></bdi>
+          </div>
+        </div>
 
-      <div class="jalali-chart-scroll" id="jalaliChartScroll">
-        <svg class="jalali-chart-svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="چارت پیشرفت امتیاز و زمان مطالعه">
-          <line class="jc-grid-line" x1="${padX}" y1="${padTop}" x2="${svgW - padX}" y2="${padTop}" />
-          <line class="jc-grid-line" x1="${padX}" y1="${padTop + plotH / 2}" x2="${svgW - padX}" y2="${padTop + plotH / 2}" />
-          <line class="jc-axis-line" x1="${padX}" y1="${padTop + plotH}" x2="${svgW - padX}" y2="${padTop + plotH}" />
+        <div class="pr-plot-area" dir="ltr" role="img" aria-label="نمودار ${primaryLabel} در ${built.subLabel}">
+          <div class="pr-y-axis" aria-hidden="true">
+            <span>${primaryMax}${primaryUnit}</span>
+            <span>${Math.round(primaryMax / 2)}${primaryUnit}</span>
+            <span>0</span>
+          </div>
 
-          ${series.map((d, i) => {
-            const cx = padX + i * colW + colW / 2;
-            const bTop = yScore(d.puzzles);
-            const bH = Math.max(d.puzzles > 0 ? 5 : 2, padTop + plotH - bTop);
-            const isSel = d.key === selectedKey;
-            return `
-              <g class="jc-col ${isSel ? "is-selected" : ""} ${d.isCurrent ? "is-today" : ""}" data-select-day="${d.key}" tabindex="0" role="button" aria-label="${escapeHtml(d.title)}: ${d.puzzles} امتیاز، ${d.minutes} دقیقه">
-                <rect class="jc-hit" x="${(padX + i * colW).toFixed(1)}" y="0" width="${colW}" height="${svgH}" rx="8" />
-                <rect class="jc-bar ${d.puzzles === 0 ? "is-zero" : ""}" x="${(cx - barW / 2).toFixed(1)}" y="${bTop.toFixed(1)}" width="${barW}" height="${bH.toFixed(1)}" rx="${(barW / 2).toFixed(1)}" />
-                <text class="jc-tick" x="${cx.toFixed(1)}" y="${padTop + plotH + 17}" text-anchor="middle">${escapeHtml(d.tick)}</text>
-                <text class="jc-tick-sub" x="${cx.toFixed(1)}" y="${padTop + plotH + 31}" text-anchor="middle">${escapeHtml(d.tickSub)}</text>
-              </g>
-            `;
-          }).join("")}
+          <div class="pr-cols-frame">
+            <div class="pr-gridlines" aria-hidden="true">
+              <span class="pr-grid-line"></span>
+              <span class="pr-grid-line"></span>
+              <span class="pr-grid-line is-base"></span>
+            </div>
+            ${primaryAvg > 0 ? `
+              <div class="pr-avg-line" style="bottom:${Math.min(96, (primaryAvg / primaryMax) * 100).toFixed(1)}%" aria-hidden="true"></div>
+            ` : ""}
 
-          <path class="jc-mins-line" d="${pulsePath}" fill="none" />
-          ${series.map((d, i) => {
-            const cx = padX + i * colW + colW / 2;
-            const cy = yMins(d.minutes);
-            const isSel = d.key === selectedKey;
-            return `<circle class="jc-mins-dot ${isSel ? "is-selected" : ""} ${d.minutes === 0 ? "is-zero" : ""}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 5 : 3.4}" />`;
-          }).join("")}
-        </svg>
+            <div class="pr-bars-grid" style="--pr-cols:${series.length};">
+              ${series.map((d, i) => {
+                const val = primaryVals[i];
+                const hPct = val > 0 ? Math.max(5, Math.min(100, (val / primaryMax) * 100)) : 0;
+                const isSel = i === activeIdx;
+                return `
+                  <button type="button" class="pr-col-btn ${isSel ? "is-selected" : ""} ${d.isCurrent ? "is-today" : ""}" data-select-day="${d.key}" aria-label="${escapeHtml(d.title)}: ${d.puzzles} امتیاز، ${d.minutes} دقیقه">
+                    <span class="pr-col-slot">
+                      ${isSel && val > 0 ? `<span class="pr-val-chip"><bdi dir="ltr">${val}${primaryUnit}</bdi></span>` : ""}
+                      <span class="pr-bar ${primaryColorCls} ${val === 0 ? "is-zero" : ""}" style="height:${val === 0 ? 3 : hPct.toFixed(1)}%"></span>
+                    </span>
+                    <span class="pr-tick">${escapeHtml(d.tick)}</span>
+                    <span class="pr-tick-sub">${escapeHtml(mode === "daily" && series.length > 10 && !d.isCurrent && i % 2 === 1 ? "" : d.tickSub)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="pr-companion-row" dir="ltr">
+          <div class="pr-companion-label" dir="rtl" title="${secondaryLabel}">
+            <i class="pr-swatch ${secondaryColorCls}"></i>
+            <span>${secondaryLabel}</span>
+          </div>
+          <div class="pr-companion-strip" dir="ltr" style="--pr-cols:${series.length};">
+            ${series.map((d, i) => {
+              const sVal = secondaryVals[i];
+              const lvl = sVal <= 0 ? 0 : Math.min(4, Math.ceil((sVal / secondaryMax) * 4));
+              const isSel = i === activeIdx;
+              return `<button type="button" class="pr-comp-cell ${secondaryColorCls} lvl-${lvl} ${isSel ? "is-selected" : ""}" data-select-day="${d.key}" title="${escapeHtml(d.title)}: ${isScorePrimary ? `${d.minutes} دقیقه` : `${d.puzzles} امتیاز`}" aria-label="${escapeHtml(d.title)}"></button>`;
+            }).join("")}
+          </div>
+        </div>
       </div>
 
       ${activeItem ? `
-        <div class="jalali-inspector" id="jalaliInspector">
-          <div class="jalali-insp-date">
-            <span class="jalali-insp-badge">${escapeHtml(activeItem.badge)}</span>
-            <strong>${escapeHtml(activeItem.title)}</strong>
+        <div class="pr-inspector" id="jalaliInspector">
+          <div class="pr-insp-head">
+            <span class="pr-insp-badge ${activeItem.isCurrent ? "is-current" : ""}">${escapeHtml(activeItem.badge)}</span>
+            <strong class="pr-insp-title">${escapeHtml(activeItem.title)}</strong>
+            <span class="pr-insp-hint">برای تغییر، روی ستون دیگری بزنید</span>
           </div>
-          <div class="jalali-insp-metrics">
-            <span class="jmet is-score"><bdi dir="ltr">${activeItem.puzzles}</bdi> امتیاز</span>
-            <span class="jmet is-mins"><bdi dir="ltr">${activeItem.minutes} min</bdi> مطالعه</span>
-            <span class="jmet"><bdi dir="ltr">${activeItem.questions}</bdi> تست</span>
-            <span class="jmet"><bdi dir="ltr">${activeItem.lessons}</bdi> درس</span>
+          <div class="pr-insp-grid">
+            <div class="pr-insp-cell">
+              <span class="pr-insp-val is-score"><bdi dir="ltr">${activeItem.puzzles}</bdi></span>
+              <span class="pr-insp-lbl">امتیاز</span>
+            </div>
+            <div class="pr-insp-cell">
+              <span class="pr-insp-val is-mins"><bdi dir="ltr">${activeItem.minutes}m</bdi></span>
+              <span class="pr-insp-lbl">زمان مطالعه</span>
+            </div>
+            <div class="pr-insp-cell">
+              <span class="pr-insp-val"><bdi dir="ltr">${activeItem.questions}</bdi></span>
+              <span class="pr-insp-lbl">تست</span>
+            </div>
+            <div class="pr-insp-cell">
+              <span class="pr-insp-val"><bdi dir="ltr">${activeItem.lessons}</bdi></span>
+              <span class="pr-insp-lbl">درس</span>
+            </div>
           </div>
         </div>
-      ` : `
-        <div class="jalali-tap-hint">برای دیدن تعداد تست‌ها و درس‌های هر ${mode === "weekly" ? "هفته" : (mode === "monthly" ? "ماه" : "روز")}، روی ستون آن بزنید.</div>
-      `}
+      ` : ""}
 
-      <div class="jalali-summary-grid jalali-summary-two">
-        <div class="jsum-box">
-          <span class="jsum-val"><bdi dir="ltr">${totalRangeScore}</bdi></span>
-          <span class="jsum-lbl">امتیاز این بازه</span>
+      <div class="pr-range-footer">
+        <div class="pr-foot-stat">
+          <span class="pr-foot-lbl">جمع امتیاز (${series.length} ${unitLabel})</span>
+          <span class="pr-foot-val"><bdi dir="ltr">${totalRangeScore}</bdi></span>
         </div>
-        <div class="jsum-box">
-          <span class="jsum-val"><bdi dir="ltr">${totalRangeMins}min</bdi></span>
-          <span class="jsum-lbl">زمان مطالعه این بازه</span>
+        <span class="pr-foot-sep" aria-hidden="true"></span>
+        <div class="pr-foot-stat">
+          <span class="pr-foot-lbl">جمع زمان مطالعه</span>
+          <span class="pr-foot-val"><bdi dir="ltr">${totalRangeMins} min</bdi></span>
+        </div>
+        <span class="pr-foot-sep pr-hide-sm" aria-hidden="true"></span>
+        <div class="pr-foot-stat pr-hide-sm">
+          <span class="pr-foot-lbl">${unitLabel} فعال</span>
+          <span class="pr-foot-val"><bdi dir="ltr">${activeDaysCount} / ${series.length}</bdi></span>
         </div>
       </div>
     </section>
@@ -354,7 +395,7 @@ function buildResourcesProgressHtml(p) {
       <div class="prof-res-list">
         ${rows.map((r) => `
           <div class="prof-res-row">
-            <img class="prof-res-art" src="${r.art}" alt="" width="34" height="34" />
+            <img class="prof-res-art" src="${r.art}" alt="" width="34" height="34" loading="lazy" decoding="async" />
             <div class="prof-res-main">
               <div class="prof-res-top">
                 <span class="prof-res-title">${escapeHtml(r.title)}</span>
@@ -443,20 +484,18 @@ export function bindProfileViewEvents() {
   const goHub = document.getElementById("btnGoHub");
   if (goHub) goHub.onclick = () => { state.view = "hub"; hooks.render(true, true); };
 
-  const scroller = document.getElementById("jalaliChartScroll");
-  if (scroller) {
-    requestAnimationFrame(() => {
-      if (scroller.scrollWidth > scroller.clientWidth) {
-        scroller.scrollLeft = scroller.scrollWidth;
-      }
-    });
-  }
-
   document.querySelectorAll("[data-chart-range]").forEach((btn) => {
     btn.onclick = () => {
       const next = btn.dataset.chartRange;
       state.profileChartRange = ["weekly", "monthly"].includes(next) ? next : "daily";
       state.profileSelectedDay = null;
+      hooks.render(false, false);
+    };
+  });
+  document.querySelectorAll("[data-chart-metric]").forEach((btn) => {
+    btn.onclick = () => {
+      const next = btn.dataset.chartMetric;
+      state.profileChartMetric = next === "minutes" ? "minutes" : "score";
       hooks.render(false, false);
     };
   });
@@ -467,10 +506,5 @@ export function bindProfileViewEvents() {
       hooks.render(false, false);
     };
     el.onclick = pick;
-    if (el.tagName !== "BUTTON") {
-      el.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
-      };
-    }
   });
 }

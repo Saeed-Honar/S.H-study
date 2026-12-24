@@ -2,6 +2,7 @@
 import { AVAILABLE_COURSES } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { buildInlineLoaderHtml, fetchCourseChapter, openCourseUnit, prefetchCourseChapter } from "./loader.js";
+import { bindChartTriggerButtons } from "./qchart.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 import { playHandoff, playStagger } from "./motion.js";
 
@@ -66,13 +67,18 @@ export function renderCourseLibrary(mode) {
           const idx = state.courseIndexCache.get(course.id);
           const chCount = idx ? idx.total_chapters : 1;
           return `
-            <button type="button" class="subject-card" data-select-course="${course.id}">
-              <span class="subject-art">
-                <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" />
-              </span>
-              <span class="subject-name">${escapeHtml(course.titleFa)}</span>
-              <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
-            </button>
+            <div class="subject-card-shell">
+              <button type="button" class="subject-card" data-select-course="${course.id}">
+                <span class="subject-art">
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" loading="lazy" decoding="async" />
+                </span>
+                <span class="subject-name">${escapeHtml(course.titleFa)}</span>
+                <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
+              </button>
+              <button type="button" class="chart-fab-btn" data-open-course-chart="${course.id}" title="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}" aria-label="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+              </button>
+            </div>
           `;
         }).join("")}
       </div>
@@ -100,9 +106,15 @@ export function renderCourseLibrary(mode) {
         <span class="header-mini-art"><img src="${selectedCourse.art}" alt="" width="38" height="38" /></span>
         <h1 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h1>
       </div>
-      <div class="segmented-ctrl">
-        <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
-        <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${selectedCourse.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(selectedCourse.titleFa)}">
+          <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+          <span>نمودار تست‌ها</span>
+        </button>
+        <div class="segmented-ctrl">
+          <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
+          <button type="button" class="seg-btn ${isMicro ? "active" : ""}" data-switch-mode="micro">میکرو</button>
+        </div>
       </div>
     </div>
 
@@ -126,22 +138,27 @@ export function renderCourseLibrary(mode) {
 
         return `
           <div class="card chapter-acc-card ${isExpanded ? "is-open" : ""}" data-acc-unit="${unit.unit_id}">
-            <button type="button" class="chapter-acc-head" data-expand-unit="${unit.unit_id}" aria-expanded="${isExpanded}">
-              <div class="unified-chapter-start">
-                <div class="unified-chapter-node">
-                  <div class="amorphous-wrap">${amoSvg}</div>
-                  ${cylSvg}
+            <div class="chapter-acc-head-row">
+              <button type="button" class="chapter-acc-head" data-expand-unit="${unit.unit_id}" aria-expanded="${isExpanded}">
+                <div class="unified-chapter-start">
+                  <div class="unified-chapter-node">
+                    <div class="amorphous-wrap">${amoSvg}</div>
+                    ${cylSvg}
+                  </div>
+                  <div style="min-width:0;text-align:right;">
+                    <div style="font-size:12px;color:var(--teal);font-weight:600;">فصل ${unit.number}</div>
+                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                  </div>
                 </div>
-                <div style="min-width:0;text-align:right;">
-                  <div style="font-size:12px;color:var(--teal);font-weight:600;">فصل ${unit.number}</div>
-                  <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                <div class="chapter-acc-meta-end">
+                  <span class="topic-count-tile" title="تعداد مباحث"><bdi dir="ltr">${totalInUnit}</bdi></span>
+                  <span class="chapter-chevron" aria-hidden="true">▼</span>
                 </div>
-              </div>
-              <div class="chapter-acc-meta-end">
-                <span class="topic-count-tile" title="تعداد مباحث"><bdi dir="ltr">${totalInUnit}</bdi></span>
-                <span class="chapter-chevron" aria-hidden="true">▼</span>
-              </div>
-            </button>
+              </button>
+              <button type="button" class="chart-row-btn" data-open-chapter-chart="${selectedCourse.id}|${unit.unit_id}" title="نمودار تست‌های مباحث فصل ${unit.number}" aria-label="نمودار تست‌های مباحث فصل ${unit.number}">
+                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+              </button>
+            </div>
             <div class="chapter-acc-body" data-acc-body="${unit.unit_id}">
               ${isExpanded
                 ? (unitData && lessonList.length
@@ -253,4 +270,5 @@ export function bindCourseLibraryEvents() {
     };
   });
   bindLessonRowClicks(document);
+  bindChartTriggerButtons(document);
 }

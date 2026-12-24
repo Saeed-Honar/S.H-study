@@ -13,6 +13,7 @@ export function renderSettingsView() {
   const p = state.profile;
   const isDark = document.body.classList.contains("theme-dark");
   const syncText = getSyncStatusSummary();
+  const fontLabel = state.bookSize === "14.5px" ? "کوچک" : (state.bookSize === "19px" ? "درشت" : "عادی");
 
   return `
     <div class="breadcrumb-row">
@@ -32,7 +33,7 @@ export function renderSettingsView() {
     </div>
 
     <div class="settings-sheet-wrap">
-      <!-- Group 1: Appearance & Reading -->
+      <!-- Group 1: Appearance & Reading (with live inline values) -->
       <section class="settings-group" aria-labelledby="sgAppear">
         <h2 class="settings-group-label" id="sgAppear">ظاهر و خوانایی</h2>
         <div class="settings-list">
@@ -40,7 +41,10 @@ export function renderSettingsView() {
             <div class="settings-row-info">
               <span class="settings-row-ico" aria-hidden="true">${Ico("palette")}</span>
               <div>
-                <div class="settings-row-title">پوسته برنامه</div>
+                <div class="settings-row-title-row">
+                  <span class="settings-row-title">پوسته برنامه</span>
+                  <span class="settings-val-pill">${isDark ? "شب" : "روشن"}</span>
+                </div>
                 <div class="settings-row-desc">حالت روشن کاغذی یا شب گرافیت</div>
               </div>
             </div>
@@ -55,7 +59,10 @@ export function renderSettingsView() {
               <div class="settings-row-info">
                 <span class="settings-row-ico" aria-hidden="true">${Ico("learning")}</span>
                 <div>
-                  <div class="settings-row-title">اندازه متن مطالعه</div>
+                  <div class="settings-row-title-row">
+                    <span class="settings-row-title">اندازه متن مطالعه</span>
+                    <span class="settings-val-pill">${fontLabel} · <bdi dir="ltr">${escapeHtml(state.bookSize)}</bdi></span>
+                  </div>
                   <div class="settings-row-desc">روی درسنامه و تست‌ها فوری اعمال می‌شود</div>
                 </div>
               </div>
@@ -103,17 +110,20 @@ export function renderSettingsView() {
 
       <!-- Group 3: App, Updates & Backup -->
       <section class="settings-group" aria-labelledby="sgSystem">
-        <h2 class="settings-group-label" id="sgSystem">بروزرسانی و پشتیبان‌گیری</h2>
+        <h2 class="settings-group-label" id="sgSystem">بروزرسانی و داده</h2>
         <div class="settings-list">
           <div class="settings-row">
             <div class="settings-row-info">
               <span class="settings-row-ico" aria-hidden="true">${Ico("refresh")}</span>
               <div>
-                <div class="settings-row-title">نسخه برنامه</div>
-                <div class="settings-row-desc">نسخه نصب‌شده: <bdi dir="ltr" id="modalAppVersion">${APP_VERSION}</bdi></div>
+                <div class="settings-row-title-row">
+                  <span class="settings-row-title">نسخه برنامه</span>
+                  <span class="settings-val-pill"><bdi dir="ltr" id="modalAppVersion">${APP_VERSION}</bdi></span>
+                </div>
+                <div class="settings-row-desc">دریافت آخرین محتوا و قابلیت‌های Scrub</div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm" id="btnCheckUpdate">بررسی بروزرسانی</button>
+            <button type="button" class="btn btn-sm" id="btnCheckUpdate">بررسی</button>
           </div>
 
           ${ui.deferredInstallPrompt ? `
@@ -125,7 +135,7 @@ export function renderSettingsView() {
                   <div class="settings-row-desc">اجرای تمام‌صفحه بدون نوار مرورگر</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-sm btn-amber" id="btnInstallFromSettings">نصب</button>
+              <button type="button" class="btn btn-sm btn-amber" id="btnInstallFromSettings">نصب ‹</button>
             </div>
           ` : ""}
 
@@ -140,7 +150,7 @@ export function renderSettingsView() {
             <div class="settings-inline-actions">
               <button type="button" class="btn btn-sm" id="btnExportBackup">دانلود</button>
               <label class="btn btn-sm" style="cursor:pointer;">
-                بازیابی
+                <span>بازیابی ‹</span>
                 <input type="file" id="inputImportBackup" accept=".json" hidden />
               </label>
             </div>
@@ -156,7 +166,10 @@ export function renderSettingsView() {
             <div class="settings-row-info">
               <span class="settings-row-ico" aria-hidden="true">${Ico("syncCloud")}</span>
               <div>
-                <div class="settings-row-title"><bdi dir="ltr" class="code-mono">${escapeHtml(p.code)}</bdi></div>
+                <div class="settings-row-title-row">
+                  <span class="settings-row-title"><bdi dir="ltr" class="code-mono">${escapeHtml(p.code)}</bdi></span>
+                  <span class="settings-val-pill ${syncMeta.isOffline ? "is-warn" : (syncMeta.state === "synced" ? "is-ok" : "")}">${syncMeta.isOffline ? "آفلاین" : (syncMeta.state === "synced" ? "همگام" : "محلی")}</span>
+                </div>
                 <div class="settings-row-desc"><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</div>
               </div>
             </div>
@@ -164,13 +177,19 @@ export function renderSettingsView() {
               <span data-morph-lbl>همگام‌سازی</span>
             </button>
           </div>
+        </div>
+      </section>
 
-          <div class="settings-row settings-row-danger">
+      <!-- Group 5: Separated Destructive Zone (no misleading arrows) -->
+      <section class="settings-group settings-danger-zone" aria-labelledby="sgDanger">
+        <h2 class="settings-group-label is-danger" id="sgDanger">منطقه حساس</h2>
+        <div class="settings-list settings-list-danger">
+          <div class="settings-row">
             <div class="settings-row-info">
               <span class="settings-row-ico is-danger" aria-hidden="true">${Ico("signOut")}</span>
               <div>
-                <div class="settings-row-title">خروج از حساب</div>
-                <div class="settings-row-desc">برای خروج ایمن، دکمه را لحظه‌ای نگه دارید</div>
+                <div class="settings-row-title is-danger">خروج از حساب</div>
+                <div class="settings-row-desc">پیشرفت شما ذخیره می‌ماند؛ برای خروج دکمه را نگه دارید</div>
               </div>
             </div>
             <button type="button" class="btn btn-sm btn-danger-ghost" id="btnLogout">خروج</button>

@@ -28,18 +28,18 @@ export function renderLogin() {
         <form id="authForm" novalidate>
           <div class="form-field">
             <label class="form-label" for="loginCodeInput">نام کاربری</label>
-            <input class="search-input code-mono" id="loginCodeInput" autocomplete="username" dir="ltr" placeholder="your_username" value="${escapeHtml(state.authDraftUser || "")}" required />
+            <input class="search-input code-mono" id="loginCodeInput" autocomplete="username" dir="ltr" maxlength="40" placeholder="your_username" value="${escapeHtml(state.authDraftUser || "")}" required />
           </div>
 
           <div class="form-field">
             <label class="form-label" for="loginPassInput">رمز عبور</label>
-            <input class="search-input" id="loginPassInput" type="password" autocomplete="${isReg ? "new-password" : "current-password"}" dir="ltr" placeholder="حداقل ۴ کاراکتر" required />
+            <input class="search-input" id="loginPassInput" type="password" autocomplete="${isReg ? "new-password" : "current-password"}" dir="ltr" maxlength="128" placeholder="حداقل ۴ کاراکتر" required />
           </div>
 
           ${isReg ? `
             <div class="form-field">
               <label class="form-label" for="loginPassConfirmInput">تکرار رمز عبور</label>
-              <input class="search-input" id="loginPassConfirmInput" type="password" autocomplete="new-password" dir="ltr" placeholder="تکرار رمز عبور" required />
+              <input class="search-input" id="loginPassConfirmInput" type="password" autocomplete="new-password" dir="ltr" maxlength="128" placeholder="تکرار رمز عبور" required />
             </div>
           ` : ""}
 
