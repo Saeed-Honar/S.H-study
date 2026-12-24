@@ -22,39 +22,39 @@ import { initAppUpdater, stripUpdateQueryParam } from "./js/updater.js";
 import { consumeTabSlideDir, initTabSwipe, setNextTabSlideDir } from "./js/swipe.js";
 
 let lastRenderedView = "";
-const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v1";
+const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v2";
+const OLD_BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v1";
 
 function saveBootSnapshot() {
   try {
-    const courseSummaries = {};
+    const courseIndexes = {};
     for (const [k, v] of state.courseIndexCache.entries()) {
-      if (v) courseSummaries[k] = { course_id: v.course_id, total_chapters: v.total_chapters, total_questions: v.total_questions, title_fa: v.title_fa };
+      if (v && Array.isArray(v.chapters)) courseIndexes[k] = v;
     }
-    const bookSummaries = {};
-    for (const [k, v] of state.bookIndexCache.entries()) {
-      if (v) bookSummaries[k] = { total_chapters: v.total_chapters, total_micros: v.total_micros };
+    if (Object.keys(courseIndexes).length) {
+      localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify({
+        ts: Date.now(),
+        courseIndexes
+      }));
     }
-    localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify({
-      ts: Date.now(),
-      courseSummaries,
-      bookSummaries
-    }));
   } catch (_) {}
 }
 
 function hydrateBootSnapshot() {
   try {
+    localStorage.removeItem(OLD_BOOT_SNAPSHOT_KEY);
     const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
     if (!raw) return false;
     const snap = JSON.parse(raw);
     if (!snap || typeof snap !== "object") return false;
-    for (const [k, v] of Object.entries(snap.courseSummaries || {})) {
-      if (!state.courseIndexCache.has(k)) state.courseIndexCache.set(k, v);
+    let loaded = false;
+    for (const [k, v] of Object.entries(snap.courseIndexes || {})) {
+      if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {
+        state.courseIndexCache.set(k, v);
+        loaded = true;
+      }
     }
-    for (const [k, v] of Object.entries(snap.bookSummaries || {})) {
-      if (!state.bookIndexCache.has(k)) state.bookIndexCache.set(k, v);
-    }
-    return true;
+    return loaded;
   } catch (_) {
     return false;
   }
@@ -208,7 +208,7 @@ async function init() {
       Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()])
         .then(() => {
           saveBootSnapshot();
-          if (["profile", "learning", "practice", "hub"].includes(state.view)) render(false, false);
+          if (!["reader", "quiz", "login"].includes(state.view)) render(false, false);
           return pullAndMerge(true, true);
         })
         .catch(() => {});

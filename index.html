@@ -211,8 +211,11 @@
         </h3>
         <button type="button" class="icon-btn" id="btnCloseSearchModal" aria-label="بستن">✕</button>
       </div>
-      <label class="sr-only" for="globalSearchInput">عبارت جستجو</label>
-      <input class="search-input" id="globalSearchInput" placeholder="نام درس، فصل یا مبحث" />
+      <div class="modal-search-bar">
+        <label class="sr-only" for="globalSearchInput">عبارت جستجو</label>
+        <input class="search-input" id="globalSearchInput" placeholder="جستجوی مبحث، فصل، ریزمبحث یا تست..." autocomplete="off" enterkeyhint="search" />
+        <button type="button" class="hub-search-clear-text" id="btnGlobalSearchClearText" hidden>Clear</button>
+      </div>
       <div id="globalSearchResults" class="search-results-list"></div>
     </div>
   </div>

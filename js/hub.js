@@ -2,7 +2,7 @@
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
-import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml, renderSearchSuggestionsHtml } from "./search.js";
+import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml } from "./search.js";
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
@@ -36,19 +36,20 @@ export function renderHub() {
     <section class="hub-search-shell" id="hubSearchShell" aria-label="جستجوی سریع">
       <div class="hub-search-bar" id="hubSearchBar">
         <span class="hub-search-char" aria-hidden="true">
-          <img src="icons/sections/search_lens.svg?v=45" alt="" width="34" height="34" />
+          <img src="icons/sections/search_lens.svg?v=46" alt="" width="34" height="34" />
         </span>
-        <label class="sr-only" for="hubSearchInput">جستجو در درسنامه، میکرودرسنامه و تست</label>
+        <label class="sr-only" for="hubSearchInput">جستجو در درسنامه جامع، میکرودرسنامه، تست و M.D</label>
         <input
           type="search"
           id="hubSearchInput"
           class="hub-search-input"
-          placeholder="جستجوی مبحث، فصل یا تست..."
+          placeholder="جستجوی مبحث، فصل، ریزمبحث یا تست..."
           autocomplete="off"
           enterkeyhint="search"
           maxlength="80"
         />
-        <button type="button" class="hub-search-clear" id="btnHubSearchClear" aria-label="پاک کردن جستجو" hidden>✕</button>
+        <button type="button" class="hub-search-clear-text" id="btnHubSearchClearText" hidden>Clear</button>
+        <button type="button" class="hub-search-close" id="btnHubSearchClose" aria-label="بستن جستجو" hidden>✕</button>
         <kbd class="hub-search-kbd" aria-hidden="true">/</kbd>
       </div>
       <div class="hub-search-panel" id="hubSearchPanel" hidden></div>
@@ -163,35 +164,46 @@ export function bindHubEvents() {
   const syncBadge = document.getElementById("hubSyncBadge");
   if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
 
-  // Bespoke Home Search Box (lazy-loads full corpus on first focus/input)
+  // Bespoke Home Search Box (debounced full-corpus search + fuzzy typo suggestions)
   const searchShell = document.getElementById("hubSearchShell");
   const searchInput = document.getElementById("hubSearchInput");
   const searchPanel = document.getElementById("hubSearchPanel");
-  const clearBtn = document.getElementById("btnHubSearchClear");
+  const clearTextBtn = document.getElementById("btnHubSearchClearText");
+  const closeBtn = document.getElementById("btnHubSearchClose");
 
   if (searchShell && searchInput && searchPanel) {
-    const closePanel = () => {
+    const syncBarControls = () => {
+      const hasText = Boolean(searchInput.value.length);
+      const isActive = searchShell.classList.contains("is-active") || hasText || document.activeElement === searchInput;
+      if (clearTextBtn) clearTextBtn.hidden = !hasText;
+      if (closeBtn) closeBtn.hidden = !isActive;
+    };
+    const closeSearch = (blurInput = true) => {
+      if (hubSearchTimer) clearTimeout(hubSearchTimer);
       searchPanel.hidden = true;
       searchShell.classList.remove("is-active");
+      if (blurInput) searchInput.blur();
+      syncBarControls();
     };
     const paintResults = async (ensureFirst = false) => {
       const val = searchInput.value;
-      if (clearBtn) clearBtn.hidden = !val.length;
+      syncBarControls();
+      if (!val.trim()) {
+        searchPanel.hidden = true;
+        searchPanel.innerHTML = "";
+        return;
+      }
       searchPanel.hidden = false;
       searchShell.classList.add("is-active");
-      if (!val.trim()) {
-        searchPanel.innerHTML = renderSearchSuggestionsHtml("");
-      } else {
-        if (ensureFirst && !isSearchCorpusReady()) {
-          searchPanel.innerHTML = `<div class="srch-loading-row">در حال آماده‌سازی همه درس‌ها و تست‌ها...</div>`;
-          await ensureSearchCorpus();
-          if (searchInput.value !== val) return;
-        }
-        searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter);
+      if (ensureFirst && !isSearchCorpusReady()) {
+        searchPanel.innerHTML = `<div class="srch-loading-row">در حال جستجو در همه درس‌ها، تست‌ها و M.D...</div>`;
+        await ensureSearchCorpus();
+        if (searchInput.value !== val) return;
       }
+      searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter);
       bindSearchResultsActions(searchPanel, {
-        onNavigate: closePanel,
-        onSample: (term) => {
+        onNavigate: () => closeSearch(true),
+        onSuggestion: (term) => {
           searchInput.value = term;
           hubSearchFilter = "all";
           paintResults(true);
@@ -204,29 +216,52 @@ export function bindHubEvents() {
     };
 
     searchInput.addEventListener("focus", () => {
+      searchShell.classList.add("is-active");
       ensureSearchCorpus().catch(() => {});
-      paintResults(false);
+      syncBarControls();
+      if (searchInput.value.trim()) paintResults(false);
     });
     searchInput.addEventListener("input", () => {
       if (hubSearchTimer) clearTimeout(hubSearchTimer);
-      if (clearBtn) clearBtn.hidden = !searchInput.value.length;
-      hubSearchTimer = setTimeout(() => paintResults(true), 120);
+      syncBarControls();
+      if (!searchInput.value.trim()) {
+        hubSearchFilter = "all";
+        searchPanel.hidden = true;
+        searchPanel.innerHTML = "";
+        return;
+      }
+      hubSearchTimer = setTimeout(() => paintResults(true), 320);
     });
-    if (clearBtn) {
-      clearBtn.onclick = () => {
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (hubSearchTimer) clearTimeout(hubSearchTimer);
+        paintResults(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeSearch(true);
+      }
+    });
+    if (clearTextBtn) {
+      clearTextBtn.onclick = () => {
+        if (hubSearchTimer) clearTimeout(hubSearchTimer);
         searchInput.value = "";
         hubSearchFilter = "all";
-        clearBtn.hidden = true;
+        searchPanel.hidden = true;
+        searchPanel.innerHTML = "";
         searchInput.focus();
-        paintResults(false);
+        syncBarControls();
       };
+    }
+    if (closeBtn) {
+      closeBtn.onclick = () => closeSearch(true);
     }
     const onOutside = (e) => {
       if (!document.body.contains(searchShell)) {
         document.removeEventListener("pointerdown", onOutside);
         return;
       }
-      if (!searchShell.contains(e.target)) closePanel();
+      if (!searchShell.contains(e.target)) closeSearch(false);
     };
     document.addEventListener("pointerdown", onOutside);
   }

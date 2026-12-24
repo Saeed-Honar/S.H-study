@@ -5,7 +5,7 @@ import { toggleTimer } from "./chrome.js";
 import { saveAndSync } from "./storage.js";
 import { cancelAutoRetry } from "./sync.js";
 import { ensureAllCourseIndexes, openChapter, openCourseLessonById, openMicroById } from "./loader.js";
-import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml, renderSearchSuggestionsHtml } from "./search.js";
+import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml } from "./search.js";
 import { cleanTitle, escapeHtml } from "./utils.js";
 import { openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { setNextTabSlideDir } from "./swipe.js";
@@ -162,25 +162,27 @@ export function bindGlobalControls() {
   const searchModal = document.getElementById("searchModal");
   const gSearchInput = document.getElementById("globalSearchInput");
   const gSearchBox = document.getElementById("globalSearchResults");
+  const gClearTextBtn = document.getElementById("btnGlobalSearchClearText");
   let gSearchFilter = "all";
   let gSearchTimer = null;
 
   const paintGlobalSearch = async (ensureFirst = false) => {
     if (!gSearchInput || !gSearchBox) return;
     const val = gSearchInput.value;
+    if (gClearTextBtn) gClearTextBtn.hidden = !val.length;
     if (!val.trim()) {
-      gSearchBox.innerHTML = renderSearchSuggestionsHtml("");
-    } else {
-      if (ensureFirst && !isSearchCorpusReady()) {
-        gSearchBox.innerHTML = `<div class="srch-loading-row">در حال آماده‌سازی همه درس‌ها و تست‌ها...</div>`;
-        await ensureSearchCorpus();
-        if (gSearchInput.value !== val) return;
-      }
-      gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter);
+      gSearchBox.innerHTML = "";
+      return;
     }
+    if (ensureFirst && !isSearchCorpusReady()) {
+      gSearchBox.innerHTML = `<div class="srch-loading-row">در حال جستجو در همه درس‌ها، تست‌ها و M.D...</div>`;
+      await ensureSearchCorpus();
+      if (gSearchInput.value !== val) return;
+    }
+    gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter);
     bindSearchResultsActions(gSearchBox, {
       onNavigate: () => searchModal.classList.remove("open"),
-      onSample: (term) => {
+      onSuggestion: (term) => {
         gSearchInput.value = term;
         gSearchFilter = "all";
         paintGlobalSearch(true);
@@ -204,9 +206,32 @@ export function bindGlobalControls() {
   document.getElementById("railSearchBtn").onclick = (e) => openSearchModal(e.currentTarget);
   document.getElementById("btnCloseSearchModal").onclick = () => searchModal.classList.remove("open");
   searchModal.onclick = (e) => { if (e.target === searchModal) searchModal.classList.remove("open"); };
+  if (gClearTextBtn) {
+    gClearTextBtn.onclick = () => {
+      if (gSearchTimer) clearTimeout(gSearchTimer);
+      gSearchInput.value = "";
+      gSearchFilter = "all";
+      gClearTextBtn.hidden = true;
+      gSearchBox.innerHTML = "";
+      gSearchInput.focus();
+    };
+  }
   gSearchInput.oninput = () => {
     if (gSearchTimer) clearTimeout(gSearchTimer);
-    gSearchTimer = setTimeout(() => paintGlobalSearch(true), 120);
+    if (gClearTextBtn) gClearTextBtn.hidden = !gSearchInput.value.length;
+    if (!gSearchInput.value.trim()) {
+      gSearchFilter = "all";
+      gSearchBox.innerHTML = "";
+      return;
+    }
+    gSearchTimer = setTimeout(() => paintGlobalSearch(true), 320);
+  };
+  gSearchInput.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (gSearchTimer) clearTimeout(gSearchTimer);
+      paintGlobalSearch(true);
+    }
   };
 
   document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");

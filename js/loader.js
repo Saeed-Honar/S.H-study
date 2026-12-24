@@ -87,9 +87,10 @@ export function getActiveBookIndex(bookId = state.activeBookId) {
   return state.bookIndexCache.get(bookId) || null;
 }
 
-export async function fetchBookIndex(bookId) {
+export async function fetchBookIndex(bookId, force = false) {
   if (bookId === "mcgee") { await fetchIndex(); return state.index; }
-  if (state.bookIndexCache.has(bookId)) return state.bookIndexCache.get(bookId);
+  const cached = state.bookIndexCache.get(bookId);
+  if (!force && cached && Array.isArray(cached.parts)) return cached;
   const meta = getActiveBookMeta(bookId);
   if (!meta) return null;
   return dedupFetch(`bidx:${bookId}`, async () => {
@@ -125,8 +126,9 @@ export async function ensureAllBookIndexes() {
   await Promise.all(PRACTICE_RESOURCES.map((b) => fetchBookIndex(b.id)));
 }
 
-export async function fetchCourseIndex(courseId) {
-  if (state.courseIndexCache.has(courseId)) return state.courseIndexCache.get(courseId);
+export async function fetchCourseIndex(courseId, force = false) {
+  const cached = state.courseIndexCache.get(courseId);
+  if (!force && cached && Array.isArray(cached.chapters)) return cached;
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
   if (!meta) return null;
   return dedupFetch(`cidx:${courseId}`, async () => {
@@ -417,6 +419,9 @@ export function getContinueTarget() {
   }
   if (lp && state.microLookup.has(lp.microId)) {
     return { isCourse: false, bookId: "mcgee", ...state.microLookup.get(lp.microId), microId: lp.microId, slideIdx: lp.slideIdx || 0 };
+  }
+  if (!state.index?.parts?.length) {
+    return { isCourse: false, bookId: "mcgee", chId: "ch_001", microId: "", slideIdx: 0 };
   }
   for (const part of state.index.parts) {
     for (const ch of part.chapters) {

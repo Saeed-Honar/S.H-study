@@ -28,6 +28,8 @@ const utils = await import("../js/utils.js");
 const md = await import("../js/markdown.js");
 const sync = await import("../js/sync.js");
 const quiz = await import("../js/quiz.js");
+const search = await import("../js/search.js");
+const { state } = await import("../js/state.js");
 
 test("cleanTitle normalizes Arabic letters and extra spaces", () => {
   assert.equal(utils.cleanTitle("`كتاب  طبي`"), "کتاب طبی");
@@ -170,4 +172,40 @@ test("isResidencyQuestion classifies residency vs pre-internship accurately", ()
   assert.equal(quiz.isResidencyQuestion({ exam_type: "پرانترنی", exam_label: "پرانترنی - شهریور ۱۴۰۱" }), false);
   assert.equal(quiz.isResidencyQuestion({ exam_type: "درون‌دانشگاهی", topic_tags: ["آزمون دستیاری"] }), true);
   assert.equal(quiz.isResidencyQuestion({ exam_type: "پایان‌ترم", topic_tags: ["روانپزشکی"] }), false);
+});
+
+test("damerauLevenshtein and search return grouped results + typo suggestions", () => {
+  assert.equal(search.damerauLevenshtein("آمیگدلا", "آمیگدال", 2), 1);
+  assert.equal(search.damerauLevenshtein("پسوریازیز", "پسوریازیس", 2), 1);
+
+  state.courseIndexCache.set("psychiatry", {
+    course_id: "psychiatry",
+    total_chapters: 1,
+    chapters: [{ unit_id: "ch_001", number: 1, title_fa: "مغز و رفتار", lesson_count: 1, question_count: 1 }]
+  });
+  state.courseChapterCache.set("psychiatry:ch_001", {
+    unit_id: "ch_001",
+    comprehensive_lessons: [{ lesson_id: "l1", title: "آمیگدال و هیجان", markdown: "## هسته بادامی\nپردازش ترس و خشم در آمیگدال انجام می‌شود." }],
+    micro_lessons: [{ lesson_id: "l1", title: "آمیگدال و هیجان", markdown: "## مرور سریع\nآمیگدال مسئول ترس است." }]
+  });
+  state.courseQuestionsCache.set("psychiatry", {
+    questions: [{ q_id: "q1", chapter_id: "ch_001", lesson_id: "l1", stem: "آسیب آمیگدال چه اختلالی ایجاد می‌کند؟", topic_tags: ["آمیگدال"], exam_label: "دستیاری ۱۴۰۳" }]
+  });
+  search.rebuildSearchIndex();
+
+  const exact = search.runFullSearch("آمیگدال", "all");
+  assert.ok(exact.counts.comp >= 1);
+  assert.ok(exact.counts.micro >= 1);
+  assert.ok(exact.counts.quiz >= 1);
+
+  const headingHit = search.runFullSearch("هسته بادامی", "comp");
+  assert.equal(headingHit.counts.comp, 1);
+  assert.equal(headingHit.groups.comp[0].matchMeta, "سرتیتر");
+
+  const typo = search.runFullSearch("آمیگدلا", "all");
+  assert.equal(typo.total, 0);
+  assert.ok(typo.suggestions.includes("آمیگدال"));
+
+  const empty = search.renderSearchResultsHtml("", "all");
+  assert.equal(empty, "");
 });
