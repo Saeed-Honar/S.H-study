@@ -8,6 +8,12 @@ import { playHandoff, playStagger } from "./motion.js";
 
 function renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix) {
   return `
+    <div class="chapter-acc-drawer-bar">
+      <button type="button" class="btn btn-sm chart-trigger-btn chapter-drawer-chart-btn" data-open-chapter-chart="${selectedCourse.id}|${unit.unit_id}" aria-label="نمودار فصل ${unit.number || ""}">
+        <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
+        <span>نمودار</span>
+      </button>
+    </div>
     <div class="lesson-rows-grid">
       ${lessonList.map((l, idxL) => {
         const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
@@ -107,9 +113,9 @@ export function renderCourseLibrary(mode) {
         <h1 class="view-title">${escapeHtml(selectedCourse.titleFa)}</h1>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${selectedCourse.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(selectedCourse.titleFa)}">
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${selectedCourse.id}" aria-label="نمودار ${escapeHtml(selectedCourse.titleFa)}">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار تست‌ها</span>
+          <span>نمودار</span>
         </button>
         <div class="segmented-ctrl">
           <button type="button" class="seg-btn ${!isMicro ? "active" : ""}" data-switch-mode="comprehensive">جامع</button>
@@ -138,27 +144,22 @@ export function renderCourseLibrary(mode) {
 
         return `
           <div class="card chapter-acc-card ${isExpanded ? "is-open" : ""}" data-acc-unit="${unit.unit_id}">
-            <div class="chapter-acc-head-row">
-              <button type="button" class="chapter-acc-head" data-expand-unit="${unit.unit_id}" aria-expanded="${isExpanded}">
-                <div class="unified-chapter-start">
-                  <div class="unified-chapter-node">
-                    <div class="amorphous-wrap">${amoSvg}</div>
-                    ${cylSvg}
-                  </div>
-                  <div style="min-width:0;text-align:right;">
-                    <div style="font-size:12px;color:var(--teal);font-weight:600;">فصل ${unit.number}</div>
-                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
-                  </div>
+            <button type="button" class="chapter-acc-head" data-expand-unit="${unit.unit_id}" aria-expanded="${isExpanded}">
+              <div class="unified-chapter-start">
+                <div class="unified-chapter-node">
+                  <div class="amorphous-wrap">${amoSvg}</div>
+                  ${cylSvg}
                 </div>
-                <div class="chapter-acc-meta-end">
-                  <span class="topic-count-tile" title="تعداد مباحث"><bdi dir="ltr">${totalInUnit}</bdi></span>
-                  <span class="chapter-chevron" aria-hidden="true">▼</span>
+                <div style="min-width:0;text-align:right;">
+                  <div style="font-size:12px;color:var(--teal);font-weight:600;">فصل ${unit.number}</div>
+                  <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
                 </div>
-              </button>
-              <button type="button" class="chart-row-btn" data-open-chapter-chart="${selectedCourse.id}|${unit.unit_id}" title="نمودار تست‌های مباحث فصل ${unit.number}" aria-label="نمودار تست‌های مباحث فصل ${unit.number}">
-                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-              </button>
-            </div>
+              </div>
+              <div class="chapter-acc-meta-end">
+                <span class="topic-count-tile" title="تعداد مباحث"><bdi dir="ltr">${totalInUnit}</bdi></span>
+                <span class="chapter-chevron" aria-hidden="true">▼</span>
+              </div>
+            </button>
             <div class="chapter-acc-body" data-acc-body="${unit.unit_id}">
               ${isExpanded
                 ? (unitData && lessonList.length
@@ -254,6 +255,7 @@ export function bindCourseLibraryEvents() {
         const unit = idx?.chapters?.find((c) => c.unit_id === uid) || { unit_id: uid };
         body.innerHTML = renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix);
         bindLessonRowClicks(body);
+        bindChartTriggerButtons(body);
         playHandoff(body);
         playStagger(body, ".lesson-row-btn");
       } else {

@@ -45,7 +45,6 @@ export function renderSettingsView() {
                   <span class="settings-row-title">پوسته برنامه</span>
                   <span class="settings-val-pill">${isDark ? "شب" : "روشن"}</span>
                 </div>
-                <div class="settings-row-desc">حالت روشن کاغذی یا شب گرافیت</div>
               </div>
             </div>
             <div class="segmented-ctrl" role="group" aria-label="انتخاب پوسته">
@@ -63,7 +62,6 @@ export function renderSettingsView() {
                     <span class="settings-row-title">اندازه متن مطالعه</span>
                     <span class="settings-val-pill">${fontLabel} · <bdi dir="ltr">${escapeHtml(state.bookSize)}</bdi></span>
                   </div>
-                  <div class="settings-row-desc">روی درسنامه و تست‌ها فوری اعمال می‌شود</div>
                 </div>
               </div>
               <div class="segmented-ctrl" role="group" aria-label="انتخاب اندازه متن">
@@ -120,7 +118,6 @@ export function renderSettingsView() {
                   <span class="settings-row-title">نسخه برنامه</span>
                   <span class="settings-val-pill"><bdi dir="ltr" id="modalAppVersion">${APP_VERSION}</bdi></span>
                 </div>
-                <div class="settings-row-desc">دریافت آخرین محتوا و قابلیت‌های Scrub</div>
               </div>
             </div>
             <button type="button" class="btn btn-sm" id="btnCheckUpdate">بررسی</button>
@@ -132,7 +129,6 @@ export function renderSettingsView() {
                 <span class="settings-row-ico" aria-hidden="true">${Ico("install")}</span>
                 <div>
                   <div class="settings-row-title">نصب وب‌اپ Scrub</div>
-                  <div class="settings-row-desc">اجرای تمام‌صفحه بدون نوار مرورگر</div>
                 </div>
               </div>
               <button type="button" class="btn btn-sm btn-amber" id="btnInstallFromSettings">نصب ‹</button>
@@ -144,7 +140,6 @@ export function renderSettingsView() {
               <span class="settings-row-ico" aria-hidden="true">${Ico("archive")}</span>
               <div>
                 <div class="settings-row-title">فایل پشتیبان محلی</div>
-                <div class="settings-row-desc">ذخیره یا بازیابی کامل پیشرفت به صورت JSON</div>
               </div>
             </div>
             <div class="settings-inline-actions">
@@ -189,7 +184,7 @@ export function renderSettingsView() {
               <span class="settings-row-ico is-danger" aria-hidden="true">${Ico("signOut")}</span>
               <div>
                 <div class="settings-row-title is-danger">خروج از حساب</div>
-                <div class="settings-row-desc">پیشرفت شما ذخیره می‌ماند؛ برای خروج دکمه را نگه دارید</div>
+                <div class="settings-row-desc">برای خروج دکمه را نگه دارید</div>
               </div>
             </div>
             <button type="button" class="btn btn-sm btn-danger-ghost" id="btnLogout">خروج</button>

@@ -174,38 +174,56 @@ test("isResidencyQuestion classifies residency vs pre-internship accurately", ()
   assert.equal(quiz.isResidencyQuestion({ exam_type: "پایان‌ترم", topic_tags: ["روانپزشکی"] }), false);
 });
 
-test("damerauLevenshtein and search return grouped results + typo suggestions", () => {
+test("damerauLevenshtein and search return hierarchical trees, focused quiz hits, no All tab & typo suggestions", () => {
   assert.equal(search.damerauLevenshtein("آمیگدلا", "آمیگدال", 2), 1);
   assert.equal(search.damerauLevenshtein("پسوریازیز", "پسوریازیس", 2), 1);
 
   state.courseIndexCache.set("psychiatry", {
     course_id: "psychiatry",
     total_chapters: 1,
-    chapters: [{ unit_id: "ch_001", number: 1, title_fa: "مغز و رفتار", lesson_count: 1, question_count: 1 }]
+    chapters: [{ unit_id: "ch_001", number: 1, title_fa: "مغز و رفتار", lesson_count: 1, question_count: 2 }]
   });
   state.courseChapterCache.set("psychiatry:ch_001", {
     unit_id: "ch_001",
-    comprehensive_lessons: [{ lesson_id: "l1", title: "آمیگدال و هیجان", markdown: "## هسته بادامی\nپردازش ترس و خشم در آمیگدال انجام می‌شود." }],
-    micro_lessons: [{ lesson_id: "l1", title: "آمیگدال و هیجان", markdown: "## مرور سریع\nآمیگدال مسئول ترس است." }]
+    comprehensive_lessons: [{ lesson_id: "l1", index: 1, title: "آمیگدال و هیجان", markdown: "## هسته بادامی\nپردازش ترس و خشم در آمیگدال انجام می‌شود." }],
+    micro_lessons: [{ lesson_id: "l1", index: 1, title: "آمیگدال و هیجان", markdown: "## مرور سریع\nآمیگدال مسئول ترس است." }]
   });
   state.courseQuestionsCache.set("psychiatry", {
-    questions: [{ q_id: "q1", chapter_id: "ch_001", lesson_id: "l1", stem: "آسیب آمیگدال چه اختلالی ایجاد می‌کند؟", topic_tags: ["آمیگدال"], exam_label: "دستیاری ۱۴۰۳" }]
+    questions: [
+      { q_id: "q1", chapter_id: "ch_001", lesson_id: "l1", stem: "آسیب آمیگدال چه اختلالی ایجاد می‌کند؟", topic_tags: ["آمیگدال"], exam_label: "دستیاری ۱۴۰۳" },
+      { q_id: "q2", chapter_id: "ch_001", lesson_id: "", stem: "داروی انتخابی برای اضطراب کدام است؟", options: ["آلفا", "بتا", "گاما", "دلتا"], explanation_fa: "در پاسخنامه نام پسوریازیس آمده است.", topic_tags: ["دارو"], exam_label: "پرانترنی ۱۴۰۲" }
+    ]
   });
   search.rebuildSearchIndex();
 
-  const exact = search.runFullSearch("آمیگدال", "all");
+  const exact = search.runFullSearch("آمیگدال");
   assert.ok(exact.counts.comp >= 1);
   assert.ok(exact.counts.micro >= 1);
   assert.ok(exact.counts.quiz >= 1);
+  assert.equal(exact.trees.comp[0].id, "psychiatry");
+  assert.equal(exact.trees.comp[0].chapters[0].id, "ch_001");
+  assert.equal(exact.trees.quiz[0].chapters[0].subtopics[0].items[0].qId, "q1");
 
-  const headingHit = search.runFullSearch("هسته بادامی", "comp");
+  // Explanation-only mention must NOT pollute Quiz results
+  const noisy = search.runFullSearch("پسوریازیس");
+  assert.equal(noisy.counts.quiz, 0);
+
+  // Rendered tabs must NOT include "همه" and must include Deep, Flash, Quiz, M.D
+  const html = search.renderSearchResultsHtml("آمیگدال", "comp");
+  assert.ok(!html.includes('data-srch-filter="all"'));
+  assert.ok(html.includes('data-srch-filter="comp"'));
+  assert.ok(html.includes('data-srch-filter="micro"'));
+  assert.ok(html.includes('data-srch-filter="quiz"'));
+  assert.ok(html.includes('data-srch-filter="practice"'));
+
+  const headingHit = search.runFullSearch("هسته بادامی");
   assert.equal(headingHit.counts.comp, 1);
   assert.equal(headingHit.groups.comp[0].matchMeta, "سرتیتر");
 
-  const typo = search.runFullSearch("آمیگدلا", "all");
+  const typo = search.runFullSearch("آمیگدلا");
   assert.equal(typo.total, 0);
   assert.ok(typo.suggestions.includes("آمیگدال"));
 
-  const empty = search.renderSearchResultsHtml("", "all");
+  const empty = search.renderSearchResultsHtml("", "comp");
   assert.equal(empty, "");
 });

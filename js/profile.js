@@ -305,7 +305,6 @@ function buildProgressChartCard(profile) {
           <div class="pr-insp-head">
             <span class="pr-insp-badge ${activeItem.isCurrent ? "is-current" : ""}">${escapeHtml(activeItem.badge)}</span>
             <strong class="pr-insp-title">${escapeHtml(activeItem.title)}</strong>
-            <span class="pr-insp-hint">برای تغییر، روی ستون دیگری بزنید</span>
           </div>
           <div class="pr-insp-grid">
             <div class="pr-insp-cell">

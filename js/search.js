@@ -1,4 +1,4 @@
-/* Full-Corpus Search Engine: Deep (comp), Flash (micro), Quiz, M.D + Fuzzy Typo Suggestions */
+/* Full-Corpus Search Engine: Deep (comp), Flash (micro), Quiz, M.D + Hierarchical Collapsible Tree & Fuzzy Suggestions */
 import { AVAILABLE_COURSES, PART_WEB_ICONS, PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state } from "./state.js";
 import {
@@ -18,6 +18,17 @@ import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 let corpusWarmPromise = null;
 let corpusReady = false;
 let searchIndex = null;
+
+// Preserve accordion open/closed state while interacting with the same query
+let lastTreeQuery = "";
+const openTreeKeys = new Set();
+
+export const SEARCH_TABS = [
+  { key: "comp", label: "Deep" },
+  { key: "micro", label: "Flash" },
+  { key: "quiz", label: "Quiz" },
+  { key: "practice", label: "M.D" }
+];
 
 const STOP_WORDS = new Set([
   "در", "از", "به", "با", "که", "را", "این", "آن", "های", "ها", "است", "بود", "شود", "می", "برای", "تا", "بر", "یا", "هم", "اگر", "اما", "ولی", "پس", "چون", "چه", "کل", "یک", "دو", "سه",
@@ -63,7 +74,7 @@ function extractHeadings(md) {
   return out;
 }
 
-function buildSnippet(plainText, normQuery, maxLen = 104) {
+function buildSnippet(plainText, normQuery, maxLen = 88) {
   const raw = String(plainText || "");
   if (!raw) return "";
   const norm = normalizeSearchText(raw);
@@ -120,6 +131,7 @@ export function buildSearchIndex() {
     const idx = state.courseIndexCache.get(c.id);
     const chList = Array.isArray(idx?.chapters) ? idx.chapters : [];
     const chMetaById = new Map();
+    const lessonMetaById = new Map();
     const qCountsByLesson = new Map();
     const qCountsByChapter = new Map();
 
@@ -140,7 +152,7 @@ export function buildSearchIndex() {
         courseId: c.id,
         courseFa: c.titleFa,
         unitId: ch.unit_id,
-        number: ch.number,
+        number: Number(ch.number) || 0,
         title: chTitle,
         norm: chNorm,
         titleNorm: normalizeSearchText(chTitle),
@@ -153,8 +165,16 @@ export function buildSearchIndex() {
       if (!unitData) continue;
 
       const indexLessons = (list, target, modeKey) => {
-        for (const l of (list || [])) {
+        (list || []).forEach((l, li) => {
           const lTitle = cleanTitle(l.title || "");
+          const lIndex = Number(l.index) || (li + 1);
+          if (!lessonMetaById.has(l.lesson_id)) {
+            lessonMetaById.set(l.lesson_id, {
+              title: lTitle,
+              titleNorm: normalizeSearchText(lTitle),
+              index: lIndex
+            });
+          }
           const titleNorm = normalizeSearchText(lTitle);
           const headings = extractHeadings(l.markdown);
           const headingsNorm = headings.map((h) => ({ raw: h, norm: normalizeSearchText(h) }));
@@ -162,7 +182,6 @@ export function buildSearchIndex() {
           const plainNorm = normalizeSearchText(plain);
           addVocab(vocabMap, lTitle, 10);
           for (const h of headings) addVocab(vocabMap, h, 5);
-          // Index body vocabulary sparsely for speed & typo coverage
           addVocab(vocabMap, plain.slice(0, 6000), 1);
 
           target.push({
@@ -170,9 +189,10 @@ export function buildSearchIndex() {
             courseId: c.id,
             courseFa: c.titleFa,
             unitId: ch.unit_id,
-            chapterNum: ch.number,
+            chapterNum: Number(ch.number) || 0,
             chapterTitle: chTitle,
             lessonId: l.lesson_id,
+            lessonIndex: lIndex,
             title: lTitle,
             titleNorm,
             ctxNorm: normalizeSearchText(`${lTitle} ${chTitle} ${c.titleFa}`),
@@ -182,7 +202,7 @@ export function buildSearchIndex() {
             art: c.art,
             qCount: qCountsByLesson.get(l.lesson_id) || 0
           });
-        }
+        });
       };
 
       indexLessons(unitData.comprehensive_lessons, compLessons, "comp");
@@ -191,27 +211,36 @@ export function buildSearchIndex() {
 
     for (const q of allQs) {
       const chMeta = chMetaById.get(q.chapter_id);
+      const chTitle = cleanTitle(chMeta?.title_fa || chMeta?.title || "");
+      const lessonMeta = q.lesson_id ? lessonMetaById.get(q.lesson_id) : null;
       const tags = Array.isArray(q.topic_tags) ? q.topic_tags.map((t) => cleanTitle(t)).filter(Boolean) : [];
       const stem = String(q.stem || "").replace(/\s+/g, " ").trim();
-      const opts = Array.isArray(q.options) ? q.options.map((o) => String(o || "").trim()).join(" ") : "";
-      const expl = String(q.explanation_fa || "").replace(/\s+/g, " ").trim();
       const tagsStr = tags.join(" · ");
+      const subtopicTitle = lessonMeta?.title || tags[0] || "سوالات متفرقه";
+      const subtopicKey = q.lesson_id || `tag:${normalizeSearchText(tags[0] || "other")}`;
+      const subtopicIndex = lessonMeta?.index || 999;
+
       addVocab(vocabMap, tagsStr, 7);
       addVocab(vocabMap, stem, 2);
 
+      // Intentionally excludes distractor options & explanation prose to keep quiz results focused and clean
       quizItems.push({
         courseId: c.id,
         courseFa: c.titleFa,
         chapterId: q.chapter_id,
-        chapterNum: chMeta?.number || "?",
+        chapterNum: Number(chMeta?.number) || 0,
+        chapterTitle: chTitle,
         lessonId: q.lesson_id || "",
+        subtopicKey,
+        subtopicTitle,
+        subtopicIndex,
         qId: q.q_id,
         art: c.art,
         stem,
         stemNorm: normalizeSearchText(stem),
         tagsStr,
         tagsNorm: normalizeSearchText(tagsStr),
-        extraNorm: normalizeSearchText(`${opts} ${expl} ${q.exam_label || ""} ${q.exam_type || ""} ${c.titleFa}`),
+        lessonTitleNorm: lessonMeta?.titleNorm || "",
         examLabel: q.exam_label || q.exam_type || "آزمون"
       });
     }
@@ -222,46 +251,59 @@ export function buildSearchIndex() {
     if (!Array.isArray(bIdx?.parts)) continue;
     for (const part of bIdx.parts) {
       const partName = cleanTitle(part.title_fa || part.title || "");
+      const partNum = Number(part.index) || 0;
       const art = book.id === "mcgee" ? (PART_WEB_ICONS[part.id] || book.art) : book.art;
       for (const ch of (part.chapters || [])) {
         const chName = cleanTitle(ch.title_fa || ch.title || "");
+        const chNum = Number(ch.number) || 0;
         addVocab(vocabMap, chName, 7);
         practiceItems.push({
           isChapter: true,
           bookId: book.id,
           bookFa: book.titleFa,
-          chId: ch.id,
-          mid: "",
+          bookArt: book.art,
+          partId: part.id,
+          partNum,
           partName,
+          chId: ch.id,
+          chNum,
+          chName,
+          mid: "",
+          microIndex: 0,
           title: `فصل ${ch.number}: ${chName}`,
           titleNorm: normalizeSearchText(`${ch.title || ""} ${chName}`),
           ctxNorm: normalizeSearchText(`${ch.title || ""} ${chName} ${partName} ${book.titleFa}`),
           art,
           sub: `${book.titleFa} · ${partName}`
         });
-        for (const m of (ch.micro_titles || [])) {
+        (ch.micro_titles || []).forEach((m, mi) => {
           const mTitle = cleanTitle(m.title || "");
           addVocab(vocabMap, mTitle, 6);
           practiceItems.push({
             isChapter: false,
             bookId: book.id,
             bookFa: book.titleFa,
-            chId: ch.id,
-            mid: m.id,
+            bookArt: book.art,
+            partId: part.id,
+            partNum,
             partName,
+            chId: ch.id,
+            chNum,
+            chName,
+            mid: m.id,
+            microIndex: mi + 1,
             title: mTitle,
             titleNorm: normalizeSearchText(mTitle),
             ctxNorm: normalizeSearchText(`${mTitle} ${chName} ${partName} ${book.titleFa}`),
             art,
             sub: `${book.titleFa} · فصل ${ch.number}: ${chName}`
           });
-        }
+        });
       }
     }
   }
 
   const vocab = [...vocabMap.values()].sort((a, b) => b.freq - a.freq);
-  // Also bucket vocabulary by word length for fast typo lookup
   const vocabByLen = new Map();
   for (const v of vocab) {
     const l = v.norm.length;
@@ -310,10 +352,6 @@ export async function ensureSearchCorpus() {
   return corpusWarmPromise;
 }
 
-/**
- * Bounded Damerau-Levenshtein edit distance (supports adjacent transpositions).
- * Returns maxDist + 1 early when strings exceed threshold.
- */
 export function damerauLevenshtein(a, b, maxDist = 3) {
   const al = a.length;
   const bl = b.length;
@@ -362,7 +400,6 @@ export function suggestTerms(rawQuery, max = 5) {
   const tokens = qNorm.split(" ").filter((t) => t.length >= 3);
   if (!tokens.length) return [];
 
-  // Prefer suggesting for the token(s) missing exact matches; fallback to longest token
   const missingTokens = tokens.filter((t) => !idx.vocabMap.has(t));
   const targets = missingTokens.length ? missingTokens : [tokens.sort((a, b) => b.length - a.length)[0]];
 
@@ -378,18 +415,14 @@ export function suggestTerms(rawQuery, max = 5) {
       if (!bucket) continue;
       for (const entry of bucket) {
         if (entry.norm === target) continue;
-        // Fast filter: first 2 chars mismatch & length > 5 is rarely a close match unless transposed
         const dist = damerauLevenshtein(target, entry.norm, maxDist);
         if (dist <= maxDist) {
           const prefixBonus = entry.norm[0] === target[0] ? 0.35 : 0;
           const rankScore = dist - prefixBonus - Math.min(0.6, Math.log10(entry.freq + 1) * 0.25);
-          const termDisplay = tokens.length > 1
-            ? rawQuery.trim().replace(new RegExp(target, "i"), entry.display)
-            : entry.display;
-          const key = normalizeSearchText(termDisplay);
+          const key = normalizeSearchText(entry.display);
           const prev = candidates.get(key);
           if (!prev || rankScore < prev.rankScore) {
-            candidates.set(key, { term: entry.display, fullQuery: tokens.length > 1 ? entry.display : termDisplay, dist, freq: entry.freq, rankScore });
+            candidates.set(key, { term: entry.display, dist, freq: entry.freq, rankScore });
           }
         }
       }
@@ -413,17 +446,20 @@ function scoreField(normText, tokens, fullQuery, baseScore) {
 }
 
 /**
- * Searches across:
- * 1) Lessons (title) -> 2) Chapters -> 3) Subtopics/tags -> 4) Questions -> 5) Markdown headings -> 6) Lesson body text.
- * Returns grouped counts for: comp (درسنامه جامع), micro (میکرودرسنامه), quiz (تست), practice (M.D), plus typo suggestions.
+ * Searches across Deep (comp), Flash (micro), Quiz (tags/lesson title/stem ONLY), and M.D (books).
+ * Returns flat groups plus ordered hierarchical trees:
+ *   - comp/micro: Course -> Chapter (ordered by chapter number) -> Lessons (ordered by lesson index)
+ *   - quiz:       Course -> Chapter (ordered) -> Subtopics (ordered) -> Questions
+ *   - practice:   Book -> Part (ordered) -> Chapter (ordered) -> Micro-topics (ordered)
  */
-export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
+export function runFullSearch(rawQuery) {
   const qNorm = normalizeSearchText(rawQuery);
   if (!qNorm) {
     return {
       total: 0,
       counts: { comp: 0, micro: 0, quiz: 0, practice: 0 },
       groups: { comp: [], micro: [], quiz: [], practice: [] },
+      trees: { comp: [], micro: [], quiz: [], practice: [] },
       suggestions: []
     };
   }
@@ -436,7 +472,6 @@ export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
     const out = [];
     const seen = new Set();
 
-    // 1) Lessons by title (priority 100) + 2) Lesson chapter match (priority 82) + 5) Headings (priority 46) + 6) Body (priority 26)
     for (const l of list) {
       let bestScore = 0;
       let matchMeta = "";
@@ -468,7 +503,7 @@ export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
       if (!bestScore && l.plainNorm && allMatch(l.plainNorm)) {
         bestScore = 26 + (l.plainNorm.includes(qNorm) ? 6 : 0);
         matchMeta = "متن درس";
-        snippet = buildSnippet(l.plain, qNorm, 96);
+        snippet = buildSnippet(l.plain, qNorm, 84);
       }
 
       if (bestScore > 0) {
@@ -477,14 +512,16 @@ export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
           seen.add(k);
           out.push({
             kind: modeKey,
-            isChapter: false,
             score: bestScore,
             courseId: l.courseId,
+            courseFa: l.courseFa,
             unitId: l.unitId,
+            chapterNum: l.chapterNum,
+            chapterTitle: l.chapterTitle,
             lessonId: l.lessonId,
+            lessonIndex: l.lessonIndex,
             art: l.art,
             title: l.title,
-            sub: `${l.courseFa} · فصل ${l.chapterNum}: ${l.chapterTitle}`,
             matchMeta,
             snippet,
             qCount: l.qCount
@@ -493,92 +530,205 @@ export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
       }
     }
 
-    // Chapter-level entries (only if matching chapter title directly, priority 85)
-    for (const ch of idx.chapters) {
-      const s = scoreField(ch.titleNorm, tokens, qNorm, 86) || scoreField(ch.norm, tokens, qNorm, 78);
-      if (s > 0) {
-        out.push({
-          kind: modeKey,
-          isChapter: true,
-          score: s,
-          courseId: ch.courseId,
-          unitId: ch.unitId,
-          lessonId: "",
-          art: ch.art,
-          title: `فصل ${ch.number}: ${ch.title}`,
-          sub: `${ch.courseFa} · ${ch.lessonCount} مبحث`,
-          matchMeta: "فصل",
-          snippet: "",
-          qCount: ch.qCount
-        });
+    return out;
+  };
+
+  const buildCourseTree = (hits) => {
+    const courseMap = new Map();
+    for (const h of hits) {
+      let cNode = courseMap.get(h.courseId);
+      if (!cNode) {
+        cNode = { id: h.courseId, title: h.courseFa, art: h.art, count: 0, chapters: new Map() };
+        courseMap.set(h.courseId, cNode);
       }
+      cNode.count++;
+      let chNode = cNode.chapters.get(h.unitId);
+      if (!chNode) {
+        chNode = {
+          id: h.unitId,
+          num: h.chapterNum,
+          title: h.chapterTitle,
+          count: 0,
+          items: []
+        };
+        cNode.chapters.set(h.unitId, chNode);
+      }
+      chNode.count++;
+      chNode.items.push(h);
     }
 
-    out.sort((a, b) => b.score - a.score);
-    return out;
+    return [...courseMap.values()]
+      .sort((a, b) => b.count - a.count)
+      .map((cNode) => ({
+        ...cNode,
+        chapters: [...cNode.chapters.values()]
+          .sort((a, b) => a.num - b.num)
+          .map((ch) => ({
+            ...ch,
+            items: ch.items.sort((a, b) => a.lessonIndex - b.lessonIndex || b.score - a.score)
+          }))
+      }));
   };
 
   const compHits = searchLessonList(idx.compLessons, "comp");
   const microHits = searchLessonList(idx.microLessons, "micro");
 
-  // 3) Subtopics/tags + 4) Quiz stems/options/explanations
+  // Focused Quiz matching: ONLY tags/subtopic, mapped lesson title, or question stem (no distractors/explanation prose)
   const quizHits = [];
   for (const q of idx.quizItems) {
     let score = 0;
     let matchMeta = "";
-    const tagScore = scoreField(q.tagsNorm, tokens, qNorm, 70);
-    if (tagScore) {
+    const tagScore = scoreField(q.tagsNorm, tokens, qNorm, 80);
+    const lessonScore = scoreField(q.lessonTitleNorm, tokens, qNorm, 74);
+    const stemScore = scoreField(q.stemNorm, tokens, qNorm, 60);
+
+    if (tagScore >= lessonScore && tagScore >= stemScore && tagScore > 0) {
       score = tagScore;
       matchMeta = "ریزمبحث";
-    } else {
-      const stemScore = scoreField(q.stemNorm, tokens, qNorm, 58);
-      if (stemScore) {
-        score = stemScore;
-        matchMeta = "صورت سؤال";
-      } else if (allMatch(q.extraNorm)) {
-        score = 40;
-        matchMeta = "گزینه/پاسخ";
-      }
+    } else if (lessonScore >= stemScore && lessonScore > 0) {
+      score = lessonScore;
+      matchMeta = "مبحث";
+    } else if (stemScore > 0) {
+      score = stemScore;
+      matchMeta = "صورت سؤال";
     }
+
     if (score > 0) {
-      const snippet = q.stem.length > 98 ? `${q.stem.slice(0, 98)}…` : q.stem;
       quizHits.push({
         kind: "quiz",
         score,
         courseId: q.courseId,
+        courseFa: q.courseFa,
         chapterId: q.chapterId,
+        chapterNum: q.chapterNum,
+        chapterTitle: q.chapterTitle,
         lessonId: q.lessonId,
+        subtopicKey: q.subtopicKey,
+        subtopicTitle: q.subtopicTitle,
+        subtopicIndex: q.subtopicIndex,
         qId: q.qId,
         art: q.art,
-        title: snippet,
-        sub: `${q.courseFa} · فصل ${q.chapterNum} · ${q.examLabel}`,
+        title: q.stem.length > 96 ? `${q.stem.slice(0, 96)}…` : q.stem,
+        examLabel: q.examLabel,
         matchMeta
       });
     }
   }
-  quizHits.sort((a, b) => b.score - a.score);
 
-  // Practice books (McGee & Bates): chapters + micro_titles
+  const buildQuizTree = (hits) => {
+    const courseMap = new Map();
+    for (const h of hits) {
+      let cNode = courseMap.get(h.courseId);
+      if (!cNode) {
+        cNode = { id: h.courseId, title: h.courseFa, art: h.art, count: 0, chapters: new Map() };
+        courseMap.set(h.courseId, cNode);
+      }
+      cNode.count++;
+      let chNode = cNode.chapters.get(h.chapterId);
+      if (!chNode) {
+        chNode = {
+          id: h.chapterId,
+          num: h.chapterNum,
+          title: h.chapterTitle,
+          count: 0,
+          subtopics: new Map()
+        };
+        cNode.chapters.set(h.chapterId, chNode);
+      }
+      chNode.count++;
+      let sNode = chNode.subtopics.get(h.subtopicKey);
+      if (!sNode) {
+        sNode = {
+          id: h.subtopicKey,
+          title: h.subtopicTitle,
+          index: h.subtopicIndex,
+          items: []
+        };
+        chNode.subtopics.set(h.subtopicKey, sNode);
+      }
+      sNode.items.push(h);
+    }
+
+    return [...courseMap.values()]
+      .sort((a, b) => b.count - a.count)
+      .map((cNode) => ({
+        ...cNode,
+        chapters: [...cNode.chapters.values()]
+          .sort((a, b) => a.num - b.num)
+          .map((ch) => ({
+            ...ch,
+            subtopics: [...ch.subtopics.values()]
+              .sort((a, b) => a.index - b.index || b.items.length - a.items.length)
+          }))
+      }));
+  };
+
+  // Practice books (McGee & Bates)
   const practiceHits = [];
   for (const p of idx.practiceItems) {
     const s = p.isChapter
-      ? (scoreField(p.titleNorm, tokens, qNorm, 84) || scoreField(p.ctxNorm, tokens, qNorm, 66))
+      ? scoreField(p.titleNorm, tokens, qNorm, 84)
       : (scoreField(p.titleNorm, tokens, qNorm, 94) || scoreField(p.ctxNorm, tokens, qNorm, 60));
     if (s > 0) {
       practiceHits.push({
         kind: "practice",
         score: s,
         bookId: p.bookId,
+        bookFa: p.bookFa,
+        bookArt: p.bookArt,
+        partId: p.partId,
+        partNum: p.partNum,
+        partName: p.partName,
         chId: p.chId,
+        chNum: p.chNum,
+        chName: p.chName,
         mid: p.mid,
+        microIndex: p.microIndex,
         art: p.art,
         title: p.title,
-        sub: p.sub,
+        isChapter: p.isChapter,
         matchMeta: p.isChapter ? "فصل" : "ریزمبحث"
       });
     }
   }
-  practiceHits.sort((a, b) => b.score - a.score);
+
+  const buildPracticeTree = (hits) => {
+    const bookMap = new Map();
+    for (const h of hits) {
+      let bNode = bookMap.get(h.bookId);
+      if (!bNode) {
+        bNode = { id: h.bookId, title: h.bookFa, art: h.bookArt, count: 0, chapters: new Map() };
+        bookMap.set(h.bookId, bNode);
+      }
+      bNode.count++;
+      let chNode = bNode.chapters.get(h.chId);
+      if (!chNode) {
+        chNode = {
+          id: h.chId,
+          num: h.chNum,
+          title: h.chName,
+          art: h.art,
+          count: 0,
+          items: []
+        };
+        bNode.chapters.set(h.chId, chNode);
+      }
+      chNode.count++;
+      if (!h.isChapter) chNode.items.push(h);
+    }
+
+    return [...bookMap.values()]
+      .sort((a, b) => b.count - a.count)
+      .map((bNode) => ({
+        ...bNode,
+        chapters: [...bNode.chapters.values()]
+          .sort((a, b) => a.num - b.num)
+          .map((ch) => ({
+            ...ch,
+            items: ch.items.sort((a, b) => a.microIndex - b.microIndex)
+          }))
+      }));
+  };
 
   const counts = {
     comp: compHits.length,
@@ -588,21 +738,20 @@ export function runFullSearch(rawQuery, filter = "all", limitPerGroup = 10) {
   };
   const total = counts.comp + counts.micro + counts.quiz + counts.practice;
 
-  // Suggest corrections when there are zero hits OR query looks misspelled
   const hasUnknownToken = tokens.some((t) => t.length >= 3 && !idx.vocabMap.has(t));
   const suggestions = (total === 0 || (hasUnknownToken && total < 5))
     ? suggestTerms(rawQuery, 5)
     : [];
 
-  const cap = filter === "all" ? limitPerGroup : 36;
   return {
     total,
     counts,
-    groups: {
-      comp: filter === "all" || filter === "comp" ? compHits.slice(0, cap) : [],
-      micro: filter === "all" || filter === "micro" ? microHits.slice(0, cap) : [],
-      quiz: filter === "all" || filter === "quiz" ? quizHits.slice(0, cap) : [],
-      practice: filter === "all" || filter === "practice" ? practiceHits.slice(0, cap) : []
+    groups: { comp: compHits, micro: microHits, quiz: quizHits, practice: practiceHits },
+    trees: {
+      comp: buildCourseTree(compHits),
+      micro: buildCourseTree(microHits),
+      quiz: buildQuizTree(quizHits),
+      practice: buildPracticeTree(practiceHits)
     },
     suggestions
   };
@@ -630,67 +779,249 @@ function launchQuestionDirectly(courseId, chapterId, lessonId, qId) {
   hooks.render(true, true);
 }
 
-function renderItemHtml(h) {
-  const metaChip = h.matchMeta ? `<span class="srch-match-tag">${escapeHtml(h.matchMeta)}</span>` : "";
-
-  if (h.kind === "comp" || h.kind === "micro") {
-    const modeRaw = h.kind === "micro" ? "micro" : "comp";
-    const snippetHtml = h.snippet ? `<span class="srch-item-snippet">${escapeHtml(h.snippet)}</span>` : "";
-    return `
-      <button type="button" class="srch-item is-clickable" data-srch-open-lesson="${modeRaw}|${h.courseId}|${h.unitId}|${h.lessonId}">
-        <img class="srch-item-art" src="${h.art || SECTION_ART.psychiatry}" alt="" width="28" height="28" loading="lazy" decoding="async" />
-        <span class="srch-item-copy">
-          <span class="srch-item-title-row">
-            <span class="srch-item-title">${escapeHtml(h.title)}</span>
-            ${metaChip}
-          </span>
-          <span class="srch-item-sub">${escapeHtml(h.sub)}</span>
-          ${snippetHtml}
-        </span>
-      </button>
-    `;
+function resolveActiveTab(counts, requestedFilter) {
+  const validKeys = SEARCH_TABS.map((t) => t.key);
+  if (validKeys.includes(requestedFilter) && (counts[requestedFilter] > 0 || requestedFilter === "comp" && !counts.micro && !counts.quiz && !counts.practice)) {
+    return requestedFilter;
   }
-
-  if (h.kind === "quiz") {
-    return `
-      <button type="button" class="srch-item is-clickable is-quiz-hit" data-srch-jump-q="${h.courseId}|${h.chapterId}|${h.lessonId}|${h.qId}">
-        <span class="srch-q-badge" aria-hidden="true">${Ico("quiz")}</span>
-        <span class="srch-item-copy">
-          <span class="srch-item-title-row">
-            <span class="srch-item-title">${escapeHtml(h.title)}</span>
-            ${metaChip}
-          </span>
-          <span class="srch-item-sub">${escapeHtml(h.sub)}</span>
-        </span>
-      </button>
-    `;
+  if (validKeys.includes(requestedFilter) && requestedFilter !== "all") {
+    return requestedFilter;
   }
+  const firstWithHits = SEARCH_TABS.find((t) => counts[t.key] > 0);
+  return firstWithHits ? firstWithHits.key : "comp";
+}
 
+function renderLessonNodeHtml(h, modeRaw) {
+  const metaChip = h.matchMeta && h.matchMeta !== "مبحث" ? `<span class="srch-match-tag">${escapeHtml(h.matchMeta)}</span>` : "";
+  const snippetHtml = h.snippet ? `<span class="srch-item-snippet">${escapeHtml(h.snippet)}</span>` : "";
   return `
-    <button type="button" class="srch-item is-clickable" data-srch-open-book="${h.bookId}|${h.chId}|${h.mid}">
-      <img class="srch-item-art" src="${h.art}" alt="" width="28" height="28" loading="lazy" decoding="async" />
-      <span class="srch-item-copy">
-        <span class="srch-item-title-row">
-          <span class="srch-item-title">${escapeHtml(h.title)}</span>
+    <button type="button" class="srch-leaf-btn" data-srch-open-lesson="${modeRaw}|${h.courseId}|${h.unitId}|${h.lessonId}">
+      <span class="srch-leaf-num"><bdi dir="ltr">${h.lessonIndex || "•"}</bdi></span>
+      <span class="srch-leaf-copy">
+        <span class="srch-leaf-title-row">
+          <span class="srch-leaf-title">${escapeHtml(h.title)}</span>
           ${metaChip}
         </span>
-        <span class="srch-item-sub">${escapeHtml(h.sub)}</span>
+        ${snippetHtml}
       </span>
     </button>
   `;
 }
 
-export function renderSearchResultsHtml(rawQuery, filter = "all") {
-  if (!rawQuery.trim()) return "";
+function renderCourseTreeHtml(nodes, modeKey, openKeys) {
+  const singleCourse = nodes.length === 1;
+  return nodes.map((cNode) => {
+    const cKey = `${modeKey}:c:${cNode.id}`;
+    const cOpen = openKeys.has(cKey) || (singleCourse && !openKeys.has(`!${cKey}`));
+    const chaptersHtml = cNode.chapters.map((ch) => {
+      const chKey = `${modeKey}:ch:${cNode.id}:${ch.id}`;
+      const chOpen = openKeys.has(chKey);
+      return `
+        <div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}">
+          <button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}" aria-expanded="${chOpen}">
+            <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
+            <span class="srch-acc-end">
+              <span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span>
+              <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            </span>
+          </button>
+          <div class="srch-acc-body">
+            <div class="srch-acc-inner">
+              ${ch.items.map((h) => renderLessonNodeHtml(h, modeKey)).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
 
-  const res = runFullSearch(rawQuery, filter, 6);
+    return `
+      <div class="srch-acc-course ${cOpen ? "is-open" : ""}" data-srch-acc="${cKey}">
+        <button type="button" class="srch-acc-course-head" data-srch-toggle="${cKey}" aria-expanded="${cOpen}">
+          <span class="srch-acc-course-start">
+            <img class="srch-item-art" src="${cNode.art || SECTION_ART.psychiatry}" alt="" width="28" height="28" loading="lazy" decoding="async" />
+            <span class="srch-acc-course-title">${escapeHtml(cNode.title)}</span>
+          </span>
+          <span class="srch-acc-end">
+            <span class="srch-acc-count"><bdi dir="ltr">${cNode.count}</bdi></span>
+            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+          </span>
+        </button>
+        <div class="srch-acc-body">
+          <div class="srch-acc-inner srch-acc-chapters">
+            ${chaptersHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderQuizTreeHtml(nodes, openKeys) {
+  const singleCourse = nodes.length === 1;
+  return nodes.map((cNode) => {
+    const cKey = `quiz:c:${cNode.id}`;
+    const cOpen = openKeys.has(cKey) || (singleCourse && !openKeys.has(`!${cKey}`));
+
+    const chaptersHtml = cNode.chapters.map((ch) => {
+      const chKey = `quiz:ch:${cNode.id}:${ch.id}`;
+      const chOpen = openKeys.has(chKey);
+
+      const subHtml = ch.subtopics.map((sub) => {
+        const sKey = `quiz:s:${cNode.id}:${ch.id}:${sub.id}`;
+        const sOpen = openKeys.has(sKey);
+        return `
+          <div class="srch-acc-sub ${sOpen ? "is-open" : ""}" data-srch-acc="${sKey}">
+            <button type="button" class="srch-acc-sub-head" data-srch-toggle="${sKey}" aria-expanded="${sOpen}">
+              <span class="srch-acc-sub-title">${escapeHtml(sub.title)}</span>
+              <span class="srch-acc-end">
+                <span class="srch-acc-count"><bdi dir="ltr">${sub.items.length}</bdi></span>
+                <span class="srch-acc-chev" aria-hidden="true">▼</span>
+              </span>
+            </button>
+            <div class="srch-acc-body">
+              <div class="srch-acc-inner">
+                ${sub.items.map((q) => `
+                  <button type="button" class="srch-leaf-btn is-quiz-leaf" data-srch-jump-q="${q.courseId}|${q.chapterId}|${q.lessonId}|${q.qId}">
+                    <span class="srch-q-dot" aria-hidden="true">${Ico("quiz")}</span>
+                    <span class="srch-leaf-copy">
+                      <span class="srch-leaf-title">${escapeHtml(q.title)}</span>
+                      <span class="srch-leaf-meta">${escapeHtml(q.examLabel)}</span>
+                    </span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}">
+          <button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}" aria-expanded="${chOpen}">
+            <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
+            <span class="srch-acc-end">
+              <span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span>
+              <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            </span>
+          </button>
+          <div class="srch-acc-body">
+            <div class="srch-acc-inner srch-acc-subs">
+              ${subHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="srch-acc-course ${cOpen ? "is-open" : ""}" data-srch-acc="${cKey}">
+        <button type="button" class="srch-acc-course-head" data-srch-toggle="${cKey}" aria-expanded="${cOpen}">
+          <span class="srch-acc-course-start">
+            <img class="srch-item-art" src="${cNode.art || SECTION_ART.psychiatry}" alt="" width="28" height="28" loading="lazy" decoding="async" />
+            <span class="srch-acc-course-title">${escapeHtml(cNode.title)}</span>
+          </span>
+          <span class="srch-acc-end">
+            <span class="srch-acc-count"><bdi dir="ltr">${cNode.count}</bdi></span>
+            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+          </span>
+        </button>
+        <div class="srch-acc-body">
+          <div class="srch-acc-inner srch-acc-chapters">
+            ${chaptersHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderPracticeTreeHtml(nodes, openKeys) {
+  const singleBook = nodes.length === 1;
+  return nodes.map((bNode) => {
+    const bKey = `practice:b:${bNode.id}`;
+    const bOpen = openKeys.has(bKey) || (singleBook && !openKeys.has(`!${bKey}`));
+
+    const chaptersHtml = bNode.chapters.map((ch) => {
+      const chKey = `practice:ch:${bNode.id}:${ch.id}`;
+      const chOpen = openKeys.has(chKey);
+      if (!ch.items.length) {
+        return `
+          <button type="button" class="srch-leaf-btn" data-srch-open-book="${bNode.id}|${ch.id}|">
+            <span class="srch-leaf-num"><bdi dir="ltr">${ch.num}</bdi></span>
+            <span class="srch-leaf-copy">
+              <span class="srch-leaf-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
+            </span>
+          </button>
+        `;
+      }
+      return `
+        <div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}">
+          <button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}" aria-expanded="${chOpen}">
+            <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
+            <span class="srch-acc-end">
+              <span class="srch-acc-count"><bdi dir="ltr">${ch.items.length}</bdi></span>
+              <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            </span>
+          </button>
+          <div class="srch-acc-body">
+            <div class="srch-acc-inner">
+              ${ch.items.map((m) => `
+                <button type="button" class="srch-leaf-btn" data-srch-open-book="${bNode.id}|${ch.id}|${m.mid}">
+                  <span class="srch-leaf-num"><bdi dir="ltr">${m.microIndex || "•"}</bdi></span>
+                  <span class="srch-leaf-copy">
+                    <span class="srch-leaf-title">${escapeHtml(m.title)}</span>
+                  </span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="srch-acc-course ${bOpen ? "is-open" : ""}" data-srch-acc="${bKey}">
+        <button type="button" class="srch-acc-course-head" data-srch-toggle="${bKey}" aria-expanded="${bOpen}">
+          <span class="srch-acc-course-start">
+            <img class="srch-item-art" src="${bNode.art}" alt="" width="28" height="28" loading="lazy" decoding="async" />
+            <span class="srch-acc-course-title" dir="ltr">${escapeHtml(bNode.title)}</span>
+          </span>
+          <span class="srch-acc-end">
+            <span class="srch-acc-count"><bdi dir="ltr">${bNode.count}</bdi></span>
+            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+          </span>
+        </button>
+        <div class="srch-acc-body">
+          <div class="srch-acc-inner srch-acc-chapters">
+            ${chaptersHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+export function renderSearchResultsHtml(rawQuery, filter = "") {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return "";
+
+  const qNorm = normalizeSearchText(trimmed);
+  if (qNorm !== lastTreeQuery) {
+    lastTreeQuery = qNorm;
+    openTreeKeys.clear();
+  }
+
+  const res = runFullSearch(trimmed);
+  const activeTab = resolveActiveTab(res.counts, filter);
+
   const tabsHtml = `
-    <div class="srch-filter-row" role="tablist" aria-label="فیلتر نتایج">
-      <button type="button" role="tab" aria-selected="${filter === "all"}" class="srch-ftab ${filter === "all" ? "active" : ""}" data-srch-filter="all">همه <bdi dir="ltr">${res.total}</bdi></button>
-      <button type="button" role="tab" aria-selected="${filter === "comp"}" class="srch-ftab ${filter === "comp" ? "active" : ""}" data-srch-filter="comp">درسنامه جامع <bdi dir="ltr">${res.counts.comp}</bdi></button>
-      <button type="button" role="tab" aria-selected="${filter === "micro"}" class="srch-ftab ${filter === "micro" ? "active" : ""}" data-srch-filter="micro">میکرودرسنامه <bdi dir="ltr">${res.counts.micro}</bdi></button>
-      <button type="button" role="tab" aria-selected="${filter === "quiz"}" class="srch-ftab ${filter === "quiz" ? "active" : ""}" data-srch-filter="quiz">تست <bdi dir="ltr">${res.counts.quiz}</bdi></button>
-      <button type="button" role="tab" aria-selected="${filter === "practice"}" class="srch-ftab ${filter === "practice" ? "active" : ""}" data-srch-filter="practice">M.D <bdi dir="ltr">${res.counts.practice}</bdi></button>
+    <div class="srch-filter-row" role="tablist" aria-label="نتایج بر اساس بخش">
+      ${SEARCH_TABS.map((t) => `
+        <button type="button" role="tab" aria-selected="${activeTab === t.key}" class="srch-ftab ${activeTab === t.key ? "active" : ""}" data-srch-filter="${t.key}">
+          <span dir="ltr">${t.label}</span>
+          <span class="srch-ftab-cnt"><bdi dir="ltr">${res.counts[t.key]}</bdi></span>
+        </button>
+      `).join("")}
     </div>
   `;
 
@@ -705,40 +1036,23 @@ export function renderSearchResultsHtml(rawQuery, filter = "all") {
     `
     : "";
 
-  const groupMeta = [
-    { key: "comp", label: "درسنامه جامع", total: res.counts.comp, items: res.groups.comp },
-    { key: "micro", label: "میکرودرسنامه", total: res.counts.micro, items: res.groups.micro },
-    { key: "quiz", label: "تست", total: res.counts.quiz, items: res.groups.quiz },
-    { key: "practice", label: "M.D", total: res.counts.practice, items: res.groups.practice }
-  ].filter((g) => g.items.length > 0);
-
-  if (!groupMeta.length) {
+  const activeTree = res.trees[activeTab] || [];
+  if (!activeTree.length) {
+    const label = SEARCH_TABS.find((t) => t.key === activeTab)?.label || "";
     return `${tabsHtml}${suggestHtml}
       <div class="srch-empty-guide">
-        <div class="srch-empty-title">نتیجه‌ای برای «${escapeHtml(rawQuery.trim())}» پیدا نشد.</div>
-        ${res.suggestions.length ? "" : `<div class="srch-empty-sub">املای واژه را بررسی کنید یا عبارت کوتاه‌تری بنویسید.</div>`}
+        <div class="srch-empty-title">در <bdi dir="ltr">${label}</bdi> نتیجه‌ای پیدا نشد.</div>
       </div>
     `;
   }
 
-  const sectionsHtml = groupMeta.map((g) => {
-    const moreBtn = filter === "all" && g.total > g.items.length
-      ? `<button type="button" class="srch-group-more" data-srch-filter="${g.key}">مشاهده همه (${g.total})</button>`
-      : "";
-    return `
-      <div class="srch-group">
-        ${filter === "all" ? `
-          <div class="srch-group-head">
-            <span class="srch-group-title">${g.label}</span>
-            ${moreBtn}
-          </div>
-        ` : ""}
-        <div class="srch-results-stack">${g.items.map(renderItemHtml).join("")}</div>
-      </div>
-    `;
-  }).join("");
+  const treeHtml = activeTab === "quiz"
+    ? renderQuizTreeHtml(activeTree, openTreeKeys)
+    : (activeTab === "practice"
+      ? renderPracticeTreeHtml(activeTree, openTreeKeys)
+      : renderCourseTreeHtml(activeTree, activeTab, openTreeKeys));
 
-  return `${tabsHtml}${suggestHtml}<div class="srch-groups-wrap">${sectionsHtml}</div>`;
+  return `${tabsHtml}${suggestHtml}<div class="srch-tree-wrap">${treeHtml}</div>`;
 }
 
 export function bindSearchResultsActions(container, { onNavigate, onSuggestion, onFilter }) {
@@ -749,6 +1063,23 @@ export function bindSearchResultsActions(container, { onNavigate, onSuggestion, 
   });
   container.querySelectorAll("[data-srch-filter]").forEach((btn) => {
     btn.onclick = () => onFilter?.(btn.dataset.srchFilter);
+  });
+  container.querySelectorAll("[data-srch-toggle]").forEach((btn) => {
+    btn.onclick = () => {
+      const key = btn.dataset.srchToggle;
+      const box = btn.closest("[data-srch-acc]");
+      if (!box) return;
+      const willOpen = !box.classList.contains("is-open");
+      box.classList.toggle("is-open", willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) {
+        openTreeKeys.add(key);
+        openTreeKeys.delete(`!${key}`);
+      } else {
+        openTreeKeys.delete(key);
+        openTreeKeys.add(`!${key}`);
+      }
+    };
   });
   container.querySelectorAll("[data-srch-open-lesson]").forEach((btn) => {
     btn.onclick = async () => {

@@ -190,9 +190,9 @@ export function renderQuizView() {
           <span class="header-mini-art"><img src="${courseMeta.art}" alt="" width="38" height="38" /></span>
           <h1 class="view-title">${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(courseMeta.titleFa)}">
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار تست‌ها</span>
+          <span>نمودار</span>
         </button>
       </div>
 
@@ -200,19 +200,16 @@ export function renderQuizView() {
         <button type="button" class="quiz-mode-card" data-pick-qmode="chapter">
           <span class="quiz-mode-ico" aria-hidden="true">${Ico("listOrdered")}</span>
           <h2 class="quiz-mode-title">فصل به فصل</h2>
-          <p class="quiz-mode-sub">انتخاب فصل و مرور تست‌های همان فصل</p>
         </button>
 
         <button type="button" class="quiz-mode-card" data-pick-qmode="exam_desc">
           <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("calendar")}</span>
           <h2 class="quiz-mode-title">طبق آزمون</h2>
-          <p class="quiz-mode-sub">تفکیک آزمون‌های دستیاری و پیش‌کارورزی</p>
         </button>
 
         <button type="button" class="quiz-mode-card" data-pick-qmode="mixed">
           <span class="quiz-mode-ico mode-mixed" aria-hidden="true">${Ico("shuffle")}</span>
           <h2 class="quiz-mode-title">مختلط</h2>
-          <p class="quiz-mode-sub">چینش تصادفی برای مرور ترکیبی</p>
         </button>
       </div>
     `;
@@ -252,7 +249,6 @@ export function renderQuizView() {
         <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="residency">
           <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("stethoscope")}</span>
           <h2 class="quiz-mode-title">دستیاری</h2>
-          <p class="quiz-mode-sub">سوالات تگ‌شده با آزمون دستیاری</p>
           <div class="quiz-exam-progress">
             <div class="progress-bar-wrap" style="height:5px;">
               <div class="progress-bar-fill" style="width:${pct(resStats)}%;background:var(--ochre);"></div>
@@ -264,7 +260,6 @@ export function renderQuizView() {
         <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="pre_internship">
           <span class="quiz-mode-ico" aria-hidden="true">${Ico("calendar")}</span>
           <h2 class="quiz-mode-title">پیش‌کارورزی</h2>
-          <p class="quiz-mode-sub">پرانترنی، درون‌دانشگاهی و باقی آزمون‌ها</p>
           <div class="quiz-exam-progress">
             <div class="progress-bar-wrap" style="height:5px;">
               <div class="progress-bar-fill" style="width:${pct(preStats)}%;"></div>
@@ -298,9 +293,9 @@ export function renderQuizView() {
           </button>
           <h1 class="view-title">فصل‌های ${escapeHtml(courseMeta.titleFa)}</h1>
         </div>
-        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" title="نمودار فراوانی تست‌های فصل‌ها" aria-label="نمودار فراوانی تست‌های فصل‌های ${escapeHtml(courseMeta.titleFa)}">
+        <button type="button" class="btn btn-sm chart-trigger-btn" data-open-course-chart="${courseMeta.id}" aria-label="نمودار ${escapeHtml(courseMeta.titleFa)}">
           <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-          <span>نمودار تست‌ها</span>
+          <span>نمودار</span>
         </button>
       </div>
 
@@ -318,25 +313,20 @@ export function renderQuizView() {
             : "";
 
           return `
-            <div class="unified-chapter-shell">
-              <button type="button" class="unified-chapter-card" data-pick-qch="${unit.unit_id}">
-                <div class="unified-chapter-start">
-                  <div class="unified-chapter-node">
-                    <div class="amorphous-wrap">${amoSvg}</div>
-                    ${cylSvg}
-                  </div>
-                  <div>
-                    <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
-                    <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
-                    <div class="unified-chapter-meta"><bdi dir="ltr">${answeredInCh} / ${chQs.length}</bdi> تست</div>
-                  </div>
+            <button type="button" class="unified-chapter-card" data-pick-qch="${unit.unit_id}">
+              <div class="unified-chapter-start">
+                <div class="unified-chapter-node">
+                  <div class="amorphous-wrap">${amoSvg}</div>
+                  ${cylSvg}
                 </div>
-                <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
-              </button>
-              <button type="button" class="chart-row-btn" data-open-chapter-chart="${courseMeta.id}|${unit.unit_id}" title="نمودار تست‌های مباحث فصل ${unit.number}" aria-label="نمودار تست‌های مباحث فصل ${unit.number}">
-                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
-              </button>
-            </div>
+                <div>
+                  <div style="font-size:12px;color:var(--accent-text);font-weight:500;">فصل ${unit.number}</div>
+                  <div class="unified-chapter-title">${escapeHtml(cleanTitle(unit.title_fa))}</div>
+                  <div class="unified-chapter-meta"><bdi dir="ltr">${answeredInCh} / ${chQs.length}</bdi> تست</div>
+                </div>
+              </div>
+              <span class="ico-slot-sm" style="color:var(--text-muted);" aria-hidden="true">${Ico("arrowLeft")}</span>
+            </button>
           `;
         }).join("")}
       </div>

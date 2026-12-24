@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v46";
+const CACHE_NAME = "mcgee-study-v47";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -59,7 +59,7 @@ const APP_SHELL = [
   "./icons/sections/mcgee.webp?v=40",
   "./icons/sections/bates.svg?v=40",
   "./icons/sections/score_diamond.svg?v=41",
-  "./icons/sections/search_lens.svg?v=46",
+  "./icons/sections/search_lens.svg?v=47",
   "./icons/sections/streak_pulse.svg?v=40",
   "./icons/sections/quiz_info.svg",
   "./icons/sections/quiz_ok.svg",

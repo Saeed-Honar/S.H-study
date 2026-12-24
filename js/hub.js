@@ -6,7 +6,7 @@ import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, rend
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
-let hubSearchFilter = "all";
+let hubSearchFilter = "";
 let hubSearchTimer = null;
 
 /* 2. Clean Square-Tile Landing Hub (title + large bespoke emblem, NO counts or subtitles!) */
@@ -24,36 +24,38 @@ export function renderHub() {
   ];
 
   return `
-    <div class="landing-top-row">
+    <div class="landing-top-row" id="landingTopRow">
       <h1 class="landing-title" dir="ltr">Scrub</h1>
-      ${hasHistory ? `
-        <button type="button" class="btn-resume-compact" id="btnHubResume">
-          ادامه مطالعه قبلی
-        </button>
-      ` : ""}
-    </div>
-
-    <section class="hub-search-shell" id="hubSearchShell" aria-label="جستجوی سریع">
-      <div class="hub-search-bar" id="hubSearchBar">
-        <span class="hub-search-char" aria-hidden="true">
-          <img src="icons/sections/search_lens.svg?v=46" alt="" width="34" height="34" />
-        </span>
-        <label class="sr-only" for="hubSearchInput">جستجو در درسنامه جامع، میکرودرسنامه، تست و M.D</label>
-        <input
-          type="search"
-          id="hubSearchInput"
-          class="hub-search-input"
-          placeholder="جستجوی مبحث، فصل، ریزمبحث یا تست..."
-          autocomplete="off"
-          enterkeyhint="search"
-          maxlength="80"
-        />
-        <button type="button" class="hub-search-clear-text" id="btnHubSearchClearText" hidden>Clear</button>
-        <button type="button" class="hub-search-close" id="btnHubSearchClose" aria-label="بستن جستجو" hidden>✕</button>
-        <kbd class="hub-search-kbd" aria-hidden="true">/</kbd>
+      <div class="landing-top-actions">
+        ${hasHistory ? `
+          <button type="button" class="btn-resume-compact" id="btnHubResume">
+            ادامه مطالعه قبلی
+          </button>
+        ` : ""}
+        <div class="hub-search-shell" id="hubSearchShell">
+          <div class="hub-search-bar" id="hubSearchBar">
+            <button type="button" class="hub-search-char" id="btnHubSearchToggle" aria-label="جستجو" aria-expanded="false">
+              <img src="icons/sections/search_lens.svg?v=47" alt="" width="30" height="30" />
+            </button>
+            <label class="sr-only" for="hubSearchInput">Search</label>
+            <input
+              type="search"
+              id="hubSearchInput"
+              class="hub-search-input"
+              placeholder="Search"
+              dir="auto"
+              autocomplete="off"
+              enterkeyhint="search"
+              maxlength="80"
+              tabindex="-1"
+            />
+            <button type="button" class="hub-search-clear-text" id="btnHubSearchClearText" hidden>Clear</button>
+            <button type="button" class="hub-search-close" id="btnHubSearchClose" aria-label="بستن جستجو" tabindex="-1">✕</button>
+          </div>
+          <div class="hub-search-panel" id="hubSearchPanel" hidden></div>
+        </div>
       </div>
-      <div class="hub-search-panel" id="hubSearchPanel" hidden></div>
-    </section>
+    </div>
 
     <section class="hub-square-grid" aria-label="بخش‌های اصلی">
       ${tiles.map((t) => `
@@ -164,27 +166,50 @@ export function bindHubEvents() {
   const syncBadge = document.getElementById("hubSyncBadge");
   if (syncBadge) syncBadge.onclick = () => pullAndMerge(true, false);
 
-  // Bespoke Home Search Box (debounced full-corpus search + fuzzy typo suggestions)
+  // Smooth expandable search icon -> full bar with Clear & red Close button
+  const topRow = document.getElementById("landingTopRow");
   const searchShell = document.getElementById("hubSearchShell");
+  const searchToggle = document.getElementById("btnHubSearchToggle");
   const searchInput = document.getElementById("hubSearchInput");
   const searchPanel = document.getElementById("hubSearchPanel");
   const clearTextBtn = document.getElementById("btnHubSearchClearText");
   const closeBtn = document.getElementById("btnHubSearchClose");
 
-  if (searchShell && searchInput && searchPanel) {
+  if (searchShell && searchInput && searchPanel && searchToggle) {
     const syncBarControls = () => {
       const hasText = Boolean(searchInput.value.length);
-      const isActive = searchShell.classList.contains("is-active") || hasText || document.activeElement === searchInput;
       if (clearTextBtn) clearTextBtn.hidden = !hasText;
-      if (closeBtn) closeBtn.hidden = !isActive;
     };
-    const closeSearch = (blurInput = true) => {
+
+    const expandSearch = () => {
+      searchShell.classList.add("is-expanded");
+      topRow?.classList.add("is-searching");
+      searchToggle.setAttribute("aria-expanded", "true");
+      searchInput.tabIndex = 0;
+      if (closeBtn) closeBtn.tabIndex = 0;
+      ensureSearchCorpus().catch(() => {});
+      syncBarControls();
+      requestAnimationFrame(() => searchInput.focus());
+      if (searchInput.value.trim()) paintResults(false);
+    };
+
+    const closeSearch = (clearQuery = true) => {
       if (hubSearchTimer) clearTimeout(hubSearchTimer);
       searchPanel.hidden = true;
-      searchShell.classList.remove("is-active");
-      if (blurInput) searchInput.blur();
+      searchPanel.innerHTML = "";
+      if (clearQuery) {
+        searchInput.value = "";
+        hubSearchFilter = "";
+      }
+      searchShell.classList.remove("is-expanded");
+      topRow?.classList.remove("is-searching");
+      searchToggle.setAttribute("aria-expanded", "false");
+      searchInput.tabIndex = -1;
+      if (closeBtn) closeBtn.tabIndex = -1;
+      searchInput.blur();
       syncBarControls();
     };
+
     const paintResults = async (ensureFirst = false) => {
       const val = searchInput.value;
       syncBarControls();
@@ -194,9 +219,8 @@ export function bindHubEvents() {
         return;
       }
       searchPanel.hidden = false;
-      searchShell.classList.add("is-active");
       if (ensureFirst && !isSearchCorpusReady()) {
-        searchPanel.innerHTML = `<div class="srch-loading-row">در حال جستجو در همه درس‌ها، تست‌ها و M.D...</div>`;
+        searchPanel.innerHTML = `<div class="srch-loading-row">در حال جستجو...</div>`;
         await ensureSearchCorpus();
         if (searchInput.value !== val) return;
       }
@@ -205,7 +229,7 @@ export function bindHubEvents() {
         onNavigate: () => closeSearch(true),
         onSuggestion: (term) => {
           searchInput.value = term;
-          hubSearchFilter = "all";
+          hubSearchFilter = "";
           paintResults(true);
         },
         onFilter: (nextFilter) => {
@@ -215,23 +239,23 @@ export function bindHubEvents() {
       });
     };
 
-    searchInput.addEventListener("focus", () => {
-      searchShell.classList.add("is-active");
-      ensureSearchCorpus().catch(() => {});
-      syncBarControls();
-      if (searchInput.value.trim()) paintResults(false);
-    });
+    searchToggle.onclick = () => {
+      if (!searchShell.classList.contains("is-expanded")) expandSearch();
+      else searchInput.focus();
+    };
+
     searchInput.addEventListener("input", () => {
       if (hubSearchTimer) clearTimeout(hubSearchTimer);
       syncBarControls();
       if (!searchInput.value.trim()) {
-        hubSearchFilter = "all";
+        hubSearchFilter = "";
         searchPanel.hidden = true;
         searchPanel.innerHTML = "";
         return;
       }
       hubSearchTimer = setTimeout(() => paintResults(true), 320);
     });
+
     searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -242,26 +266,31 @@ export function bindHubEvents() {
         closeSearch(true);
       }
     });
+
     if (clearTextBtn) {
       clearTextBtn.onclick = () => {
         if (hubSearchTimer) clearTimeout(hubSearchTimer);
         searchInput.value = "";
-        hubSearchFilter = "all";
+        hubSearchFilter = "";
         searchPanel.hidden = true;
         searchPanel.innerHTML = "";
         searchInput.focus();
         syncBarControls();
       };
     }
+
     if (closeBtn) {
       closeBtn.onclick = () => closeSearch(true);
     }
+
     const onOutside = (e) => {
       if (!document.body.contains(searchShell)) {
         document.removeEventListener("pointerdown", onOutside);
         return;
       }
-      if (!searchShell.contains(e.target)) closeSearch(false);
+      if (searchShell.classList.contains("is-expanded") && !searchShell.contains(e.target)) {
+        closeSearch(!searchInput.value.trim());
+      }
     };
     document.addEventListener("pointerdown", onOutside);
   }

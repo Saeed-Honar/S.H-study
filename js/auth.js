@@ -49,10 +49,6 @@ export function renderLogin() {
             ${isReg ? "ساخت حساب و ورود" : "ورود"}
           </button>
         </form>
-
-        <div class="auth-sync-note">
-          اطلاعات حساب روی سرور همگام می‌شود تا در همه دستگاه‌ها ادامه دهید.
-        </div>
       </div>
     </div>
   `;

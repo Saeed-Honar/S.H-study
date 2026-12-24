@@ -200,12 +200,12 @@ function renderModalBody() {
       return;
     }
     rows = computeChapterRows(chartState.chapterId, unitData, qBundle);
-    if (titleText) titleText.textContent = chMeta ? `فصل ${chMeta.number} · ${cleanTitle(chMeta.title_fa)}` : "فراوانی تست‌های فصل";
-    if (subtitle) subtitle.textContent = `${courseMeta.titleFa} — توزیع تست‌ها در هر مبحث`;
+    if (titleText) titleText.textContent = chMeta ? `فصل ${chMeta.number} · ${cleanTitle(chMeta.title_fa)}` : "نمودار فصل";
+    if (subtitle) subtitle.textContent = courseMeta.titleFa;
   } else {
     rows = computeCourseRows(chartState.courseId, qBundle, courseIdx);
-    if (titleText) titleText.textContent = `نمودار فراوانی تست‌های ${courseMeta.titleFa}`;
-    if (subtitle) subtitle.textContent = "سهم هر فصل در کل تست‌های درس · روی هر فصل بزنید";
+    if (titleText) titleText.textContent = `نمودار ${courseMeta.titleFa}`;
+    if (subtitle) subtitle.textContent = "";
   }
 
   const totalQs = rows.reduce((s, r) => s + r.count, 0);
@@ -243,7 +243,7 @@ function renderModalBody() {
           <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
           <span>نمودار کل درس</span>
         </button>
-      ` : `<span class="qchart-hint-inline">برای انتخاب Deep / Flash / Quiz روی هر ردیف بزنید</span>`}
+      ` : `<span></span>`}
       <div class="qchart-sort-group" role="group" aria-label="مرتب‌سازی نمودار">
         <button type="button" class="qchart-sort-btn ${chartState.sortBy === "count" ? "active" : ""}" data-qchart-sort="count">پرتست‌ترین</button>
         <button type="button" class="qchart-sort-btn ${chartState.sortBy === "order" ? "active" : ""}" data-qchart-sort="order">${isChapterScope ? "ترتیب مبحث" : "ترتیب فصل"}</button>

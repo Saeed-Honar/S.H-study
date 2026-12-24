@@ -163,7 +163,7 @@ export function bindGlobalControls() {
   const gSearchInput = document.getElementById("globalSearchInput");
   const gSearchBox = document.getElementById("globalSearchResults");
   const gClearTextBtn = document.getElementById("btnGlobalSearchClearText");
-  let gSearchFilter = "all";
+  let gSearchFilter = "";
   let gSearchTimer = null;
 
   const paintGlobalSearch = async (ensureFirst = false) => {
@@ -175,7 +175,7 @@ export function bindGlobalControls() {
       return;
     }
     if (ensureFirst && !isSearchCorpusReady()) {
-      gSearchBox.innerHTML = `<div class="srch-loading-row">در حال جستجو در همه درس‌ها، تست‌ها و M.D...</div>`;
+      gSearchBox.innerHTML = `<div class="srch-loading-row">در حال جستجو...</div>`;
       await ensureSearchCorpus();
       if (gSearchInput.value !== val) return;
     }
@@ -184,7 +184,7 @@ export function bindGlobalControls() {
       onNavigate: () => searchModal.classList.remove("open"),
       onSuggestion: (term) => {
         gSearchInput.value = term;
-        gSearchFilter = "all";
+        gSearchFilter = "";
         paintGlobalSearch(true);
       },
       onFilter: (nextFilter) => {
@@ -210,7 +210,7 @@ export function bindGlobalControls() {
     gClearTextBtn.onclick = () => {
       if (gSearchTimer) clearTimeout(gSearchTimer);
       gSearchInput.value = "";
-      gSearchFilter = "all";
+      gSearchFilter = "";
       gClearTextBtn.hidden = true;
       gSearchBox.innerHTML = "";
       gSearchInput.focus();
@@ -220,7 +220,7 @@ export function bindGlobalControls() {
     if (gSearchTimer) clearTimeout(gSearchTimer);
     if (gClearTextBtn) gClearTextBtn.hidden = !gSearchInput.value.length;
     if (!gSearchInput.value.trim()) {
-      gSearchFilter = "all";
+      gSearchFilter = "";
       gSearchBox.innerHTML = "";
       return;
     }
