@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <!-- Soft grounded wash -->
+  <ellipse cx="128" cy="215" rx="68" ry="11" fill="#e6dfd0" opacity="0.72"/>
+
+  <!-- Soft outer aura halo -->
+  <circle cx="128" cy="126" r="80" fill="#e8f0f0" opacity="0.78"/>
+  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/>
+
+  <!-- Teddy ears (behind head) -->
+  <g stroke="#22303c" stroke-width="4.4" stroke-linejoin="round">
+    <circle cx="82" cy="70" r="21" fill="#e4c6aa"/>
+    <circle cx="174" cy="70" r="21" fill="#e4c6aa"/>
+  </g>
+  <circle cx="82" cy="70" r="11" fill="#c99f7b"/>
+  <circle cx="174" cy="70" r="11" fill="#c99f7b"/>
+
+  <!-- Seated cozy teddy body -->
+  <path d="M84 156 C80 128, 100 116, 128 116 C156 116, 176 128, 172 156 C170 184, 154 202, 128 202 C102 202, 86 184, 84 156 Z" fill="#f3e5c7" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Warm Prussian-blue & ivory scrub vest / collar -->
+  <path d="M88 156 C88 136, 104 126, 128 126 C152 126, 168 136, 168 156 C168 176, 156 196, 128 196 C100 196, 88 176, 88 156 Z" fill="#fcfaf4" opacity="0.55"/>
+  <!-- Cute teal belly patch -->
+  <ellipse cx="128" cy="166" rx="28" ry="26" fill="#dfeff0" stroke="#2e8a96" stroke-width="2.6"/>
+
+  <!-- Little arms hugging inward -->
+  <path d="M84 142 C66 146, 62 168, 76 178 C84 184, 94 176, 94 166" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M172 142 C190 146, 194 168, 180 178 C172 184, 162 176, 162 166" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Little seated paws -->
+  <ellipse cx="98" cy="199" rx="18" ry="11.5" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2"/>
+  <ellipse cx="98" cy="199" rx="9" ry="5.5" fill="#c99f7b"/>
+  <ellipse cx="158" cy="199" rx="18" ry="11.5" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2"/>
+  <ellipse cx="158" cy="199" rx="9" ry="5.5" fill="#c99f7b"/>
+
+  <!-- Soft teal ribbon scarf collar -->
+  <path d="M96 126 Q128 140 160 126" stroke="#2e8a96" stroke-width="11" stroke-linecap="round"/>
+  <path d="M96 126 Q128 140 160 126" stroke="#22303c" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.28"/>
+
+  <!-- Miniature Prussian-blue & brass stethoscope draped over shoulders -->
+  <path d="M102 128 C98 152, 108 164, 128 164 C148 164, 158 152, 154 128" stroke="#1f4d72" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+  <path d="M128 164 L128 176" stroke="#1f4d72" stroke-width="5" stroke-linecap="round"/>
+  <!-- Brass chestpiece bell with tiny heart gleam -->
+  <circle cx="128" cy="178" r="10.5" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
+  <circle cx="128" cy="178" r="4.8" fill="#fcfaf4" stroke="#22303c" stroke-width="2"/>
+
+  <!-- Rounded teddy head -->
+  <ellipse cx="128" cy="96" rx="50" ry="44" fill="#f3e5c7" stroke="#22303c" stroke-width="4.6"/>
+  <!-- Gentle top highlight -->
+  <path d="M94 74 C104 61, 120 58, 134 60" stroke="#fcfaf4" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
+  <!-- Cream muzzle -->
+  <ellipse cx="128" cy="108" rx="22" ry="17" fill="#fcfaf4" stroke="#d9c6a5" stroke-width="2.4"/>
+
+  <!-- Gentle button eyes with tiny sparkle -->
+  <circle cx="109" cy="92" r="5" fill="#22303c"/>
+  <circle cx="107.4" cy="90.2" r="1.6" fill="#fcfaf4"/>
+  <circle cx="147" cy="92" r="5" fill="#22303c"/>
+  <circle cx="145.4" cy="90.2" r="1.6" fill="#fcfaf4"/>
+
+  <!-- Soft warm cheeks -->
+  <ellipse cx="97" cy="103" rx="7.5" ry="4.5" fill="#e4948d" opacity="0.5"/>
+  <ellipse cx="159" cy="103" rx="7.5" ry="4.5" fill="#e4948d" opacity="0.5"/>
+
+  <!-- Classic teddy nose & calm smile -->
+  <path d="M120 100 C120 96, 136 96, 136 100 C136 105, 131 108, 128 108 C125 108, 120 105, 120 100 Z" fill="#1f4d72"/>
+  <ellipse cx="126" cy="99.5" rx="3" ry="1.4" fill="#7ea3bf" opacity="0.85"/>
+  <path d="M128 108 L128 113 M120 113 C123 118, 128 116, 128 113 C128 116, 133 118, 136 113" stroke="#22303c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Soft crimson heart charm floating cleanly upper right -->
+  <g transform="translate(206, 56) scale(0.94)">
+    <path d="M0 11 C0 11, -11 4, -11 -3 C-11 -8, -6 -11, -2.5 -8.5 C-1 -7.5, 0 -6, 0 -5 C0 -6, 1 -7.5, 2.5 -8.5 C6 -11, 11 -8, 11 -3 C11 4, 0 11, 0 11 Z" fill="#a83832" stroke="#22303c" stroke-width="2.8" stroke-linejoin="round"/>
+  </g>
+  <!-- Editorial golden sparkle & dot -->
+  <path d="M56 54l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#c4933b"/>
+  <circle cx="52" cy="112" r="4" fill="#2e8a96" opacity="0.82"/>
+  <circle cx="204" cy="120" r="3.4" fill="#c4933b"/>
+</svg>

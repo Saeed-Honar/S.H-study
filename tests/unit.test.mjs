@@ -283,3 +283,49 @@ test("findBestSlideIndex jumps to the slide containing the searched query", () =
   assert.equal(utils.findBestSlideIndex(slides, "پیگیری"), 2);
   assert.equal(utils.findBestSlideIndex(slides, "ناموجود"), 0);
 });
+
+test("isResidencyQuestion matches both Persian and English residency tags", () => {
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "residency", exam_label: "آزمون تخصصی" }), true);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "دستیاری", exam_label: "" }), true);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "pre_internship", exam_label: "پرانترنی اسفند ۱۴۰۲" }), false);
+});
+
+test("buildExamPeriodOptions separates residency/pre-internship periods and groups university exams as سایر", () => {
+  const resQs = [
+    { q_id: "r1", exam_type: "دستیاری", exam_label: "دستیاری - اردیبهشت ۱۴۰۳" },
+    { q_id: "r2", exam_type: "residency", exam_label: "دستیاری اردیبهشت 1403" },
+    { q_id: "r3", exam_type: "دستیاری", exam_label: "دستیاری - تیر ۱۴۰۰" }
+  ];
+  const resOpts = quiz.buildExamPeriodOptions(resQs, "residency", { r1: { selectedIndex: 0 } });
+  assert.equal(resOpts[0].key, "all");
+  assert.equal(resOpts[0].count, 3);
+  assert.equal(resOpts[0].answered, 1);
+  assert.equal(resOpts[1].label, "اردیبهشت ۱۴۰۳");
+  assert.equal(resOpts[1].count, 2);
+  assert.equal(resOpts[2].label, "تیر ۱۴۰۰");
+
+  const preQs = [
+    { q_id: "p1", exam_type: "پرانترنی", exam_label: "پرانترنی میان‌دوره - آذر ۱۴۰۱" },
+    { q_id: "p2", exam_type: "pre_internship", exam_label: "پرانترنی آذر 1401 - قطب ۱۰" },
+    { q_id: "p3", exam_type: "university", exam_label: "امتحان پایان‌ترم دانشگاه تهران" },
+    { q_id: "p4", exam_type: "promotion", exam_label: "ارتقاء قلب و عروق - تیر ۱۴۰۰" }
+  ];
+  const preOpts = quiz.buildExamPeriodOptions(preQs, "pre_internship", {});
+  assert.equal(preOpts[0].key, "all");
+  assert.equal(preOpts[1].label, "آذر ۱۴۰۱");
+  assert.equal(preOpts[1].count, 2);
+  assert.equal(preOpts[2].key, "other");
+  assert.equal(preOpts[2].label, "سایر");
+  assert.equal(preOpts[2].count, 2);
+});
+
+test("AVAILABLE_COURSES includes all 4 courses with accurate qPrefix values", async () => {
+  const { AVAILABLE_COURSES } = await import("../js/constants.js");
+  const map = Object.fromEntries(AVAILABLE_COURSES.map((c) => [c.id, c.qPrefix]));
+  assert.deepEqual(map, {
+    psychiatry: "psy_",
+    dermatology: "der_",
+    cardiology: "car_",
+    pediatrics: "ped_"
+  });
+});

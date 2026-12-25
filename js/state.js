@@ -63,11 +63,13 @@ export const state = {
   selectedQuizCourseId: null,
   quizMode: null, // null | "chapter" | "exam_desc" | "mixed"
   quizExamGroup: null, // null | "residency" | "pre_internship"
+  quizExamPeriod: "all", // "all" | "other" | parsed period key
   quizChapterId: null,
   quizLessonId: null,
   quizMixedIds: [],
   quizIndex: 0,
   quizPaletteOpen: false,
+  quizPeriodOpen: false,
   quizPalettePage: 0,
   quizShowMeta: false,
   quizCurrentPick: null,

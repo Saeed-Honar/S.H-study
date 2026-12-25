@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <!-- Soft grounded wash -->
+  <ellipse cx="128" cy="214" rx="68" ry="11" fill="#e6dfd0" opacity="0.72"/>
+
+  <!-- Soft outer aura halo -->
+  <circle cx="128" cy="126" r="80" fill="#f3e6e3" opacity="0.62"/>
+  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.55"/>
+
+  <!-- Gentle Prussian-blue stethoscope arc cradling the heart base -->
+  <path d="M58 134 C58 182, 92 204, 128 204 C164 204, 198 182, 198 134" stroke="#1f4d72" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M58 134 C58 182, 92 204, 128 204 C164 204, 198 182, 198 134" stroke="#22303c" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+  <!-- Stethoscope ear-tips / brass studs -->
+  <circle cx="58" cy="128" r="9" fill="#c4933b" stroke="#22303c" stroke-width="3.4"/>
+  <circle cx="198" cy="128" r="9" fill="#c4933b" stroke="#22303c" stroke-width="3.4"/>
+  <!-- Bottom bell medallion -->
+  <circle cx="128" cy="204" r="14" fill="#c4933b" stroke="#22303c" stroke-width="3.8"/>
+  <circle cx="128" cy="204" r="7" fill="#dfeff0" stroke="#22303c" stroke-width="2.4"/>
+
+  <!-- Stylized great vessels (aorta & vena cava) -->
+  <path d="M108 78 L108 56 C108 48, 118 46, 122 52 L122 72" fill="#1f4d72" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M126 78 L126 52 C126 38, 152 38, 154 56 L154 78" fill="#a83832" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Tiny aortic arch crown outlets -->
+  <path d="M133 43 L133 34 M142 42 L142 32 M150 47 L154 38" stroke="#22303c" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Editorial sculptural heart body -->
+  <path d="M128 180 C128 180, 74 146, 74 104 C74 82, 92 68, 110 74 C119 77, 124 83, 128 90 C132 83, 137 77, 146 74 C164 68, 182 82, 182 104 C182 146, 128 180, 128 180 Z" fill="#a83832" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/>
+
+  <!-- Soft inner chamber highlight wash -->
+  <path d="M128 168 C128 168, 86 141, 86 107 C86 92, 97 82, 109 86 C115 88, 121 94, 124 102 C120 120, 118 140, 128 168 Z" fill="#c95b54" opacity="0.62"/>
+  <path d="M92 98 C95 88, 103 83, 111 85" stroke="#fbfaf7" stroke-width="4.5" stroke-linecap="round" opacity="0.88"/>
+
+  <!-- Clean teal-ivory ECG pulse ribbon sweeping across the heart -->
+  <rect x="64" y="110" width="128" height="32" rx="16" fill="#fcfaf4" stroke="#22303c" stroke-width="3.6" opacity="0.96"/>
+  <path d="M74 126 H98 L106 116 L114 134 L123 102 L134 144 L144 119 L152 126 H182" stroke="#2e8a96" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="123" cy="102" r="3.5" fill="#c4933b"/>
+
+  <!-- Subtle editorial sparkles -->
+  <path d="M204 66l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#c4933b"/>
+  <circle cx="58" cy="78" r="4.5" fill="#2e8a96" opacity="0.85"/>
+  <circle cx="48" cy="94" r="2.8" fill="#c4933b"/>
+</svg>

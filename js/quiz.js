@@ -1,5 +1,5 @@
 /* Quiz: 3-branch flow, residency/pre-internship split, smart unanswered resume, locked highlight & stats */
-import { AVAILABLE_COURSES, OPT_KEYS_FA, PUZZLES_COMPLETE } from "./constants.js";
+import { AVAILABLE_COURSES, OPT_KEYS_FA, PUZZLES_COMPLETE, SECTION_ART } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { playBookmarkLiquid } from "./motion.js";
 import { saveAndSync } from "./storage.js";
@@ -8,12 +8,116 @@ import { fetchCourseQuestions, openCourseLessonById, showScreenLoader } from "./
 import { bindChartTriggerButtons } from "./qchart.js";
 import { Ico, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
 
+const PERSIAN_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+const PERSIAN_MONTH_NUM = Object.fromEntries(PERSIAN_MONTHS.map((m, i) => [m, i + 1]));
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+function toEnDigits(str) {
+  return String(str || "")
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+function toFaDigits(val) {
+  return String(val ?? "").replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+function normalizeExamYear(y) {
+  const n = Number(y);
+  if (!n) return 0;
+  if (n >= 1300 && n <= 1500) return n;
+  if (n >= 60 && n <= 99) return 1300 + n;
+  if (n >= 0 && n <= 25) return 1400 + n;
+  return 0;
+}
+
 export function isResidencyQuestion(q) {
   if (!q) return false;
-  if (String(q.exam_type || "").includes("دستیاری")) return true;
+  const et = String(q.exam_type || "").toLowerCase();
+  if (et === "residency" || et.includes("دستیاری")) return true;
   if (String(q.exam_label || "").includes("دستیاری")) return true;
   if (Array.isArray(q.topic_tags) && q.topic_tags.some((t) => String(t).includes("آزمون دستیاری") || String(t).trim() === "دستیاری")) return true;
   return false;
+}
+
+export function getQuestionExamPeriod(q, group) {
+  if (!q) return { key: "other", label: "سایر", sortVal: -1 };
+  const et = String(q.exam_type || "").toLowerCase().trim();
+  const label = String(q.exam_label || "").trim();
+  const norm = toEnDigits(label).replace(/\u200c/g, " ");
+  const month = PERSIAN_MONTHS.find((m) => norm.includes(m)) || "";
+  const ym = norm.match(/\b(1[34]\d{2}|[6-9]\d)\b/);
+  const year = ym ? normalizeExamYear(ym[1]) : normalizeExamYear(q.exam_year);
+
+  if (group === "residency") {
+    if (year && month) {
+      return {
+        key: `res_${year}_${PERSIAN_MONTH_NUM[month]}`,
+        label: `${month} ${toFaDigits(year)}`,
+        sortVal: year * 100 + PERSIAN_MONTH_NUM[month]
+      };
+    }
+    if (year) {
+      return {
+        key: `res_${year}_0`,
+        label: toFaDigits(year),
+        sortVal: year * 100
+      };
+    }
+    return { key: "other", label: "سایر", sortVal: -1 };
+  }
+
+  const isPre = et === "pre_internship" || et === "preinternship" ||
+    et.includes("پرانترنی") || et.includes("پیش") ||
+    norm.includes("پرانترنی") || norm.includes("پیش کارورزی");
+
+  if (!isPre) return { key: "other", label: "سایر", sortVal: -1 };
+
+  if (year && month) {
+    return {
+      key: `pre_${year}_${PERSIAN_MONTH_NUM[month]}`,
+      label: `${month} ${toFaDigits(year)}`,
+      sortVal: year * 100 + PERSIAN_MONTH_NUM[month]
+    };
+  }
+  if (year) {
+    return {
+      key: `pre_${year}_0`,
+      label: toFaDigits(year),
+      sortVal: year * 100
+    };
+  }
+  return { key: "other", label: "سایر", sortVal: -1 };
+}
+
+export function buildExamPeriodOptions(groupQuestions, group, answers = {}) {
+  const map = new Map();
+  let totalAnswered = 0;
+  for (const q of (groupQuestions || [])) {
+    const isAns = typeof answers?.[q.q_id]?.selectedIndex === "number";
+    if (isAns) totalAnswered += 1;
+    const p = getQuestionExamPeriod(q, group);
+    let entry = map.get(p.key);
+    if (!entry) {
+      entry = { key: p.key, label: p.label, sortVal: p.sortVal, count: 0, answered: 0 };
+      map.set(p.key, entry);
+    }
+    entry.count += 1;
+    if (isAns) entry.answered += 1;
+  }
+  const named = [...map.values()]
+    .filter((x) => x.key !== "other")
+    .sort((a, b) => b.sortVal - a.sortVal);
+  const other = map.get("other");
+  const all = {
+    key: "all",
+    label: "همه دوره‌ها",
+    sortVal: Infinity,
+    count: (groupQuestions || []).length,
+    answered: totalAnswered
+  };
+  return other ? [all, ...named, other] : [all, ...named];
 }
 
 export function hasReferenceMismatch(q) {
@@ -48,7 +152,12 @@ function getQuizScopeKey() {
       ? `lesson:${state.selectedQuizCourseId}:${state.quizChapterId}:${state.quizLessonId}`
       : `chapter:${state.selectedQuizCourseId}:${state.quizChapterId}`;
   }
-  if (state.quizMode === "exam_desc" && state.quizExamGroup) return `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
+  if (state.quizMode === "exam_desc" && state.quizExamGroup) {
+    const period = state.quizExamPeriod || "all";
+    return period !== "all"
+      ? `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}:${period}`
+      : `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
+  }
   if (state.quizMode === "mixed") return `mixed:${state.selectedQuizCourseId}`;
   return "";
 }
@@ -111,15 +220,18 @@ function recordQuizScopeProgress(scopeKey, list, qIdx, qId) {
   };
 }
 
-function getExamGroupQuestions(qBundle, group) {
+function getExamGroupQuestions(qBundle, group, periodKey = "all") {
   if (!qBundle || !Array.isArray(qBundle.questions)) return [];
   const byId = new Map(qBundle.questions.map((q) => [q.q_id, q]));
   const ids = qBundle.orders?.exam_desc || [];
   const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
   const base = ordered.length ? ordered : qBundle.questions;
-  if (group === "residency") return base.filter(isResidencyQuestion);
-  if (group === "pre_internship") return base.filter((q) => !isResidencyQuestion(q));
-  return base;
+  const groupList = group === "residency"
+    ? base.filter(isResidencyQuestion)
+    : (group === "pre_internship" ? base.filter((q) => !isResidencyQuestion(q)) : base);
+  if (!periodKey || periodKey === "all") return groupList;
+  const filtered = groupList.filter((q) => getQuestionExamPeriod(q, group).key === periodKey);
+  return filtered.length ? filtered : groupList;
 }
 
 /* 5. Quiz 3-Branch Flow: Subject -> [فصل به فصل | طبق آزمون (دستیاری / پیش‌کارورزی) | مختلط] -> Questions */
@@ -131,7 +243,7 @@ function getActiveQuizQuestions(qBundle) {
     return state.quizLessonId ? chQs.filter((q) => q.lesson_id === state.quizLessonId) : chQs;
   }
   if (state.quizMode === "exam_desc") {
-    return getExamGroupQuestions(qBundle, state.quizExamGroup);
+    return getExamGroupQuestions(qBundle, state.quizExamGroup, state.quizExamPeriod || "all");
   }
   if (state.quizMode === "mixed") {
     if (state.quizMixedIds.length !== qBundle.questions.length) {
@@ -388,6 +500,17 @@ export function renderQuizView() {
     ? "btnBackQuizChapters"
     : (state.quizMode === "exam_desc" ? "btnBackExamGroups" : "btnBackQuizModesTop");
 
+  const isExamMode = state.quizMode === "exam_desc" && Boolean(state.quizExamGroup);
+  const periodOptions = isExamMode
+    ? buildExamPeriodOptions(getExamGroupQuestions(qBundle, state.quizExamGroup, "all"), state.quizExamGroup, state.profile?.quizAnswers || {})
+    : [];
+  const activePeriodOpt = isExamMode
+    ? (periodOptions.find((x) => x.key === state.quizExamPeriod) || periodOptions[0])
+    : null;
+  if (isExamMode && activePeriodOpt && state.quizExamPeriod !== activePeriodOpt.key) {
+    state.quizExamPeriod = activePeriodOpt.key;
+  }
+
   const PAGE_SIZE = 20;
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const pPage = Math.max(0, Math.min(state.quizPalettePage, totalPages - 1));
@@ -424,12 +547,47 @@ export function renderQuizView() {
     </div>
 
     <div class="quiz-palette-bar">
-      <button type="button" class="btn-palette-toggle ${state.quizPaletteOpen ? "is-open" : ""}" id="btnToggleQuizPalette" aria-expanded="${state.quizPaletteOpen}">
-        <img src="icons/sections/quiz_list.svg" alt="" width="18" height="18" />
-        <span>${state.quizPaletteOpen ? "بستن لیست تست‌ها" : "لیست تست‌ها"}</span>
-      </button>
+      <div class="quiz-palette-actions">
+        <button type="button" class="btn-palette-toggle ${state.quizPaletteOpen ? "is-open" : ""}" id="btnToggleQuizPalette" aria-expanded="${state.quizPaletteOpen}">
+          <img src="icons/sections/quiz_list.svg" alt="" width="18" height="18" />
+          <span>${state.quizPaletteOpen ? "بستن لیست تست‌ها" : "لیست تست‌ها"}</span>
+        </button>
+        ${isExamMode && periodOptions.length > 1 ? `
+          <button type="button" class="btn-period-toggle ${state.quizPeriodOpen ? "is-open" : ""} ${activePeriodOpt && activePeriodOpt.key !== "all" ? "is-filtered" : ""}" id="btnToggleQuizPeriod" aria-expanded="${state.quizPeriodOpen}" title="انتخاب دوره آزمون">
+            <img src="${SECTION_ART.quizExamFilter}" alt="" width="18" height="18" />
+            <span class="btn-period-label">${activePeriodOpt && activePeriodOpt.key !== "all" ? escapeHtml(activePeriodOpt.label) : "دوره آزمون"}</span>
+          </button>
+        ` : ""}
+      </div>
       <span class="pill-sm"><bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi></span>
     </div>
+
+    ${isExamMode && state.quizPeriodOpen && periodOptions.length > 1 ? `
+      <div class="quiz-period-drawer" id="quizPeriodDrawer">
+        <div class="quiz-palette-head">
+          <div class="quiz-period-head-title">
+            <img src="${SECTION_ART.quizExamFilter}" alt="" width="18" height="18" />
+            <span>دوره‌های ${examGroupLabel}</span>
+            <span class="pill-sm"><bdi dir="ltr">${periodOptions.length - 1}</bdi></span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPeriod">✕ بستن</button>
+        </div>
+        <div class="quiz-period-grid">
+          ${periodOptions.map((opt) => {
+            const isSel = activePeriodOpt && opt.key === activePeriodOpt.key;
+            const isDone = opt.count > 0 && opt.answered >= opt.count;
+            const isOther = opt.key === "other";
+            const isAll = opt.key === "all";
+            return `
+              <button type="button" class="quiz-period-chip ${isSel ? "is-active" : ""} ${isDone ? "is-done" : ""} ${isOther ? "is-other" : ""} ${isAll ? "is-all" : ""}" data-pick-exam-period="${escapeHtml(opt.key)}">
+                <span class="quiz-period-name">${escapeHtml(opt.label)}</span>
+                <span class="quiz-period-count"><bdi dir="ltr">${opt.answered}/${opt.count}</bdi></span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    ` : ""}
 
     ${state.quizPaletteOpen ? `
       <div class="quiz-palette-drawer" id="quizPaletteDrawer">
@@ -554,15 +712,15 @@ export function bindQuizEvents() {
   });
   ["btnBackQuizSubjects", "btnBackQuizSubjectsTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizLessonId = null; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.selectedQuizCourseId = null; state.quizMode = null; state.quizExamGroup = null; state.quizExamPeriod = "all"; state.quizPeriodOpen = false; state.quizChapterId = null; state.quizLessonId = null; hooks.render(true, true); };
   });
   ["btnBackQuizModes", "btnBackQuizModesTop"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.quizMode = null; state.quizExamGroup = null; state.quizChapterId = null; state.quizLessonId = null; state.quizIndex = 0; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.quizMode = null; state.quizExamGroup = null; state.quizExamPeriod = "all"; state.quizPeriodOpen = false; state.quizChapterId = null; state.quizLessonId = null; state.quizIndex = 0; hooks.render(true, true); };
   });
   ["btnBackExamGroups", "btnBackExamGroupsCrumb"].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.onclick = () => { state.quizExamGroup = null; state.quizLessonId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
+    if (el) el.onclick = () => { state.quizExamGroup = null; state.quizExamPeriod = "all"; state.quizPeriodOpen = false; state.quizLessonId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
   });
   const backQCh = document.getElementById("btnBackQuizChapters");
   if (backQCh) backQCh.onclick = () => { state.quizChapterId = null; state.quizLessonId = null; state.quizIndex = 0; state.quizCurrentPick = null; hooks.render(true, true); };
@@ -575,6 +733,8 @@ export function bindQuizEvents() {
       state.selectedQuizCourseId = cId;
       state.quizMode = null;
       state.quizExamGroup = null;
+      state.quizExamPeriod = "all";
+      state.quizPeriodOpen = false;
       state.quizChapterId = null;
       state.quizLessonId = null;
       state.quizPaletteOpen = false;
@@ -591,6 +751,8 @@ export function bindQuizEvents() {
       const qBundle = await fetchCourseQuestions(state.selectedQuizCourseId);
       state.quizMode = mode;
       state.quizExamGroup = null;
+      state.quizExamPeriod = "all";
+      state.quizPeriodOpen = false;
       state.quizChapterId = null;
       state.quizLessonId = null;
       state.quizPaletteOpen = false;
@@ -612,11 +774,13 @@ export function bindQuizEvents() {
     card.onclick = () => {
       const group = card.dataset.pickExamGroup;
       state.quizExamGroup = group;
+      state.quizExamPeriod = "all";
+      state.quizPeriodOpen = false;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
       const qBundle = state.courseQuestionsCache.get(state.selectedQuizCourseId);
-      const list = getExamGroupQuestions(qBundle, group);
+      const list = getExamGroupQuestions(qBundle, group, "all");
       state.quizIndex = getNextUnansweredIndex(list, `exam:${state.selectedQuizCourseId}:${group}`);
       state.quizPalettePage = Math.floor(state.quizIndex / 20);
       hooks.render(true, true);
@@ -678,12 +842,43 @@ export function bindQuizEvents() {
   if (palToggle) {
     palToggle.onclick = () => {
       state.quizPaletteOpen = !state.quizPaletteOpen;
-      if (state.quizPaletteOpen) state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      if (state.quizPaletteOpen) {
+        state.quizPeriodOpen = false;
+        state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      }
       hooks.render(false, false);
     };
   }
   const palClose = document.getElementById("btnCloseQuizPalette");
   if (palClose) palClose.onclick = () => { state.quizPaletteOpen = false; hooks.render(false, false); };
+
+  const periodToggle = document.getElementById("btnToggleQuizPeriod");
+  if (periodToggle) {
+    periodToggle.onclick = () => {
+      state.quizPeriodOpen = !state.quizPeriodOpen;
+      if (state.quizPeriodOpen) state.quizPaletteOpen = false;
+      hooks.render(false, false);
+    };
+  }
+  const periodClose = document.getElementById("btnCloseQuizPeriod");
+  if (periodClose) periodClose.onclick = () => { state.quizPeriodOpen = false; hooks.render(false, false); };
+
+  document.querySelectorAll("[data-pick-exam-period]").forEach((chip) => {
+    chip.onclick = () => {
+      const periodKey = chip.dataset.pickExamPeriod || "all";
+      state.quizExamPeriod = periodKey;
+      state.quizPeriodOpen = false;
+      state.quizPaletteOpen = false;
+      state.quizCurrentPick = null;
+      const nextList = getExamGroupQuestions(qBundle, state.quizExamGroup, periodKey);
+      const nextScope = periodKey !== "all"
+        ? `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}:${periodKey}`
+        : `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
+      state.quizIndex = getNextUnansweredIndex(nextList, nextScope);
+      state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      hooks.render(true, true);
+    };
+  });
 
   const palPrev = document.getElementById("btnPalettePrev");
   const palNext = document.getElementById("btnPaletteNext");

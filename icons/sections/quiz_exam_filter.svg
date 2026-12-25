@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Mini brass & Prussian-blue exam calendar-stamp icon -->
+  <rect x="8" y="13" width="48" height="43" rx="10" fill="#fcfaf4" stroke="#1f4d72" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Prussian header band -->
+  <path d="M8 23 C8 17.5, 12.5 13, 18 13 L46 13 C51.5 13, 56 17.5, 56 23 L56 27 L8 27 Z" fill="#1f4d72"/>
+  <!-- Brass binding rings -->
+  <rect x="19" y="7" width="6" height="12" rx="3" fill="#c4933b" stroke="#22303c" stroke-width="2.4"/>
+  <rect x="39" y="7" width="6" height="12" rx="3" fill="#c4933b" stroke="#22303c" stroke-width="2.4"/>
+  <!-- Exam session dot rows -->
+  <rect x="16" y="34" width="9" height="7" rx="2.5" fill="#2e8a96"/>
+  <rect x="28" y="34" width="9" height="7" rx="2.5" fill="#dce7ef"/>
+  <rect x="40" y="34" width="9" height="7" rx="2.5" fill="#dce7ef"/>
+  <rect x="16" y="44" width="9" height="7" rx="2.5" fill="#dce7ef"/>
+  <rect x="28" y="44" width="9" height="7" rx="2.5" fill="#c4933b"/>
+  <!-- Tiny checkmark stamp -->
+  <circle cx="46" cy="46" r="10" fill="#2e8a96" stroke="#fcfaf4" stroke-width="2.4"/>
+  <path d="M41.8 46.2 L44.7 49.2 L50.4 43.2" stroke="#fcfaf4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

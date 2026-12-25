@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v50";
+const CACHE_NAME = "mcgee-study-v51";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -41,6 +41,10 @@ const APP_SHELL = [
   "./data/courses/psychiatry/chapters/ch_001.json",
   "./data/courses/dermatology/course_index.json",
   "./data/courses/dermatology/questions.json",
+  "./data/courses/cardiology/course_index.json",
+  "./data/courses/cardiology/questions.json",
+  "./data/courses/pediatrics/course_index.json",
+  "./data/courses/pediatrics/questions.json",
   "./data/books/bates/index.json",
   "./icons/icon-192.png?v=38",
   "./icons/icon-512.png?v=38",
@@ -54,8 +58,10 @@ const APP_SHELL = [
   "./icons/sections/quiz.svg?v=40",
   "./icons/sections/practice.webp",
   "./icons/sections/highlights.webp?v=40",
-  "./icons/sections/psychiatry.svg?v=40",
+  "./icons/sections/psychiatry.svg?v=51",
   "./icons/sections/dermatology.svg?v=40",
+  "./icons/sections/cardiology.svg?v=51",
+  "./icons/sections/pediatrics.svg?v=51",
   "./icons/sections/mcgee.webp?v=40",
   "./icons/sections/bates.svg?v=40",
   "./icons/sections/score_diamond.svg?v=41",
@@ -65,6 +71,7 @@ const APP_SHELL = [
   "./icons/sections/quiz_ok.svg",
   "./icons/sections/quiz_err.svg",
   "./icons/sections/quiz_list.svg",
+  "./icons/sections/quiz_exam_filter.svg?v=51",
   "./icons/sections/lamp_light.svg?v=40",
   "./icons/sections/lamp_night.svg?v=40",
   "./icons/sections/scroll_full.webp",

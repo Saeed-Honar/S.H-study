@@ -1,0 +1,122 @@
+{
+  "course_id": "cardiology",
+  "title_fa": "قلب و عروق",
+  "title_en": "Cardiology",
+  "version": "1.16.0",
+  "total_chapters": 16,
+  "total_questions": 551,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "آناتومی قلب",
+      "lesson_count": 5,
+      "question_count": 9
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "فیزیولوژی قلب",
+      "lesson_count": 4,
+      "question_count": 8
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "علائم بیماری‌های قلب",
+      "lesson_count": 4,
+      "question_count": 8
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "شرح حال و معاینه بالینی",
+      "lesson_count": 7,
+      "question_count": 98
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "نحوه برخورد با درد قفسه سینه",
+      "lesson_count": 6,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "الکتروکاردیوگرافی",
+      "lesson_count": 8,
+      "question_count": 37
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "روش‌های تشخیصی غیرتهاجمی",
+      "lesson_count": 7,
+      "question_count": 25
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "کاتتریزاسیون قلبی و آنژیوگرافی",
+      "lesson_count": 3,
+      "question_count": 7
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "مرگ ناگهانی قلبی و احیاء قلبی ریوی",
+      "lesson_count": 5,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "سینکوپ و هیپوتانسیون",
+      "lesson_count": 8,
+      "question_count": 49
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "پاتوژنز آترواسکلروز",
+      "lesson_count": 2,
+      "question_count": 9
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "پیشگیری از آترواسکلروز",
+      "lesson_count": 6,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "سندرم کرونری مزمن",
+      "lesson_count": 6,
+      "question_count": 29
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "سندرم حاد کرونری بدون صعود قطعه ST",
+      "lesson_count": 10,
+      "question_count": 56
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "سندرم حاد کرونری با صعود قطعه ST",
+      "lesson_count": 10,
+      "question_count": 131
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "آنژیوپلاستی و CABG",
+      "lesson_count": 3,
+      "question_count": 6
+    }
+  ]
+}

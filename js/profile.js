@@ -349,7 +349,7 @@ function buildResourcesProgressHtml(p) {
     const idx = state.courseIndexCache.get(c.id);
     const totalCh = idx?.total_chapters || 0;
     const totalQ = idx?.total_questions || 0;
-    const prefix = c.id === "psychiatry" ? "psy_" : (c.id === "dermatology" ? "derm_" : `${c.id}_`);
+    const prefix = c.qPrefix || `${c.id}_`;
     const qDone = answeredKeys.filter((k) => k.startsWith(prefix)).length;
     const pct = totalQ > 0 ? Math.min(100, Math.round((qDone / totalQ) * 100)) : 0;
     rows.push({
