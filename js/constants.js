@@ -1,9 +1,13 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v48";
+export const APP_VERSION = "v50";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
 export const DAILY_MINUTES_GOAL = 60;
+export const DAILY_SCORE_PRESETS = [100, 250, 500];
+export const DAILY_MINUTES_PRESETS = [60, 120, 240];
+export const DAILY_SCORE_GOAL_KEY = "elitemd_daily_score_goal";
+export const DAILY_MINUTES_GOAL_KEY = "elitemd_daily_minutes_goal";
 export const DATA_RESET_EPOCH = 1;
 export const AUTH_RESET_EPOCH = 1;
 export const AUTH_RESET_KEY = "elitemd_auth_reset_epoch";

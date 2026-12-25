@@ -4,7 +4,7 @@ import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { renderMarkdown, stripDecorativeChapterBanner } from "./markdown.js";
 import { findNextChapterId, fetchCourseQuestions, getActiveBookMeta, openBookChapter, openCourseUnit, setActiveMicro, showScreenLoader } from "./loader.js";
-import { Ico, cleanTitle, escapeHtml, hasPersian, recordDailyActivity, showToast, spawnConfetti, touchStreak } from "./utils.js";
+import { Ico, cleanTitle, escapeHtml, hasPersian, normalizeForMatch, recordDailyActivity, showToast, spawnConfetti, touchStreak } from "./utils.js";
 
 /* 7. Full-Viewport Reader (pinned bottom red/green buttons & true mobile zero-page-scroll!) */
 export function renderReader() {
@@ -230,6 +230,40 @@ export function bindReaderEvents() {
   // Lock selection/copy/right-click & allow only double-click / double-tap highlight
   const lessonBody = document.getElementById("lessonBody");
   if (lessonBody) {
+    // Scroll directly to the element containing the searched query & pulse highlight it
+    const pendingJump = state.pendingSearchJump;
+    if (pendingJump && pendingJump.query) {
+      state.pendingSearchJump = null;
+      if (Date.now() - (pendingJump.ts || 0) <= 15000) {
+        const qNorm = normalizeForMatch(pendingJump.query);
+        const tokens = qNorm.split(" ").filter(Boolean);
+        if (qNorm && tokens.length) {
+          const candidates = [...lessonBody.querySelectorAll(".info-chunk, h2, h3, h4, td, th, li, p, blockquote")];
+          let target = candidates.find((el) => normalizeForMatch(el.textContent).includes(qNorm));
+          if (!target && tokens.length > 1) {
+            target = candidates.find((el) => {
+              const t = normalizeForMatch(el.textContent);
+              return tokens.every((tk) => t.includes(tk));
+            });
+          }
+          if (!target) {
+            let bestCount = 0;
+            for (const el of candidates) {
+              const t = normalizeForMatch(el.textContent);
+              const cnt = tokens.reduce((s, tk) => s + (t.includes(tk) ? 1 : 0), 0);
+              if (cnt > bestCount) { bestCount = cnt; target = el; }
+            }
+          }
+          if (target) {
+            requestAnimationFrame(() => {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
+              target.classList.add("is-search-hit");
+              setTimeout(() => target.classList.remove("is-search-hit"), 2800);
+            });
+          }
+        }
+      }
+    }
     const toggleChunkHighlight = async (chunkEl) => {
       if (!chunkEl) return;
       const sel = window.getSelection();

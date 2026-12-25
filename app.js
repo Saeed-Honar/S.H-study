@@ -167,6 +167,12 @@ async function init() {
 
   bindGlobalControls();
   initTabSwipe();
+  // Prevent accidental text selection across non-editable UI (Android/iOS long-press)
+  document.addEventListener("selectstart", (e) => {
+    const el = e.target;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+    e.preventDefault();
+  });
 
   window.addEventListener("popstate", () => applyHashRoute(location.hash));
   document.addEventListener("visibilitychange", () => {

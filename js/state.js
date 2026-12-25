@@ -1,5 +1,22 @@
 /* Shared mutable state, sync metadata & UI hooks */
-import { ACTIVE_USER_KEY, BOOK_SIZE_KEY } from "./constants.js";
+import {
+  ACTIVE_USER_KEY,
+  BOOK_SIZE_KEY,
+  DAILY_MINUTES_GOAL,
+  DAILY_MINUTES_GOAL_KEY,
+  DAILY_MINUTES_PRESETS,
+  DAILY_SCORE_GOAL,
+  DAILY_SCORE_GOAL_KEY,
+  DAILY_SCORE_PRESETS
+} from "./constants.js";
+
+function readPresetGoal(key, presets, fallback) {
+  try {
+    const val = Number(localStorage.getItem(key));
+    if (presets.includes(val)) return val;
+  } catch (_) {}
+  return fallback;
+}
 
 export const hooks = {
   render: () => {},
@@ -57,6 +74,9 @@ export const state = {
   profileChartRange: "daily", // "daily" | "weekly" | "monthly"
   profileChartMetric: "score", // "score" | "minutes"
   profileSelectedDay: null,
+  dailyScoreGoal: readPresetGoal(DAILY_SCORE_GOAL_KEY, DAILY_SCORE_PRESETS, DAILY_SCORE_GOAL),
+  dailyMinutesGoal: readPresetGoal(DAILY_MINUTES_GOAL_KEY, DAILY_MINUTES_PRESETS, DAILY_MINUTES_GOAL),
+  pendingSearchJump: null,
   searchQuery: "",
   roadmapFilter: "all",
   savedTab: "chunks",

@@ -8,7 +8,9 @@ import {
   dateKey,
   dateKeyFromOffset,
   escapeHtml,
+  formatStudyDuration,
   getDayLog,
+  getDynamicChartMax,
   getTodayMinutes,
   getTodayScore,
   toJalaliParts,
@@ -130,17 +132,19 @@ function buildMonthlyBuckets(profile, months = 6) {
 }
 
 function buildTodayMetersHtml(todayScore, todayMins) {
-  const scorePct = Math.min(100, Math.round((todayScore / DAILY_SCORE_GOAL) * 100));
-  const minsPct = Math.min(100, Math.round((todayMins / DAILY_MINUTES_GOAL) * 100));
+  const scoreGoal = Number(state.dailyScoreGoal) || DAILY_SCORE_GOAL;
+  const minsGoal = Number(state.dailyMinutesGoal) || DAILY_MINUTES_GOAL;
+  const scorePct = Math.min(100, Math.round((todayScore / scoreGoal) * 100));
+  const minsPct = Math.min(100, Math.round((todayMins / minsGoal) * 100));
 
   return `
     <div class="pr-today-row">
       <div class="pr-meter">
         <div class="pr-meter-head">
           <span class="pr-meter-label"><i class="pr-swatch is-score"></i>امتیاز امروز</span>
-          <span class="pr-meter-num"><bdi dir="ltr"><strong>${todayScore}</strong><span class="pr-meter-goal"> / ${DAILY_SCORE_GOAL}</span></bdi></span>
+          <span class="pr-meter-num"><bdi dir="ltr"><strong>${todayScore}</strong><span class="pr-meter-goal"> / ${scoreGoal}</span></bdi></span>
         </div>
-        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayScore}" aria-valuemin="0" aria-valuemax="${DAILY_SCORE_GOAL}">
+        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayScore}" aria-valuemin="0" aria-valuemax="${scoreGoal}">
           <span class="pr-meter-fill is-score" style="width:${scorePct}%"></span>
         </div>
       </div>
@@ -148,22 +152,14 @@ function buildTodayMetersHtml(todayScore, todayMins) {
       <div class="pr-meter">
         <div class="pr-meter-head">
           <span class="pr-meter-label"><i class="pr-swatch is-mins"></i>زمان مطالعه امروز</span>
-          <span class="pr-meter-num"><bdi dir="ltr"><strong>${todayMins}</strong><span class="pr-meter-goal"> / ${DAILY_MINUTES_GOAL} min</span></bdi></span>
+          <span class="pr-meter-num"><bdi dir="ltr"><strong>${formatStudyDuration(todayMins)}</strong><span class="pr-meter-goal"> / ${formatStudyDuration(minsGoal)}</span></bdi></span>
         </div>
-        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayMins}" aria-valuemin="0" aria-valuemax="${DAILY_MINUTES_GOAL}">
+        <div class="pr-meter-track" role="progressbar" aria-valuenow="${todayMins}" aria-valuemin="0" aria-valuemax="${minsGoal}">
           <span class="pr-meter-fill is-mins" style="width:${minsPct}%"></span>
         </div>
       </div>
     </div>
   `;
-}
-
-function getNiceCeiling(rawMax, floorVal) {
-  const base = Math.max(rawMax, floorVal, 10);
-  if (base <= 20) return Math.ceil(base / 5) * 5;
-  if (base <= 100) return Math.ceil(base / 20) * 20;
-  if (base <= 250) return Math.ceil(base / 50) * 50;
-  return Math.ceil(base / 100) * 100;
 }
 
 function buildProgressChartCard(profile) {
@@ -193,20 +189,17 @@ function buildProgressChartCard(profile) {
   const primaryVals = series.map((d) => (isScorePrimary ? d.puzzles : d.minutes));
   const secondaryVals = series.map((d) => (isScorePrimary ? d.minutes : d.puzzles));
 
-  const primaryFloor = isScorePrimary
-    ? (mode === "daily" ? DAILY_SCORE_GOAL : (mode === "weekly" ? 200 : 400))
-    : (mode === "daily" ? DAILY_MINUTES_GOAL : (mode === "weekly" ? 120 : 300));
-  const primaryMax = getNiceCeiling(Math.max(...primaryVals, 0), primaryFloor);
+  const primaryMax = getDynamicChartMax(Math.max(...primaryVals, 0), !isScorePrimary);
   const secondaryMax = Math.max(...secondaryVals, 1);
 
   const primaryAvg = primaryVals.length ? (primaryVals.reduce((s, v) => s + v, 0) / primaryVals.length) : 0;
   const activeIdx = Math.max(0, series.findIndex((d) => d.key === selectedKey));
   const activeDaysCount = series.filter((d) => d.puzzles > 0 || d.minutes > 0 || d.questions > 0 || d.lessons > 0).length;
 
+  const fmtPrimary = (v) => (isScorePrimary ? `${Math.round(v)}` : formatStudyDuration(v));
   const unitLabel = mode === "weekly" ? "هفته" : (mode === "monthly" ? "ماه" : "روز");
-  const primaryLabel = isScorePrimary ? "امتیاز" : "زمان مطالعه (دقیقه)";
+  const primaryLabel = isScorePrimary ? "امتیاز" : "زمان مطالعه";
   const secondaryLabel = isScorePrimary ? "زمان مطالعه" : "امتیاز";
-  const primaryUnit = isScorePrimary ? "" : "m";
   const primaryColorCls = isScorePrimary ? "is-score" : "is-mins";
   const secondaryColorCls = isScorePrimary ? "is-mins" : "is-score";
 
@@ -243,14 +236,14 @@ function buildProgressChartCard(profile) {
           </div>
           <div class="pr-avg-meta">
             <span>میانگین:</span>
-            <bdi dir="ltr"><strong>${Math.round(primaryAvg)}${primaryUnit}</strong></bdi>
+            <bdi dir="ltr"><strong>${fmtPrimary(primaryAvg)}</strong></bdi>
           </div>
         </div>
 
-        <div class="pr-plot-area" dir="ltr" role="img" aria-label="نمودار ${primaryLabel} در ${built.subLabel}">
+        <div class="pr-plot-area ${isScorePrimary ? "" : "is-mins-axis"}" dir="ltr" role="img" aria-label="نمودار ${primaryLabel} در ${built.subLabel}">
           <div class="pr-y-axis" aria-hidden="true">
-            <span>${primaryMax}${primaryUnit}</span>
-            <span>${Math.round(primaryMax / 2)}${primaryUnit}</span>
+            <span>${fmtPrimary(primaryMax)}</span>
+            <span>${fmtPrimary(primaryMax / 2)}</span>
             <span>0</span>
           </div>
 
@@ -261,18 +254,18 @@ function buildProgressChartCard(profile) {
               <span class="pr-grid-line is-base"></span>
             </div>
             ${primaryAvg > 0 ? `
-              <div class="pr-avg-line" style="bottom:${Math.min(96, (primaryAvg / primaryMax) * 100).toFixed(1)}%" aria-hidden="true"></div>
+              <div class="pr-avg-line" style="bottom:${Math.min(94, (primaryAvg / primaryMax) * 92).toFixed(1)}%" aria-hidden="true"></div>
             ` : ""}
 
             <div class="pr-bars-grid" style="--pr-cols:${series.length};">
               ${series.map((d, i) => {
                 const val = primaryVals[i];
-                const hPct = val > 0 ? Math.max(5, Math.min(100, (val / primaryMax) * 100)) : 0;
+                const hPct = val > 0 ? Math.max(5, Math.min(92, (val / primaryMax) * 92)) : 0;
                 const isSel = i === activeIdx;
                 return `
-                  <button type="button" class="pr-col-btn ${isSel ? "is-selected" : ""} ${d.isCurrent ? "is-today" : ""}" data-select-day="${d.key}" aria-label="${escapeHtml(d.title)}: ${d.puzzles} امتیاز، ${d.minutes} دقیقه">
+                  <button type="button" class="pr-col-btn ${isSel ? "is-selected" : ""} ${d.isCurrent ? "is-today" : ""}" data-select-day="${d.key}" aria-label="${escapeHtml(d.title)}: ${d.puzzles} امتیاز، ${formatStudyDuration(d.minutes)}">
                     <span class="pr-col-slot">
-                      ${isSel && val > 0 ? `<span class="pr-val-chip"><bdi dir="ltr">${val}${primaryUnit}</bdi></span>` : ""}
+                      ${isSel && val > 0 ? `<span class="pr-val-chip"><bdi dir="ltr">${fmtPrimary(val)}</bdi></span>` : ""}
                       <span class="pr-bar ${primaryColorCls} ${val === 0 ? "is-zero" : ""}" style="height:${val === 0 ? 3 : hPct.toFixed(1)}%"></span>
                     </span>
                     <span class="pr-tick">${escapeHtml(d.tick)}</span>
@@ -294,7 +287,7 @@ function buildProgressChartCard(profile) {
               const sVal = secondaryVals[i];
               const lvl = sVal <= 0 ? 0 : Math.min(4, Math.ceil((sVal / secondaryMax) * 4));
               const isSel = i === activeIdx;
-              return `<button type="button" class="pr-comp-cell ${secondaryColorCls} lvl-${lvl} ${isSel ? "is-selected" : ""}" data-select-day="${d.key}" title="${escapeHtml(d.title)}: ${isScorePrimary ? `${d.minutes} دقیقه` : `${d.puzzles} امتیاز`}" aria-label="${escapeHtml(d.title)}"></button>`;
+              return `<button type="button" class="pr-comp-cell ${secondaryColorCls} lvl-${lvl} ${isSel ? "is-selected" : ""}" data-select-day="${d.key}" title="${escapeHtml(d.title)}: ${isScorePrimary ? formatStudyDuration(d.minutes) : `${d.puzzles} امتیاز`}" aria-label="${escapeHtml(d.title)}"></button>`;
             }).join("")}
           </div>
         </div>
@@ -312,7 +305,7 @@ function buildProgressChartCard(profile) {
               <span class="pr-insp-lbl">امتیاز</span>
             </div>
             <div class="pr-insp-cell">
-              <span class="pr-insp-val is-mins"><bdi dir="ltr">${activeItem.minutes}m</bdi></span>
+              <span class="pr-insp-val is-mins"><bdi dir="ltr">${formatStudyDuration(activeItem.minutes)}</bdi></span>
               <span class="pr-insp-lbl">زمان مطالعه</span>
             </div>
             <div class="pr-insp-cell">
@@ -335,7 +328,7 @@ function buildProgressChartCard(profile) {
         <span class="pr-foot-sep" aria-hidden="true"></span>
         <div class="pr-foot-stat">
           <span class="pr-foot-lbl">جمع زمان مطالعه</span>
-          <span class="pr-foot-val"><bdi dir="ltr">${totalRangeMins} min</bdi></span>
+          <span class="pr-foot-val"><bdi dir="ltr">${formatStudyDuration(totalRangeMins)}</bdi></span>
         </div>
         <span class="pr-foot-sep pr-hide-sm" aria-hidden="true"></span>
         <div class="pr-foot-stat pr-hide-sm">
@@ -415,7 +408,8 @@ function buildResourcesProgressHtml(p) {
 /* 2c. Dedicated Profile View: Personal Identity, Stats & چارت پیشرفت (ZERO settings controls) */
 export function renderProfileView() {
   const p = state.profile;
-  const savedCnt = Object.keys(p.savedChunks || {}).length + Object.keys(p.savedQuestions || {}).length;
+  const todayScore = getTodayScore(p);
+  const todayMins = getTodayMinutes(p);
   const syncText = getSyncStatusSummary();
   const initial = String(p.displayName || p.code || "S").trim().charAt(0).toUpperCase();
   const todayJ = toJalaliParts(todayKey());
@@ -428,14 +422,23 @@ export function renderProfileView() {
     </div>
 
     <section class="profile-hero">
-      <div class="profile-hero-id">
-        <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
-        <div class="profile-hero-text">
-          <h1 class="profile-hero-name"><bdi dir="ltr">${escapeHtml(p.displayName || p.code)}</bdi></h1>
-          <div class="profile-hero-meta">
-            <span>${escapeHtml(todayJ.fullLabel)}</span>
-            <span class="prof-meta-sep">·</span>
-            <span><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
+      <div class="profile-hero-top">
+        <div class="profile-hero-id">
+          <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+          <div class="profile-hero-text">
+            <h1 class="profile-hero-name"><bdi dir="ltr">${escapeHtml(p.displayName || p.code)}</bdi></h1>
+            <div class="profile-hero-meta">
+              <span>${escapeHtml(todayJ.fullLabel)}</span>
+              <span class="prof-meta-sep">·</span>
+              <span><span class="sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}" aria-hidden="true"></span> ${syncText}</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-hero-streak" title="روزهای پیوسته مطالعه">
+          <img src="icons/sections/streak_pulse.svg?v=40" alt="" width="24" height="24" />
+          <div class="profile-streak-copy">
+            <span class="profile-streak-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></span>
+            <span class="profile-streak-lbl">روز پیوسته</span>
           </div>
         </div>
       </div>
@@ -444,29 +447,29 @@ export function renderProfileView() {
         <div class="hero-kpi">
           <img src="icons/sections/score_diamond.svg?v=41" alt="" width="28" height="28" />
           <div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${todayScore}</bdi></div>
+            <div class="hero-kpi-lbl">امتیاز امروز</div>
+          </div>
+        </div>
+        <div class="hero-kpi">
+          <img src="icons/sections/score_diamond.svg?v=41" alt="" width="28" height="28" />
+          <div>
             <div class="hero-kpi-val"><bdi dir="ltr">${p.puzzles || 0}</bdi></div>
             <div class="hero-kpi-lbl">امتیاز کل</div>
           </div>
         </div>
         <div class="hero-kpi">
-          <img src="icons/sections/streak_pulse.svg?v=40" alt="" width="28" height="28" />
+          <span class="hero-kpi-ico" aria-hidden="true">${Ico("timer")}</span>
           <div>
-            <div class="hero-kpi-val"><bdi dir="ltr">${p.streak?.count || 0}</bdi></div>
-            <div class="hero-kpi-lbl">روز پیوسته</div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${formatStudyDuration(todayMins)}</bdi></div>
+            <div class="hero-kpi-lbl">مطالعه امروز</div>
           </div>
         </div>
         <div class="hero-kpi">
           <span class="hero-kpi-ico" aria-hidden="true">${Ico("timer")}</span>
           <div>
-            <div class="hero-kpi-val"><bdi dir="ltr">${p.totalMinutes || 0}min</bdi></div>
-            <div class="hero-kpi-lbl">کل مطالعه</div>
-          </div>
-        </div>
-        <div class="hero-kpi">
-          <span class="hero-kpi-ico" aria-hidden="true">${Ico("bookmarkFilled")}</span>
-          <div>
-            <div class="hero-kpi-val"><bdi dir="ltr">${savedCnt}</bdi></div>
-            <div class="hero-kpi-lbl">ذخیره‌های Bank</div>
+            <div class="hero-kpi-val"><bdi dir="ltr">${formatStudyDuration(p.totalMinutes || 0)}</bdi></div>
+            <div class="hero-kpi-lbl">مطالعه کل</div>
           </div>
         </div>
       </div>

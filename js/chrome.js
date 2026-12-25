@@ -3,7 +3,7 @@ import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants.js";
 import { state, syncMeta, ui } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { formatLastSyncTime, getSyncStatusSummary, retrySyncNow } from "./sync.js";
-import { cleanTitle, getTodayMinutes, getTodayScore, showToast, touchStreak, recordDailyActivity } from "./utils.js";
+import { cleanTitle, formatStudyDuration, getTodayMinutes, getTodayScore, showToast, touchStreak, recordDailyActivity } from "./utils.js";
 
 const IDLE_LIMIT_MS = 3 * 60 * 1000;
 let lastActivityAt = Date.now();
@@ -132,7 +132,7 @@ export function updateChrome() {
 
   const elTimer = document.getElementById("hudTimerText");
   const btnTimer = document.getElementById("btnTimer");
-  if (elTimer) elTimer.textContent = `${todayMins}min`;
+  if (elTimer) elTimer.textContent = formatStudyDuration(todayMins);
   if (btnTimer) {
     const counting = isTimerCurrentlyCounting();
     const paused = Boolean(state.timerPausedByUser);

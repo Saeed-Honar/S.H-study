@@ -176,6 +176,7 @@ export function bindGlobalControls() {
     }
     gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter, { includeBody, allowFuzzy: includeBody });
     bindSearchResultsActions(gSearchBox, {
+      query: val,
       onNavigate: () => searchModal.classList.remove("open"),
       onSuggestion: (term) => {
         gSearchInput.value = term;

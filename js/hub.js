@@ -192,6 +192,7 @@ export function bindHubEvents() {
       searchPanel.hidden = false;
       searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter, { includeBody, allowFuzzy: includeBody });
       bindSearchResultsActions(searchPanel, {
+        query: val,
         onNavigate: () => closeSearch(true),
         onSuggestion: (term) => {
           searchInput.value = term;

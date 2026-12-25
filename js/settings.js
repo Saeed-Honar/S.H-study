@@ -1,9 +1,18 @@
 /* Settings: dedicated standalone grouped preference list (completely separate from Profile) */
-import { ACTIVE_USER_KEY, APP_VERSION, BOOK_SIZE_KEY, THEME_KEY } from "./constants.js";
+import {
+  ACTIVE_USER_KEY,
+  APP_VERSION,
+  BOOK_SIZE_KEY,
+  DAILY_MINUTES_GOAL_KEY,
+  DAILY_MINUTES_PRESETS,
+  DAILY_SCORE_GOAL_KEY,
+  DAILY_SCORE_PRESETS,
+  THEME_KEY
+} from "./constants.js";
 import { hooks, state, syncMeta, ui } from "./state.js";
 import { normalizeProfile, saveAndSync } from "./storage.js";
 import { getSyncStatusSummary, pullAndMerge, pushProfileNow } from "./sync.js";
-import { Ico, escapeHtml, showToast, todayKey } from "./utils.js";
+import { Ico, escapeHtml, formatStudyDuration, showToast, todayKey } from "./utils.js";
 import { attachHoldConfirm, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { checkForAppUpdate } from "./updater.js";
 import { bindOfflineControls, refreshOfflinePackUI } from "./offline.js";
@@ -75,7 +84,47 @@ export function renderSettingsView() {
         </div>
       </section>
 
-      <!-- Group 2: Offline Study Pack -->
+      <!-- Group 2: Daily Goals -->
+      <section class="settings-group" aria-labelledby="sgGoals">
+        <h2 class="settings-group-label" id="sgGoals">اهداف روزانه</h2>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-ico" aria-hidden="true">${Ico("pulseDoc")}</span>
+              <div>
+                <div class="settings-row-title-row">
+                  <span class="settings-row-title">امتیاز روزانه</span>
+                  <span class="settings-val-pill"><bdi dir="ltr">${state.dailyScoreGoal}</bdi></span>
+                </div>
+              </div>
+            </div>
+            <div class="segmented-ctrl" role="group" aria-label="انتخاب هدف امتیاز روزانه">
+              ${DAILY_SCORE_PRESETS.map((v) => `
+                <button type="button" class="seg-btn ${state.dailyScoreGoal === v ? "active" : ""}" data-settings-score-goal="${v}"><bdi dir="ltr">${v}</bdi></button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-ico" aria-hidden="true">${Ico("timer")}</span>
+              <div>
+                <div class="settings-row-title-row">
+                  <span class="settings-row-title">ساعت مطالعه روزانه</span>
+                  <span class="settings-val-pill"><bdi dir="ltr">${formatStudyDuration(state.dailyMinutesGoal)}</bdi></span>
+                </div>
+              </div>
+            </div>
+            <div class="segmented-ctrl" role="group" aria-label="انتخاب هدف ساعت مطالعه روزانه">
+              ${DAILY_MINUTES_PRESETS.map((v) => `
+                <button type="button" class="seg-btn ${state.dailyMinutesGoal === v ? "active" : ""}" data-settings-min-goal="${v}"><bdi dir="ltr">${formatStudyDuration(v)}</bdi></button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Group 3: Offline Study Pack -->
       <section class="settings-group" aria-labelledby="sgOffline">
         <h2 class="settings-group-label" id="sgOffline">مطالعه آفلاین</h2>
         <div class="settings-list">
@@ -227,6 +276,26 @@ export function bindSettingsViewEvents() {
       state.bookSize = sz;
       localStorage.setItem(BOOK_SIZE_KEY, sz);
       document.documentElement.style.setProperty("--book-size", sz);
+      hooks.render(false, false);
+    };
+  });
+
+  document.querySelectorAll("[data-settings-score-goal]").forEach((btn) => {
+    btn.onclick = () => {
+      const val = Number(btn.dataset.settingsScoreGoal);
+      if (!DAILY_SCORE_PRESETS.includes(val)) return;
+      state.dailyScoreGoal = val;
+      try { localStorage.setItem(DAILY_SCORE_GOAL_KEY, String(val)); } catch (_) {}
+      hooks.render(false, false);
+    };
+  });
+
+  document.querySelectorAll("[data-settings-min-goal]").forEach((btn) => {
+    btn.onclick = () => {
+      const val = Number(btn.dataset.settingsMinGoal);
+      if (!DAILY_MINUTES_PRESETS.includes(val)) return;
+      state.dailyMinutesGoal = val;
+      try { localStorage.setItem(DAILY_MINUTES_GOAL_KEY, String(val)); } catch (_) {}
       hooks.render(false, false);
     };
   });

@@ -3,7 +3,7 @@ import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { splitMarkdownIntoSlides, stripDecorativeChapterBanner } from "./markdown.js";
-import { escapeHtml, estimateMinutes, showToast } from "./utils.js";
+import { escapeHtml, estimateMinutes, findBestSlideIndex, showToast } from "./utils.js";
 
 const inFlightFetches = new Map();
 
@@ -244,6 +244,19 @@ export function setActiveMicro(microIdx, slideIdx = 0) {
   state.profile.slideProgress[micro.id] = Math.max(state.profile.slideProgress[micro.id] || 0, state.activeSlideIndex + 1);
 }
 
+function applyPendingSearchSlide() {
+  const pending = state.pendingSearchJump;
+  if (!pending || !pending.query) return;
+  if (Date.now() - (pending.ts || 0) > 15000) {
+    state.pendingSearchJump = null;
+    return;
+  }
+  const targetIdx = findBestSlideIndex(state.activeSlides, pending.query);
+  if (targetIdx !== state.activeSlideIndex) {
+    setActiveMicro(state.activeMicroIndex, targetIdx);
+  }
+}
+
 export async function openBookChapter(bookId, chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
   const safeBookId = bookId || "mcgee";
   if (safeBookId === "mcgee") {
@@ -282,6 +295,7 @@ export async function openBookChapter(bookId, chId, microIndex = 0, slideIdx = 0
   state.mobileStepperOpen = window.innerWidth > 1024;
   state.view = "reader";
   setActiveMicro(microIndex, slideIdx);
+  if (pushHistory) applyPendingSearchSlide();
   saveAndSync(state.profile);
   hooks.render(true, pushHistory);
 }
@@ -317,6 +331,7 @@ export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistor
   state.mobileStepperOpen = window.innerWidth > 1024;
   state.view = "reader";
   setActiveMicro(microIndex, slideIdx);
+  if (pushHistory) applyPendingSearchSlide();
   saveAndSync(state.profile);
   hooks.render(true, pushHistory);
 }
@@ -341,6 +356,7 @@ export async function openCourseUnit(courseId, unitId, mode = "comprehensive", m
   state.mobileStepperOpen = window.innerWidth > 1024;
   state.view = "reader";
   setActiveMicro(microIndex, slideIdx);
+  if (pushHistory) applyPendingSearchSlide();
   saveAndSync(state.profile);
   hooks.render(true, pushHistory);
 }
@@ -370,6 +386,7 @@ export async function openBookMicroById(bookId, microId, slideIdx = 0) {
   const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);
   if (idx >= 0) {
     setActiveMicro(idx, slideIdx);
+    applyPendingSearchSlide();
     saveAndSync(state.profile);
     hooks.render(true, true);
   }
@@ -382,6 +399,7 @@ export async function openMicroById(microId, slideIdx = 0) {
   const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);
   if (idx >= 0) {
     setActiveMicro(idx, slideIdx);
+    applyPendingSearchSlide();
     saveAndSync(state.profile);
     hooks.render(true, true);
   }

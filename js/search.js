@@ -23,6 +23,7 @@ let lastIndexedCountsSig = "";
 
 // Preserve accordion open/closed state while interacting with the same query
 let lastTreeQuery = "";
+let lastRawQuery = "";
 const openTreeKeys = new Set();
 
 // Reusable typed arrays for zero-allocation bounded Damerau-Levenshtein
@@ -1167,6 +1168,7 @@ export function renderSearchResultsHtml(rawQuery, filter = "", opts = {}) {
   if (!trimmed) return "";
 
   const qNorm = normalizeSearchText(trimmed);
+  lastRawQuery = trimmed;
   if (qNorm !== lastTreeQuery) {
     lastTreeQuery = qNorm;
     openTreeKeys.clear();
@@ -1197,15 +1199,19 @@ export function renderSearchResultsHtml(rawQuery, filter = "", opts = {}) {
     `
     : "";
 
+  const headHtml = `<div class="srch-panel-head">${warmingHtml}${tabsHtml}${suggestHtml}</div>`;
+
   const activeTree = res.trees[activeTab] || [];
   if (!activeTree.length) {
     const label = SEARCH_TABS.find((t) => t.key === activeTab)?.label || "";
     const statusText = !corpusFullyLoaded && isSearchCorpusWarming()
       ? `در حال تکمیل نتایج...`
       : `در <bdi dir="ltr">${label}</bdi> نتیجه‌ای پیدا نشد.`;
-    return `${warmingHtml}${tabsHtml}${suggestHtml}
-      <div class="srch-empty-guide">
-        <div class="srch-empty-title">${statusText}</div>
+    return `${headHtml}
+      <div class="srch-scroll-body">
+        <div class="srch-empty-guide">
+          <div class="srch-empty-title">${statusText}</div>
+        </div>
       </div>
     `;
   }
@@ -1216,11 +1222,19 @@ export function renderSearchResultsHtml(rawQuery, filter = "", opts = {}) {
       ? renderPracticeTreeHtml(activeTree, openTreeKeys)
       : renderCourseTreeHtml(activeTree, activeTab, openTreeKeys));
 
-  return `${warmingHtml}${tabsHtml}${suggestHtml}<div class="srch-tree-wrap">${treeHtml}</div>`;
+  return `${headHtml}<div class="srch-scroll-body"><div class="srch-tree-wrap">${treeHtml}</div></div>`;
 }
 
-export function bindSearchResultsActions(container, { onNavigate, onSuggestion, onFilter }) {
+export function bindSearchResultsActions(container, { onNavigate, onSuggestion, onFilter, query } = {}) {
   if (!container) return;
+  const activeQuery = String(query ?? lastRawQuery ?? "").trim();
+  const markPendingJump = () => {
+    if (activeQuery) {
+      state.pendingSearchJump = { query: activeQuery, ts: Date.now() };
+    } else {
+      state.pendingSearchJump = null;
+    }
+  };
 
   container.querySelectorAll("[data-srch-suggestion]").forEach((btn) => {
     btn.onclick = () => onSuggestion?.(btn.dataset.srchSuggestion);
@@ -1249,6 +1263,7 @@ export function bindSearchResultsActions(container, { onNavigate, onSuggestion, 
     btn.onclick = async () => {
       const [modeRaw, cId, uId, lId] = btn.dataset.srchOpenLesson.split("|");
       const mode = modeRaw === "micro" ? "micro" : "comprehensive";
+      markPendingJump();
       onNavigate?.();
       if (lId) await openCourseLessonById(cId, uId, lId, mode, 0);
       else await openCourseUnit(cId, uId, mode, 0, 0, true);
@@ -1257,6 +1272,7 @@ export function bindSearchResultsActions(container, { onNavigate, onSuggestion, 
   container.querySelectorAll("[data-srch-jump-q]").forEach((btn) => {
     btn.onclick = () => {
       const [cId, chId, lId, qId] = btn.dataset.srchJumpQ.split("|");
+      state.pendingSearchJump = null;
       onNavigate?.();
       launchQuestionDirectly(cId, chId, lId, qId);
     };
@@ -1264,6 +1280,7 @@ export function bindSearchResultsActions(container, { onNavigate, onSuggestion, 
   container.querySelectorAll("[data-srch-open-book]").forEach((btn) => {
     btn.onclick = async () => {
       const [bId, chId, mid] = btn.dataset.srchOpenBook.split("|");
+      markPendingJump();
       onNavigate?.();
       if (mid) {
         if (bId === "mcgee") await openMicroById(mid, 0);

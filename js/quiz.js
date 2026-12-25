@@ -16,6 +16,31 @@ export function isResidencyQuestion(q) {
   return false;
 }
 
+export function hasReferenceMismatch(q) {
+  if (!q) return false;
+  return Boolean(
+    q.reference_mismatch === true ||
+    q.reference_status === "mismatch" ||
+    q.outdated_warning
+  );
+}
+
+export function renderReferenceWarningHtml(q) {
+  if (!hasReferenceMismatch(q)) return "";
+  const note = String(q.reference_mismatch_note || q.outdated_warning || "").trim();
+  return `
+    <div class="quiz-ref-warning" role="note" aria-label="هشدار عدم تطابق با رفرنس">
+      <span class="quiz-ref-warning-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </span>
+      <div class="quiz-ref-warning-copy">
+        <strong>عدم تطابق با رفرنس فعلی</strong>
+        ${note ? `<span>${escapeHtml(note)}</span>` : ""}
+      </div>
+    </div>
+  `;
+}
+
 function getQuizScopeKey() {
   if (!state.selectedQuizCourseId || !state.quizMode) return "";
   if (state.quizMode === "chapter" && state.quizChapterId) {
@@ -462,6 +487,8 @@ export function renderQuizView() {
         </div>
       ` : ""}
 
+      ${renderReferenceWarningHtml(q)}
+
       <div class="quiz-stem">${formatInline(q.stem)}</div>
 
       <div class="quiz-options">
@@ -489,7 +516,9 @@ export function renderQuizView() {
               <span class="ico-slot-sm" aria-hidden="true">${Ico(isCorrectAns ? "checkCircle" : "xCircle")}</span>
               <span>${isCorrectAns ? "پاسخ صحیح" : `پاسخ نادرست · گزینه صحیح: ${OPT_KEYS_FA[q.correct_index]}`}</span>
             </span>
-            ${q.reference_verified ? `<span class="quiz-exp-ref-pill">تطبیق‌شده با رفرنس</span>` : ""}
+            ${hasReferenceMismatch(q)
+              ? `<span class="quiz-exp-ref-pill is-warn">عدم تطابق با رفرنس</span>`
+              : (q.reference_verified ? `<span class="quiz-exp-ref-pill">تطبیق‌شده با رفرنس</span>` : "")}
           </div>
           <div class="quiz-exp-content" id="quizExpContent">
             ${renderRichExplanation(q.explanation_fa || "", q)}

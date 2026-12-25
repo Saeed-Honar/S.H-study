@@ -174,6 +174,21 @@ test("isResidencyQuestion classifies residency vs pre-internship accurately", ()
   assert.equal(quiz.isResidencyQuestion({ exam_type: "پایان‌ترم", topic_tags: ["روانپزشکی"] }), false);
 });
 
+test("hasReferenceMismatch and renderReferenceWarningHtml display warning banner only when flagged", () => {
+  assert.equal(quiz.hasReferenceMismatch({ reference_verified: true }), false);
+  assert.equal(quiz.renderReferenceWarningHtml({ reference_verified: true }), "");
+  const q = {
+    reference_mismatch: true,
+    reference_status: "mismatch",
+    reference_mismatch_note: "طبق نسخه جدید رفرنس آستانه درمان تغییر کرده است."
+  };
+  assert.equal(quiz.hasReferenceMismatch(q), true);
+  const html = quiz.renderReferenceWarningHtml(q);
+  assert.ok(html.includes("quiz-ref-warning"));
+  assert.ok(html.includes("عدم تطابق با رفرنس فعلی"));
+  assert.ok(html.includes("آستانه درمان"));
+});
+
 test("damerauLevenshtein and search return hierarchical trees, focused quiz hits, no All tab & typo suggestions", () => {
   assert.equal(search.damerauLevenshtein("آمیگدلا", "آمیگدال", 2), 1);
   assert.equal(search.damerauLevenshtein("پسوریازیز", "پسوریازیس", 2), 1);
@@ -236,4 +251,35 @@ test("damerauLevenshtein and search return hierarchical trees, focused quiz hits
 
   const empty = search.renderSearchResultsHtml("", "comp");
   assert.equal(empty, "");
+});
+
+test("formatStudyDuration formats minutes cleanly above 60m threshold", () => {
+  assert.equal(utils.formatStudyDuration(0), "0min");
+  assert.equal(utils.formatStudyDuration(42), "42min");
+  assert.equal(utils.formatStudyDuration(60), "1h");
+  assert.equal(utils.formatStudyDuration(61), "1h 1min");
+  assert.equal(utils.formatStudyDuration(120), "2h");
+  assert.equal(utils.formatStudyDuration(135), "2h 15min");
+});
+
+test("getDynamicChartMax scales dynamically with user data without fixed goal floor", () => {
+  assert.equal(utils.getDynamicChartMax(0, false), 2);
+  assert.equal(utils.getDynamicChartMax(10, false), 10);
+  assert.equal(utils.getDynamicChartMax(24, false), 30);
+  assert.equal(utils.getDynamicChartMax(340, false), 400);
+  assert.equal(utils.getDynamicChartMax(5, true), 6);
+  assert.equal(utils.getDynamicChartMax(65, true), 120);
+  assert.equal(utils.getDynamicChartMax(185, true), 240);
+});
+
+test("findBestSlideIndex jumps to the slide containing the searched query", () => {
+  const slides = [
+    "مقدمه فصل درباره اختلالات خلقی است.",
+    "## درمان با ECT\nدر موارد افسردگی شدید از ECT استفاده می‌شود.",
+    "جمع‌بندی و مراقبت‌های پیگیری."
+  ];
+  assert.equal(utils.findBestSlideIndex(slides, "ect"), 1);
+  assert.equal(utils.findBestSlideIndex(slides, "درمان"), 1);
+  assert.equal(utils.findBestSlideIndex(slides, "پیگیری"), 2);
+  assert.equal(utils.findBestSlideIndex(slides, "ناموجود"), 0);
 });

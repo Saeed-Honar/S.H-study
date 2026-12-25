@@ -146,6 +146,73 @@ export function getTodayScore(profile) {
 export function getTodayMinutes(profile) {
   return getDayLog(profile, todayKey()).minutes;
 }
+export function formatStudyDuration(totalMinutes) {
+  const m = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  if (m < 60) return `${m}min`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem > 0 ? `${h}h ${rem}min` : `${h}h`;
+}
+export function getDynamicChartMax(rawMax, isMinutes = false) {
+  const v = Math.max(0, Number(rawMax) || 0);
+  if (v <= 0) return 2;
+  if (v <= 10) return Math.ceil(v / 2) * 2;
+  if (v <= 60) return Math.ceil(v / 10) * 10;
+  if (isMinutes) {
+    if (v <= 360) return Math.ceil(v / 60) * 60;
+    return Math.ceil(v / 120) * 120;
+  }
+  if (v <= 120) return Math.ceil(v / 20) * 20;
+  if (v <= 300) return Math.ceil(v / 50) * 50;
+  if (v <= 600) return Math.ceil(v / 100) * 100;
+  if (v <= 1200) return Math.ceil(v / 200) * 200;
+  return Math.ceil(v / 500) * 500;
+}
+export function normalizeForMatch(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[`\u200c\u200f\u200e\u064b-\u065f\u0670]/g, " ")
+    .replace(/[#>*_~|[\]()]+/g, " ")
+    .replace(/[يیى]/g, "ی")
+    .replace(/[كک]/g, "ک")
+    .replace(/[ةهۀ]/g, "ه")
+    .replace(/[أإآا]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ی")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+export function findBestSlideIndex(slides, rawQuery) {
+  if (!Array.isArray(slides) || slides.length <= 1) return 0;
+  const qNorm = normalizeForMatch(rawQuery);
+  if (!qNorm) return 0;
+  const tokens = qNorm.split(" ").filter(Boolean);
+  if (!tokens.length) return 0;
+  let bestIdx = 0;
+  let bestScore = 0;
+  for (let i = 0; i < slides.length; i++) {
+    const sNorm = normalizeForMatch(slides[i]);
+    if (!sNorm) continue;
+    let score = 0;
+    if (sNorm.includes(qNorm)) {
+      score = 1000;
+    } else {
+      let matched = 0;
+      for (let t = 0; t < tokens.length; t++) {
+        if (sNorm.includes(tokens[t])) matched++;
+      }
+      if (matched === tokens.length) score = 500 + matched;
+      else if (matched > 0) score = matched * 10;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
 export function recordDailyActivity(profile, delta = {}) {
   if (!profile) return;
   const key = todayKey();
