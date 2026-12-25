@@ -233,6 +233,19 @@ export function bindGlobalControls() {
   };
 
   document.getElementById("imgModal").onclick = () => document.getElementById("imgModal").classList.remove("open");
+  // Global click-to-zoom delegation so images inside Reader, Quiz, Vault, and Refs all open the lightbox cleanly
+  document.addEventListener("click", (e) => {
+    const img = e.target && e.target.closest ? e.target.closest("img[data-zoom]") : null;
+    if (!img) return;
+    const modal = document.getElementById("imgModal");
+    const target = document.getElementById("imgModalTarget");
+    if (!modal || !target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    target.src = img.dataset.zoom;
+    target.alt = img.alt || "";
+    modal.classList.add("open");
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeAllModals(); return; }

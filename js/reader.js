@@ -205,12 +205,6 @@ export function bindReaderEvents() {
     state.showFullMicro = !state.showFullMicro;
     hooks.render(false, false);
   };
-  document.querySelectorAll("#lessonBody img[data-zoom]").forEach((img) => {
-    img.onclick = () => {
-      document.getElementById("imgModalTarget").src = img.dataset.zoom;
-      document.getElementById("imgModal").classList.add("open");
-    };
-  });
 
   const ch = state.activeChapter;
   const micro = ch.micro_lessons[state.activeMicroIndex];

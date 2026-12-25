@@ -67,6 +67,21 @@ export function stripDecorativeChapterBanner(md, isFirstMicro) {
   return md.replace(/^!\[[^\]]*\]\(images\/ch_\d+\/image_001\.webp\)\s*\n*/m, "");
 }
 
+function isImageOnlyMarkdown(text) {
+  const cleaned = String(text || "")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+    .replace(/---/g, "")
+    .trim();
+  return cleaned.length === 0 && /!\[[^\]]*\]\([^)]+\)/.test(String(text || ""));
+}
+
+function countProseWords(text) {
+  return String(text || "")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
 export function splitMarkdownIntoSlides(md) {
   if (!md) return [""];
   const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -91,26 +106,27 @@ export function splitMarkdownIntoSlides(md) {
           while (i < lines.length && lines[i].trim() && lines[i].trim() !== "---") { nextLines.push(lines[i]); i++; }
         }
       }
-      blocks.push({ text: nextLines.join("\n"), heavy: /\|/.test(nextLines.join("\n")) });
+      const blkText = nextLines.join("\n");
+      blocks.push({ text: blkText, heavy: /\|/.test(blkText), isImage: false });
       continue;
     }
 
     if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
       const tLines = [];
       while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i]); i++; }
-      blocks.push({ text: tLines.join("\n"), heavy: true });
+      blocks.push({ text: tLines.join("\n"), heavy: true, isImage: false });
       continue;
     }
 
     if (trimmed.startsWith(">")) {
       const qLines = [];
       while (i < lines.length && lines[i].trim().startsWith(">")) { qLines.push(lines[i]); i++; }
-      blocks.push({ text: qLines.join("\n"), heavy: true });
+      blocks.push({ text: qLines.join("\n"), heavy: true, isImage: false });
       continue;
     }
 
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
-      blocks.push({ text: trimmed, heavy: true });
+      blocks.push({ text: trimmed, heavy: false, isImage: true });
       i++;
       continue;
     }
@@ -122,7 +138,7 @@ export function splitMarkdownIntoSlides(md) {
       bLines.push(lines[i]);
       i++;
     }
-    blocks.push({ text: bLines.join("\n"), heavy: false });
+    blocks.push({ text: bLines.join("\n"), heavy: false, isImage: false });
   }
 
   if (!blocks.length) return [md];
@@ -135,7 +151,22 @@ export function splitMarkdownIntoSlides(md) {
   let bufWords = 0;
 
   for (const blk of blocks) {
-    const wc = blk.text.replace(/!\[[^\]]*\]\([^)]+\)/g, "").split(/\s+/).filter(Boolean).length;
+    const wc = countProseWords(blk.text);
+    const bufIsImgOnly = buf.length > 0 && bufWords === 0 && isImageOnlyMarkdown(buf.join("\n\n"));
+
+    if (blk.isImage) {
+      // Keep an image paired with the surrounding explanation rather than forcing an orphan slide
+      buf.push(blk.text);
+      continue;
+    }
+
+    if (bufIsImgOnly) {
+      // Leading image(s): attach directly to the first prose/table block that explains them
+      buf.push(blk.text);
+      bufWords += wc;
+      continue;
+    }
+
     if (blk.heavy && buf.length > 0 && bufWords > 22) {
       slides.push(buf.join("\n\n"));
       buf = [blk.text];
@@ -150,7 +181,22 @@ export function splitMarkdownIntoSlides(md) {
     }
   }
   if (buf.length) slides.push(buf.join("\n\n"));
-  return slides.length ? slides : [md];
+
+  // Hard invariant: never leave an image-only slide when any text slide exists
+  const merged = [];
+  for (const s of slides) {
+    if (isImageOnlyMarkdown(s) && merged.length > 0) {
+      merged[merged.length - 1] += `\n\n${s}`;
+    } else {
+      merged.push(s);
+    }
+  }
+  while (merged.length > 1 && isImageOnlyMarkdown(merged[0])) {
+    merged[1] = `${merged[0]}\n\n${merged[1]}`;
+    merged.shift();
+  }
+
+  return merged.length ? merged : [md];
 }
 
 
@@ -167,7 +213,9 @@ export function formatInline(text) {
   let out = escapeHtml(safe);
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
     const cleanUrl = url.replace(/"/g, "%22");
-    return `<div class="figure-frame"><img src="${cleanUrl}" alt="${alt}" loading="lazy" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></div>`;
+    const cap = String(alt || "").trim();
+    const showCap = cap && !/^image_\d+|fig_\d+/i.test(cap);
+    return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -271,8 +319,18 @@ export function renderMarkdown(md, chunkPrefix = "", enableChunks = false) {
     }
 
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(trimmed)) {
-      html.push(formatInline(trimmed));
-      i++;
+      const figGroup = [];
+      while (i < lines.length) {
+        const cur = lines[i].trim();
+        if (/^!\[[^\]]*\]\([^)]+\)$/.test(cur)) { figGroup.push(cur); i++; }
+        else if (!cur && i + 1 < lines.length && /^!\[[^\]]*\]\([^)]+\)$/.test(lines[i + 1].trim())) { i++; }
+        else break;
+      }
+      if (figGroup.length > 1) {
+        html.push(`<div class="figure-grid">${figGroup.map((f) => formatInline(f)).join("")}</div>`);
+      } else {
+        html.push(formatInline(figGroup[0]));
+      }
       continue;
     }
 
@@ -295,13 +353,16 @@ export function renderMarkdown(md, chunkPrefix = "", enableChunks = false) {
 
 
 
-/* Structure rich quiz explanation into highlightable core takeaway + per-distractor cards */
+/* Structure rich quiz explanation into highlightable core takeaway + figures + per-distractor cards */
 export function renderRichExplanation(rawMd, qObj = null) {
   const lines = String(rawMd || "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
   const coreLines = [];
+  const imgLines = [];
   const optRows = [];
   for (const ln of lines) {
-    if (/^[-*+]\s+/.test(ln)) {
+    if (/^!\[[^\]]*\]\([^)]+\)$/.test(ln)) {
+      imgLines.push(ln);
+    } else if (/^[-*+]\s+/.test(ln)) {
       const body = ln.replace(/^[-*+]\s+/, "");
       const keyMatch = body.match(/رد گزینه\s*(الف|ب|ج|د)/);
       const badge = keyMatch ? keyMatch[1] : "•";
@@ -314,6 +375,9 @@ export function renderRichExplanation(rawMd, qObj = null) {
   let html = "";
   if (coreLines.length) {
     html += `<div class="quiz-exp-core">${coreLines.map((l, i) => qPrefix ? renderChunkedInline(l, `${qPrefix}_c${i}`, true) : formatInline(l)).join("<br>")}</div>`;
+  }
+  if (imgLines.length) {
+    html += `<div class="quiz-exp-figures ${imgLines.length > 1 ? "is-multi" : ""}">${imgLines.map((l) => formatInline(l)).join("")}</div>`;
   }
   if (optRows.length) {
     html += `<div class="exp-options-list">${optRows.map((row, i) => `

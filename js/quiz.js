@@ -663,6 +663,22 @@ export function renderQuizView() {
       ${renderReferenceWarningHtml(q)}
 
       <div class="quiz-stem">${formatInline(q.stem)}</div>
+      ${(() => {
+        const extraImgs = [];
+        if (typeof q.image === "string" && q.image.trim()) extraImgs.push(q.image.trim());
+        if (typeof q.image_url === "string" && q.image_url.trim()) extraImgs.push(q.image_url.trim());
+        if (Array.isArray(q.images)) {
+          for (const it of q.images) {
+            if (typeof it === "string" && it.trim()) extraImgs.push(it.trim());
+            else if (it && typeof it.url === "string" && it.url.trim()) extraImgs.push(it.url.trim());
+          }
+        }
+        if (!extraImgs.length) return "";
+        return `<div class="quiz-stem-figures ${extraImgs.length > 1 ? "is-multi" : ""}">${extraImgs.map((u) => {
+          const cleanUrl = escapeHtml(u.replace(/"/g, "%22"));
+          return `<figure class="figure-frame"><img src="${cleanUrl}" alt="تصویر سؤال" loading="lazy" decoding="async" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
+        }).join("")}</div>`;
+      })()}
 
       <div class="quiz-options">
         ${(q.options || []).map((optText, optIdx) => {

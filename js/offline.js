@@ -1,6 +1,7 @@
-/* Offline Pack: download, inspect, update & clear full study content for zero-internet use */
+/* Offline Pack: modular category downloads (M.D, Quiz, Lessons, All) for zero-internet use */
 import { OFFLINE_CACHE_NAME } from "./constants.js";
-import { showToast } from "./utils.js";
+import { openModalFrom } from "./motion.js";
+import { Ico, showToast } from "./utils.js";
 
 const MANIFEST_URL = "offline-manifest.json";
 const BATCH_SIZE = 6;
@@ -8,10 +9,47 @@ const META_KEY = "scrub_offline_pack_meta";
 
 let manifestCache = null;
 let isDownloading = false;
+let activeCategory = "";
 let activeController = null;
+let modalBound = false;
+
+const CATEGORIES = [
+  {
+    id: "md",
+    title: "دانلود قسمت M.D",
+    desc: "کتاب‌های McGee و Bates با تمام تصاویر بالینی",
+    ico: "practice",
+    accent: "is-md"
+  },
+  {
+    id: "quiz",
+    title: "دانلود تست‌ها",
+    desc: "بانک تست‌های همه دروس با تصاویر توضیحات",
+    ico: "quiz",
+    accent: "is-quiz"
+  },
+  {
+    id: "lessons",
+    title: "دانلود درسنامه‌ها",
+    desc: "متن کامل Deep و Flash همه دروس با تصاویر",
+    ico: "comprehensive",
+    accent: "is-lessons"
+  },
+  {
+    id: "all",
+    title: "دانلود همه",
+    desc: "کل محتوای اپ (M.D، تست‌ها و درسنامه‌ها) یک‌جا",
+    ico: "download",
+    accent: "is-all"
+  }
+];
 
 function formatMB(bytes) {
   return `${(Math.max(0, Number(bytes) || 0) / 1048576).toFixed(1)} MB`;
+}
+
+function sumBytes(items) {
+  return items.reduce((s, it) => s + (Number(it.size) || 0), 0);
 }
 
 function getEls() {
@@ -19,13 +57,16 @@ function getEls() {
     box: document.getElementById("offlinePackBox"),
     badge: document.getElementById("offlinePackBadge"),
     status: document.getElementById("offlinePackStatus"),
-    progressWrap: document.getElementById("offlineProgressWrap"),
-    progressBar: document.getElementById("offlineProgressBar"),
-    progressLabel: document.getElementById("offlineProgressLabel"),
-    btnText: document.getElementById("btnOfflineText"),
-    btnFull: document.getElementById("btnOfflineFull"),
-    btnCancel: document.getElementById("btnOfflineCancel"),
-    btnClear: document.getElementById("btnOfflineClear")
+    btnOpen: document.getElementById("btnOpenOfflineModal"),
+    btnClear: document.getElementById("btnOfflineClear"),
+    modal: document.getElementById("offlineModal"),
+    btnClose: document.getElementById("btnCloseOfflineModal"),
+    catList: document.getElementById("offlineCategoryList"),
+    modalProgressWrap: document.getElementById("offlineModalProgressWrap"),
+    modalProgressBar: document.getElementById("offlineModalProgressBar"),
+    modalProgressLabel: document.getElementById("offlineModalProgressLabel"),
+    btnModalCancel: document.getElementById("btnOfflineModalCancel"),
+    btnModalClear: document.getElementById("btnOfflineModalClear")
   };
 }
 
@@ -73,37 +114,155 @@ function toAbsoluteUrl(relUrl) {
   return new URL(relUrl, location.href).toString();
 }
 
-async function countCached(cache, items) {
+export function buildOfflineCategoryItems(manifest, categoryId) {
+  if (!manifest) return [];
+  const data = Array.isArray(manifest.data) ? manifest.data : [];
+  const images = Array.isArray(manifest.images) ? manifest.images : [];
+  const quizImgSet = new Set(Array.isArray(manifest.quizImages) ? manifest.quizImages : []);
+  const lessonImgSet = new Set(Array.isArray(manifest.lessonImages) ? manifest.lessonImages : []);
+
+  const dedupe = (arr) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      if (!item || !item.url || seen.has(item.url)) continue;
+      seen.add(item.url);
+      out.push(item);
+    }
+    return out;
+  };
+
+  if (categoryId === "md") {
+    const mdData = data.filter((f) =>
+      f.url === "./data/index.json" ||
+      f.url.startsWith("./data/chapters/") ||
+      f.url.startsWith("./data/books/")
+    );
+    const mdImgs = images.filter((f) => !f.url.startsWith("./images/courses/"));
+    return dedupe([...mdData, ...mdImgs]);
+  }
+
+  if (categoryId === "quiz") {
+    const qData = data.filter((f) =>
+      f.url.endsWith("/questions.json") || f.url.endsWith("/course_index.json")
+    );
+    const qImgs = images.filter((f) => quizImgSet.has(f.url));
+    return dedupe([...qData, ...qImgs]);
+  }
+
+  if (categoryId === "lessons") {
+    const lData = data.filter((f) =>
+      f.url.startsWith("./data/courses/") &&
+      (f.url.includes("/chapters/") || f.url.endsWith("/course_index.json"))
+    );
+    const lImgs = images.filter((f) => lessonImgSet.has(f.url));
+    return dedupe([...lData, ...lImgs]);
+  }
+
+  return dedupe([...data, ...images]);
+}
+
+async function getCachedKeySet(cache) {
   const keys = await cache.keys();
-  const keySet = new Set(keys.map((req) => req.url));
+  return new Set(keys.map((req) => req.url));
+}
+
+function countHits(keySet, items) {
   let hit = 0;
   for (const item of items) {
     if (keySet.has(toAbsoluteUrl(item.url))) hit += 1;
   }
-  return { hit, keySet };
+  return hit;
 }
 
 function setBusyUI(busy, done = 0, total = 0, label = "") {
   const els = getEls();
-  if (!els.box) return;
-  if (els.btnText) els.btnText.disabled = busy;
-  if (els.btnFull) els.btnFull.disabled = busy;
+  if (els.modalProgressWrap) els.modalProgressWrap.hidden = !busy;
+  if (els.btnModalCancel) els.btnModalCancel.hidden = !busy;
+  if (els.btnModalClear) els.btnModalClear.disabled = busy;
   if (els.btnClear) els.btnClear.disabled = busy;
-  if (els.btnCancel) els.btnCancel.hidden = !busy;
-  if (els.progressWrap) els.progressWrap.hidden = !busy;
-  if (busy && els.progressBar) {
-    const ratio = total > 0 ? Math.min(1, done / total) : 0;
-    els.progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  if (els.catList) {
+    els.catList.querySelectorAll("[data-offline-cat]").forEach((b) => {
+      b.disabled = busy;
+      b.classList.toggle("is-downloading", busy && b.dataset.offlineCat === activeCategory);
+    });
   }
-  if (busy && els.progressLabel) {
+  if (busy && els.modalProgressBar) {
+    const ratio = total > 0 ? Math.min(1, done / total) : 0;
+    els.modalProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+  if (busy && els.modalProgressLabel) {
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    els.progressLabel.textContent = label || `${done} از ${total} فایل (${pct}٪)`;
+    const catMeta = CATEGORIES.find((c) => c.id === activeCategory);
+    const prefix = catMeta ? `${catMeta.title} · ` : "";
+    els.modalProgressLabel.textContent = label || `${prefix}${done} از ${total} فایل (${pct}٪)`;
+  }
+}
+
+function renderModalCategories(manifest, keySet, isOutdated) {
+  const els = getEls();
+  if (!els.catList || !manifest) return;
+
+  els.catList.innerHTML = CATEGORIES.map((cat) => {
+    const items = buildOfflineCategoryItems(manifest, cat.id);
+    const hit = countHits(keySet, items);
+    const total = items.length;
+    const sizeStr = formatMB(sumBytes(items));
+    const isComplete = total > 0 && hit >= total;
+    const isPartial = hit > 0 && hit < total;
+    const statusLabel = isComplete
+      ? (isOutdated ? "آپدیت دارد" : "آماده آفلاین")
+      : (isPartial ? `${hit}/${total} دریافت شده` : "دانلود نشده");
+    const statusCls = isComplete ? (isOutdated ? "is-warn" : "is-ready") : (isPartial ? "is-warn" : "");
+
+    return `
+      <button type="button" class="offline-cat-card ${cat.accent} ${isComplete && !isOutdated ? "is-complete" : ""}" data-offline-cat="${cat.id}" ${isDownloading ? "disabled" : ""}>
+        <span class="offline-cat-ico" aria-hidden="true">${Ico(cat.ico)}</span>
+        <span class="offline-cat-body">
+          <span class="offline-cat-top">
+            <span class="offline-cat-title">${cat.title}</span>
+            <span class="offline-pack-badge ${statusCls}">${statusLabel}</span>
+          </span>
+          <span class="offline-cat-desc">${cat.desc}</span>
+          <span class="offline-cat-meta">
+            <bdi dir="ltr">${sizeStr}</bdi>
+            <span>·</span>
+            <span><bdi dir="ltr">${total}</bdi> فایل</span>
+          </span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  els.catList.querySelectorAll("[data-offline-cat]").forEach((btn) => {
+    btn.onclick = () => downloadOfflineCategory(btn.dataset.offlineCat);
+  });
+}
+
+function bindModalChromeOnce() {
+  if (modalBound) return;
+  const els = getEls();
+  if (!els.modal) return;
+  modalBound = true;
+  if (els.btnClose) {
+    els.btnClose.onclick = () => els.modal.classList.remove("open");
+  }
+  els.modal.onclick = (e) => {
+    if (e.target === els.modal) els.modal.classList.remove("open");
+  };
+  if (els.btnModalCancel) {
+    els.btnModalCancel.onclick = () => {
+      if (activeController) activeController.abort();
+    };
+  }
+  if (els.btnModalClear) {
+    els.btnModalClear.onclick = () => clearOfflinePack();
   }
 }
 
 export async function refreshOfflinePackUI() {
   const els = getEls();
-  if (!els.box) return;
+  if (!els.box && !els.modal) return;
 
   if (typeof caches === "undefined") {
     if (els.badge) {
@@ -111,8 +270,7 @@ export async function refreshOfflinePackUI() {
       els.badge.className = "offline-pack-badge";
     }
     if (els.status) els.status.textContent = "مرورگر فعلی از ذخیره آفلاین پشتیبانی نمی‌کند.";
-    if (els.btnText) els.btnText.disabled = true;
-    if (els.btnFull) els.btnFull.disabled = true;
+    if (els.btnOpen) els.btnOpen.disabled = true;
     if (els.btnClear) els.btnClear.hidden = true;
     return;
   }
@@ -125,55 +283,51 @@ export async function refreshOfflinePackUI() {
     return;
   }
 
-  const dataTotal = manifest.data.length;
-  const imgTotal = manifest.images.length;
   const cache = await caches.open(OFFLINE_CACHE_NAME);
-  const { hit: dataHit } = await countCached(cache, manifest.data);
-  const { hit: imgHit } = await countCached(cache, manifest.images);
-  const totalHit = dataHit + imgHit;
-
-  const dataSize = formatMB(manifest.dataBytes);
-  const fullSize = formatMB(manifest.dataBytes + manifest.imagesBytes);
+  const keySet = await getCachedKeySet(cache);
   const meta = readMeta();
-  const isOutdated = Boolean(meta && meta.version && meta.version !== manifest.version && dataHit > 0);
+  const allItems = buildOfflineCategoryItems(manifest, "all");
+  const allHit = countHits(keySet, allItems);
+  const quizItems = buildOfflineCategoryItems(manifest, "quiz");
+  const lessonItems = buildOfflineCategoryItems(manifest, "lessons");
+  const mdItems = buildOfflineCategoryItems(manifest, "md");
+  const quizDone = quizItems.length > 0 && countHits(keySet, quizItems) >= quizItems.length;
+  const lessonsDone = lessonItems.length > 0 && countHits(keySet, lessonItems) >= lessonItems.length;
+  const mdDone = mdItems.length > 0 && countHits(keySet, mdItems) >= mdItems.length;
+  const allDone = allItems.length > 0 && allHit >= allItems.length;
+  const isOutdated = Boolean(meta && meta.version && meta.version !== manifest.version && allHit > 0);
 
-  if (els.btnText) {
-    els.btnText.textContent = dataHit >= dataTotal && !isOutdated
-      ? `بروزرسانی متن (${dataSize})`
-      : `متن و تست (${dataSize})`;
-  }
-  if (els.btnFull) {
-    els.btnFull.textContent = imgHit >= imgTotal && dataHit >= dataTotal && !isOutdated
-      ? `بروزرسانی کامل (${fullSize})`
-      : `کامل با تصاویر (${fullSize})`;
-  }
-  if (els.btnClear) els.btnClear.hidden = totalHit === 0;
+  if (els.btnClear) els.btnClear.hidden = allHit === 0;
+  if (els.btnModalClear) els.btnModalClear.hidden = allHit === 0;
 
-  if (dataHit >= dataTotal && imgHit >= imgTotal) {
+  const readyParts = [];
+  if (mdDone) readyParts.push("M.D");
+  if (quizDone) readyParts.push("تست‌ها");
+  if (lessonsDone) readyParts.push("درسنامه‌ها");
+
+  if (allDone) {
     if (els.badge) {
       els.badge.textContent = isOutdated ? "آپدیت دارد" : "آفلاین کامل";
       els.badge.className = `offline-pack-badge ${isOutdated ? "is-warn" : "is-ready"}`;
     }
     if (els.status) {
-      els.status.textContent = `${dataHit}/${dataTotal} متن · ${imgHit}/${imgTotal} تصویر ذخیره شده (${fullSize})`;
+      els.status.textContent = `همه بخش‌ها ذخیره شده‌اند (${formatMB(sumBytes(allItems))})`;
     }
-  } else if (dataHit >= dataTotal) {
+  } else if (readyParts.length > 0) {
     if (els.badge) {
-      els.badge.textContent = isOutdated ? "آپدیت دارد" : "متن آماده";
+      els.badge.textContent = isOutdated ? "آپدیت دارد" : "آماده جزئی";
       els.badge.className = `offline-pack-badge ${isOutdated ? "is-warn" : "is-ready"}`;
     }
     if (els.status) {
-      els.status.textContent = imgHit > 0
-        ? `${dataHit}/${dataTotal} متن · ${imgHit}/${imgTotal} تصویر ذخیره شده`
-        : `همه ${dataTotal} فایل متنی و تست ذخیره شده (${dataSize})`;
+      els.status.textContent = `بخش‌های آماده: ${readyParts.join(" · ")}`;
     }
-  } else if (totalHit > 0) {
+  } else if (allHit > 0) {
     if (els.badge) {
       els.badge.textContent = "ناقص";
       els.badge.className = "offline-pack-badge is-warn";
     }
     if (els.status) {
-      els.status.textContent = `${dataHit}/${dataTotal} متن · ${imgHit}/${imgTotal} تصویر ذخیره شده`;
+      els.status.textContent = `${allHit} از ${allItems.length} فایل ذخیره شده`;
     }
   } else {
     if (els.badge) {
@@ -181,23 +335,34 @@ export async function refreshOfflinePackUI() {
       els.badge.className = "offline-pack-badge";
     }
     if (els.status) {
-      els.status.textContent = `برای قطعی اینترنت، کل محتوا را یک‌بار ذخیره کنید (${dataSize} یا ${fullSize}).`;
+      els.status.textContent = "بخش دلخواه (M.D، تست‌ها، درسنامه‌ها یا همه) را برای مطالعه بدون اینترنت دانلود کنید.";
     }
   }
+
+  renderModalCategories(manifest, keySet, isOutdated);
 }
 
-export async function downloadOfflinePack(includeImages = false) {
+export async function openOfflineModal(triggerEl = null) {
+  bindModalChromeOnce();
+  const els = getEls();
+  if (!els.modal) return;
+  openModalFrom(els.modal, triggerEl);
+  await refreshOfflinePackUI();
+}
+
+export async function downloadOfflineCategory(categoryId = "all") {
   if (isDownloading) return;
   if (typeof caches === "undefined") {
     showToast("مرورگر از ذخیره آفلاین پشتیبانی نمی‌کند");
     return;
   }
   if (navigator.onLine === false) {
-    showToast("برای دانلود بسته آفلاین ابتدا به اینترنت متصل شوید");
+    showToast("برای دانلود نسخه آفلاین ابتدا به اینترنت متصل شوید");
     return;
   }
 
   isDownloading = true;
+  activeCategory = categoryId;
   activeController = new AbortController();
   const { signal } = activeController;
 
@@ -209,13 +374,9 @@ export async function downloadOfflinePack(includeImages = false) {
       return;
     }
 
-    const targets = includeImages
-      ? [...manifest.data, ...manifest.images]
-      : [...manifest.data];
-
+    const targets = buildOfflineCategoryItems(manifest, categoryId);
     const cache = await caches.open(OFFLINE_CACHE_NAME);
-    const keys = await cache.keys();
-    const existing = new Set(keys.map((r) => r.url));
+    const existing = await getCachedKeySet(cache);
     const meta = readMeta();
     const versionChanged = Boolean(!meta || meta.version !== manifest.version);
 
@@ -225,9 +386,12 @@ export async function downloadOfflinePack(includeImages = false) {
       return versionChanged && isMutableContentUrl(item.url);
     });
 
+    const catMeta = CATEGORIES.find((c) => c.id === categoryId);
+    const catTitle = catMeta ? catMeta.title.replace(/^دانلود\s+/, "") : "بسته آفلاین";
+
     if (queue.length === 0) {
-      writeMeta({ version: manifest.version, includeImages, savedAt: Date.now() });
-      showToast("همه فایل‌های آفلاین از قبل به‌روز هستند");
+      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now() });
+      showToast(`${catTitle} از قبل به‌روز است`);
       return;
     }
 
@@ -268,13 +432,14 @@ export async function downloadOfflinePack(includeImages = false) {
     if (signal.aborted) {
       showToast("دانلود متوقف شد — فایل‌های دریافت‌شده نگه داشته شدند");
     } else if (failed === 0) {
-      writeMeta({ version: manifest.version, includeImages, savedAt: Date.now() });
-      showToast(includeImages ? "بسته آفلاین کامل ذخیره شد" : "همه متن‌ها و تست‌ها آفلاین ذخیره شدند");
+      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now() });
+      showToast(`${catTitle} برای استفاده آفلاین ذخیره شد`);
     } else {
       showToast(`${failed} فایل دریافت نشد — دوباره تلاش کنید`);
     }
   } finally {
     isDownloading = false;
+    activeCategory = "";
     activeController = null;
     setBusyUI(false);
     await refreshOfflinePackUI();
@@ -286,7 +451,7 @@ export async function clearOfflinePack() {
   try {
     await caches.delete(OFFLINE_CACHE_NAME);
     clearMeta();
-    showToast("کش بسته آفلاین پاک شد");
+    showToast("کش نسخه آفلاین پاک شد");
   } catch (_) {
     showToast("پاک‌کردن کش آفلاین انجام نشد");
   }
@@ -294,14 +459,9 @@ export async function clearOfflinePack() {
 }
 
 export function bindOfflineControls() {
+  bindModalChromeOnce();
   const els = getEls();
   if (!els.box) return;
-  if (els.btnText) els.btnText.onclick = () => downloadOfflinePack(false);
-  if (els.btnFull) els.btnFull.onclick = () => downloadOfflinePack(true);
-  if (els.btnCancel) {
-    els.btnCancel.onclick = () => {
-      if (activeController) activeController.abort();
-    };
-  }
+  if (els.btnOpen) els.btnOpen.onclick = (e) => openOfflineModal(e.currentTarget);
   if (els.btnClear) els.btnClear.onclick = () => clearOfflinePack();
 }

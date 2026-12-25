@@ -237,6 +237,33 @@
     </div>
   </div>
 
+  <!-- Offline Download Modal -->
+  <div class="modal-backdrop" id="offlineModal" role="dialog" aria-modal="true" aria-labelledby="offlineModalTitle">
+    <div class="modal offline-modal">
+      <div class="modal-head">
+        <h3 id="offlineModalTitle" class="modal-title-row">
+          <span class="ico-slot-sm" data-ico="download" aria-hidden="true"></span>
+          <span>دانلود نسخه آفلاین</span>
+        </h3>
+        <button type="button" class="icon-btn" id="btnCloseOfflineModal" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-subtitle">بخش موردنظرتان را برای استفاده بدون اینترنت انتخاب کنید</div>
+      <div class="offline-progress-wrap" id="offlineModalProgressWrap" hidden>
+        <div class="offline-progress-track">
+          <div class="offline-progress-bar" id="offlineModalProgressBar"></div>
+        </div>
+        <div class="offline-progress-row">
+          <span class="offline-progress-label" id="offlineModalProgressLabel"></span>
+          <button type="button" class="btn btn-sm offline-cancel-btn" id="btnOfflineModalCancel" hidden>لغو</button>
+        </div>
+      </div>
+      <div class="offline-cat-list" id="offlineCategoryList"></div>
+      <div class="offline-modal-foot">
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="btnOfflineModalClear" hidden>پاک‌کردن کل کش آفلاین</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Image Lightbox Modal -->
   <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر">
     <img class="lightbox-img" id="imgModalTarget" src="" alt="" />

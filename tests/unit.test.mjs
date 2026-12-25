@@ -357,3 +357,82 @@ test("filterQuestionsByYearRange filters last3 and from1399 accurately", async (
   const all = qchart.filterQuestionsByYearRange(sample, "all");
   assert.equal(all.questions.length, 6);
 });
+
+test("splitMarkdownIntoSlides never leaves an image-only slide on mobile or desktop", () => {
+  const sample = [
+    "![نمودار ابتدایی](images/a.webp)",
+    "",
+    "توضیح طولانی ابتدایی درباره نمودار بالا و نکات بالینی مهم که باید در همان اسلاید همراه تصویر دیده شود.",
+    "",
+    "## بخش دوم",
+    "این یک متن طولانی با بیش از چهل کلمه برای بررسی اینکه وقتی بعد از متن طولانی یک یا دو تصویر قرار می‌گیرد، اسلاید بعدی هیچ‌وقت فقط یک عکس خالی بدون توضیح نیست و عکس با متن مرتبط نمایش داده می‌شود تا کاربر کاربردش را بفهمد.",
+    "",
+    "![تصویر اول](images/b.webp)",
+    "",
+    "![تصویر دوم](images/c.webp)"
+  ].join("\n");
+
+  for (const w of [390, 768, 1280]) {
+    globalThis.window.innerWidth = w;
+    const slides = md.splitMarkdownIntoSlides(sample);
+    assert.ok(slides.length >= 1);
+    for (const s of slides) {
+      const prose = s.replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/---/g, "").trim();
+      assert.ok(prose.length > 0, `Found orphan image-only slide at width=${w}: ${s}`);
+    }
+    assert.ok(slides.join("\n").includes("images/a.webp"));
+    assert.ok(slides.join("\n").includes("images/b.webp"));
+    assert.ok(slides.join("\n").includes("images/c.webp"));
+  }
+  globalThis.window.innerWidth = 1280;
+});
+
+test("renderRichExplanation puts quiz images in responsive figure container with caption", () => {
+  const html = md.renderRichExplanation(
+    "توضیح کوتاه پاسخ صحیح.\n\n![نمای کلاسیک ضایعه](images/courses/dermatology/ch_006/fig_06_06.webp)\n\n- رد گزینه الف: نادرست",
+    { q_id: "der_test_1" }
+  );
+  assert.ok(html.includes('class="quiz-exp-figures'));
+  assert.ok(html.includes('class="figure-frame"'));
+  assert.ok(html.includes('class="figure-caption"'));
+  assert.ok(html.includes('data-zoom="images/courses/dermatology/ch_006/fig_06_06.webp"'));
+  assert.ok(html.includes("info-chunk"));
+});
+
+test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", async () => {
+  const offline = await import("../js/offline.js");
+  const mockManifest = {
+    data: [
+      { url: "./data/index.json", size: 10 },
+      { url: "./data/chapters/ch_001.json", size: 20 },
+      { url: "./data/books/bates/index.json", size: 30 },
+      { url: "./data/courses/dermatology/course_index.json", size: 40 },
+      { url: "./data/courses/dermatology/questions.json", size: 50 },
+      { url: "./data/courses/dermatology/chapters/ch_001.json", size: 60 }
+    ],
+    images: [
+      { url: "./images/ch_001/image_002.webp", size: 100 },
+      { url: "./images/books/bates/ch_001/image_001.webp", size: 200 },
+      { url: "./images/courses/dermatology/ch_001/fig_01_01.webp", size: 300 },
+      { url: "./images/courses/dermatology/ch_006/fig_06_06.webp", size: 400 }
+    ],
+    quizImages: ["./images/courses/dermatology/ch_006/fig_06_06.webp"],
+    lessonImages: [
+      "./images/courses/dermatology/ch_001/fig_01_01.webp",
+      "./images/courses/dermatology/ch_006/fig_06_06.webp"
+    ]
+  };
+  assert.deepEqual(
+    offline.buildOfflineCategoryItems(mockManifest, "md").map((x) => x.url),
+    ["./data/index.json", "./data/chapters/ch_001.json", "./data/books/bates/index.json", "./images/ch_001/image_002.webp", "./images/books/bates/ch_001/image_001.webp"]
+  );
+  assert.deepEqual(
+    offline.buildOfflineCategoryItems(mockManifest, "quiz").map((x) => x.url),
+    ["./data/courses/dermatology/course_index.json", "./data/courses/dermatology/questions.json", "./images/courses/dermatology/ch_006/fig_06_06.webp"]
+  );
+  assert.deepEqual(
+    offline.buildOfflineCategoryItems(mockManifest, "lessons").map((x) => x.url),
+    ["./data/courses/dermatology/course_index.json", "./data/courses/dermatology/chapters/ch_001.json", "./images/courses/dermatology/ch_001/fig_01_01.webp", "./images/courses/dermatology/ch_006/fig_06_06.webp"]
+  );
+  assert.equal(offline.buildOfflineCategoryItems(mockManifest, "all").length, 10);
+});

@@ -25,20 +25,46 @@ const dataFiles = walk(path.join(ROOT, "data"), (p) => p.endsWith(".json"))
 const imageFiles = walk(path.join(ROOT, "images"), (p) => /\.(webp|png|jpe?g|svg|gif)$/i.test(p))
   .sort((a, b) => a.url.localeCompare(b.url));
 
+function collectReferencedImages(files) {
+  const refs = new Set();
+  for (const f of files) {
+    const abs = path.join(ROOT, f.url.replace(/^\.\//, ""));
+    try {
+      const txt = fs.readFileSync(abs, "utf8");
+      for (const m of txt.matchAll(/images\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|svg|gif)/gi)) {
+        refs.add(`./${m[0]}`);
+      }
+    } catch (_) {}
+  }
+  return refs;
+}
+
+const quizDataFiles = dataFiles.filter((f) => f.url.endsWith("/questions.json"));
+const lessonDataFiles = dataFiles.filter((f) => f.url.startsWith("./data/courses/") && f.url.includes("/chapters/"));
+const quizImgRefs = collectReferencedImages(quizDataFiles);
+const lessonImgRefs = collectReferencedImages(lessonDataFiles);
+const imageUrlSet = new Set(imageFiles.map((f) => f.url));
+
+const quizImages = [...quizImgRefs].filter((u) => imageUrlSet.has(u)).sort();
+const lessonImages = [...lessonImgRefs].filter((u) => imageUrlSet.has(u)).sort();
+
 const sumBytes = (list) => list.reduce((sum, item) => sum + item.size, 0);
 
 const manifest = {
-  version: versionInfo.version || "v39",
+  version: versionInfo.version || "v53",
   generatedAt: new Date().toISOString(),
   dataBytes: sumBytes(dataFiles),
   imagesBytes: sumBytes(imageFiles),
   data: dataFiles,
-  images: imageFiles
+  images: imageFiles,
+  quizImages,
+  lessonImages
 };
 
 const outPath = path.join(ROOT, "offline-manifest.json");
 fs.writeFileSync(outPath, JSON.stringify(manifest), "utf8");
 console.log(
   `Wrote offline-manifest.json: ${dataFiles.length} data files (${(manifest.dataBytes / 1048576).toFixed(2)} MB), ` +
-  `${imageFiles.length} images (${(manifest.imagesBytes / 1048576).toFixed(2)} MB)`
+  `${imageFiles.length} images (${(manifest.imagesBytes / 1048576).toFixed(2)} MB), ` +
+  `${quizImages.length} quizImgs, ${lessonImages.length} lessonImgs`
 );

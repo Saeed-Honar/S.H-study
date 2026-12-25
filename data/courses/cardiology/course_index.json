@@ -2,9 +2,9 @@
   "course_id": "cardiology",
   "title_fa": "قلب و عروق",
   "title_en": "Cardiology",
-  "version": "1.16.0",
-  "total_chapters": 16,
-  "total_questions": 551,
+  "version": "1.22.0",
+  "total_chapters": 22,
+  "total_questions": 1095,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -117,6 +117,48 @@
       "title_fa": "آنژیوپلاستی و CABG",
       "lesson_count": 3,
       "question_count": 6
+    },
+    {
+      "unit_id": "ch_017",
+      "number": 17,
+      "title_fa": "آریتمی‌های قلبی",
+      "lesson_count": 12,
+      "question_count": 106
+    },
+    {
+      "unit_id": "ch_018",
+      "number": 18,
+      "title_fa": "هیپرتانسیون",
+      "lesson_count": 10,
+      "question_count": 127
+    },
+    {
+      "unit_id": "ch_019",
+      "number": 19,
+      "title_fa": "بیماری‌های مادرزادی قلب",
+      "lesson_count": 9,
+      "question_count": 66
+    },
+    {
+      "unit_id": "ch_020",
+      "number": 20,
+      "title_fa": "بیماری‌های دریچه‌ای قلب",
+      "lesson_count": 9,
+      "question_count": 114
+    },
+    {
+      "unit_id": "ch_021",
+      "number": 21,
+      "title_fa": "نارسایی قلب",
+      "lesson_count": 8,
+      "question_count": 70
+    },
+    {
+      "unit_id": "ch_022",
+      "number": 22,
+      "title_fa": "بیماری‌های پریکارد",
+      "lesson_count": 5,
+      "question_count": 61
     }
   ]
 }

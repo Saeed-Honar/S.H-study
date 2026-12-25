@@ -2,23 +2,23 @@
   "course_id": "pediatrics",
   "title_fa": "اطفال",
   "title_en": "Pediatrics",
-  "version": "1.9.0",
-  "total_chapters": 9,
-  "total_questions": 563,
+  "version": "1.14.0",
+  "total_chapters": 14,
+  "total_questions": 1279,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "رشد و نمو کودکان",
       "lesson_count": 6,
-      "question_count": 75
+      "question_count": 86
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "اختلالات رفتاری در کودکان",
       "lesson_count": 6,
-      "question_count": 21
+      "question_count": 24
     },
     {
       "unit_id": "ch_003",
@@ -32,42 +32,77 @@
       "number": 4,
       "title_fa": "مسائل روانی-اجتماعی سایکوسوشیال",
       "lesson_count": 4,
-      "question_count": 12
+      "question_count": 13
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "تغذیه کودکان",
       "lesson_count": 7,
-      "question_count": 116
+      "question_count": 131
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "آب و الکترولیت‌ها",
       "lesson_count": 5,
-      "question_count": 108
+      "question_count": 127
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "بیماری‌ها و صدمات حاد کودکان",
       "lesson_count": 5,
-      "question_count": 68
+      "question_count": 73
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "بیماری‌های ژنتیک",
       "lesson_count": 6,
-      "question_count": 72
+      "question_count": 76
     },
     {
       "unit_id": "ch_009",
       "number": 9,
       "title_fa": "اختلالات متابولیک",
       "lesson_count": 9,
-      "question_count": 78
+      "question_count": 88
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "بیماری‌های نوزادان",
+      "lesson_count": 12,
+      "question_count": 327
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "طب نوجوانان",
+      "lesson_count": 7,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "بیماری‌های ایمونولوژیک",
+      "lesson_count": 9,
+      "question_count": 103
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "بیماری‌های آلرژیک",
+      "lesson_count": 10,
+      "question_count": 124
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "بیماری‌های روماتولوژیک",
+      "lesson_count": 7,
+      "question_count": 70
     }
   ]
 }

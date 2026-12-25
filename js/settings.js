@@ -132,23 +132,16 @@ export function renderSettingsView() {
             <div class="offline-pack-head">
               <span class="offline-pack-title">
                 <span class="ico-slot-xs" aria-hidden="true">${Ico("download")}</span>
-                <span>بسته آفلاین کامل</span>
+                <span>نسخه آفلاین</span>
               </span>
               <span class="offline-pack-badge" id="offlinePackBadge">در حال بررسی...</span>
             </div>
             <div class="offline-pack-status" id="offlinePackStatus"></div>
-            <div class="offline-progress-wrap" id="offlineProgressWrap" hidden>
-              <div class="offline-progress-track">
-                <div class="offline-progress-bar" id="offlineProgressBar"></div>
-              </div>
-              <div class="offline-progress-row">
-                <span class="offline-progress-label" id="offlineProgressLabel"></span>
-                <button type="button" class="btn btn-sm offline-cancel-btn" id="btnOfflineCancel" hidden>لغو</button>
-              </div>
-            </div>
             <div class="offline-pack-actions">
-              <button type="button" class="btn btn-sm btn-primary" id="btnOfflineFull">کامل با تصاویر</button>
-              <button type="button" class="btn btn-sm" id="btnOfflineText">متن و تست</button>
+              <button type="button" class="btn btn-sm btn-primary offline-open-btn" id="btnOpenOfflineModal">
+                <span class="ico-slot-xs" aria-hidden="true">${Ico("download")}</span>
+                <span>دانلود نسخه آفلاین</span>
+              </button>
               <button type="button" class="btn btn-sm btn-danger-ghost" id="btnOfflineClear" hidden>پاک‌کردن کش</button>
             </div>
           </div>
