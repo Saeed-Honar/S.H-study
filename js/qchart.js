@@ -12,11 +12,68 @@ import {
 import { openModalFrom } from "./motion.js";
 import { Ico, cleanTitle, escapeHtml } from "./utils.js";
 
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+function toEnDigits(str) {
+  return String(str || "")
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+function toFaDigits(val) {
+  return String(val ?? "").replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+function normalizeYear(y) {
+  const n = Number(y);
+  if (!n) return 0;
+  if (n >= 1300 && n <= 1500) return n;
+  if (n >= 60 && n <= 99) return 1300 + n;
+  if (n >= 0 && n <= 25) return 1400 + n;
+  return 0;
+}
+
+export function getQuestionExamYear(q) {
+  if (!q) return 0;
+  const direct = normalizeYear(q.exam_year);
+  if (direct) return direct;
+  const norm = toEnDigits(q.exam_label || "");
+  const ym = norm.match(/\b(1[34]\d{2}|[6-9]\d)\b/);
+  return ym ? normalizeYear(ym[1]) : 0;
+}
+
+export function filterQuestionsByYearRange(questions, yearFilter = "all") {
+  const list = Array.isArray(questions) ? questions : [];
+  let maxYear = 0;
+  for (const q of list) {
+    const y = getQuestionExamYear(q);
+    if (y > maxYear) maxYear = y;
+  }
+  if (yearFilter === "from1399") {
+    return {
+      questions: list.filter((q) => getQuestionExamYear(q) >= 1399),
+      minYear: 1399,
+      maxYear
+    };
+  }
+  if (yearFilter === "last3" && maxYear > 0) {
+    const minYear = maxYear - 2;
+    return {
+      questions: list.filter((q) => getQuestionExamYear(q) >= minYear),
+      minYear,
+      maxYear
+    };
+  }
+  return { questions: list, minYear: 0, maxYear };
+}
+
 const chartState = {
   scope: "course", // "course" | "chapter"
   courseId: null,
   chapterId: null,
   sortBy: "count", // "count" | "order"
+  yearFilter: "all", // "all" | "last3" | "from1399"
   selectedId: null,
   returnFocusEl: null,
   modalBound: false
@@ -86,12 +143,12 @@ function getTierClass(ratio) {
   return "tier-low";
 }
 
-function computeCourseRows(courseId, qBundle, courseIdx) {
+function computeCourseRows(filteredQuestions, courseIdx, useFallbackCount = true) {
   const chapters = courseIdx?.chapters || [];
   const answers = state.profile?.quizAnswers || {};
   const byCh = new Map();
   const answeredByCh = new Map();
-  for (const q of (qBundle?.questions || [])) {
+  for (const q of (filteredQuestions || [])) {
     byCh.set(q.chapter_id, (byCh.get(q.chapter_id) || 0) + 1);
     if (typeof answers[q.q_id]?.selectedIndex === "number") {
       answeredByCh.set(q.chapter_id, (answeredByCh.get(q.chapter_id) || 0) + 1);
@@ -102,7 +159,7 @@ function computeCourseRows(courseId, qBundle, courseIdx) {
     id: ch.unit_id,
     num: ch.number,
     title: cleanTitle(ch.title_fa || ch.title || ch.unit_id),
-    count: byCh.has(ch.unit_id) ? byCh.get(ch.unit_id) : (ch.question_count || 0),
+    count: byCh.has(ch.unit_id) ? byCh.get(ch.unit_id) : (useFallbackCount ? (ch.question_count || 0) : 0),
     answered: answeredByCh.get(ch.unit_id) || 0,
     lessonCount: ch.lesson_count || 0
   }));
@@ -115,11 +172,11 @@ function computeCourseRows(courseId, qBundle, courseIdx) {
   return rows;
 }
 
-function computeChapterRows(chapterId, unitData, qBundle) {
+function computeChapterRows(chapterId, unitData, filteredQuestions) {
   const answers = state.profile?.quizAnswers || {};
   const byLesson = new Map();
   const answeredByLesson = new Map();
-  for (const q of (qBundle?.questions || [])) {
+  for (const q of (filteredQuestions || [])) {
     if (q.chapter_id !== chapterId) continue;
     const lid = q.lesson_id || "__unmapped__";
     byLesson.set(lid, (byLesson.get(lid) || 0) + 1);
@@ -186,6 +243,11 @@ function renderModalBody() {
     return;
   }
 
+  const { questions: filteredQs, minYear, maxYear } = filterQuestionsByYearRange(qBundle.questions || [], chartState.yearFilter);
+  const yearRangeBadge = chartState.yearFilter === "last3" && minYear && maxYear
+    ? `${toFaDigits(minYear)} تا ${toFaDigits(maxYear)}`
+    : (chartState.yearFilter === "from1399" ? "۱۳۹۹ به بعد" : "");
+
   const isChapterScope = chartState.scope === "chapter" && Boolean(chartState.chapterId);
   let rows = [];
   let chMeta = null;
@@ -199,13 +261,13 @@ function renderModalBody() {
       body.innerHTML = buildInlineLoaderHtml("در حال دریافت مباحث فصل...");
       return;
     }
-    rows = computeChapterRows(chartState.chapterId, unitData, qBundle);
+    rows = computeChapterRows(chartState.chapterId, unitData, filteredQs);
     if (titleText) titleText.textContent = chMeta ? `فصل ${chMeta.number} · ${cleanTitle(chMeta.title_fa)}` : "نمودار فصل";
-    if (subtitle) subtitle.textContent = courseMeta.titleFa;
+    if (subtitle) subtitle.textContent = yearRangeBadge ? `${courseMeta.titleFa} · ${yearRangeBadge}` : courseMeta.titleFa;
   } else {
-    rows = computeCourseRows(chartState.courseId, qBundle, courseIdx);
+    rows = computeCourseRows(filteredQs, courseIdx, chartState.yearFilter === "all");
     if (titleText) titleText.textContent = `نمودار ${courseMeta.titleFa}`;
-    if (subtitle) subtitle.textContent = "";
+    if (subtitle) subtitle.textContent = yearRangeBadge;
   }
 
   const totalQs = rows.reduce((s, r) => s + r.count, 0);
@@ -238,12 +300,19 @@ function renderModalBody() {
     </div>
 
     <div class="qchart-toolbar">
-      ${isChapterScope ? `
-        <button type="button" class="btn btn-sm qchart-back-btn" id="btnQchartBackCourse">
-          <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
-          <span>نمودار کل درس</span>
-        </button>
-      ` : `<span></span>`}
+      <div class="qchart-toolbar-start">
+        ${isChapterScope ? `
+          <button type="button" class="btn btn-sm qchart-back-btn" id="btnQchartBackCourse">
+            <span class="ico-slot-xs" aria-hidden="true">${Ico("arrowRight")}</span>
+            <span>نمودار کل درس</span>
+          </button>
+        ` : ""}
+        <div class="qchart-sort-group qchart-year-group" role="group" aria-label="فیلتر بازه زمانی آزمون">
+          <button type="button" class="qchart-sort-btn ${chartState.yearFilter === "last3" ? "active is-filter-active" : ""}" data-qchart-year="last3">۳ سال اخیر</button>
+          <button type="button" class="qchart-sort-btn ${chartState.yearFilter === "from1399" ? "active is-filter-active" : ""}" data-qchart-year="from1399">۱۳۹۹ به بعد</button>
+          ${chartState.yearFilter !== "all" ? `<button type="button" class="qchart-sort-btn qchart-year-reset" data-qchart-year="all" title="نمایش همه سال‌ها">همه</button>` : ""}
+        </div>
+      </div>
       <div class="qchart-sort-group" role="group" aria-label="مرتب‌سازی نمودار">
         <button type="button" class="qchart-sort-btn ${chartState.sortBy === "count" ? "active" : ""}" data-qchart-sort="count">پرتست‌ترین</button>
         <button type="button" class="qchart-sort-btn ${chartState.sortBy === "order" ? "active" : ""}" data-qchart-sort="order">${isChapterScope ? "ترتیب مبحث" : "ترتیب فصل"}</button>
@@ -300,6 +369,14 @@ function renderModalBody() {
       renderModalBody();
     };
   }
+
+  body.querySelectorAll("[data-qchart-year]").forEach((btn) => {
+    btn.onclick = () => {
+      const target = btn.dataset.qchartYear || "all";
+      chartState.yearFilter = chartState.yearFilter === target ? "all" : target;
+      renderModalBody();
+    };
+  });
 
   body.querySelectorAll("[data-qchart-sort]").forEach((btn) => {
     btn.onclick = () => {

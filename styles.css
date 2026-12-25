@@ -2135,6 +2135,9 @@ body.theme-dark .quiz-ref-warning {
   border-color: var(--border-strong);
   font-weight: 600;
 }
+.quiz-period-chip.is-board {
+  border-color: color-mix(in srgb, var(--ochre) 52%, var(--border));
+}
 .quiz-period-chip.is-other {
   border-style: dashed;
 }
@@ -4833,8 +4836,23 @@ body.theme-dark .chart-halo-btn:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+.qchart-toolbar-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.qchart-sort-btn.is-filter-active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid color-mix(in oklch, var(--accent) 42%, transparent);
+}
+.qchart-year-reset {
+  color: var(--text-muted);
+  padding-inline: 8px;
 }
 .qchart-hint-inline {
   font-size: 11.5px;

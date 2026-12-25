@@ -32,8 +32,18 @@ function normalizeExamYear(y) {
   return 0;
 }
 
+export function isBoardQuestion(q) {
+  if (!q) return false;
+  const et = String(q.exam_type || "").toLowerCase();
+  if (et.includes("board") || et.includes("بورد")) return true;
+  if (String(q.exam_label || "").includes("بورد")) return true;
+  if (Array.isArray(q.topic_tags) && q.topic_tags.some((t) => String(t).includes("بورد"))) return true;
+  return false;
+}
+
 export function isResidencyQuestion(q) {
   if (!q) return false;
+  if (isBoardQuestion(q)) return true;
   const et = String(q.exam_type || "").toLowerCase();
   if (et === "residency" || et.includes("دستیاری")) return true;
   if (String(q.exam_label || "").includes("دستیاری")) return true;
@@ -51,44 +61,44 @@ export function getQuestionExamPeriod(q, group) {
   const year = ym ? normalizeExamYear(ym[1]) : normalizeExamYear(q.exam_year);
 
   if (group === "residency") {
-    if (year && month) {
+    if (isBoardQuestion(q)) {
+      return { key: "board", label: "بورد", sortVal: -0.5 };
+    }
+    if (!year || year < 1393) {
+      return { key: "other", label: "سایر", sortVal: -1 };
+    }
+    if (month) {
       return {
         key: `res_${year}_${PERSIAN_MONTH_NUM[month]}`,
         label: `${month} ${toFaDigits(year)}`,
         sortVal: year * 100 + PERSIAN_MONTH_NUM[month]
       };
     }
-    if (year) {
-      return {
-        key: `res_${year}_0`,
-        label: toFaDigits(year),
-        sortVal: year * 100
-      };
-    }
-    return { key: "other", label: "سایر", sortVal: -1 };
+    return {
+      key: `res_${year}_0`,
+      label: toFaDigits(year),
+      sortVal: year * 100
+    };
   }
 
   const isPre = et === "pre_internship" || et === "preinternship" ||
     et.includes("پرانترنی") || et.includes("پیش") ||
     norm.includes("پرانترنی") || norm.includes("پیش کارورزی");
 
-  if (!isPre) return { key: "other", label: "سایر", sortVal: -1 };
+  if (!isPre || !year || year < 1393) return { key: "other", label: "سایر", sortVal: -1 };
 
-  if (year && month) {
+  if (month) {
     return {
       key: `pre_${year}_${PERSIAN_MONTH_NUM[month]}`,
       label: `${month} ${toFaDigits(year)}`,
       sortVal: year * 100 + PERSIAN_MONTH_NUM[month]
     };
   }
-  if (year) {
-    return {
-      key: `pre_${year}_0`,
-      label: toFaDigits(year),
-      sortVal: year * 100
-    };
-  }
-  return { key: "other", label: "سایر", sortVal: -1 };
+  return {
+    key: `pre_${year}_0`,
+    label: toFaDigits(year),
+    sortVal: year * 100
+  };
 }
 
 export function buildExamPeriodOptions(groupQuestions, group, answers = {}) {
@@ -107,8 +117,9 @@ export function buildExamPeriodOptions(groupQuestions, group, answers = {}) {
     if (isAns) entry.answered += 1;
   }
   const named = [...map.values()]
-    .filter((x) => x.key !== "other")
+    .filter((x) => x.key !== "other" && x.key !== "board")
     .sort((a, b) => b.sortVal - a.sortVal);
+  const board = map.get("board");
   const other = map.get("other");
   const all = {
     key: "all",
@@ -117,7 +128,10 @@ export function buildExamPeriodOptions(groupQuestions, group, answers = {}) {
     count: (groupQuestions || []).length,
     answered: totalAnswered
   };
-  return other ? [all, ...named, other] : [all, ...named];
+  const result = [all, ...named];
+  if (board) result.push(board);
+  if (other) result.push(other);
+  return result;
 }
 
 export function hasReferenceMismatch(q) {
@@ -382,17 +396,6 @@ export function renderQuizView() {
       </div>
 
       <div class="quiz-exam-split-grid">
-        <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="residency">
-          <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("stethoscope")}</span>
-          <h2 class="quiz-mode-title">دستیاری</h2>
-          <div class="quiz-exam-progress">
-            <div class="progress-bar-wrap" style="height:5px;">
-              <div class="progress-bar-fill" style="width:${pct(resStats)}%;background:var(--ochre);"></div>
-            </div>
-            <span class="subject-count-pill"><bdi dir="ltr">${resStats.answered} / ${resStats.total}</bdi> تست</span>
-          </div>
-        </button>
-
         <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="pre_internship">
           <span class="quiz-mode-ico" aria-hidden="true">${Ico("calendar")}</span>
           <h2 class="quiz-mode-title">پیش‌کارورزی</h2>
@@ -401,6 +404,17 @@ export function renderQuizView() {
               <div class="progress-bar-fill" style="width:${pct(preStats)}%;"></div>
             </div>
             <span class="subject-count-pill"><bdi dir="ltr">${preStats.answered} / ${preStats.total}</bdi> تست</span>
+          </div>
+        </button>
+
+        <button type="button" class="quiz-mode-card quiz-exam-card" data-pick-exam-group="residency">
+          <span class="quiz-mode-ico mode-exam" aria-hidden="true">${Ico("stethoscope")}</span>
+          <h2 class="quiz-mode-title">دستیاری</h2>
+          <div class="quiz-exam-progress">
+            <div class="progress-bar-wrap" style="height:5px;">
+              <div class="progress-bar-fill" style="width:${pct(resStats)}%;background:var(--ochre);"></div>
+            </div>
+            <span class="subject-count-pill"><bdi dir="ltr">${resStats.answered} / ${resStats.total}</bdi> تست</span>
           </div>
         </button>
       </div>
@@ -577,9 +591,10 @@ export function renderQuizView() {
             const isSel = activePeriodOpt && opt.key === activePeriodOpt.key;
             const isDone = opt.count > 0 && opt.answered >= opt.count;
             const isOther = opt.key === "other";
+            const isBoard = opt.key === "board";
             const isAll = opt.key === "all";
             return `
-              <button type="button" class="quiz-period-chip ${isSel ? "is-active" : ""} ${isDone ? "is-done" : ""} ${isOther ? "is-other" : ""} ${isAll ? "is-all" : ""}" data-pick-exam-period="${escapeHtml(opt.key)}">
+              <button type="button" class="quiz-period-chip ${isSel ? "is-active" : ""} ${isDone ? "is-done" : ""} ${isOther ? "is-other" : ""} ${isBoard ? "is-board" : ""} ${isAll ? "is-all" : ""}" data-pick-exam-period="${escapeHtml(opt.key)}">
                 <span class="quiz-period-name">${escapeHtml(opt.label)}</span>
                 <span class="quiz-period-count"><bdi dir="ltr">${opt.answered}/${opt.count}</bdi></span>
               </button>

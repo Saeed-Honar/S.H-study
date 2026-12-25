@@ -284,39 +284,45 @@ test("findBestSlideIndex jumps to the slide containing the searched query", () =
   assert.equal(utils.findBestSlideIndex(slides, "ناموجود"), 0);
 });
 
-test("isResidencyQuestion matches both Persian and English residency tags", () => {
+test("isResidencyQuestion matches Persian, English residency and board tags", () => {
   assert.equal(quiz.isResidencyQuestion({ exam_type: "residency", exam_label: "آزمون تخصصی" }), true);
   assert.equal(quiz.isResidencyQuestion({ exam_type: "دستیاری", exam_label: "" }), true);
+  assert.equal(quiz.isResidencyQuestion({ exam_type: "board", exam_label: "بورد داخلی - شهریور ۱۴۰۰" }), true);
+  assert.equal(quiz.isBoardQuestion({ exam_type: "بورد داخلی", exam_label: "بورد داخلی - شهریور ۱۴۰۱" }), true);
+  assert.equal(quiz.isBoardQuestion({ exam_type: "pre_internship", exam_label: "پرانترنی اسفند ۱۴۰۲" }), false);
   assert.equal(quiz.isResidencyQuestion({ exam_type: "pre_internship", exam_label: "پرانترنی اسفند ۱۴۰۲" }), false);
 });
 
-test("buildExamPeriodOptions separates residency/pre-internship periods and groups university exams as سایر", () => {
+test("buildExamPeriodOptions routes pre-1393 exams to سایر, puts board inside residency, and groups university exams as سایر", () => {
   const resQs = [
     { q_id: "r1", exam_type: "دستیاری", exam_label: "دستیاری - اردیبهشت ۱۴۰۳" },
     { q_id: "r2", exam_type: "residency", exam_label: "دستیاری اردیبهشت 1403" },
-    { q_id: "r3", exam_type: "دستیاری", exam_label: "دستیاری - تیر ۱۴۰۰" }
+    { q_id: "r3", exam_type: "دستیاری", exam_label: "دستیاری - اردیبهشت ۹۲" },
+    { q_id: "r4", exam_type: "board_exam", exam_label: "بورد داخلی - شهریور ۱۴۰۱" },
+    { q_id: "r5", exam_type: "board", exam_label: "بورد قلب و عروق - شهریور ۹۷" }
   ];
   const resOpts = quiz.buildExamPeriodOptions(resQs, "residency", { r1: { selectedIndex: 0 } });
-  assert.equal(resOpts[0].key, "all");
-  assert.equal(resOpts[0].count, 3);
+  assert.deepEqual(resOpts.map((x) => [x.key, x.label, x.count]), [
+    ["all", "همه دوره‌ها", 5],
+    ["res_1403_2", "اردیبهشت ۱۴۰۳", 2],
+    ["board", "بورد", 2],
+    ["other", "سایر", 1]
+  ]);
   assert.equal(resOpts[0].answered, 1);
-  assert.equal(resOpts[1].label, "اردیبهشت ۱۴۰۳");
-  assert.equal(resOpts[1].count, 2);
-  assert.equal(resOpts[2].label, "تیر ۱۴۰۰");
 
   const preQs = [
     { q_id: "p1", exam_type: "پرانترنی", exam_label: "پرانترنی میان‌دوره - آذر ۱۴۰۱" },
     { q_id: "p2", exam_type: "pre_internship", exam_label: "پرانترنی آذر 1401 - قطب ۱۰" },
-    { q_id: "p3", exam_type: "university", exam_label: "امتحان پایان‌ترم دانشگاه تهران" },
-    { q_id: "p4", exam_type: "promotion", exam_label: "ارتقاء قلب و عروق - تیر ۱۴۰۰" }
+    { q_id: "p3", exam_type: "pre_internship", exam_label: "پرانترنی اسفند ۹۱" },
+    { q_id: "p4", exam_type: "university", exam_label: "امتحان پایان‌ترم دانشگاه تهران" },
+    { q_id: "p5", exam_type: "promotion", exam_label: "ارتقاء قلب و عروق - تیر ۱۴۰۰" }
   ];
   const preOpts = quiz.buildExamPeriodOptions(preQs, "pre_internship", {});
-  assert.equal(preOpts[0].key, "all");
-  assert.equal(preOpts[1].label, "آذر ۱۴۰۱");
-  assert.equal(preOpts[1].count, 2);
-  assert.equal(preOpts[2].key, "other");
-  assert.equal(preOpts[2].label, "سایر");
-  assert.equal(preOpts[2].count, 2);
+  assert.deepEqual(preOpts.map((x) => [x.key, x.label, x.count]), [
+    ["all", "همه دوره‌ها", 5],
+    ["pre_1401_9", "آذر ۱۴۰۱", 2],
+    ["other", "سایر", 3]
+  ]);
 });
 
 test("AVAILABLE_COURSES includes all 4 courses with accurate qPrefix values", async () => {
@@ -328,4 +334,26 @@ test("AVAILABLE_COURSES includes all 4 courses with accurate qPrefix values", as
     cardiology: "car_",
     pediatrics: "ped_"
   });
+});
+
+test("filterQuestionsByYearRange filters last3 and from1399 accurately", async () => {
+  const qchart = await import("../js/qchart.js");
+  const sample = [
+    { q_id: "q1", exam_year: 1405 },
+    { q_id: "q2", exam_year: 1403 },
+    { q_id: "q3", exam_year: 1400 },
+    { q_id: "q4", exam_label: "پرانترنی اسفند ۹۹" },
+    { q_id: "q5", exam_year: 1396 },
+    { q_id: "q6", exam_label: "درون‌دانشگاهی" }
+  ];
+  const last3 = qchart.filterQuestionsByYearRange(sample, "last3");
+  assert.equal(last3.minYear, 1403);
+  assert.equal(last3.maxYear, 1405);
+  assert.deepEqual(last3.questions.map((q) => q.q_id), ["q1", "q2"]);
+
+  const from1399 = qchart.filterQuestionsByYearRange(sample, "from1399");
+  assert.deepEqual(from1399.questions.map((q) => q.q_id), ["q1", "q2", "q3", "q4"]);
+
+  const all = qchart.filterQuestionsByYearRange(sample, "all");
+  assert.equal(all.questions.length, 6);
 });
