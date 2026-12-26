@@ -46,7 +46,19 @@
 
     flame: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.2 2.4c1.2 2.5 4.9 4.9 5.5 8.8.7 4.4-2.1 7.6-5.7 7.6S5.6 15.6 6.3 11.2c.4-2.4 1.8-4.2 3.3-5.6.2 1.8 1 2.7 1.8 2.8.8-1.8.8-4.2.8-6Z" fill="#a83832" fill-opacity="0.88" stroke="#1b2836" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.1 9.6c1 1.4 2.3 2.7 2.4 4.8.1 1.9-1.1 3.1-2.5 3.1s-2.6-1.2-2.5-3.1c.1-2.1 1.4-3.4 2.6-4.8Z" fill="#e5b85c"/><path d="M7.6 19.6h8.8l-.9 2h-7l-.9-2Z" fill="#1f4d72" stroke="#1b2836" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
 
-    crystal: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2 18.6,4.6 22,11.2 19.4,18.2 12.8,22 5.4,19.4 2,12.8 4.6,5.8" fill="#1f4d72" stroke="#1b2836" stroke-width="1.35" stroke-linejoin="round"/><polygon points="12,4.8 16.9,7.1 19.2,12 16.9,16.9 12,19.2 7.1,16.9 4.8,12 7.1,7.1" fill="#c4933b" stroke="#f7f2e4" stroke-width="1"/><path d="M12 7.4l1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2 3.2-1.2L12 7.4Z" fill="#fbfaf7"/></svg>`,
+    crystal: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2 18.6,4.6 22,11.2 19.4,18.2 12.8,22 5.4,19.4 2,12.8 4.6,5.8" fill="#1f4d72" stroke="#1b2836" stroke-width="1.35" stroke-linejoin="round"/><polygon points="12,4.8 16.9,7.1 19.2,12 16.9,16.9 12,19.2 7.1,16.9 4.8,12 7.1,7.1" fill="#c4933b" stroke="#f7f2e4" stroke-width="1"/><circle cx="12" cy="12" r="2.6" fill="#fbfaf7"/></svg>`,
+
+    close: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+
+    chevronDown: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+    chevronUp: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6.5 14.5 5.5-5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+    chevronLeft: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 6.5-5.5 5.5 5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+    chevronRight: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+    check: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
     timer: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="7.4" stroke="currentColor" stroke-width="1.6"/><path d="M9.6 3.2h4.8M12 3.2v2.2M12 13l3-2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 

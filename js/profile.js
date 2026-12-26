@@ -38,7 +38,7 @@ function buildDailyBuckets(profile, days = 14) {
     const j = toJalaliParts(d.key);
     return `${j.monthName} ${j.year}`;
   })));
-  return { list, subLabel: monthNames.join(" – ") };
+  return { list, subLabel: monthNames.join(" تا ") };
 }
 
 function buildWeeklyBuckets(profile, weeks = 8) {

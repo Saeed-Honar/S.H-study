@@ -874,7 +874,7 @@ export function renderQuizView() {
             <span>دوره‌های ${examGroupLabel}</span>
             <span class="pill-sm"><bdi dir="ltr">${periodOptions.length - 1}</bdi></span>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPeriod">✕ بستن</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPeriod"><span class="ico-slot-xs" aria-hidden="true">${Ico("close")}</span><span>بستن</span></button>
         </div>
         <div class="quiz-period-grid">
           ${periodOptions.map((opt) => {
@@ -902,7 +902,7 @@ export function renderQuizView() {
             <input class="quiz-goto-input" id="quizGotoInput" type="number" min="1" max="${list.length}" inputmode="numeric" placeholder="${qIdx + 1}" />
             <button type="submit" class="btn btn-primary btn-sm">برو</button>
           </form>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPalette">✕ بستن</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPalette"><span class="ico-slot-xs" aria-hidden="true">${Ico("close")}</span><span>بستن</span></button>
         </div>
         <div class="quiz-palette-grid">
           ${pageSlice.map((qidItem, localI) => {

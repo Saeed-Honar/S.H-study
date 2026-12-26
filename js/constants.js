@@ -1,5 +1,5 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v59";
+export const APP_VERSION = "v60";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -17,20 +17,20 @@ export const BOOK_SIZE_KEY = "sh_book_size";
 export const OPT_KEYS_FA = ["الف", "ب", "ج", "د"];
 
 export const SECTION_ART = {
-  comprehensive: "icons/sections/comprehensive.webp?v=40",
-  micro: "icons/sections/micro.webp?v=40",
-  quiz: "icons/sections/quiz.svg?v=40",
-  practice: "icons/sections/practice.webp",
-  highlights: "icons/sections/highlights.webp?v=40",
-  psychiatry: "icons/sections/psychiatry.svg?v=51",
-  dermatology: "icons/sections/dermatology.svg?v=40",
-  cardiology: "icons/sections/cardiology.svg?v=51",
-  pediatrics: "icons/sections/pediatrics.svg?v=51",
-  pulmonology: "icons/sections/pulmonology.svg?v=54",
-  rheumatology: "icons/sections/rheumatology.svg?v=54",
+  comprehensive: "icons/sections/comprehensive.svg?v=60",
+  micro: "icons/sections/micro.svg?v=60",
+  quiz: "icons/sections/quiz.svg?v=60",
+  practice: "icons/sections/practice.svg?v=60",
+  highlights: "icons/sections/highlights.svg?v=60",
+  psychiatry: "icons/sections/psychiatry.svg?v=60",
+  dermatology: "icons/sections/dermatology.svg?v=60",
+  cardiology: "icons/sections/cardiology.svg?v=60",
+  pediatrics: "icons/sections/pediatrics.svg?v=60",
+  pulmonology: "icons/sections/pulmonology.svg?v=60",
+  rheumatology: "icons/sections/rheumatology.svg?v=60",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
-  mcgee: "icons/sections/mcgee.webp?v=40",
-  bates: "icons/sections/bates.svg?v=40"
+  mcgee: "icons/sections/mcgee.svg?v=60",
+  bates: "icons/sections/bates.svg?v=60"
 };
 
 export const AVAILABLE_COURSES = [

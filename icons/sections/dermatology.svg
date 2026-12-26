@@ -44,7 +44,4 @@
     <circle cx="-18" cy="-8" r="3.5" fill="#fbfaf7"/>
   </g>
 
-  <!-- Subtle editorial sparkle dots -->
-  <path d="M194 58l3.5 9.5 9.5 3.5-9.5 3.5-3.5 9.5-3.5-9.5-9.5-3.5 9.5-3.5Z" fill="#c4933b"/>
-  <circle cx="66" cy="64" r="4.5" fill="#2e8a96" opacity="0.8"/>
 </svg>

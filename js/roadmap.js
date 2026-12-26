@@ -18,7 +18,7 @@ function buildPartStageHtml(part, matched, activeChId) {
 
           return `
             <button type="button" class="lesson-row-btn mcgee-ch-row ${fullDone ? "done" : ""} ${isCurr ? "is-current" : ""}" data-open-ch="${ch.id}">
-              <span class="lesson-row-num">${fullDone ? "✓" : ch.number}</span>
+              <span class="lesson-row-num">${fullDone ? `<span class="ico-slot-xs" aria-hidden="true">${Ico("check")}</span>` : ch.number}</span>
               <span class="mcgee-ch-main">
                 <span class="lesson-row-title">${escapeHtml(chTitleText)}</span>
                 <span class="mcgee-ch-meta">
@@ -70,7 +70,7 @@ function renderRoadmapPartsHtml(q) {
               <div class="part-pill-title">${escapeHtml(partDisplayTitle)}</div>
             </div>
           </div>
-          <span class="part-chevron" style="color:var(--text-muted);font-size:11px;" aria-hidden="true">${isOpen ? "▲" : "▼"}</span>
+          <span class="part-chevron ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
         </button>
         <div class="part-stage-slot" data-part-slot="${part.id}">
           ${isOpen ? buildPartStageHtml(part, matched, activeChId) : ""}
@@ -143,13 +143,11 @@ function bindRoadmapPartsListeners() {
         state.openParts.delete(pid);
         btn.classList.remove("active-part");
         btn.closest(".part-section")?.classList.remove("is-open");
-        if (chev) chev.textContent = "▼";
         if (slot) slot.innerHTML = "";
       } else {
         state.openParts.add(pid);
         btn.classList.add("active-part");
         btn.closest(".part-section")?.classList.add("is-open");
-        if (chev) chev.textContent = "▲";
         const idxObj = getActiveBookIndex(state.activeBookId);
         const part = idxObj?.parts?.find((p) => p.id === pid);
         if (part && slot) {

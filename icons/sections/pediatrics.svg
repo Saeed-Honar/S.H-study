@@ -69,8 +69,4 @@
   <g transform="translate(206, 56) scale(0.94)">
     <path d="M0 11 C0 11, -11 4, -11 -3 C-11 -8, -6 -11, -2.5 -8.5 C-1 -7.5, 0 -6, 0 -5 C0 -6, 1 -7.5, 2.5 -8.5 C6 -11, 11 -8, 11 -3 C11 4, 0 11, 0 11 Z" fill="#a83832" stroke="#22303c" stroke-width="2.8" stroke-linejoin="round"/>
   </g>
-  <!-- Editorial golden sparkle & dot -->
-  <path d="M56 54l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#c4933b"/>
-  <circle cx="52" cy="112" r="4" fill="#2e8a96" opacity="0.82"/>
-  <circle cx="204" cy="120" r="3.4" fill="#c4933b"/>
 </svg>

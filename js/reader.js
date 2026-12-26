@@ -4,7 +4,7 @@ import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { renderMarkdown, stripDecorativeChapterBanner } from "./markdown.js";
 import { findNextChapterId, fetchCourseQuestions, getActiveBookMeta, openBookChapter, openCourseUnit, setActiveMicro, showScreenLoader } from "./loader.js";
-import { Ico, cleanTitle, escapeHtml, hasPersian, normalizeForMatch, recordDailyActivity, showToast, spawnConfetti, touchStreak } from "./utils.js";
+import { Ico, cleanTitle, escapeHtml, hasPersian, normalizeForMatch, recordDailyActivity, showToast, touchStreak } from "./utils.js";
 
 /* 7. Full-Viewport Reader (pinned bottom red/green buttons & true mobile zero-page-scroll!) */
 export function renderReader() {
@@ -66,7 +66,7 @@ export function renderReader() {
           <span style="font-weight:600;font-size:13px;color:var(--text-bright);">
             مبحث <bdi dir="ltr">${micro.index}/${ch.micro_lessons.length}</bdi>
           </span>
-          <span style="font-size:11px;color:var(--text-muted);" aria-hidden="true">${window.innerWidth > 1024 ? "" : (state.mobileStepperOpen ? "▲" : "▼")}</span>
+          <span class="ico-slot-xs" style="color:var(--text-muted);" aria-hidden="true">${window.innerWidth > 1024 ? "" : Ico(state.mobileStepperOpen ? "chevronUp" : "chevronDown")}</span>
         </button>
         <div class="progress-bar-wrap" style="height:4px;margin-top:7px;">
           <div class="progress-bar-fill" style="width:${Math.round((chDone / ch.micro_lessons.length) * 100)}%"></div>
@@ -77,7 +77,7 @@ export function renderReader() {
               const done = Boolean(p.completed?.[m.id]);
               return `
                 <button type="button" class="step-item ${hasPersian(m.title) ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}" data-step-idx="${idx}">
-                  <span class="step-status">${done ? "✓" : idx + 1}</span>
+                  <span class="step-status">${done ? `<span class="ico-slot-xs" aria-hidden="true">${Ico("check")}</span>` : idx + 1}</span>
                   <span class="step-title">${escapeHtml(cleanTitle(m.title))}</span>
                 </button>
               `;
@@ -471,7 +471,7 @@ export function bindReaderEvents() {
       recordDailyActivity(state.profile, { lessons: 1, puzzles: PUZZLES_COMPLETE });
       showToast(`+${PUZZLES_COMPLETE} امتیاز`);
     }
-    if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) spawnConfetti();
+    if (ch.micro_lessons.every((m) => state.profile.completed[m.id])) showToast("فصل تکمیل شد");
   };
 
   const btnGoChapterQuiz = document.getElementById("btnGoChapterQuiz");

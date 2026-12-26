@@ -299,7 +299,12 @@ function renderModalCategories(manifest, keySet, isOutdated) {
     const items = buildOfflineCategoryItems(manifest, cat.id);
     const hit = countHits(keySet, items);
     const total = items.length;
-    const sizeStr = formatMB(sumBytes(items));
+    const catBundles = Array.isArray(manifest.bundles)
+      ? manifest.bundles.filter((b) => Array.isArray(b.cats) && b.cats.includes(cat.id))
+      : [];
+    const rawBytes = sumBytes(items);
+    const wireBytes = catBundles.length > 0 ? catBundles.reduce((s, b) => s + (Number(b.size) || 0), 0) : rawBytes;
+    const sizeStr = formatMB(Math.min(rawBytes, wireBytes));
     const isComplete = total > 0 && hit >= total;
     const isPartial = hit > 0 && hit < total;
     const statusLabel = isComplete
@@ -454,6 +459,64 @@ export async function openOfflineModal(triggerEl = null) {
   await refreshOfflinePackUI();
 }
 
+/**
+ * Parses a raw SPK1 binary .scrubpack buffer into entry descriptors and a zero-copy payload view.
+ * Format: "SPK1" (4B) + headerLen uint32 LE (4B) + JSON [[url, mime, offset, length, hash], ...] + raw bytes.
+ */
+export function parseScrubpackBuffer(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  if (bytes.byteLength < 8) throw new Error("Invalid scrubpack: truncated header");
+  if (bytes[0] !== 0x53 || bytes[1] !== 0x50 || bytes[2] !== 0x4b || bytes[3] !== 0x31) {
+    throw new Error("Invalid scrubpack: bad magic");
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const headerLen = view.getUint32(4, true);
+  const payloadStart = 8 + headerLen;
+  if (payloadStart > bytes.byteLength) throw new Error("Invalid scrubpack: header overflow");
+  const headerJson = new TextDecoder("utf-8").decode(bytes.subarray(8, payloadStart));
+  const rawEntries = JSON.parse(headerJson);
+  const entries = rawEntries.map(([url, mime, offset, length, hash]) => ({
+    url,
+    mime,
+    hash,
+    data: bytes.subarray(payloadStart + offset, payloadStart + offset + length)
+  }));
+  return entries;
+}
+
+async function fetchAndUnpackBundle(bundle, cache, savedHashes, signal) {
+  if (bundle.gzip && typeof DecompressionStream !== "function") return null;
+  const reqUrl = toAbsoluteUrl(bundle.url);
+  const resp = await fetchWithTimeout(
+    reqUrl,
+    { cache: "default", headers: { "X-Scrub-Offline": "1" } },
+    Math.max(FILE_TIMEOUT_MS, 60000),
+    signal
+  );
+  if (!resp || !resp.ok || resp.status !== 200) return null;
+  let arrBuf;
+  if (bundle.gzip) {
+    const decompressed = resp.body.pipeThrough(new DecompressionStream("gzip"));
+    arrBuf = await new Response(decompressed).arrayBuffer();
+  } else {
+    arrBuf = await resp.arrayBuffer();
+  }
+  const entries = parseScrubpackBuffer(arrBuf);
+  const unpackedUrls = new Set();
+  for (let i = 0; i < entries.length; i += 1) {
+    if (signal.aborted) break;
+    const ent = entries[i];
+    const abs = toAbsoluteUrl(ent.url);
+    await cache.put(abs, new Response(ent.data, {
+      status: 200,
+      headers: { "Content-Type": ent.mime || "application/octet-stream" }
+    }));
+    if (ent.hash) savedHashes[ent.url] = ent.hash;
+    unpackedUrls.add(ent.url);
+  }
+  return unpackedUrls;
+}
+
 export async function downloadOfflineCategory(categoryId = "all") {
   if (isDownloading) return;
   if (typeof caches === "undefined") {
@@ -523,6 +586,51 @@ export async function downloadOfflineCategory(categoryId = "all") {
 
     setBusyUI(true, done, total);
 
+    // Hybrid fast-path: unpack compact .scrubpack bundles on cold/bulk downloads, then delta-patch the rest.
+    let activeQueue = queue;
+    const bundles = Array.isArray(manifest.bundles)
+      ? manifest.bundles.filter((b) => Array.isArray(b.cats) && b.cats.includes(categoryId))
+      : [];
+    const targetUrlSet = new Set(targets.map((t) => t.url));
+    const missingUrlSet = new Set(queue.map((t) => t.url));
+    const shouldUseBundles =
+      bundles.length > 0 &&
+      queue.length >= 25 &&
+      (categoryId === "all" || queue.length >= targets.length * 0.35);
+
+    if (shouldUseBundles) {
+      const unpackedAll = new Set();
+      let bundleQuotaHit = false;
+      for (let bi = 0; bi < bundles.length && !signal.aborted && !bundleQuotaHit; bi += 1) {
+        const b = bundles[bi];
+        updateProgressUI(done, total, `در حال دریافت بسته ${bi + 1} از ${bundles.length}...`);
+        try {
+          const got = await fetchAndUnpackBundle(b, cache, savedHashes, signal);
+          if (got) {
+            for (const u of got) {
+              if (missingUrlSet.has(u) && targetUrlSet.has(u) && !unpackedAll.has(u)) {
+                unpackedAll.add(u);
+                done += 1;
+              }
+            }
+            flushHashes();
+            updateProgressUI(done, total);
+          }
+        } catch (err) {
+          if (err && err.name === "QuotaExceededError") {
+            bundleQuotaHit = true;
+            quotaHit = true;
+            activeController.abort();
+            break;
+          }
+          // Non-fatal: remaining missing files will fall back to individual delta download below.
+        }
+      }
+      if (unpackedAll.size > 0) {
+        activeQueue = queue.filter((it) => !unpackedAll.has(it.url));
+      }
+    }
+
     const downloadOne = async (item) => {
       const reqUrl = toAbsoluteUrl(item.url);
       const isHashChanged = Boolean(item.hash && savedHashes[item.url] && savedHashes[item.url] !== item.hash);
@@ -562,22 +670,24 @@ export async function downloadOfflineCategory(categoryId = "all") {
 
     let cursor = 0;
     const worker = async () => {
-      while (cursor < queue.length && !signal.aborted) {
+      while (cursor < activeQueue.length && !signal.aborted) {
         const idx = cursor++;
-        await downloadOne(queue[idx]);
+        await downloadOne(activeQueue[idx]);
         done += 1;
         scheduleProgress();
       }
     };
 
-    const workers = Array.from({ length: Math.min(BATCH_SIZE, queue.length) }, () => worker());
-    await Promise.all(workers);
+    if (activeQueue.length > 0 && !signal.aborted) {
+      const workers = Array.from({ length: Math.min(BATCH_SIZE, activeQueue.length) }, () => worker());
+      await Promise.all(workers);
+    }
     flushHashes();
 
     if (quotaHit) {
       showToast("فضای ذخیره‌سازی دستگاه پر است");
     } else if (signal.aborted) {
-      showToast("دانلود متوقف شد — فایل‌های دریافت‌شده نگه داشته شدند");
+      showToast("دانلود متوقف شد، فایل‌های دریافت‌شده نگه داشته شدند");
     } else if (failed === 0) {
       for (const it of targets) {
         if (it.hash && !savedHashes[it.url]) savedHashes[it.url] = it.hash;
@@ -585,7 +695,7 @@ export async function downloadOfflineCategory(categoryId = "all") {
       writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now(), hashes: savedHashes });
       showToast(`${catTitle} برای استفاده آفلاین ذخیره شد`);
     } else {
-      showToast(`${failed} فایل دریافت نشد — برای تکمیل دوباره بزنید`);
+      showToast(`${failed} فایل دریافت نشد، برای تکمیل دوباره بزنید`);
     }
   } finally {
     isDownloading = false;

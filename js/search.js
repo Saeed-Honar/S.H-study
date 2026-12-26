@@ -469,7 +469,7 @@ async function fetchAndBuildShardedGroupInner(tabKey, group, shardedState) {
             <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
             <span class="srch-acc-end">
               <span class="srch-acc-count"><bdi dir="ltr">${ch.items.length}</bdi></span>
-              <span class="srch-acc-chev" aria-hidden="true">▼</span>
+              <span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
             </span>
           </button>
           <div class="srch-acc-body">
@@ -551,7 +551,7 @@ async function fetchAndBuildShardedGroupInner(tabKey, group, shardedState) {
             <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
             <span class="srch-acc-end">
               <span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span>
-              <span class="srch-acc-chev" aria-hidden="true">▼</span>
+              <span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
             </span>
           </button>
           <div class="srch-acc-body">
@@ -603,7 +603,7 @@ async function fetchAndBuildShardedGroupInner(tabKey, group, shardedState) {
           <span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span>
           <span class="srch-acc-end">
             <span class="srch-acc-count"><bdi dir="ltr">${ch.items.length}</bdi></span>
-            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            <span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
           </span>
         </button>
         <div class="srch-acc-body">
@@ -632,7 +632,7 @@ function renderShardedQuizSubs(courseId, ch, subs) {
           <span class="srch-acc-sub-title">${escapeHtml(sub.title)}</span>
           <span class="srch-acc-end">
             <span class="srch-acc-count"><bdi dir="ltr">${sub.items.length}</bdi></span>
-            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            <span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
           </span>
         </button>
         <div class="srch-acc-body">
@@ -700,7 +700,7 @@ function renderShardedShellHtml(shardedState, filter) {
           </span>
           <span class="srch-acc-end">
             <span class="srch-acc-count"><bdi dir="ltr">${g.ids.length}</bdi></span>
-            <span class="srch-acc-chev" aria-hidden="true">▼</span>
+            <span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
           </span>
         </button>
         <div class="srch-acc-body">
@@ -1326,7 +1326,7 @@ function renderCourseChaptersLegacy(cNode, modeKey, openKeys) {
     const chKey = `${modeKey}:ch:${cNode.id}:${ch.id}`;
     const chOpen = openKeys.has(chKey);
     lastAccPayloads.set(chKey, { kind: "course-ch", modeKey, ch });
-    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span><span class="srch-acc-chev">▼</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${chKey}">${chOpen ? renderCappedList(chKey, ch.items, (h) => renderLessonLeafLegacy(h, modeKey)) : ""}</div></div></div>`;
+    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span><span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${chKey}">${chOpen ? renderCappedList(chKey, ch.items, (h) => renderLessonLeafLegacy(h, modeKey)) : ""}</div></div></div>`;
   }).join("");
 }
 function renderQuizSubsLegacy(cNode, ch, openKeys) {
@@ -1334,7 +1334,7 @@ function renderQuizSubsLegacy(cNode, ch, openKeys) {
     const sKey = `quiz:s:${cNode.id}:${ch.id}:${sub.id}`;
     const sOpen = openKeys.has(sKey);
     lastAccPayloads.set(sKey, { kind: "quiz-sub", sub });
-    return `<div class="srch-acc-sub ${sOpen ? "is-open" : ""}" data-srch-acc="${sKey}"><button type="button" class="srch-acc-sub-head" data-srch-toggle="${sKey}"><span class="srch-acc-sub-title">${escapeHtml(sub.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${sub.items.length}</bdi></span><span class="srch-acc-chev">▼</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${sKey}">${sOpen ? renderCappedList(sKey, sub.items, renderQuizLeafLegacy) : ""}</div></div></div>`;
+    return `<div class="srch-acc-sub ${sOpen ? "is-open" : ""}" data-srch-acc="${sKey}"><button type="button" class="srch-acc-sub-head" data-srch-toggle="${sKey}"><span class="srch-acc-sub-title">${escapeHtml(sub.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${sub.items.length}</bdi></span><span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${sKey}">${sOpen ? renderCappedList(sKey, sub.items, renderQuizLeafLegacy) : ""}</div></div></div>`;
   }).join("");
 }
 function renderQuizChaptersLegacy(cNode, openKeys) {
@@ -1342,7 +1342,7 @@ function renderQuizChaptersLegacy(cNode, openKeys) {
     const chKey = `quiz:ch:${cNode.id}:${ch.id}`;
     const chOpen = openKeys.has(chKey);
     lastAccPayloads.set(chKey, { kind: "quiz-ch", cNode, ch });
-    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span><span class="srch-acc-chev">▼</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner srch-acc-subs" data-srch-inner="${chKey}">${chOpen ? renderQuizSubsLegacy(cNode, ch, openKeys) : ""}</div></div></div>`;
+    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.count}</bdi></span><span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner srch-acc-subs" data-srch-inner="${chKey}">${chOpen ? renderQuizSubsLegacy(cNode, ch, openKeys) : ""}</div></div></div>`;
   }).join("");
 }
 function renderPracticeChaptersLegacy(bNode, openKeys) {
@@ -1350,7 +1350,7 @@ function renderPracticeChaptersLegacy(bNode, openKeys) {
     const chKey = `practice:ch:${bNode.id}:${ch.id}`;
     const chOpen = openKeys.has(chKey);
     lastAccPayloads.set(chKey, { kind: "practice-ch", bNode, ch });
-    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.items.length}</bdi></span><span class="srch-acc-chev">▼</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${chKey}">${chOpen ? renderCappedList(chKey, ch.items, (m) => renderPracticeLeafLegacy(bNode, ch, m)) : ""}</div></div></div>`;
+    return `<div class="srch-acc-ch ${chOpen ? "is-open" : ""}" data-srch-acc="${chKey}"><button type="button" class="srch-acc-ch-head" data-srch-toggle="${chKey}"><span class="srch-acc-ch-title">فصل <bdi dir="ltr">${ch.num}</bdi>: ${escapeHtml(ch.title)}</span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${ch.items.length}</bdi></span><span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner" data-srch-inner="${chKey}">${chOpen ? renderCappedList(chKey, ch.items, (m) => renderPracticeLeafLegacy(bNode, ch, m)) : ""}</div></div></div>`;
   }).join("");
 }
 
@@ -1370,7 +1370,7 @@ export function renderSearchResultsHtml(rawQuery, filter = "", opts = {}) {
     const open = openTreeKeys.has(key) || (activeTree.length === 1 && !openTreeKeys.has(`!${key}`));
     lastAccPayloads.set(key, { kind: activeTab === "quiz" ? "quiz-course" : (activeTab === "practice" ? "practice-book" : "course"), modeKey: activeTab, cNode: node, bNode: node });
     const inner = open ? (activeTab === "quiz" ? renderQuizChaptersLegacy(node, openTreeKeys) : (activeTab === "practice" ? renderPracticeChaptersLegacy(node, openTreeKeys) : renderCourseChaptersLegacy(node, activeTab, openTreeKeys))) : "";
-    return `<div class="srch-acc-course ${open ? "is-open" : ""}" data-srch-acc="${key}"><button type="button" class="srch-acc-course-head" data-srch-toggle="${key}"><span class="srch-acc-course-start"><img class="srch-item-art" src="${node.art || SECTION_ART.psychiatry}" alt="" width="28" height="28" /><span class="srch-acc-course-title">${escapeHtml(node.title)}</span></span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${node.count}</bdi></span><span class="srch-acc-chev">▼</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner srch-acc-chapters" data-srch-inner="${key}">${inner}</div></div></div>`;
+    return `<div class="srch-acc-course ${open ? "is-open" : ""}" data-srch-acc="${key}"><button type="button" class="srch-acc-course-head" data-srch-toggle="${key}"><span class="srch-acc-course-start"><img class="srch-item-art" src="${node.art || SECTION_ART.psychiatry}" alt="" width="28" height="28" /><span class="srch-acc-course-title">${escapeHtml(node.title)}</span></span><span class="srch-acc-end"><span class="srch-acc-count"><bdi dir="ltr">${node.count}</bdi></span><span class="srch-acc-chev ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span></span></button><div class="srch-acc-body"><div class="srch-acc-inner srch-acc-chapters" data-srch-inner="${key}">${inner}</div></div></div>`;
   }).join("");
   return `${headHtml}<div class="srch-scroll-body"><div class="srch-tree-wrap">${treeHtml}</div></div>`;
 }

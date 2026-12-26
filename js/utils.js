@@ -247,18 +247,7 @@ export function showToast(msg) {
 }
 
 export function spawnConfetti() {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#1f4d72", "#2e8a96", "#c4933b", "#2d7a55"];
-  for (let i = 0; i < 18; i++) {
-    const p = document.createElement("div");
-    p.className = "confetti-piece";
-    p.style.left = `${18 + Math.random() * 64}vw`;
-    p.style.top = `${16 + Math.random() * 20}vh`;
-    p.style.background = colors[i % colors.length];
-    p.style.animationDelay = `${Math.random() * 0.25}s`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1400);
-  }
+  /* Intentionally disabled for calm clinical UI */
 }
 
 export function escapeHtml(str) {

@@ -33,8 +33,4 @@
     <path d="M-16 20 Q0 36 16 20" stroke="#1f4d72" stroke-width="4.4" stroke-linecap="round" fill="none"/>
   </g>
 
-  <!-- Subtle sparkles -->
-  <path d="M56 54l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#c4933b"/>
-  <circle cx="198" cy="58" r="4.5" fill="#2e8a96"/>
-  <circle cx="52" cy="168" r="3" fill="#c4933b"/>
 </svg>

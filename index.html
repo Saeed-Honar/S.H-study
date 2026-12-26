@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Scrub — دستیار مطالعه بالینی</title>
+  <title>Scrub: دستیار مطالعه بالینی</title>
   <meta name="description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی با قابلیت کار آفلاین." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fa_IR" />
-  <meta property="og:title" content="Scrub — دستیار مطالعه بالینی" />
+  <meta property="og:title" content="Scrub: دستیار مطالعه بالینی" />
   <meta property="og:description" content="Deep، Flash، Quiz، M.D و Bank برای مطالعه بالینی پزشکی با همگام‌سازی ابری و دسترسی آفلاین." />
   <meta property="og:image" content="icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Scrub — دستیار مطالعه بالینی" />
+  <meta name="twitter:title" content="Scrub: دستیار مطالعه بالینی" />
   <meta name="twitter:description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی." />
   <meta name="twitter:image" content="icons/icon-512.png" />
   <link rel="manifest" href="manifest.json?v=40" />
@@ -49,7 +49,7 @@
             <img src="icons/logo-96.png?v=35" alt="Scrub" width="40" height="40" />
           </button>
           <span class="rail-brand-name" dir="ltr">Scrub</span>
-          <button type="button" class="rail-expand-btn" id="railExpandBtn" title="باز یا بسته کردن منو" aria-label="باز یا بسته کردن منو" aria-expanded="false">‹</button>
+          <button type="button" class="rail-expand-btn" id="railExpandBtn" title="باز یا بسته کردن منو" aria-label="باز یا بسته کردن منو" aria-expanded="false"><span class="ico-slot-xs" data-ico="chevronLeft" aria-hidden="true"></span></button>
         </div>
         <button type="button" class="rail-icon-btn" id="railSearchBtn" title="جستجو ( / )" aria-label="جستجو">
           <span class="ico-slot" data-ico="search" aria-hidden="true"></span>
@@ -178,7 +178,7 @@
           <span class="ico-slot-sm" data-ico="note" aria-hidden="true"></span>
           <span>یادداشت شخصی</span>
         </h3>
-        <button type="button" class="icon-btn" id="btnCloseNoteModal" aria-label="بستن">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseNoteModal" aria-label="بستن"><span class="ico-slot-sm" data-ico="close" aria-hidden="true"></span></button>
       </div>
       <div id="noteModalSubtitle" class="modal-subtitle"></div>
       <label class="sr-only" for="modalNoteInput">متن یادداشت شخصی</label>
@@ -197,7 +197,7 @@
           <span class="ico-slot-sm" data-ico="refs" aria-hidden="true"></span>
           <span>منابع فصل</span>
         </h3>
-        <button type="button" class="icon-btn" id="btnCloseRefsModal" aria-label="بستن">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseRefsModal" aria-label="بستن"><span class="ico-slot-sm" data-ico="close" aria-hidden="true"></span></button>
       </div>
       <div class="refs-body" id="refsModalBody"></div>
     </div>
@@ -211,12 +211,12 @@
           <span class="ico-slot-sm" data-ico="search" aria-hidden="true"></span>
           <span>جستجو</span>
         </h3>
-        <button type="button" class="icon-btn" id="btnCloseSearchModal" aria-label="بستن">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseSearchModal" aria-label="بستن"><span class="ico-slot-sm" data-ico="close" aria-hidden="true"></span></button>
       </div>
       <div class="modal-search-bar">
-        <label class="sr-only" for="globalSearchInput">Search</label>
-        <input class="search-input" id="globalSearchInput" placeholder="Search" dir="auto" autocomplete="off" enterkeyhint="search" />
-        <button type="button" class="hub-search-clear-text" id="btnGlobalSearchClearText" hidden>Clear</button>
+        <label class="sr-only" for="globalSearchInput">جستجو</label>
+        <input class="search-input" id="globalSearchInput" placeholder="جستجو" dir="auto" autocomplete="off" enterkeyhint="search" />
+        <button type="button" class="hub-search-clear-text" id="btnGlobalSearchClearText" hidden>پاک کردن</button>
       </div>
       <div id="globalSearchResults" class="search-results-list"></div>
     </div>
@@ -233,7 +233,7 @@
           </h3>
           <div class="qchart-subtitle" id="qchartSubtitle"></div>
         </div>
-        <button type="button" class="icon-btn" id="btnCloseQchartModal" aria-label="بستن">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseQchartModal" aria-label="بستن"><span class="ico-slot-sm" data-ico="close" aria-hidden="true"></span></button>
       </div>
       <div class="qchart-modal-body" id="qchartModalBody"></div>
     </div>
@@ -247,7 +247,7 @@
           <span class="ico-slot-sm" data-ico="download" aria-hidden="true"></span>
           <span>دانلود نسخه آفلاین</span>
         </h3>
-        <button type="button" class="icon-btn" id="btnCloseOfflineModal" aria-label="بستن">✕</button>
+        <button type="button" class="icon-btn" id="btnCloseOfflineModal" aria-label="بستن"><span class="ico-slot-sm" data-ico="close" aria-hidden="true"></span></button>
       </div>
       <div class="modal-subtitle">بخش موردنظرتان را برای استفاده بدون اینترنت انتخاب کنید</div>
       <div class="offline-progress-wrap" id="offlineModalProgressWrap" hidden>
@@ -268,7 +268,7 @@
 
   <!-- Image Lightbox Modal -->
   <div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-label="بزرگنمایی تصویر">
-    <img class="lightbox-img" id="imgModalTarget" src="" alt="" />
+    <img class="lightbox-img" id="imgModalTarget" alt="" />
   </div>
 
   <div class="update-popup" id="updatePopup" role="alertdialog" aria-modal="false" aria-labelledby="updatePopupTitle" aria-describedby="updatePopupSub" hidden>

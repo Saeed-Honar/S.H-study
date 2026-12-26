@@ -90,23 +90,25 @@ for (let i = 0; i < css.length; i += 1) {
 if (depth !== 0) fail(`styles.css unbalanced braces (depth=${depth})`);
 else ok("styles.css braces balanced");
 
-// 4. sw.js APP_SHELL entries exist on disk
+// 4. sw.js APP_SHELL & STATIC_ASSETS entries exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-const shellMatch = swSrc.match(/const APP_SHELL = \[([\s\S]*?)\];/);
-if (!shellMatch) {
-  fail("sw.js APP_SHELL array not found");
-} else {
-  const entries = [...shellMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  let missing = 0;
-  for (const entry of entries) {
-    if (entry === "./") continue;
-    const cleanRel = entry.replace(/^\.\//, "").split("?")[0];
-    if (!fs.existsSync(path.join(ROOT, cleanRel))) {
-      fail(`sw.js APP_SHELL missing file: ${entry}`);
-      missing += 1;
+for (const arrName of ["APP_SHELL", "STATIC_ASSETS"]) {
+  const m = swSrc.match(new RegExp(`const ${arrName} = \\[([\\s\\S]*?)\\];`));
+  if (!m) {
+    fail(`sw.js ${arrName} array not found`);
+  } else {
+    const entries = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+    let missing = 0;
+    for (const entry of entries) {
+      if (entry === "./") continue;
+      const cleanRel = entry.replace(/^\.\//, "").split("?")[0];
+      if (!fs.existsSync(path.join(ROOT, cleanRel))) {
+        fail(`sw.js ${arrName} missing file: ${entry}`);
+        missing += 1;
+      }
     }
+    if (missing === 0) ok(`sw.js ${arrName} verified (${entries.length} entries)`);
   }
-  if (missing === 0) ok(`sw.js APP_SHELL verified (${entries.length} entries)`);
 }
 
 // 5. Highlight core markers intact
@@ -152,6 +154,18 @@ if (!fs.existsSync(offlineManifestPath)) {
       fail(`offline-manifest.json missing file: ${item.url}`);
       missing += 1;
     }
+  }
+  // Check offline bundles if present
+  if (Array.isArray(om.bundles)) {
+    let bMissing = 0;
+    for (const b of om.bundles) {
+      const cleanRel = String(b.url || "").replace(/^\.\//, "");
+      if (!cleanRel || !fs.existsSync(path.join(ROOT, cleanRel))) {
+        fail(`offline-manifest.json missing bundle: ${b.url}`);
+        bMissing += 1;
+      }
+    }
+    if (bMissing === 0 && om.bundles.length > 0) ok(`offline-bundles verified (${om.bundles.length} bundles)`);
   }
   if (missing === 0) ok(`offline-manifest.json verified (${om.data.length} data, ${om.images.length} images)`);
 }

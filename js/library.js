@@ -18,7 +18,7 @@ function renderLessonRowsHtml(selectedCourse, unit, lessonList, mode, modeSuffix
         const done = Boolean(state.profile.completed?.[`${l.lesson_id}__${modeSuffix}`]);
         return `
           <button type="button" class="lesson-row-btn ${done ? "done" : ""}" data-open-unit="${selectedCourse.id}|${unit.unit_id}|${mode}|${idxL}">
-            <span class="lesson-row-num">${done ? "✓" : l.index || idxL + 1}</span>
+            <span class="lesson-row-num">${done ? `<span class="ico-slot-xs" aria-hidden="true">${Ico("check")}</span>` : l.index || idxL + 1}</span>
             <span class="lesson-row-title">${escapeHtml(cleanTitle(l.title))}</span>
           </button>
         `;
@@ -152,7 +152,7 @@ export function renderCourseLibrary(mode) {
               </div>
               <div class="chapter-acc-meta-end">
                 <span class="topic-count-tile" title="تعداد مباحث"><bdi dir="ltr">${totalInUnit}</bdi></span>
-                <span class="chapter-chevron" aria-hidden="true">▼</span>
+                <span class="chapter-chevron ico-slot-xs" aria-hidden="true">${Ico("chevronDown")}</span>
               </div>
             </button>
             <div class="chapter-acc-body" data-acc-body="${unit.unit_id}">

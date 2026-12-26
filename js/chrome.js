@@ -100,7 +100,7 @@ export function updateChrome() {
       const lastStr = formatLastSyncTime();
       if (msgEl) {
         msgEl.textContent = showOffline
-          ? "آفلاین هستید — تغییرات روی این دستگاه ذخیره می‌شوند"
+          ? "آفلاین هستید، تغییرات روی این دستگاه ذخیره می‌شوند"
           : "ارتباط با سرور همگام‌سازی برقرار نشد";
       }
       if (subEl) {

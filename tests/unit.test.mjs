@@ -508,6 +508,32 @@ test("selectOfflineQueue downloads only missing or hash-changed files on version
   ]);
 });
 
+test("parseScrubpackBuffer decodes SPK1 binary bundles with zero-copy slices", async () => {
+  const { parseScrubpackBuffer } = await import("../js/offline.js");
+  const enc = new TextEncoder();
+  const f1 = enc.encode('{"ok":true}');
+  const f2 = new Uint8Array([1, 2, 3, 4]);
+  const header = enc.encode(JSON.stringify([
+    ["./data/a.json", "application/json", 0, f1.length, "h1"],
+    ["./images/b.webp", "image/webp", f1.length, f2.length, "h2"]
+  ]));
+  const total = 8 + header.length + f1.length + f2.length;
+  const buf = new ArrayBuffer(total);
+  const bytes = new Uint8Array(buf);
+  bytes.set([0x53, 0x50, 0x4b, 0x31], 0);
+  new DataView(buf).setUint32(4, header.length, true);
+  bytes.set(header, 8);
+  bytes.set(f1, 8 + header.length);
+  bytes.set(f2, 8 + header.length + f1.length);
+
+  const entries = parseScrubpackBuffer(buf);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].url, "./data/a.json");
+  assert.equal(entries[0].hash, "h1");
+  assert.equal(new TextDecoder().decode(entries[0].data), '{"ok":true}');
+  assert.deepEqual([...entries[1].data], [1, 2, 3, 4]);
+});
+
 test("prebuilt O(1) chart_index, per-chapter q slices, and sharded search meta stay exact across all courses", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");

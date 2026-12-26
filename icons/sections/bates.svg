@@ -52,6 +52,4 @@
     <path d="M-10 -6 L14 -12" stroke="#e4948d" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
   </g>
 
-  <!-- Subtle brass sparkle -->
-  <path d="M128 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#c4933b"/>
 </svg>

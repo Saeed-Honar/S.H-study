@@ -27,10 +27,4 @@
   <circle cx="128" cy="176" r="10" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
   <circle cx="128" cy="176" r="4.2" fill="#fcfaf4"/>
 
-  <!-- Floating oxygen bubbles -->
-  <circle cx="90" cy="64" r="8" fill="#dfeff0" stroke="#22303c" stroke-width="2.8"/>
-  <circle cx="87.5" cy="61.5" r="2.2" fill="#ffffff"/>
-  <circle cx="168" cy="68" r="6" fill="#fcfaf4" stroke="#2e8a96" stroke-width="2.8"/>
-  <circle cx="182" cy="54" r="4" fill="#c4933b"/>
-  <path d="M60 72l2.6 6.8 6.8 2.6-6.8 2.6-2.6 6.8-2.6-6.8-6.8-2.6 6.8-2.6Z" fill="#c4933b"/>
 </svg>

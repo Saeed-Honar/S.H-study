@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="214" rx="76" ry="11" fill="#e6dfd0" opacity="0.72"/>
+
+  <!-- Hardcover deep study textbook (three-quarter stacked spine) -->
+  <g transform="translate(0, 2)">
+    <!-- Lower companion volume -->
+    <rect x="48" y="156" width="160" height="44" rx="10" fill="#2e8a96" stroke="#22303c" stroke-width="4.4" stroke-linejoin="round"/>
+    <rect x="64" y="166" width="134" height="24" rx="5" fill="#f7f2e7" stroke="#22303c" stroke-width="3.2"/>
+    <line x1="78" y1="178" x2="180" y2="178" stroke="#c8bfab" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Open primary reference volume -->
+    <rect x="40" y="54" width="176" height="114" rx="12" fill="#1f4d72" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/>
+    <rect x="122" y="54" width="12" height="114" fill="#173a56"/>
+
+    <!-- Left ivory page -->
+    <path d="M50 64 C74 58, 98 58, 126 66 L126 158 C98 150, 74 150, 50 156 Z" fill="#f7f2e7" stroke="#22303c" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Right ivory page -->
+    <path d="M206 64 C182 58, 158 58, 130 66 L130 158 C158 150, 182 150, 206 156 Z" fill="#fcfaf4" stroke="#22303c" stroke-width="3.5" stroke-linejoin="round"/>
+
+    <!-- Left page heading + calm study lines -->
+    <rect x="62" y="80" width="44" height="8" rx="4" fill="#1f4d72" opacity="0.88"/>
+    <line x1="62" y1="100" x2="112" y2="100" stroke="#c8bfab" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="62" y1="114" x2="106" y2="114" stroke="#d5ccb8" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="62" y1="128" x2="98" y2="128" stroke="#d5ccb8" stroke-width="4.2" stroke-linecap="round"/>
+
+    <!-- Right page highlight block + lines -->
+    <rect x="142" y="82" width="50" height="22" rx="6" fill="#dfecee" stroke="#2e8a96" stroke-width="2.6"/>
+    <path d="M150 93h8l2.5-5 3.5 10 2.5-5H184" stroke="#1f4d72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="142" y1="118" x2="192" y2="118" stroke="#c8bfab" stroke-width="4.2" stroke-linecap="round"/>
+    <line x1="142" y1="132" x2="180" y2="132" stroke="#d5ccb8" stroke-width="4.2" stroke-linecap="round"/>
+
+    <!-- Brass bookmark ribbon -->
+    <path d="M122 52 H134 V116 L128 109 L122 116 Z" fill="#c4933b" stroke="#22303c" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>

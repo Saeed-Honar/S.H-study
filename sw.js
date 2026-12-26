@@ -1,5 +1,8 @@
-const CACHE_NAME = "mcgee-study-v59";
+const CACHE_NAME = "mcgee-study-v60";
+const STATIC_CACHE_NAME = "mcgee-static-v1";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
+
+// Core app shell (re-fetched on app version bump; kept ultra-lean without heavy install PNGs or lazy indexes)
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,8 +37,6 @@ const APP_SHELL = [
   "./js/modals.js",
   "./supabase-config.js",
   "./manifest.json?v=40",
-  "./offline-manifest.json",
-  "./data/index.json",
   "./data/courses/psychiatry/course_index.json",
   "./data/courses/dermatology/course_index.json",
   "./data/courses/cardiology/course_index.json",
@@ -43,28 +44,28 @@ const APP_SHELL = [
   "./data/courses/pulmonology/course_index.json",
   "./data/courses/rheumatology/course_index.json",
   "./data/books/bates/index.json",
-  "./icons/icon-192.png?v=38",
-  "./icons/icon-512.png?v=38",
-  "./icons/icon-maskable-512.png?v=38",
-  "./icons/apple-touch-icon.png?v=38",
+  "./icons/sections/comprehensive.svg?v=60",
+  "./icons/sections/micro.svg?v=60",
+  "./icons/sections/quiz.svg?v=60",
+  "./icons/sections/practice.svg?v=60",
+  "./icons/sections/highlights.svg?v=60",
+  "./icons/sections/psychiatry.svg?v=60",
+  "./icons/sections/dermatology.svg?v=60",
+  "./icons/sections/cardiology.svg?v=60",
+  "./icons/sections/pediatrics.svg?v=60",
+  "./icons/sections/pulmonology.svg?v=60",
+  "./icons/sections/rheumatology.svg?v=60",
+  "./icons/sections/mcgee.svg?v=60",
+  "./icons/sections/bates.svg?v=60"
+];
+
+// Rarely-changing static assets cached persistently across app version bumps (0 re-download on upgrade!)
+const STATIC_ASSETS = [
   "./icons/logo-96.png?v=35",
   "./icons/logo-05.webp",
   "./icons/favicon-32.png?v=35",
-  "./icons/sections/comprehensive.webp?v=40",
-  "./icons/sections/micro.webp?v=40",
-  "./icons/sections/quiz.svg?v=40",
-  "./icons/sections/practice.webp",
-  "./icons/sections/highlights.webp?v=40",
-  "./icons/sections/psychiatry.svg?v=51",
-  "./icons/sections/dermatology.svg?v=40",
-  "./icons/sections/cardiology.svg?v=51",
-  "./icons/sections/pediatrics.svg?v=51",
-  "./icons/sections/pulmonology.svg?v=54",
-  "./icons/sections/rheumatology.svg?v=54",
-  "./icons/sections/mcgee.webp?v=40",
-  "./icons/sections/bates.svg?v=40",
   "./icons/sections/score_diamond.svg?v=41",
-  "./icons/sections/search_lens.svg?v=48",
+  "./icons/sections/search_lens.svg?v=60",
   "./icons/sections/streak_pulse.svg?v=40",
   "./icons/sections/quiz_info.svg",
   "./icons/sections/quiz_ok.svg",
@@ -90,15 +91,31 @@ const APP_SHELL = [
   "./fonts/IRANSansX-Medium.ttf",
   "./fonts/IRANSansX-Bold.ttf",
   "./fonts/Lato-Regular.ttf",
-  "./fonts/Lato-Italic.ttf",
   "./fonts/Lato-Bold.ttf"
 ];
 
+async function populateStaticCache() {
+  const staticCache = await caches.open(STATIC_CACHE_NAME);
+  await Promise.all(
+    STATIC_ASSETS.map(async (url) => {
+      const hit = await staticCache.match(url);
+      if (hit) return;
+      try {
+        const resp = await fetch(new Request(url, { cache: "default" }));
+        if (resp && resp.ok) await staticCache.put(url, resp);
+      } catch (_) {}
+    })
+  );
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))
-    )
+    Promise.all([
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))
+      ),
+      populateStaticCache()
+    ])
   );
 });
 
@@ -113,7 +130,7 @@ self.addEventListener("message", (event) => {
     const port = event.ports && event.ports[0];
     event.waitUntil(
       caches.keys()
-        .then((keys) => Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k))))
+        .then((keys) => Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME && k !== STATIC_CACHE_NAME).map((k) => caches.delete(k))))
         .then(() => { if (port) port.postMessage({ ok: true }); })
         .catch(() => { if (port) port.postMessage({ ok: false }); })
     );
@@ -123,7 +140,11 @@ self.addEventListener("message", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== STATIC_CACHE_NAME && k !== OFFLINE_CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -133,82 +154,112 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always check version metadata live from network so installed PWAs detect updates reliably.
-  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
-    event.respondWith(fetch(new Request(event.request, { cache: "no-store" })));
+  // Never intercept version.json or offline-manifest.json so live update checks & delta downloads stay exact.
+  if (url.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }
 
-  // Bypass SW double-caching when offline.js writes directly into OFFLINE_CACHE_NAME.
-  if (event.request.headers.get("X-Scrub-Offline") === "1") {
+  // Bypass SW double-caching when offline.js writes directly into OFFLINE_CACHE_NAME (including .scrubpack bundles).
+  if (event.request.headers.get("X-Scrub-Offline") === "1" || url.pathname.includes("/offline-bundles/")) {
     event.respondWith(fetch(event.request));
     return;
   }
 
-  const isChapterData =
-    url.pathname.includes("/data/chapters/") ||
-    url.pathname.includes("/chapters/");
-  const isVersionedPerfIndex =
+  const isStaticAsset =
+    url.pathname.includes("/fonts/") ||
+    url.pathname.includes("/icons/");
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(STATIC_CACHE_NAME).then((sc) =>
+        sc.match(event.request).then((hit) => {
+          if (hit) return hit;
+          return fetch(event.request).then((resp) => {
+            if (resp && resp.status === 200) {
+              const copy = resp.clone();
+              sc.put(event.request, copy);
+            }
+            return resp;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  const isDerivedIndex =
     url.pathname.includes("/data/search/") ||
     url.pathname.endsWith("/chart_index.json") ||
     url.pathname.endsWith("/exam_index.json") ||
-    /\/data\/courses\/[^/]+\/q\/[^/]+\.json$/.test(url.pathname);
+    url.pathname.includes("/data/courses/") && url.pathname.includes("/q/");
+
   const isShell =
-    url.pathname.endsWith("/") ||
-    (/\.(html|js|css|json)$/.test(url.pathname) && !isChapterData && !isVersionedPerfIndex);
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith("manifest.json");
 
   // Versioned app shell: cache-first scoped to CACHE_NAME (0 RTT on warm load!).
-  // Updates are detected live via version.json (no-store) and activate a brand-new CACHE_NAME.
   if (isShell) {
     event.respondWith(
       caches.open(CACHE_NAME).then((appCache) =>
-        appCache.match(event.request, { ignoreSearch: url.pathname.endsWith("/") })
-      ).then((hit) => {
-        if (hit) return hit;
-        return fetch(event.request).then((resp) => {
-          if (resp && resp.status === 200 && resp.type === "basic") {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return resp;
-        }).catch(() =>
-          caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request))
+        appCache.match(event.request).then((hit) => {
+          if (hit) return hit;
+          return fetch(event.request).then((resp) => {
+            if (resp && resp.status === 200) {
+              const copy = resp.clone();
+              appCache.put(event.request, copy);
+            }
+            return resp;
+          }).catch(() =>
+            caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request))
+              .then((offHit) => offHit || (event.request.mode === "navigate" ? appCache.match("./index.html") : undefined))
+          );
+        })
+      )
+    );
+    return;
+  }
+
+  // Versioned derived indexes (search, chart, exam, slices): cache-first scoped to CACHE_NAME.
+  if (isDerivedIndex) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((appCache) =>
+        appCache.match(event.request).then((hit) => {
+          if (hit) return hit;
+          return fetch(event.request).then((resp) => {
+            if (resp && resp.status === 200) {
+              const copy = resp.clone();
+              appCache.put(event.request, copy);
+            }
+            return resp;
+          }).catch(() => caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
+        })
+      )
+    );
+    return;
+  }
+
+  // Images & content JSONs: check persistent offline pack first, then app cache, then network.
+  event.respondWith(
+    caches.open(OFFLINE_CACHE_NAME).then((offCache) =>
+      offCache.match(event.request).then((offHit) => {
+        if (offHit) return offHit;
+        return caches.open(CACHE_NAME).then((appCache) =>
+          appCache.match(event.request).then((cached) => {
+            if (cached) return cached;
+            return fetch(event.request).then((resp) => {
+              if (resp && resp.status === 200) {
+                const copy = resp.clone();
+                appCache.put(event.request, copy);
+              }
+              return resp;
+            }).catch(() => cached);
+          })
         );
       })
-    );
-    return;
-  }
-
-  // Versioned derived indexes (search & chart): cache-first scoped to CACHE_NAME (auto-invalidated on app upgrade).
-  if (isVersionedPerfIndex) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((appCache) => appCache.match(event.request)).then((hit) => {
-        if (hit) return hit;
-        return fetch(event.request).then((resp) => {
-          if (resp && resp.status === 200 && resp.type === "basic") {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return resp;
-        }).catch(() => caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.open(OFFLINE_CACHE_NAME).then((offCache) => offCache.match(event.request)).then((offHit) => {
-      if (offHit) return offHit;
-      return caches.open(CACHE_NAME).then((appCache) => appCache.match(event.request)).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((resp) => {
-          if (resp && resp.status === 200 && resp.type === "basic") {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return resp;
-        }).catch(() => undefined);
-      });
-    })
+    )
   );
 });

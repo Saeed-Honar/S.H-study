@@ -148,7 +148,7 @@ export function bindGlobalControls() {
       state.profile.notes[micro.id] = document.getElementById("modalNoteInput").value;
       await saveAndSync(state.profile);
     }
-    setButtonMorph(btnSaveNote, "done", "ذخیره شد ✓");
+    setButtonMorph(btnSaveNote, "done", "ذخیره شد");
     setTimeout(() => {
       noteModal.classList.remove("open");
       hooks.render(false, false);

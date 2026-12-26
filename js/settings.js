@@ -173,7 +173,7 @@ export function renderSettingsView() {
                   <div class="settings-row-title">نصب وب‌اپ Scrub</div>
                 </div>
               </div>
-              <button type="button" class="btn btn-sm btn-amber" id="btnInstallFromSettings">نصب ‹</button>
+              <button type="button" class="btn btn-sm btn-amber" id="btnInstallFromSettings"><span>نصب</span><span class="ico-slot-xs" aria-hidden="true">${Ico("chevronLeft")}</span></button>
             </div>
           ` : ""}
 
@@ -187,7 +187,8 @@ export function renderSettingsView() {
             <div class="settings-inline-actions">
               <button type="button" class="btn btn-sm" id="btnExportBackup">دانلود</button>
               <label class="btn btn-sm" style="cursor:pointer;">
-                <span>بازیابی ‹</span>
+                <span>بازیابی</span>
+                <span class="ico-slot-xs" aria-hidden="true">${Ico("chevronLeft")}</span>
                 <input type="file" id="inputImportBackup" accept=".json" hidden />
               </label>
             </div>
@@ -349,7 +350,7 @@ export function bindSettingsViewEvents() {
       setButtonMorph(btnSync, "loading", "در حال همگام‌سازی...");
       if (syncMeta.pushDirty) await pushProfileNow(false);
       await pullAndMerge(true, false);
-      setButtonMorph(btnSync, "done", "همگام شد ✓");
+      setButtonMorph(btnSync, "done", "همگام شد");
       setTimeout(() => hooks.render(false, false), 420);
     };
   }

@@ -35,22 +35,22 @@ export function renderHub() {
         <div class="hub-search-shell" id="hubSearchShell">
           <div class="hub-search-bar" id="hubSearchBar">
             <button type="button" class="hub-search-char" id="btnHubSearchToggle" aria-label="جستجو" aria-expanded="false">
-              <img src="icons/sections/search_lens.svg?v=48" alt="" width="30" height="30" />
+              <img src="icons/sections/search_lens.svg?v=60" alt="" width="30" height="30" />
             </button>
-            <label class="sr-only" for="hubSearchInput">Search</label>
+            <label class="sr-only" for="hubSearchInput">جستجو</label>
             <input
               type="search"
               id="hubSearchInput"
               class="hub-search-input"
-              placeholder="Search"
+              placeholder="جستجو"
               dir="auto"
               autocomplete="off"
               enterkeyhint="search"
               maxlength="80"
               tabindex="-1"
             />
-            <button type="button" class="hub-search-clear-text" id="btnHubSearchClearText" hidden>Clear</button>
-            <button type="button" class="hub-search-close" id="btnHubSearchClose" aria-label="بستن جستجو" tabindex="-1">✕</button>
+            <button type="button" class="hub-search-clear-text" id="btnHubSearchClearText" hidden>پاک کردن</button>
+            <button type="button" class="hub-search-close" id="btnHubSearchClose" aria-label="بستن جستجو" tabindex="-1"><span class="ico-slot-xs" aria-hidden="true">${Ico("close")}</span></button>
           </div>
           <div class="hub-search-panel" id="hubSearchPanel" hidden></div>
         </div>
