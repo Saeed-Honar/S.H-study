@@ -1,0 +1,24 @@
+{
+  "course_id": "rheumatology",
+  "title_fa": "روماتولوژی",
+  "title_en": "Rheumatology",
+  "version": "1.2.0",
+  "total_chapters": 2,
+  "total_questions": 95,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "برخورد با اختلالات مفصلی و عضلانی–اسکلتی",
+      "lesson_count": 12,
+      "question_count": 47
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "درد گردن",
+      "lesson_count": 10,
+      "question_count": 48
+    }
+  ]
+}

@@ -325,14 +325,16 @@ test("buildExamPeriodOptions routes pre-1393 exams to سایر, puts board insid
   ]);
 });
 
-test("AVAILABLE_COURSES includes all 4 courses with accurate qPrefix values", async () => {
+test("AVAILABLE_COURSES includes all 6 courses with accurate qPrefix values", async () => {
   const { AVAILABLE_COURSES } = await import("../js/constants.js");
   const map = Object.fromEntries(AVAILABLE_COURSES.map((c) => [c.id, c.qPrefix]));
   assert.deepEqual(map, {
     psychiatry: "psy_",
     dermatology: "der_",
     cardiology: "car_",
-    pediatrics: "ped_"
+    pediatrics: "ped_",
+    pulmonology: "pul_",
+    rheumatology: "rhe_"
   });
 });
 

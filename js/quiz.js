@@ -303,13 +303,10 @@ export function renderQuizView() {
             <div class="subject-card-shell">
               <button type="button" class="subject-card" data-select-quiz-course="${course.id}">
                 <span class="subject-art">
-                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" loading="lazy" decoding="async" />
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="88" height="88" loading="lazy" decoding="async" />
                 </span>
                 <span class="subject-name">${escapeHtml(course.titleFa)}</span>
                 <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
-              </button>
-              <button type="button" class="chart-fab-btn" data-open-course-chart="${course.id}" title="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}" aria-label="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}">
-                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
               </button>
             </div>
           `;
@@ -676,7 +673,7 @@ export function renderQuizView() {
         if (!extraImgs.length) return "";
         return `<div class="quiz-stem-figures ${extraImgs.length > 1 ? "is-multi" : ""}">${extraImgs.map((u) => {
           const cleanUrl = escapeHtml(u.replace(/"/g, "%22"));
-          return `<figure class="figure-frame"><img src="${cleanUrl}" alt="تصویر سؤال" loading="lazy" decoding="async" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
+          return `<figure class="figure-frame"><img src="${cleanUrl}" alt="تصویر سؤال" loading="lazy" decoding="async" draggable="false" data-zoom="${cleanUrl}" /><div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
         }).join("")}</div>`;
       })()}
 
@@ -1036,6 +1033,7 @@ export function bindQuizEvents() {
     };
     let lt = 0; let lc = "";
     expEl.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".figure-frame, img")) return;
       const chunkEl = e.target.closest(".info-chunk");
       if (!chunkEl) return;
       const now = Date.now(); const cid = chunkEl.dataset.chunkId;

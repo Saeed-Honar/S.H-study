@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="215" rx="70" ry="11" fill="#e6dfd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="80" fill="#e8f0f4" opacity="0.78"/>
+  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/>
+
+  <!-- Graceful trachea & brass collar -->
+  <path d="M128 46 V108" stroke="#1f4d72" stroke-width="14" stroke-linecap="round"/>
+  <path d="M128 46 V108" stroke="#22303c" stroke-width="18" stroke-linecap="round" opacity="0.12"/>
+  <rect x="118" y="64" width="20" height="8" rx="4" fill="#c4933b" stroke="#22303c" stroke-width="2.6"/>
+
+  <!-- Left lung wing (deep Prussian blue) -->
+  <path d="M114 96 C90 88, 56 102, 54 140 C52 174, 72 198, 94 196 C110 194, 118 180, 118 158 V108 C118 102, 117 98, 114 96 Z" fill="#1f4d72" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Right lung wing (soft sky-teal) -->
+  <path d="M142 96 C166 88, 200 102, 202 140 C204 174, 184 198, 162 196 C146 194, 138 180, 138 158 V108 C138 102, 139 98, 142 96 Z" fill="#2e8a96" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/>
+
+  <!-- Soft inner gloss arcs -->
+  <path d="M72 126 C74 114, 84 106, 98 105" stroke="#81b9bf" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+  <path d="M184 126 C182 114, 172 106, 158 105" stroke="#dfeff0" stroke-width="5" stroke-linecap="round" opacity="0.82"/>
+
+  <!-- Sweeping breath / wind ribbon across both lungs -->
+  <path d="M38 144 C64 134, 86 156, 104 146 C116 140, 112 124, 98 124 C88 124, 84 134, 92 138" stroke="#fcfaf4" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+  <path d="M218 138 C192 128, 172 152, 152 142 C140 136, 146 120, 160 122 C170 123, 173 132, 166 136" stroke="#fcfaf4" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Clean lower exhale swirl -->
+  <path d="M76 172 C98 164, 158 164, 180 172" stroke="#f3e5c7" stroke-width="5" stroke-linecap="round" opacity="0.92"/>
+  <circle cx="128" cy="176" r="10" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
+  <circle cx="128" cy="176" r="4.2" fill="#fcfaf4"/>
+
+  <!-- Floating oxygen bubbles -->
+  <circle cx="90" cy="64" r="8" fill="#dfeff0" stroke="#22303c" stroke-width="2.8"/>
+  <circle cx="87.5" cy="61.5" r="2.2" fill="#ffffff"/>
+  <circle cx="168" cy="68" r="6" fill="#fcfaf4" stroke="#2e8a96" stroke-width="2.8"/>
+  <circle cx="182" cy="54" r="4" fill="#c4933b"/>
+  <path d="M60 72l2.6 6.8 6.8 2.6-6.8 2.6-2.6 6.8-2.6-6.8-6.8-2.6 6.8-2.6Z" fill="#c4933b"/>
+</svg>

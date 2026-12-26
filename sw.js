@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v53";
+const CACHE_NAME = "mcgee-study-v54";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -45,6 +45,10 @@ const APP_SHELL = [
   "./data/courses/cardiology/questions.json",
   "./data/courses/pediatrics/course_index.json",
   "./data/courses/pediatrics/questions.json",
+  "./data/courses/pulmonology/course_index.json",
+  "./data/courses/pulmonology/questions.json",
+  "./data/courses/rheumatology/course_index.json",
+  "./data/courses/rheumatology/questions.json",
   "./data/books/bates/index.json",
   "./icons/icon-192.png?v=38",
   "./icons/icon-512.png?v=38",
@@ -62,6 +66,8 @@ const APP_SHELL = [
   "./icons/sections/dermatology.svg?v=40",
   "./icons/sections/cardiology.svg?v=51",
   "./icons/sections/pediatrics.svg?v=51",
+  "./icons/sections/pulmonology.svg?v=54",
+  "./icons/sections/rheumatology.svg?v=54",
   "./icons/sections/mcgee.webp?v=40",
   "./icons/sections/bates.svg?v=40",
   "./icons/sections/score_diamond.svg?v=41",

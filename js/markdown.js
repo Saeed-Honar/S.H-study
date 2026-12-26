@@ -215,7 +215,7 @@ export function formatInline(text) {
     const cleanUrl = url.replace(/"/g, "%22");
     const cap = String(alt || "").trim();
     const showCap = cap && !/^image_\d+|fig_\d+/i.test(cap);
-    return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
+    return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" draggable="false" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");

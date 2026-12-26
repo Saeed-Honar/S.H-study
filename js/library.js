@@ -75,13 +75,10 @@ export function renderCourseLibrary(mode) {
             <div class="subject-card-shell">
               <button type="button" class="subject-card" data-select-course="${course.id}">
                 <span class="subject-art">
-                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="104" height="104" loading="lazy" decoding="async" />
+                  <img src="${course.art}" alt="${escapeHtml(course.titleFa)}" width="88" height="88" loading="lazy" decoding="async" />
                 </span>
                 <span class="subject-name">${escapeHtml(course.titleFa)}</span>
                 <span class="subject-count-pill"><bdi dir="ltr">${chCount}</bdi> فصل</span>
-              </button>
-              <button type="button" class="chart-fab-btn" data-open-course-chart="${course.id}" title="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}" aria-label="نمودار فراوانی تست‌های ${escapeHtml(course.titleFa)}">
-                <span class="ico-slot-sm" aria-hidden="true">${Ico("yieldChart")}</span>
               </button>
             </div>
           `;

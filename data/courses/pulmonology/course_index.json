@@ -1,0 +1,87 @@
+{
+  "course_id": "pulmonology",
+  "title_fa": "ریه",
+  "title_en": "Pulmonology",
+  "version": "1.0.0",
+  "total_chapters": 11,
+  "total_questions": 586,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "نحوه برخورد با بیمار ریوی",
+      "lesson_count": 4,
+      "question_count": 12
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "ارزیابی ساختمان و عملکرد ریه",
+      "lesson_count": 7,
+      "question_count": 59
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "سرفه و هموپتیزی",
+      "lesson_count": 7,
+      "question_count": 49
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "آسم",
+      "lesson_count": 9,
+      "question_count": 92
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "بیماری‌های انسدادی مزمن ریه COPD",
+      "lesson_count": 9,
+      "question_count": 111
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "بیماری‌های اینترستیشیل ریه",
+      "lesson_count": 10,
+      "question_count": 65
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "ترومبوز وریدهای عمقی و ترومبوآمبولی ریه",
+      "lesson_count": 10,
+      "question_count": 74
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "بیماری‌های عروقی ریه",
+      "lesson_count": 4,
+      "question_count": 16
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "اختلالات پلور، مدیاستن و دیواره قفسه‌سینه",
+      "lesson_count": 7,
+      "question_count": 56
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "نارسایی تنفسی",
+      "lesson_count": 6,
+      "question_count": 19
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "شوک کاردیوژنیک و ادم ریه",
+      "lesson_count": 6,
+      "question_count": 33
+    }
+  ]
+}

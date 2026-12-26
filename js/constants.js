@@ -1,5 +1,5 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v53";
+export const APP_VERSION = "v54";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -26,6 +26,8 @@ export const SECTION_ART = {
   dermatology: "icons/sections/dermatology.svg?v=40",
   cardiology: "icons/sections/cardiology.svg?v=51",
   pediatrics: "icons/sections/pediatrics.svg?v=51",
+  pulmonology: "icons/sections/pulmonology.svg?v=54",
+  rheumatology: "icons/sections/rheumatology.svg?v=54",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
   mcgee: "icons/sections/mcgee.webp?v=40",
   bates: "icons/sections/bates.svg?v=40"
@@ -75,6 +77,28 @@ export const AVAILABLE_COURSES = [
     questionsUrl: "data/courses/pediatrics/questions.json",
     chapterUrl: (unitId) => `data/courses/pediatrics/chapters/${unitId}.json`,
     accent: "oklch(0.50 0.088 182)"
+  },
+  {
+    id: "pulmonology",
+    qPrefix: "pul_",
+    titleFa: "ریه",
+    titleEn: "Pulmonology",
+    art: SECTION_ART.pulmonology,
+    indexUrl: "data/courses/pulmonology/course_index.json",
+    questionsUrl: "data/courses/pulmonology/questions.json",
+    chapterUrl: (unitId) => `data/courses/pulmonology/chapters/${unitId}.json`,
+    accent: "oklch(0.49 0.082 198)"
+  },
+  {
+    id: "rheumatology",
+    qPrefix: "rhe_",
+    titleFa: "روماتولوژی",
+    titleEn: "Rheumatology",
+    art: SECTION_ART.rheumatology,
+    indexUrl: "data/courses/rheumatology/course_index.json",
+    questionsUrl: "data/courses/rheumatology/questions.json",
+    chapterUrl: (unitId) => `data/courses/rheumatology/chapters/${unitId}.json`,
+    accent: "oklch(0.52 0.075 68)"
   }
 ];
 

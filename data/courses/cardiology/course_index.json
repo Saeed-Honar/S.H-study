@@ -2,9 +2,9 @@
   "course_id": "cardiology",
   "title_fa": "قلب و عروق",
   "title_en": "Cardiology",
-  "version": "1.22.0",
-  "total_chapters": 22,
-  "total_questions": 1095,
+  "version": "1.44.0",
+  "total_chapters": 34,
+  "total_questions": 1679,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -25,35 +25,35 @@
       "number": 3,
       "title_fa": "علائم بیماری‌های قلب",
       "lesson_count": 4,
-      "question_count": 8
+      "question_count": 9
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "شرح حال و معاینه بالینی",
       "lesson_count": 7,
-      "question_count": 98
+      "question_count": 117
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "نحوه برخورد با درد قفسه سینه",
       "lesson_count": 6,
-      "question_count": 24
+      "question_count": 25
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "الکتروکاردیوگرافی",
       "lesson_count": 8,
-      "question_count": 37
+      "question_count": 38
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "روش‌های تشخیصی غیرتهاجمی",
       "lesson_count": 7,
-      "question_count": 25
+      "question_count": 27
     },
     {
       "unit_id": "ch_008",
@@ -67,14 +67,14 @@
       "number": 9,
       "title_fa": "مرگ ناگهانی قلبی و احیاء قلبی ریوی",
       "lesson_count": 5,
-      "question_count": 24
+      "question_count": 36
     },
     {
       "unit_id": "ch_010",
       "number": 10,
       "title_fa": "سینکوپ و هیپوتانسیون",
       "lesson_count": 8,
-      "question_count": 49
+      "question_count": 56
     },
     {
       "unit_id": "ch_011",
@@ -88,28 +88,28 @@
       "number": 12,
       "title_fa": "پیشگیری از آترواسکلروز",
       "lesson_count": 6,
-      "question_count": 31
+      "question_count": 38
     },
     {
       "unit_id": "ch_013",
       "number": 13,
       "title_fa": "سندرم کرونری مزمن",
       "lesson_count": 6,
-      "question_count": 29
+      "question_count": 36
     },
     {
       "unit_id": "ch_014",
       "number": 14,
       "title_fa": "سندرم حاد کرونری بدون صعود قطعه ST",
       "lesson_count": 10,
-      "question_count": 56
+      "question_count": 73
     },
     {
       "unit_id": "ch_015",
       "number": 15,
       "title_fa": "سندرم حاد کرونری با صعود قطعه ST",
       "lesson_count": 10,
-      "question_count": 131
+      "question_count": 182
     },
     {
       "unit_id": "ch_016",
@@ -123,42 +123,126 @@
       "number": 17,
       "title_fa": "آریتمی‌های قلبی",
       "lesson_count": 12,
-      "question_count": 106
+      "question_count": 148
     },
     {
       "unit_id": "ch_018",
       "number": 18,
       "title_fa": "هیپرتانسیون",
       "lesson_count": 10,
-      "question_count": 127
+      "question_count": 167
     },
     {
       "unit_id": "ch_019",
       "number": 19,
       "title_fa": "بیماری‌های مادرزادی قلب",
-      "lesson_count": 9,
-      "question_count": 66
+      "lesson_count": 10,
+      "question_count": 76
     },
     {
       "unit_id": "ch_020",
       "number": 20,
       "title_fa": "بیماری‌های دریچه‌ای قلب",
       "lesson_count": 9,
-      "question_count": 114
+      "question_count": 125
     },
     {
       "unit_id": "ch_021",
       "number": 21,
       "title_fa": "نارسایی قلب",
       "lesson_count": 8,
-      "question_count": 70
+      "question_count": 106
     },
     {
       "unit_id": "ch_022",
       "number": 22,
       "title_fa": "بیماری‌های پریکارد",
       "lesson_count": 5,
-      "question_count": 61
+      "question_count": 78
+    },
+    {
+      "unit_id": "ch_023",
+      "number": 23,
+      "title_fa": "بیماری‌های میوکارد",
+      "lesson_count": 6,
+      "question_count": 46
+    },
+    {
+      "unit_id": "ch_024",
+      "number": 24,
+      "title_fa": "تب روماتیسمی",
+      "lesson_count": 5,
+      "question_count": 32
+    },
+    {
+      "unit_id": "ch_025",
+      "number": 25,
+      "title_fa": "آندوکاردیت عفونی",
+      "lesson_count": 7,
+      "question_count": 57
+    },
+    {
+      "unit_id": "ch_026",
+      "number": 26,
+      "title_fa": "بیماری‌های آئورت",
+      "lesson_count": 5,
+      "question_count": 32
+    },
+    {
+      "unit_id": "ch_027",
+      "number": 27,
+      "title_fa": "آمبولی ریه و DVT",
+      "lesson_count": 7,
+      "question_count": 33
+    },
+    {
+      "unit_id": "ch_028",
+      "number": 28,
+      "title_fa": "بیماری‌های عروق محیطی",
+      "lesson_count": 7,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_029",
+      "number": 29,
+      "title_fa": "هیپرتانسیون ریوی",
+      "lesson_count": 6,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_030",
+      "number": 30,
+      "title_fa": "حاملگی و بیماری‌های قلبی",
+      "lesson_count": 8,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_031",
+      "number": 31,
+      "title_fa": "تظاهرات قلبی بیماری‌های سیستمیک",
+      "lesson_count": 4,
+      "question_count": 10
+    },
+    {
+      "unit_id": "ch_032",
+      "number": 32,
+      "title_fa": "تومورهای قلب",
+      "lesson_count": 4,
+      "question_count": 7
+    },
+    {
+      "unit_id": "ch_033",
+      "number": 33,
+      "title_fa": "تروما به قلب",
+      "lesson_count": 2,
+      "question_count": 2
+    },
+    {
+      "unit_id": "ch_034",
+      "number": 34,
+      "title_fa": "بازتوانی قلب",
+      "lesson_count": 2,
+      "question_count": 9
     }
   ]
 }

@@ -306,6 +306,7 @@ export function bindReaderEvents() {
     let lastTapTime = 0;
     let lastTapCid = "";
     lessonBody.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".figure-frame, img")) return;
       const chunkEl = e.target.closest(".info-chunk");
       if (!chunkEl) return;
       const now = Date.now();
@@ -370,16 +371,24 @@ export function bindReaderEvents() {
       dx = 0;
       axisLocked = "";
       tracking = true;
-      lessonBody.style.transition = "none";
     }, { passive: true });
     scrollWrap.addEventListener("touchmove", (e) => {
       if (!tracking || e.touches.length !== 1) return;
       const curDx = e.touches[0].clientX - sx;
       const curDy = e.touches[0].clientY - sy;
       if (!axisLocked) {
-        if (Math.abs(curDx) < 10 && Math.abs(curDy) < 10) return;
-        axisLocked = Math.abs(curDx) > Math.abs(curDy) * 1.15 ? "x" : "y";
-        if (axisLocked === "y") { tracking = false; lessonBody.style.transition = ""; return; }
+        if (Math.abs(curDx) < 14 && Math.abs(curDy) < 14) return;
+        if (Math.abs(curDy) >= Math.abs(curDx)) {
+          axisLocked = "y";
+          tracking = false;
+          return;
+        }
+        if (Math.abs(curDx) > Math.abs(curDy) * 1.65) {
+          axisLocked = "x";
+          lessonBody.style.transition = "none";
+        } else {
+          return;
+        }
       }
       dx = curDx;
       const canGoNext = state.activeSlideIndex < state.activeSlides.length - 1;
