@@ -206,12 +206,15 @@ export function bindHubEvents() {
       });
     };
 
+    let lastProgressPaintAt = 0;
     const warmCorpusLive = () => {
       if (isSearchCorpusReady()) return;
-      ensureSearchCorpus(() => {
-        if (searchShell.classList.contains("is-expanded") && searchInput.value.trim()) {
-          paintResults(true);
-        }
+      ensureSearchCorpus((isFinal) => {
+        if (!searchShell.classList.contains("is-expanded") || !searchInput.value.trim()) return;
+        const now = Date.now();
+        if (!isFinal && now - lastProgressPaintAt < 220) return;
+        lastProgressPaintAt = now;
+        paintResults(true);
       }).catch(() => {});
     };
 

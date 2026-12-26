@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v55";
+const CACHE_NAME = "mcgee-study-v56";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -148,9 +148,12 @@ self.addEventListener("fetch", (event) => {
   const isChapterData =
     url.pathname.includes("/data/chapters/") ||
     url.pathname.includes("/chapters/");
+  const isVersionedPerfIndex =
+    url.pathname.includes("/data/search/") ||
+    url.pathname.endsWith("/chart_index.json");
   const isShell =
     url.pathname.endsWith("/") ||
-    (/\.(html|js|css|json)$/.test(url.pathname) && !isChapterData);
+    (/\.(html|js|css|json)$/.test(url.pathname) && !isChapterData && !isVersionedPerfIndex);
   if (isShell) {
     event.respondWith(
       fetch(event.request).then((resp) => {
@@ -163,6 +166,23 @@ self.addEventListener("fetch", (event) => {
         caches.match(event.request, { ignoreSearch: url.pathname.endsWith("/") })
           .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)))
       )
+    );
+    return;
+  }
+
+  // Versioned derived indexes (search & chart): cache-first scoped to CACHE_NAME (auto-invalidated on app upgrade).
+  if (isVersionedPerfIndex) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((appCache) => appCache.match(event.request)).then((hit) => {
+        if (hit) return hit;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        }).catch(() => caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
+      })
     );
     return;
   }

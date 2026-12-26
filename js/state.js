@@ -48,6 +48,7 @@ export const state = {
   bookChapterCache: new Map(),
   bookMicroLookup: new Map(),
   courseIndexCache: new Map(),
+  courseChartIndexCache: new Map(),
   courseChapterCache: new Map(),
   courseQuestionsCache: new Map(),
   isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),

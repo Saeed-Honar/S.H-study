@@ -173,6 +173,24 @@ export function prefetchCourseChapter(courseId, unitId) {
   fetchCourseChapter(courseId, unitId).catch(() => {});
 }
 
+export async function fetchCourseChartIndex(courseId) {
+  if (state.courseChartIndexCache.has(courseId)) return state.courseChartIndexCache.get(courseId);
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return null;
+  const url = meta.chartIndexUrl || `data/courses/${courseId}/chart_index.json`;
+  return dedupFetch(`cchi:${courseId}`, async () => {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseChartIndexCache.set(courseId, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
 export async function fetchCourseQuestions(courseId) {
   if (state.courseQuestionsCache.has(courseId)) return state.courseQuestionsCache.get(courseId);
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);

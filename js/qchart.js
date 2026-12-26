@@ -5,6 +5,7 @@ import {
   buildInlineLoaderHtml,
   ensureAllCourseIndexes,
   fetchCourseChapter,
+  fetchCourseChartIndex,
   fetchCourseQuestions,
   openCourseLessonById,
   openCourseUnit
@@ -76,8 +77,88 @@ const chartState = {
   yearFilter: "all", // "all" | "last3" | "from1399"
   selectedId: null,
   returnFocusEl: null,
-  modalBound: false
+  modalBound: false,
+  lastRows: []
 };
+
+// Lightweight memo cache so toggling sort or rows never re-scans thousands of questions
+const statsCache = new Map();
+
+function getAnswersSignature(answers) {
+  if (!answers) return 0;
+  let count = 0;
+  for (const k in answers) {
+    if (typeof answers[k]?.selectedIndex === "number") count += 1;
+  }
+  return count;
+}
+
+function getCourseChartStats(courseId, yearFilter, answers) {
+  const chartIdx = state.courseChartIndexCache.get(courseId);
+  const qBundle = state.courseQuestionsCache.get(courseId);
+  const ansSig = getAnswersSignature(answers);
+  const srcTag = chartIdx ? `ci:${chartIdx.q?.length || 0}` : (qBundle ? `qb:${qBundle.questions?.length || 0}` : "");
+  if (!srcTag) return null;
+
+  const cacheKey = `${courseId}|${yearFilter}|${srcTag}|${ansSig}`;
+  const cached = statsCache.get(cacheKey);
+  if (cached) return cached;
+
+  const byCh = new Map();
+  const ansByCh = new Map();
+  const byChLesson = new Map();
+  const ansByChLesson = new Map();
+  let maxYear = 0;
+  let minYear = 0;
+
+  if (chartIdx && Array.isArray(chartIdx.q)) {
+    const chList = Array.isArray(chartIdx.chapters) ? chartIdx.chapters : [];
+    maxYear = Number(chartIdx.maxYear) || 0;
+    minYear = yearFilter === "from1399"
+      ? 1399
+      : (yearFilter === "last3" && maxYear > 0 ? maxYear - 2 : 0);
+
+    for (let i = 0; i < chartIdx.q.length; i += 1) {
+      const row = chartIdx.q[i];
+      const y = row[3] || 0;
+      if (minYear && y < minYear) continue;
+      const chMeta = chList[row[1]];
+      if (!chMeta) continue;
+      const chId = chMeta[0];
+      const lid = row[2] || "__unmapped__";
+      const isAns = typeof answers?.[row[0]]?.selectedIndex === "number";
+
+      byCh.set(chId, (byCh.get(chId) || 0) + 1);
+      if (isAns) ansByCh.set(chId, (ansByCh.get(chId) || 0) + 1);
+
+      const lk = `${chId}|${lid}`;
+      byChLesson.set(lk, (byChLesson.get(lk) || 0) + 1);
+      if (isAns) ansByChLesson.set(lk, (ansByChLesson.get(lk) || 0) + 1);
+    }
+  } else {
+    const filtered = filterQuestionsByYearRange(qBundle.questions || [], yearFilter);
+    maxYear = filtered.maxYear;
+    minYear = filtered.minYear;
+    for (const q of filtered.questions) {
+      const chId = q.chapter_id;
+      const lid = q.lesson_id || "__unmapped__";
+      const isAns = typeof answers?.[q.q_id]?.selectedIndex === "number";
+
+      byCh.set(chId, (byCh.get(chId) || 0) + 1);
+      if (isAns) ansByCh.set(chId, (ansByCh.get(chId) || 0) + 1);
+
+      const lk = `${chId}|${lid}`;
+      byChLesson.set(lk, (byChLesson.get(lk) || 0) + 1);
+      if (isAns) ansByChLesson.set(lk, (ansByChLesson.get(lk) || 0) + 1);
+    }
+  }
+
+  // Keep memo cache bounded
+  if (statsCache.size > 24) statsCache.clear();
+  const result = { byCh, ansByCh, byChLesson, ansByChLesson, minYear, maxYear };
+  statsCache.set(cacheKey, result);
+  return result;
+}
 
 function getModalEls() {
   return {
@@ -110,9 +191,14 @@ function bindModalChromeOnce() {
   });
 }
 
-function launchQuizTarget(courseId, chapterId, lessonId = null) {
+async function launchQuizTarget(courseId, chapterId, lessonId = null) {
+  let qBundle = state.courseQuestionsCache.get(courseId);
+  if (!qBundle) {
+    const { body } = getModalEls();
+    if (body) body.innerHTML = buildInlineLoaderHtml("در حال آماده‌سازی تست‌ها...");
+    qBundle = await fetchCourseQuestions(courseId);
+  }
   closeQchartModal();
-  const qBundle = state.courseQuestionsCache.get(courseId);
   const filtered = (qBundle?.questions || []).filter((q) => {
     if (q.chapter_id !== chapterId) return false;
     if (lessonId && q.lesson_id !== lessonId) return false;
@@ -143,26 +229,22 @@ function getTierClass(ratio) {
   return "tier-low";
 }
 
-function computeCourseRows(filteredQuestions, courseIdx, useFallbackCount = true) {
-  const chapters = courseIdx?.chapters || [];
-  const answers = state.profile?.quizAnswers || {};
-  const byCh = new Map();
-  const answeredByCh = new Map();
-  for (const q of (filteredQuestions || [])) {
-    byCh.set(q.chapter_id, (byCh.get(q.chapter_id) || 0) + 1);
-    if (typeof answers[q.q_id]?.selectedIndex === "number") {
-      answeredByCh.set(q.chapter_id, (answeredByCh.get(q.chapter_id) || 0) + 1);
-    }
-  }
-
-  const rows = chapters.map((ch) => ({
-    id: ch.unit_id,
-    num: ch.number,
-    title: cleanTitle(ch.title_fa || ch.title || ch.unit_id),
-    count: byCh.has(ch.unit_id) ? byCh.get(ch.unit_id) : (useFallbackCount ? (ch.question_count || 0) : 0),
-    answered: answeredByCh.get(ch.unit_id) || 0,
-    lessonCount: ch.lesson_count || 0
-  }));
+function computeCourseRowsFromStats(stats, chaptersList, useFallbackCount = true) {
+  const rows = chaptersList.map((ch) => {
+    const id = Array.isArray(ch) ? ch[0] : ch.unit_id;
+    const num = Array.isArray(ch) ? ch[1] : ch.number;
+    const title = cleanTitle(Array.isArray(ch) ? ch[2] : (ch.title_fa || ch.title || id));
+    const lessonCount = Array.isArray(ch) ? (ch[3] || 0) : (ch.lesson_count || 0);
+    const fallbackCount = Array.isArray(ch) ? 0 : (ch.question_count || 0);
+    return {
+      id,
+      num,
+      title,
+      count: stats.byCh.has(id) ? stats.byCh.get(id) : (useFallbackCount ? fallbackCount : 0),
+      answered: stats.ansByCh.get(id) || 0,
+      lessonCount
+    };
+  });
 
   if (chartState.sortBy === "count") {
     rows.sort((a, b) => (b.count - a.count) || (a.num - b.num));
@@ -172,30 +254,20 @@ function computeCourseRows(filteredQuestions, courseIdx, useFallbackCount = true
   return rows;
 }
 
-function computeChapterRows(chapterId, unitData, filteredQuestions) {
-  const answers = state.profile?.quizAnswers || {};
-  const byLesson = new Map();
-  const answeredByLesson = new Map();
-  for (const q of (filteredQuestions || [])) {
-    if (q.chapter_id !== chapterId) continue;
-    const lid = q.lesson_id || "__unmapped__";
-    byLesson.set(lid, (byLesson.get(lid) || 0) + 1);
-    if (typeof answers[q.q_id]?.selectedIndex === "number") {
-      answeredByLesson.set(lid, (answeredByLesson.get(lid) || 0) + 1);
-    }
-  }
-
-  const rawLessons = unitData?.comprehensive_lessons?.length
-    ? unitData.comprehensive_lessons
-    : (unitData?.micro_lessons || []);
-
-  const rows = rawLessons.map((l, i) => ({
-    id: l.lesson_id,
-    num: l.index || i + 1,
-    title: cleanTitle(l.title || `مبحث ${i + 1}`),
-    count: byLesson.get(l.lesson_id) || 0,
-    answered: answeredByLesson.get(l.lesson_id) || 0
-  }));
+function computeChapterRowsFromStats(chapterId, lessonRowsRaw, stats) {
+  const rows = lessonRowsRaw.map((l, i) => {
+    const id = Array.isArray(l) ? l[0] : l.lesson_id;
+    const num = Array.isArray(l) ? (l[1] || i + 1) : (l.index || i + 1);
+    const title = cleanTitle(Array.isArray(l) ? l[2] : (l.title || `مبحث ${i + 1}`));
+    const lk = `${chapterId}|${id}`;
+    return {
+      id,
+      num,
+      title,
+      count: stats.byChLesson.get(lk) || 0,
+      answered: stats.ansByChLesson.get(lk) || 0
+    };
+  });
 
   if (chartState.sortBy === "count") {
     rows.sort((a, b) => (b.count - a.count) || (a.num - b.num));
@@ -232,18 +304,50 @@ function buildActionDockHtml(row, isChapterScope) {
   `;
 }
 
+function bindActionDockEvents(dockEl, isChapterScope) {
+  if (!dockEl) return;
+  dockEl.querySelectorAll("[data-qchart-drill]").forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      const chId = btn.dataset.qchartDrill;
+      await openChapterChartModal(chartState.courseId, chId, null);
+    };
+  });
+  dockEl.querySelectorAll("[data-qchart-launch]").forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      if (btn.disabled) return;
+      const mode = btn.dataset.qchartLaunch;
+      const targetId = btn.dataset.targetId;
+      if (mode === "quiz") {
+        if (isChapterScope) await launchQuizTarget(chartState.courseId, chartState.chapterId, targetId);
+        else await launchQuizTarget(chartState.courseId, targetId, null);
+        return;
+      }
+      const lessonMode = mode === "flash" ? "micro" : "comprehensive";
+      closeQchartModal();
+      if (isChapterScope) {
+        await openCourseLessonById(chartState.courseId, chartState.chapterId, targetId, lessonMode, 0);
+      } else {
+        await openCourseUnit(chartState.courseId, targetId, lessonMode, 0, 0, true);
+      }
+    };
+  });
+}
+
 function renderModalBody() {
   const { titleText, subtitle, body } = getModalEls();
   if (!body) return;
   const courseMeta = AVAILABLE_COURSES.find((c) => c.id === chartState.courseId);
   const courseIdx = state.courseIndexCache.get(chartState.courseId);
-  const qBundle = state.courseQuestionsCache.get(chartState.courseId);
-  if (!courseMeta || !qBundle) {
+  const chartIdx = state.courseChartIndexCache.get(chartState.courseId);
+  const stats = getCourseChartStats(chartState.courseId, chartState.yearFilter, state.profile?.quizAnswers);
+  if (!courseMeta || !stats) {
     body.innerHTML = buildInlineLoaderHtml("در حال محاسبه فراوانی تست‌ها...");
     return;
   }
 
-  const { questions: filteredQs, minYear, maxYear } = filterQuestionsByYearRange(qBundle.questions || [], chartState.yearFilter);
+  const { minYear, maxYear } = stats;
   const yearRangeBadge = chartState.yearFilter === "last3" && minYear && maxYear
     ? `${toFaDigits(minYear)} تا ${toFaDigits(maxYear)}`
     : (chartState.yearFilter === "from1399" ? "۱۳۹۹ به بعد" : "");
@@ -253,22 +357,33 @@ function renderModalBody() {
   let chMeta = null;
 
   if (isChapterScope) {
-    chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chartState.chapterId) || null;
-    const unitData = state.courseChapterCache.get(`${chartState.courseId}:${chartState.chapterId}`);
-    if (!unitData) {
-      if (titleText) titleText.textContent = chMeta ? `فصل ${chMeta.number} · ${cleanTitle(chMeta.title_fa)}` : "فراوانی تست‌های فصل";
+    chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chartState.chapterId)
+      || (chartIdx?.chapters || []).find((c) => c[0] === chartState.chapterId)
+      || null;
+    const chNum = Array.isArray(chMeta) ? chMeta[1] : chMeta?.number;
+    const chTitle = Array.isArray(chMeta) ? chMeta[2] : chMeta?.title_fa;
+    const prebuiltLessons = chartIdx?.lessons?.[chartState.chapterId];
+    const unitData = !prebuiltLessons ? state.courseChapterCache.get(`${chartState.courseId}:${chartState.chapterId}`) : null;
+    const rawLessons = prebuiltLessons
+      || (unitData?.comprehensive_lessons?.length ? unitData.comprehensive_lessons : unitData?.micro_lessons);
+    if (!rawLessons) {
+      if (titleText) titleText.textContent = chMeta ? `فصل ${chNum} · ${cleanTitle(chTitle)}` : "فراوانی تست‌های فصل";
       if (subtitle) subtitle.textContent = courseMeta.titleFa;
       body.innerHTML = buildInlineLoaderHtml("در حال دریافت مباحث فصل...");
       return;
     }
-    rows = computeChapterRows(chartState.chapterId, unitData, filteredQs);
-    if (titleText) titleText.textContent = chMeta ? `فصل ${chMeta.number} · ${cleanTitle(chMeta.title_fa)}` : "نمودار فصل";
+    rows = computeChapterRowsFromStats(chartState.chapterId, rawLessons, stats);
+    if (titleText) titleText.textContent = chMeta ? `فصل ${chNum} · ${cleanTitle(chTitle)}` : "نمودار فصل";
     if (subtitle) subtitle.textContent = yearRangeBadge ? `${courseMeta.titleFa} · ${yearRangeBadge}` : courseMeta.titleFa;
   } else {
-    rows = computeCourseRows(filteredQs, courseIdx, chartState.yearFilter === "all");
+    const chList = courseIdx?.chapters || chartIdx?.chapters || [];
+    rows = computeCourseRowsFromStats(stats, chList, chartState.yearFilter === "all");
     if (titleText) titleText.textContent = `نمودار ${courseMeta.titleFa}`;
     if (subtitle) subtitle.textContent = yearRangeBadge;
   }
+
+  chartState.lastRows = rows;
+  const rowsById = new Map(rows.map((r) => [r.id, r]));
 
   const totalQs = rows.reduce((s, r) => s + r.count, 0);
   const totalAns = rows.reduce((s, r) => s + r.answered, 0);
@@ -385,48 +500,39 @@ function renderModalBody() {
     };
   });
 
+  // Surgical DOM update on row click (avoids rebuilding the entire chart modal)
   body.querySelectorAll("[data-qchart-row]").forEach((btn) => {
     btn.onclick = () => {
       const id = btn.dataset.qchartRow;
-      chartState.selectedId = chartState.selectedId === id ? null : id;
-      renderModalBody();
-      if (chartState.selectedId) {
-        const selectedEl = body.querySelector(".qchart-item.is-selected");
-        if (selectedEl && typeof selectedEl.scrollIntoView === "function") {
-          selectedEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const prevId = chartState.selectedId;
+      const prevItem = prevId ? body.querySelector(".qchart-item.is-selected") : null;
+      if (prevItem) {
+        prevItem.classList.remove("is-selected");
+        prevItem.querySelector("[data-qchart-row]")?.setAttribute("aria-expanded", "false");
+        prevItem.querySelector(".qchart-action-dock")?.remove();
+      }
+
+      if (prevId === id) {
+        chartState.selectedId = null;
+        return;
+      }
+
+      chartState.selectedId = id;
+      const nextItem = btn.closest(".qchart-item");
+      const row = rowsById.get(id);
+      if (nextItem && row) {
+        nextItem.classList.add("is-selected");
+        btn.setAttribute("aria-expanded", "true");
+        nextItem.insertAdjacentHTML("beforeend", buildActionDockHtml(row, isChapterScope));
+        bindActionDockEvents(nextItem.querySelector(".qchart-action-dock"), isChapterScope);
+        if (typeof nextItem.scrollIntoView === "function") {
+          nextItem.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
       }
     };
   });
 
-  body.querySelectorAll("[data-qchart-drill]").forEach((btn) => {
-    btn.onclick = async (e) => {
-      e.stopPropagation();
-      const chId = btn.dataset.qchartDrill;
-      await openChapterChartModal(chartState.courseId, chId, null);
-    };
-  });
-
-  body.querySelectorAll("[data-qchart-launch]").forEach((btn) => {
-    btn.onclick = async (e) => {
-      e.stopPropagation();
-      if (btn.disabled) return;
-      const mode = btn.dataset.qchartLaunch;
-      const targetId = btn.dataset.targetId;
-      if (mode === "quiz") {
-        if (isChapterScope) launchQuizTarget(chartState.courseId, chartState.chapterId, targetId);
-        else launchQuizTarget(chartState.courseId, targetId, null);
-        return;
-      }
-      const lessonMode = mode === "flash" ? "micro" : "comprehensive";
-      closeQchartModal();
-      if (isChapterScope) {
-        await openCourseLessonById(chartState.courseId, chartState.chapterId, targetId, lessonMode, 0);
-      } else {
-        await openCourseUnit(chartState.courseId, targetId, lessonMode, 0, 0, true);
-      }
-    };
-  });
+  bindActionDockEvents(body, isChapterScope);
 }
 
 export async function openCourseChartModal(courseId, triggerEl = null) {
@@ -445,10 +551,15 @@ export async function openCourseChartModal(courseId, triggerEl = null) {
   }
   renderModalBody();
 
-  await Promise.all([
-    state.courseIndexCache.has(courseId) ? null : ensureAllCourseIndexes(),
-    fetchCourseQuestions(courseId)
+  // Fetch tiny chart_index.json (~10 KB gz) instead of multi-MB questions.json
+  const needsIndex = !state.courseIndexCache.has(courseId);
+  const [_, chartIdx] = await Promise.all([
+    needsIndex ? ensureAllCourseIndexes() : null,
+    state.courseQuestionsCache.has(courseId) ? null : fetchCourseChartIndex(courseId)
   ]);
+  if (!chartIdx && !state.courseQuestionsCache.has(courseId)) {
+    await fetchCourseQuestions(courseId);
+  }
   if (chartState.scope === "course" && chartState.courseId === courseId && backdrop.classList.contains("open")) {
     renderModalBody();
   }
@@ -470,11 +581,18 @@ export async function openChapterChartModal(courseId, chapterId, triggerEl = nul
   }
   renderModalBody();
 
-  await Promise.all([
-    state.courseIndexCache.has(courseId) ? null : ensureAllCourseIndexes(),
-    fetchCourseQuestions(courseId),
-    fetchCourseChapter(courseId, chapterId)
+  const needsIndex = !state.courseIndexCache.has(courseId);
+  const [_, chartIdx] = await Promise.all([
+    needsIndex ? ensureAllCourseIndexes() : null,
+    state.courseQuestionsCache.has(courseId) ? null : fetchCourseChartIndex(courseId)
   ]);
+  const hasPrebuiltLessons = Boolean(chartIdx?.lessons?.[chapterId] || state.courseChartIndexCache.get(courseId)?.lessons?.[chapterId]);
+  if (!hasPrebuiltLessons) {
+    await Promise.all([
+      fetchCourseChapter(courseId, chapterId),
+      !chartIdx && !state.courseQuestionsCache.has(courseId) ? fetchCourseQuestions(courseId) : null
+    ]);
+  }
   if (
     chartState.scope === "chapter" &&
     chartState.courseId === courseId &&

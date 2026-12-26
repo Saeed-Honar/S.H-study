@@ -2,9 +2,9 @@
   "course_id": "pulmonology",
   "title_fa": "ریه",
   "title_en": "Pulmonology",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "total_chapters": 15,
-  "total_questions": 641,
+  "total_questions": 660,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -18,42 +18,42 @@
       "number": 2,
       "title_fa": "ارزیابی ساختمان و عملکرد ریه",
       "lesson_count": 7,
-      "question_count": 59
+      "question_count": 61
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "سرفه و هموپتیزی",
       "lesson_count": 7,
-      "question_count": 49
+      "question_count": 51
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "آسم",
       "lesson_count": 9,
-      "question_count": 92
+      "question_count": 95
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "بیماری‌های انسدادی مزمن ریه COPD",
       "lesson_count": 9,
-      "question_count": 111
+      "question_count": 114
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "بیماری‌های اینترستیشیل ریه",
       "lesson_count": 10,
-      "question_count": 65
+      "question_count": 66
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "ترومبوز وریدهای عمقی و ترومبوآمبولی ریه",
       "lesson_count": 10,
-      "question_count": 74
+      "question_count": 75
     },
     {
       "unit_id": "ch_008",
@@ -67,7 +67,7 @@
       "number": 9,
       "title_fa": "اختلالات پلور، مدیاستن و دیواره قفسه‌سینه",
       "lesson_count": 7,
-      "question_count": 56
+      "question_count": 60
     },
     {
       "unit_id": "ch_010",
@@ -94,8 +94,8 @@
       "unit_id": "ch_013",
       "number": 13,
       "title_fa": "سوءمصرف مواد و الکل مسمومیت‌ها",
-      "lesson_count": 6,
-      "question_count": 33
+      "lesson_count": 7,
+      "question_count": 35
     },
     {
       "unit_id": "ch_014",
@@ -108,8 +108,8 @@
       "unit_id": "ch_015",
       "number": 15,
       "title_fa": "مراقبت‌های تسکینی",
-      "lesson_count": 2,
-      "question_count": 3
+      "lesson_count": 3,
+      "question_count": 4
     }
   ]
 }

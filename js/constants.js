@@ -1,5 +1,5 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v55";
+export const APP_VERSION = "v56";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -41,6 +41,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Psychiatry",
     art: SECTION_ART.psychiatry,
     indexUrl: "data/courses/psychiatry/course_index.json",
+    chartIndexUrl: "data/courses/psychiatry/chart_index.json",
     questionsUrl: "data/courses/psychiatry/questions.json",
     chapterUrl: (unitId) => `data/courses/psychiatry/chapters/${unitId}.json`,
     accent: "oklch(0.45 0.080 242)"
@@ -52,6 +53,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Dermatology",
     art: SECTION_ART.dermatology,
     indexUrl: "data/courses/dermatology/course_index.json",
+    chartIndexUrl: "data/courses/dermatology/chart_index.json",
     questionsUrl: "data/courses/dermatology/questions.json",
     chapterUrl: (unitId) => `data/courses/dermatology/chapters/${unitId}.json`,
     accent: "oklch(0.52 0.085 48)"
@@ -63,6 +65,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Cardiology",
     art: SECTION_ART.cardiology,
     indexUrl: "data/courses/cardiology/course_index.json",
+    chartIndexUrl: "data/courses/cardiology/chart_index.json",
     questionsUrl: "data/courses/cardiology/questions.json",
     chapterUrl: (unitId) => `data/courses/cardiology/chapters/${unitId}.json`,
     accent: "oklch(0.49 0.115 24)"
@@ -74,6 +77,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Pediatrics",
     art: SECTION_ART.pediatrics,
     indexUrl: "data/courses/pediatrics/course_index.json",
+    chartIndexUrl: "data/courses/pediatrics/chart_index.json",
     questionsUrl: "data/courses/pediatrics/questions.json",
     chapterUrl: (unitId) => `data/courses/pediatrics/chapters/${unitId}.json`,
     accent: "oklch(0.50 0.088 182)"
@@ -85,6 +89,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Pulmonology",
     art: SECTION_ART.pulmonology,
     indexUrl: "data/courses/pulmonology/course_index.json",
+    chartIndexUrl: "data/courses/pulmonology/chart_index.json",
     questionsUrl: "data/courses/pulmonology/questions.json",
     chapterUrl: (unitId) => `data/courses/pulmonology/chapters/${unitId}.json`,
     accent: "oklch(0.49 0.082 198)"
@@ -96,6 +101,7 @@ export const AVAILABLE_COURSES = [
     titleEn: "Rheumatology",
     art: SECTION_ART.rheumatology,
     indexUrl: "data/courses/rheumatology/course_index.json",
+    chartIndexUrl: "data/courses/rheumatology/chart_index.json",
     questionsUrl: "data/courses/rheumatology/questions.json",
     chapterUrl: (unitId) => `data/courses/rheumatology/chapters/${unitId}.json`,
     accent: "oklch(0.52 0.075 68)"

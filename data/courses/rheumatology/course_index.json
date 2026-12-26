@@ -3,8 +3,8 @@
   "title_fa": "روماتولوژی",
   "title_en": "Rheumatology",
   "version": "1.2.0",
-  "total_chapters": 4,
-  "total_questions": 235,
+  "total_chapters": 5,
+  "total_questions": 291,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -33,6 +33,13 @@
       "title_fa": "استئوآرتریت",
       "lesson_count": 10,
       "question_count": 64
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "بیماری‌های اطراف مفصل",
+      "lesson_count": 10,
+      "question_count": 56
     }
   ]
 }

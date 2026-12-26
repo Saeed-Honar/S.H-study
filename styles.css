@@ -6271,6 +6271,18 @@ body.theme-dark .srch-filter-row {
   border-color: color-mix(in oklch, var(--accent) 44%, transparent);
   background: var(--accent-soft);
 }
+.srch-more-btn {
+  justify-content: center;
+  text-align: center;
+  color: var(--accent-text);
+  font-weight: 600;
+  background: var(--accent-soft);
+  border-color: color-mix(in oklch, var(--accent) 28%, transparent);
+}
+.srch-more-btn .srch-leaf-copy {
+  flex: 0 1 auto;
+  text-align: center;
+}
 .srch-leaf-num {
   flex-shrink: 0;
   min-width: 22px;
