@@ -83,19 +83,26 @@ for (const rel of esmFiles) {
 }
 if (importErrors === 0) ok("All static & dynamic ESM imports and named exports match");
 
-// 3. CSS brace balance & sanity
-const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
-let depth = 0;
-for (let i = 0; i < css.length; i += 1) {
-  if (css[i] === "{") depth += 1;
-  else if (css[i] === "}") depth -= 1;
-  if (depth < 0) {
-    fail("styles.css has extra closing brace");
-    break;
+// 3. CSS brace balance & minified styles.min.css check
+for (const cssName of ["styles.css", "styles.min.css"]) {
+  const cssPath = path.join(ROOT, cssName);
+  if (!fs.existsSync(cssPath)) {
+    fail(`${cssName} missing (run node scripts/build-css.mjs)`);
+    continue;
   }
+  const css = fs.readFileSync(cssPath, "utf8");
+  let depth = 0;
+  for (let i = 0; i < css.length; i += 1) {
+    if (css[i] === "{") depth += 1;
+    else if (css[i] === "}") depth -= 1;
+    if (depth < 0) {
+      fail(`${cssName} has extra closing brace`);
+      break;
+    }
+  }
+  if (depth !== 0) fail(`${cssName} unbalanced braces (depth=${depth})`);
+  else ok(`${cssName} braces balanced (${(css.length / 1024).toFixed(1)}KB)`);
 }
-if (depth !== 0) fail(`styles.css unbalanced braces (depth=${depth})`);
-else ok("styles.css braces balanced");
 
 // 4. sw.js APP_SHELL & STATIC_ASSETS entries exist on disk
 const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");

@@ -1,5 +1,5 @@
 /* Hubs: main landing tiles, Learning hub & Beyond Medicine hub */
-import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
+import { AVAILABLE_COURSES, PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, fetchIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
 import { getLoadedChunk, loadChunk } from "./chunks.js";
@@ -320,8 +320,10 @@ export function bindHubEvents() {
   document.querySelectorAll("[data-go-sec]").forEach((card) => {
     card.onclick = async () => {
       const sec = card.dataset.goSec;
+      const coursesReady = AVAILABLE_COURSES.every((c) => state.courseIndexCache.has(c.id));
+      const booksReady = PRACTICE_RESOURCES.every((b) => b.id === "mcgee" ? Boolean(state.index) : state.bookIndexCache.has(b.id));
       if (sec === "quiz") {
-        await ensureAllCourseIndexes();
+        if (!coursesReady) await ensureAllCourseIndexes();
         state.selectedQuizCourseId = null;
         state.quizMode = null;
         state.quizExamGroup = null;
@@ -330,11 +332,11 @@ export function bindHubEvents() {
         state.quizPaletteOpen = false;
         state.quizShowMeta = false;
       } else if (sec === "comprehensive" || sec === "micro") {
-        await ensureAllCourseIndexes();
+        if (!coursesReady) await ensureAllCourseIndexes();
         state.selectedCourseId = null;
         state.expandedUnitId = null;
       } else if (sec === "practice") {
-        await ensureAllBookIndexes();
+        if (!booksReady) await ensureAllBookIndexes();
       } else if (sec === "roadmap") {
         state.openParts.clear();
       }

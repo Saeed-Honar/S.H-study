@@ -182,10 +182,12 @@
     const topCol = fullDone ? "var(--ok)" : (isCurr ? "var(--accent)" : (accentColor || "var(--accent)"));
     const botCol = fullDone ? "oklch(0.35 0.08 156)" : (isCurr ? "oklch(0.32 0.075 244)" : "oklch(0.34 0.07 244)");
 
+    // Cap tick marks so large chapters (50-300+ Qs) don't emit thousands of invisible SVG DOM nodes
+    const tickCount = Math.min(safeTotal, 10);
     const ticks = [];
-    for (let k = 1; k < safeTotal; k++) {
-      const ty = tubeBottom - (k / safeTotal) * tubeHeight;
-      const isMajor = safeTotal <= 6 || k % 2 === 0;
+    for (let k = 1; k < tickCount; k++) {
+      const ty = tubeBottom - (k / tickCount) * tubeHeight;
+      const isMajor = tickCount <= 6 || k % 2 === 0;
       const tickX1 = isMajor ? 22 : 25;
       ticks.push(`<line x1="${tickX1}" y1="${ty.toFixed(1)}" x2="31" y2="${ty.toFixed(1)}" stroke="var(--text-muted)" stroke-opacity="0.48" stroke-width="${isMajor ? 1.15 : 0.85}" stroke-linecap="round" />`);
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v61";
+const CACHE_NAME = "mcgee-study-v62";
 const STATIC_CACHE_NAME = "mcgee-static-v1";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 
@@ -7,7 +7,7 @@ const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
+  "./styles.min.css?v=62",
   "./icons.js",
   "./app.js",
   "./js/constants.js",
@@ -99,14 +99,15 @@ async function populateStaticCache() {
 }
 
 self.addEventListener("install", (event) => {
+  // On first install reuse files the browser just downloaded; on upgrades use no-cache (allows 304!)
+  const fetchMode = self.registration && self.registration.active ? "no-cache" : "default";
   event.waitUntil(
-    Promise.all([
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))
-      ),
-      populateStaticCache()
-    ])
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: fetchMode })))
+    )
   );
+  // Warm static icons/fonts in background without delaying SW activation
+  populateStaticCache().catch(() => {});
 });
 
 self.addEventListener("message", (event) => {
@@ -180,6 +181,7 @@ self.addEventListener("fetch", (event) => {
 
   const isDerivedIndex =
     url.pathname.includes("/data/search/") ||
+    url.pathname.endsWith("/course_index.json") ||
     url.pathname.endsWith("/chart_index.json") ||
     url.pathname.endsWith("/exam_index.json") ||
     url.pathname.includes("/data/courses/") && url.pathname.includes("/q/");

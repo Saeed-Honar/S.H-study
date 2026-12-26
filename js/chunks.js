@@ -51,7 +51,7 @@ export function scheduleIdleChunkWarm() {
   }
   warmStarted = true;
   const order = ["search", "quiz", "library", "reader", "vault", "profile", "settings", "roadmap"];
-  const run = () => {
+  const startSequence = () => {
     let i = 0;
     const step = () => {
       if (i >= order.length) return;
@@ -62,12 +62,25 @@ export function scheduleIdleChunkWarm() {
         return;
       }
       loadChunk(name).catch(() => {}).finally(() => {
-        if (typeof requestIdleCallback === "function") requestIdleCallback(step, { timeout: 2000 });
-        else setTimeout(step, 250);
+        if (typeof requestIdleCallback === "function") requestIdleCallback(step, { timeout: 2200 });
+        else setTimeout(step, 260);
       });
     };
     step();
   };
-  if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2500 });
-  else setTimeout(run, 1600);
+  // Wait until window load + SW settled (capped) so cold boot & SW install never fight lazy warm-up
+  const queueStart = () => {
+    const swReady = (typeof navigator !== "undefined" && navigator.serviceWorker && !navigator.serviceWorker.controller)
+      ? Promise.race([navigator.serviceWorker.ready.catch(() => {}), new Promise((r) => setTimeout(r, 3500))])
+      : Promise.resolve();
+    swReady.then(() => {
+      if (typeof requestIdleCallback === "function") requestIdleCallback(startSequence, { timeout: 2500 });
+      else setTimeout(startSequence, 1800);
+    });
+  };
+  if (typeof document !== "undefined" && document.readyState !== "complete") {
+    window.addEventListener("load", () => setTimeout(queueStart, 800), { once: true });
+  } else {
+    queueStart();
+  }
 }
