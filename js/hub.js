@@ -1,8 +1,8 @@
 /* Hubs: main landing tiles, Learning hub & Beyond Medicine hub */
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
-import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
-import { ensureSearchMeta, renderSearchInto } from "./search.js";
+import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, fetchIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
+import { getLoadedChunk, loadChunk } from "./chunks.js";
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
@@ -156,11 +156,15 @@ export function renderPracticeHub() {
 export function bindHubEvents() {
   const btnRes = document.getElementById("btnHubResume");
   if (btnRes) {
-    btnRes.onclick = () => {
+    btnRes.onclick = async () => {
       const cont = getContinueTarget();
       if (cont.isCourse) openCourseUnit(cont.courseId, cont.unitId, cont.lessonMode, cont.microIndex, cont.slideIdx, true);
       else if (cont.bookId && cont.bookId !== "mcgee") openBookMicroById(cont.bookId, cont.microId, cont.slideIdx || 0);
-      else openMicroById(cont.microId, cont.slideIdx || 0);
+      else {
+        if (!state.index) await fetchIndex();
+        const nextCont = getContinueTarget();
+        openMicroById(nextCont.microId, nextCont.slideIdx || 0);
+      }
     };
   }
   const syncBadge = document.getElementById("hubSyncBadge");
@@ -181,31 +185,47 @@ export function bindHubEvents() {
       if (clearTextBtn) clearTextBtn.hidden = !hasText;
     };
 
+    let hubSearchSeq = 0;
     const paintResults = () => {
       const val = searchInput.value;
       syncBarControls();
       if (!val.trim()) {
+        hubSearchSeq += 1;
         searchPanel.hidden = true;
         searchPanel.innerHTML = "";
         return;
       }
+      const seq = ++hubSearchSeq;
       searchPanel.hidden = false;
-      renderSearchInto(searchPanel, val, hubSearchFilter, {
-        onNavigate: () => closeSearch(true),
-        onSuggestion: (term) => {
-          searchInput.value = term;
-          hubSearchFilter = "";
-          paintResults();
-        },
-        onFilter: (nextFilter) => {
-          hubSearchFilter = nextFilter;
-          paintResults();
-        }
-      });
+      const runPaint = (mod) => {
+        if (seq !== hubSearchSeq || !searchInput.value.trim()) return;
+        mod.renderSearchInto(searchPanel, searchInput.value, hubSearchFilter, {
+          onNavigate: () => closeSearch(true),
+          onSuggestion: (term) => {
+            searchInput.value = term;
+            hubSearchFilter = "";
+            paintResults();
+          },
+          onFilter: (nextFilter) => {
+            hubSearchFilter = nextFilter;
+            paintResults();
+          }
+        });
+      };
+      const ready = getLoadedChunk("search");
+      if (ready) runPaint(ready);
+      else {
+        searchPanel.innerHTML = `<div class="srch-loading-bar"></div>`;
+        loadChunk("search").then(runPaint).catch(() => {
+          if (seq === hubSearchSeq) {
+            searchPanel.innerHTML = `<div style="padding:12px;font-size:12.5px;color:var(--text-muted);text-align:center;">خطا در بارگذاری جستجو</div>`;
+          }
+        });
+      }
     };
 
     const warmCorpusLive = () => {
-      ensureSearchMeta().catch(() => {});
+      loadChunk("search").then((mod) => mod.ensureSearchMeta()).catch(() => {});
     };
 
     const expandSearch = () => {
@@ -221,6 +241,7 @@ export function bindHubEvents() {
     };
 
     const closeSearch = (clearQuery = true) => {
+      hubSearchSeq += 1;
       if (hubSearchTimer) clearTimeout(hubSearchTimer);
       searchPanel.hidden = true;
       searchPanel.innerHTML = "";

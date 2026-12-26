@@ -2,7 +2,7 @@
   "unit_id": "ch_001",
   "number": 1,
   "title_fa": "برخورد با اختلالات مفصلی و عضلانی–اسکلتی",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "comprehensive_lessons": [
     {
       "lesson_id": "rhe_ch01_l01",
@@ -175,5 +175,5 @@
       "word_count": 40
     }
   ],
-  "question_count": 47
+  "question_count": 80
 }

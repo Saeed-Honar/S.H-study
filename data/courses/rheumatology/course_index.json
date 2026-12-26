@@ -2,72 +2,107 @@
   "course_id": "rheumatology",
   "title_fa": "روماتولوژی",
   "title_en": "Rheumatology",
-  "version": "1.2.0",
-  "total_chapters": 9,
-  "total_questions": 501,
+  "version": "1.5.1",
+  "total_chapters": 14,
+  "total_questions": 833,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "برخورد با اختلالات مفصلی و عضلانی–اسکلتی",
       "lesson_count": 12,
-      "question_count": 47
+      "question_count": 80
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "درد گردن",
       "lesson_count": 10,
-      "question_count": 48
+      "question_count": 50
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "درد کمر",
       "lesson_count": 12,
-      "question_count": 76
+      "question_count": 101
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "استئوآرتریت",
       "lesson_count": 10,
-      "question_count": 64
+      "question_count": 87
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "بیماری‌های اطراف مفصل",
       "lesson_count": 10,
-      "question_count": 56
+      "question_count": 75
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "آرتریت روماتوئید",
       "lesson_count": 10,
-      "question_count": 53
+      "question_count": 72
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "اسپوندیلوآرتریت‌ها",
       "lesson_count": 9,
-      "question_count": 53
+      "question_count": 67
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "لوپوس",
       "lesson_count": 10,
-      "question_count": 64
+      "question_count": 94
     },
     {
       "unit_id": "ch_009",
       "number": 9,
       "title_fa": "اسکلرودرمی",
       "lesson_count": 6,
-      "question_count": 40
+      "question_count": 51
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "واسکولیت‌ها",
+      "lesson_count": 6,
+      "question_count": 49
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "آرتروپاتی‌های کریستالی",
+      "lesson_count": 6,
+      "question_count": 55
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "استئوپروز",
+      "lesson_count": 5,
+      "question_count": 26
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "بیماری‌های متابولیک استخوان",
+      "lesson_count": 5,
+      "question_count": 18
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "ضمیمه (آزمون‌های شهریور و مهر ۱۴۰۵)",
+      "lesson_count": 4,
+      "question_count": 8
     }
   ]
 }

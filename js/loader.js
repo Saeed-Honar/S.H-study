@@ -439,6 +439,9 @@ export async function openBookChapter(bookId, chId, microIndex = 0, slideIdx = 0
 }
 
 export async function openChapter(chId, microIndex = 0, slideIdx = 0, pushHistory = true) {
+  if (!state.index) {
+    try { await fetchIndex(); } catch (_) {}
+  }
   let ch = state.chapterCache.get(chId);
   if (!ch) {
     showScreenLoader("در حال دریافت فصل از McGee...");
@@ -531,7 +534,11 @@ export async function openBookMicroById(bookId, microId, slideIdx = 0) {
 }
 
 export async function openMicroById(microId, slideIdx = 0) {
-  const meta = state.microLookup.get(microId);
+  let meta = state.microLookup.get(microId);
+  if (!meta && !state.index) {
+    try { await fetchIndex(); } catch (_) { return; }
+    meta = state.microLookup.get(microId);
+  }
   if (!meta) return;
   await openChapter(meta.chId, 0, 0, false);
   const idx = state.activeChapter.micro_lessons.findIndex((m) => m.id === microId);

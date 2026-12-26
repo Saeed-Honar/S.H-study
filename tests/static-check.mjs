@@ -73,8 +73,15 @@ for (const rel of esmFiles) {
       }
     }
   }
+  for (const dm of src.matchAll(/import\(\s*["'](\.[^"']+)["']\s*\)/g)) {
+    const target = path.resolve(path.dirname(full), dm[1]);
+    if (!fs.existsSync(target)) {
+      fail(`${rel}: missing dynamic import target ${dm[1]}`);
+      importErrors += 1;
+    }
+  }
 }
-if (importErrors === 0) ok("All relative ESM imports and named exports match");
+if (importErrors === 0) ok("All static & dynamic ESM imports and named exports match");
 
 // 3. CSS brace balance & sanity
 const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");

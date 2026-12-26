@@ -232,6 +232,7 @@ const CALLOUT_LABELS = {
   STEPS: { title: "مراحل کلیدی", cls: "callout-steps" },
   CASE: { title: "سناریوی بالینی", cls: "callout-case" },
   GOLD: { title: "نکته امتحانی", cls: "callout-gold" },
+  HARRISON: { title: "نظر به‌روز Harrison 22e", cls: "callout-harrison" },
   SUMMARY: { title: "جمع‌بندی", cls: "callout-intuition" }
 };
 
@@ -357,11 +358,21 @@ export function renderMarkdown(md, chunkPrefix = "", enableChunks = false) {
 export function renderRichExplanation(rawMd, qObj = null) {
   const lines = String(rawMd || "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
   const coreLines = [];
+  const callouts = [];
   const imgLines = [];
   const optRows = [];
-  for (const ln of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(ln)) {
       imgLines.push(ln);
+    } else if (ln.startsWith(">")) {
+      const bq = [];
+      while (i < lines.length && lines[i].startsWith(">")) {
+        bq.push(lines[i].replace(/^>\s?/, ""));
+        i++;
+      }
+      i--;
+      callouts.push(bq);
     } else if (/^[-*+]\s+/.test(ln)) {
       const body = ln.replace(/^[-*+]\s+/, "");
       const keyMatch = body.match(/رد گزینه\s*(الف|ب|ج|د)/);
@@ -375,6 +386,22 @@ export function renderRichExplanation(rawMd, qObj = null) {
   let html = "";
   if (coreLines.length) {
     html += `<div class="quiz-exp-core">${coreLines.map((l, i) => qPrefix ? renderChunkedInline(l, `${qPrefix}_c${i}`, true) : formatInline(l)).join("<br>")}</div>`;
+  }
+  if (callouts.length) {
+    html += callouts.map((bq, idx) => {
+      const firstLine = bq[0] || "";
+      const calloutMatch = firstLine.match(/^\[!([A-Z]+)\]\s*(.*)$/);
+      if (calloutMatch) {
+        const kind = calloutMatch[1];
+        const info = CALLOUT_LABELS[kind] || { title: kind, cls: "" };
+        const customHead = (calloutMatch[2] || "").replace(/[🔎💎🩺📌]/g, "").trim();
+        const bodyLines = bq.slice(1).filter(Boolean);
+        const bodyHtml = bodyLines.map((l, bi) => qPrefix ? renderChunkedInline(l, `${qPrefix}_co${idx}_${bi}`, true) : formatInline(l)).join("<br>");
+        return `<div class="clinical-callout ${info.cls}"><div class="clinical-callout-head">${escapeHtml(customHead || info.title)}</div><div class="clinical-callout-body">${bodyHtml}</div></div>`;
+      }
+      const bqText = bq.filter(Boolean).join(" ");
+      return `<blockquote>${qPrefix ? renderChunkedInline(bqText, `${qPrefix}_bq${idx}`, true) : formatInline(bqText)}</blockquote>`;
+    }).join("");
   }
   if (imgLines.length) {
     html += `<div class="quiz-exp-figures ${imgLines.length > 1 ? "is-multi" : ""}">${imgLines.map((l) => formatInline(l)).join("")}</div>`;

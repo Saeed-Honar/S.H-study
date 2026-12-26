@@ -2,7 +2,7 @@
   "unit_id": "ch_009",
   "number": 9,
   "title_fa": "اسکلرودرمی",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "comprehensive_lessons": [
     {
       "lesson_id": "rhe_ch09_l01",
@@ -91,5 +91,5 @@
       "word_count": 29
     }
   ],
-  "question_count": 40
+  "question_count": 51
 }

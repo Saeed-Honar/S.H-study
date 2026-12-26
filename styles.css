@@ -2492,6 +2492,28 @@ body.theme-dark .quiz-ref-warning {
   background: var(--accent-soft);
   border-color: color-mix(in oklch, var(--accent) 24%, transparent);
 }
+.clinical-callout.callout-harrison {
+  background: var(--ochre-soft);
+  border: 1px solid color-mix(in oklch, var(--ochre) 38%, transparent);
+  border-inline-start: 3.5px solid var(--ochre);
+  color: var(--text-bright);
+}
+.clinical-callout.callout-harrison .clinical-callout-head {
+  color: var(--heading-warm);
+  font-weight: 700;
+}
+.clinical-callout.callout-harrison code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: inherit;
+  font-family: var(--font-book);
+  font-size: 0.92em;
+  background: transparent;
+}
+.quiz-exp-content .clinical-callout {
+  margin: 0 0 12px;
+  border-radius: 9px;
+}
 .clinical-callout-head { font-weight: 600; font-size: 13px; color: var(--text-bright); margin-bottom: 4px; }
 
 .info-chunk {

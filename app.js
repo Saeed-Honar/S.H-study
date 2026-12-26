@@ -9,21 +9,27 @@ import { applyHashRoute, pushAppRoute } from "./js/router.js";
 import { startStudyTicker, updateChrome } from "./js/chrome.js";
 import { renderLogin, bindLoginEvents } from "./js/auth.js";
 import { renderHub, renderLearningHub, renderPracticeHub, bindHubEvents, bindLearningHubEvents, bindPracticeHubEvents } from "./js/hub.js";
-import { renderProfileView, bindProfileViewEvents } from "./js/profile.js";
-import { renderSettingsView, bindSettingsViewEvents } from "./js/settings.js";
-import { renderCourseLibrary, bindCourseLibraryEvents } from "./js/library.js";
-import { renderQuizView, bindQuizEvents } from "./js/quiz.js";
-import { renderRoadmap, bindRoadmapEvents } from "./js/roadmap.js";
-import { renderReader, bindReaderEvents } from "./js/reader.js";
-import { renderSavedVault, bindSavedEvents } from "./js/vault.js";
 import { bindGlobalControls } from "./js/modals.js";
 import { initSegmentedGlides, playStagger, playViewEnter } from "./js/motion.js";
 import { initAppUpdater, stripUpdateQueryParam } from "./js/updater.js";
-import { consumeTabSlideDir, initTabSwipe, setNextTabSlideDir } from "./js/swipe.js";
+import { consumeTabSlideDir, initTabSwipe } from "./js/swipe.js";
+import { getLoadedChunk, loadChunk, scheduleIdleChunkWarm } from "./js/chunks.js";
 
 let lastRenderedView = "";
+let renderSeq = 0;
 const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v2";
 const OLD_BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v1";
+
+const VIEW_CHUNK_MAP = {
+  profile: "profile",
+  settings: "settings",
+  comprehensive: "library",
+  micro: "library",
+  quiz: "quiz",
+  roadmap: "roadmap",
+  reader: "reader",
+  saved: "vault"
+};
 
 function saveBootSnapshot() {
   try {
@@ -61,76 +67,8 @@ function hydrateBootSnapshot() {
   }
 }
 
-/* Master Render */
-function render(scrollTop = true, pushHistory = true) {
-  const prevView = lastRenderedView;
-  updateChrome();
-  const root = document.getElementById("appRoot");
-
-  if (!state.isAuthenticated || !state.profile || state.view === "login") {
-    lastRenderedView = "login";
-    root.innerHTML = renderLogin();
-    bindLoginEvents();
-    if (pushHistory) pushAppRoute(true);
-    return;
-  }
-
-  if (!state.index && ["roadmap", "reader"].includes(state.view)) return;
-
-  switch (state.view) {
-    case "learning":
-      root.innerHTML = renderLearningHub();
-      bindLearningHubEvents();
-      break;
-    case "profile":
-      root.innerHTML = renderProfileView();
-      bindProfileViewEvents();
-      break;
-    case "settings":
-      root.innerHTML = renderSettingsView();
-      bindSettingsViewEvents();
-      break;
-    case "comprehensive":
-      root.innerHTML = renderCourseLibrary("comprehensive");
-      bindCourseLibraryEvents();
-      break;
-    case "micro":
-      root.innerHTML = renderCourseLibrary("micro");
-      bindCourseLibraryEvents();
-      break;
-    case "quiz":
-      root.innerHTML = renderQuizView();
-      bindQuizEvents();
-      break;
-    case "practice":
-      root.innerHTML = renderPracticeHub();
-      bindPracticeHubEvents();
-      break;
-    case "roadmap":
-      root.innerHTML = renderRoadmap();
-      bindRoadmapEvents();
-      break;
-    case "reader":
-      if (state.activeChapter) {
-        root.innerHTML = renderReader();
-        bindReaderEvents();
-      } else {
-        state.view = "hub";
-        root.innerHTML = renderHub();
-        bindHubEvents();
-      }
-      break;
-    case "saved":
-      root.innerHTML = renderSavedVault();
-      bindSavedEvents();
-      break;
-    case "hub":
-    default:
-      root.innerHTML = renderHub();
-      bindHubEvents();
-      break;
-  }
-
+/* Master Render (sync when chunk is ready; safe async lazy-load with race-condition & error guards) */
+function finalizeRenderedView(root, prevView, scrollTop, pushHistory) {
   if (pushHistory) pushAppRoute(false);
   initSegmentedGlides(root);
   if (prevView !== state.view) {
@@ -154,6 +92,133 @@ function render(scrollTop = true, pushHistory = true) {
   if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
     window.scrollTo({ top: 0, behavior: "auto" });
   }
+  if (state.view === "hub") scheduleIdleChunkWarm();
+}
+
+function renderChunkError(root, retryFn) {
+  root.innerHTML = `
+    <div class="card empty-state">
+      <div style="font-weight:600;color:var(--text-bright);margin-bottom:6px;">بارگذاری این بخش انجام نشد</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnChunkRetry">تلاش مجدد</button>
+        <button type="button" class="btn btn-sm" id="btnChunkGoHome">بازگشت به خانه</button>
+      </div>
+    </div>
+  `;
+  const retryBtn = document.getElementById("btnChunkRetry");
+  if (retryBtn) retryBtn.onclick = retryFn;
+  const homeBtn = document.getElementById("btnChunkGoHome");
+  if (homeBtn) homeBtn.onclick = () => { state.view = "hub"; render(true, true); };
+}
+
+function render(scrollTop = true, pushHistory = true) {
+  const seq = ++renderSeq;
+  const prevView = lastRenderedView;
+  const targetView = state.view;
+  updateChrome();
+  const root = document.getElementById("appRoot");
+
+  if (!state.isAuthenticated || !state.profile || targetView === "login") {
+    lastRenderedView = "login";
+    root.innerHTML = renderLogin();
+    bindLoginEvents();
+    if (pushHistory) pushAppRoute(true);
+    return;
+  }
+
+  const chunkName = VIEW_CHUNK_MAP[targetView] || null;
+  const needsMcGeeIndex = (targetView === "roadmap" && (state.activeBookId || "mcgee") === "mcgee" && !state.index)
+    || (targetView === "profile" && !state.index);
+  const readyMod = chunkName ? getLoadedChunk(chunkName) : null;
+
+  if ((chunkName && !readyMod) || (targetView === "roadmap" && needsMcGeeIndex)) {
+    let loaderTimer = setTimeout(() => {
+      if (seq !== renderSeq) return;
+      root.innerHTML = `<div class="card empty-state" style="padding:36px 16px;">در حال آماده‌سازی...</div>`;
+    }, 120);
+
+    const tasks = [];
+    if (chunkName && !readyMod) tasks.push(loadChunk(chunkName));
+    if (targetView === "roadmap" && needsMcGeeIndex) tasks.push(fetchIndex());
+
+    Promise.all(tasks)
+      .then(() => {
+        clearTimeout(loaderTimer);
+        if (seq !== renderSeq || state.view !== targetView) return;
+        render(scrollTop, pushHistory);
+      })
+      .catch(() => {
+        clearTimeout(loaderTimer);
+        if (seq !== renderSeq || state.view !== targetView) return;
+        renderChunkError(root, () => render(scrollTop, pushHistory));
+      });
+    return;
+  }
+
+  if (targetView === "profile" && needsMcGeeIndex) {
+    ensureAllBookIndexes()
+      .then(() => {
+        if (seq === renderSeq && state.view === "profile") render(false, false);
+      })
+      .catch(() => {});
+  }
+
+  switch (targetView) {
+    case "learning":
+      root.innerHTML = renderLearningHub();
+      bindLearningHubEvents();
+      break;
+    case "profile":
+      root.innerHTML = readyMod.renderProfileView();
+      readyMod.bindProfileViewEvents();
+      break;
+    case "settings":
+      root.innerHTML = readyMod.renderSettingsView();
+      readyMod.bindSettingsViewEvents();
+      break;
+    case "comprehensive":
+      root.innerHTML = readyMod.renderCourseLibrary("comprehensive");
+      readyMod.bindCourseLibraryEvents();
+      break;
+    case "micro":
+      root.innerHTML = readyMod.renderCourseLibrary("micro");
+      readyMod.bindCourseLibraryEvents();
+      break;
+    case "quiz":
+      root.innerHTML = readyMod.renderQuizView();
+      readyMod.bindQuizEvents();
+      break;
+    case "practice":
+      root.innerHTML = renderPracticeHub();
+      bindPracticeHubEvents();
+      break;
+    case "roadmap":
+      root.innerHTML = readyMod.renderRoadmap();
+      readyMod.bindRoadmapEvents();
+      break;
+    case "reader":
+      if (state.activeChapter) {
+        root.innerHTML = readyMod.renderReader();
+        readyMod.bindReaderEvents();
+      } else {
+        state.view = "hub";
+        root.innerHTML = renderHub();
+        bindHubEvents();
+      }
+      break;
+    case "saved":
+      root.innerHTML = readyMod.renderSavedVault();
+      readyMod.bindSavedEvents();
+      break;
+    case "hub":
+    default:
+      root.innerHTML = renderHub();
+      bindHubEvents();
+      break;
+  }
+
+  finalizeRenderedView(root, prevView, scrollTop, pushHistory);
 }
 
 
@@ -209,18 +274,24 @@ async function init() {
     const hasFastView = fastViews.includes(bootHash);
 
     if (hasFastView && hydrateBootSnapshot()) {
-      // Optimistic cold start: render immediately from local snapshot, then revalidate in background
+      // Optimistic cold start: render immediately from local snapshot, then revalidate in background (McGee index stays lazy!)
       state.view = bootHash || "hub";
       render(true, false);
-      Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()])
+      ensureAllCourseIndexes()
         .then(() => {
           saveBootSnapshot();
-          if (!["reader", "quiz", "login"].includes(state.view)) render(false, false);
+          if (!["reader", "quiz", "login", "hub"].includes(state.view)) render(false, false);
           return pullAndMerge(true, true);
         })
         .catch(() => {});
+    } else if (hasFastView) {
+      // Cold boot without snapshot: fetch only compact course indexes; defer heavy McGee index until M.D/Search/Resume
+      await ensureAllCourseIndexes();
+      saveBootSnapshot();
+      await applyHashRoute(location.hash);
+      pullAndMerge(true, true).catch(() => {});
     } else {
-      await Promise.all([fetchIndex(), ensureAllCourseIndexes(), ensureAllBookIndexes()]);
+      await ensureAllCourseIndexes();
       saveBootSnapshot();
       await applyHashRoute(location.hash);
       pullAndMerge(true, true).catch(() => {});

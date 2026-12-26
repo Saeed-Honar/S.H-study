@@ -1,8 +1,9 @@
-const CACHE_NAME = "mcgee-study-v60";
+const CACHE_NAME = "mcgee-study-v61";
 const STATIC_CACHE_NAME = "mcgee-static-v1";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 
-// Core app shell (re-fetched on app version bump; kept ultra-lean without heavy install PNGs or lazy indexes)
+// Core boot shell only: lazy view modules (quiz/reader/search/qchart/offline/profile/settings/vault/roadmap/library)
+// are code-split via native import() and warmed quietly on idle into CACHE_NAME.
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -15,26 +16,16 @@ const APP_SHELL = [
   "./js/crypto.js",
   "./js/storage.js",
   "./js/sync.js",
-  "./js/markdown.js",
   "./js/motion.js",
   "./js/updater.js",
-  "./js/offline.js",
   "./js/loader.js",
   "./js/router.js",
   "./js/swipe.js",
-  "./js/qchart.js",
-  "./js/search.js",
   "./js/chrome.js",
   "./js/auth.js",
   "./js/hub.js",
-  "./js/profile.js",
-  "./js/settings.js",
-  "./js/library.js",
-  "./js/quiz.js",
-  "./js/roadmap.js",
-  "./js/reader.js",
-  "./js/vault.js",
   "./js/modals.js",
+  "./js/chunks.js",
   "./supabase-config.js",
   "./manifest.json?v=40",
   "./data/courses/psychiatry/course_index.json",
@@ -43,7 +34,6 @@ const APP_SHELL = [
   "./data/courses/pediatrics/course_index.json",
   "./data/courses/pulmonology/course_index.json",
   "./data/courses/rheumatology/course_index.json",
-  "./data/books/bates/index.json",
   "./icons/sections/comprehensive.svg?v=60",
   "./icons/sections/micro.svg?v=60",
   "./icons/sections/quiz.svg?v=60",

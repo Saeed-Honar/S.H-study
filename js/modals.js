@@ -4,9 +4,8 @@ import { hooks, state, syncMeta, ui } from "./state.js";
 import { toggleTimer } from "./chrome.js";
 import { saveAndSync } from "./storage.js";
 import { cancelAutoRetry } from "./sync.js";
-import { ensureAllCourseIndexes, openChapter, openCourseLessonById, openMicroById } from "./loader.js";
-import { ensureSearchMeta, renderSearchInto } from "./search.js";
-import { cleanTitle, escapeHtml } from "./utils.js";
+import { ensureAllCourseIndexes } from "./loader.js";
+import { getLoadedChunk, loadChunk } from "./chunks.js";
 import { openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { setNextTabSlideDir } from "./swipe.js";
 
@@ -165,33 +164,49 @@ export function bindGlobalControls() {
   const gClearTextBtn = document.getElementById("btnGlobalSearchClearText");
   let gSearchFilter = "";
   let gSearchTimer = null;
+  let gSearchSeq = 0;
 
   const paintGlobalSearch = () => {
     if (!gSearchInput || !gSearchBox) return;
     const val = gSearchInput.value;
     if (gClearTextBtn) gClearTextBtn.hidden = !val.length;
     if (!val.trim()) {
+      gSearchSeq += 1;
       gSearchBox.innerHTML = "";
       return;
     }
-    renderSearchInto(gSearchBox, val, gSearchFilter, {
-      onNavigate: () => searchModal.classList.remove("open"),
-      onSuggestion: (term) => {
-        gSearchInput.value = term;
-        gSearchFilter = "";
-        paintGlobalSearch();
-      },
-      onFilter: (nextFilter) => {
-        gSearchFilter = nextFilter;
-        paintGlobalSearch();
-      }
-    });
+    const seq = ++gSearchSeq;
+    const runPaint = (mod) => {
+      if (seq !== gSearchSeq || !gSearchInput.value.trim()) return;
+      mod.renderSearchInto(gSearchBox, gSearchInput.value, gSearchFilter, {
+        onNavigate: () => searchModal.classList.remove("open"),
+        onSuggestion: (term) => {
+          gSearchInput.value = term;
+          gSearchFilter = "";
+          paintGlobalSearch();
+        },
+        onFilter: (nextFilter) => {
+          gSearchFilter = nextFilter;
+          paintGlobalSearch();
+        }
+      });
+    };
+    const ready = getLoadedChunk("search");
+    if (ready) runPaint(ready);
+    else {
+      gSearchBox.innerHTML = `<div class="srch-loading-bar"></div>`;
+      loadChunk("search").then(runPaint).catch(() => {
+        if (seq === gSearchSeq) {
+          gSearchBox.innerHTML = `<div style="padding:12px;font-size:12.5px;color:var(--text-muted);text-align:center;">خطا در بارگذاری جستجو</div>`;
+        }
+      });
+    }
   };
 
   const openSearchModal = async (originEl = null) => {
     if (!state.isAuthenticated) return;
     openModalFrom(searchModal, originEl);
-    ensureSearchMeta().catch(() => {});
+    loadChunk("search").then((mod) => mod.ensureSearchMeta()).catch(() => {});
     paintGlobalSearch();
     gSearchInput.focus();
   };

@@ -2,7 +2,7 @@
   "unit_id": "ch_008",
   "number": 8,
   "title_fa": "لوپوس",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "comprehensive_lessons": [
     {
       "lesson_id": "rhe_ch08_l01",
@@ -147,5 +147,5 @@
       "word_count": 68
     }
   ],
-  "question_count": 64
+  "question_count": 94
 }

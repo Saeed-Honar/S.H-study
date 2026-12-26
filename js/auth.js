@@ -4,7 +4,7 @@ import { hooks, state, syncMeta } from "./state.js";
 import { hashPassword, randomSaltHex } from "./crypto.js";
 import { loadLocalProfile, saveLocalOnly } from "./storage.js";
 import { getSupabaseConfig, mergeProfiles, supabaseFetchProfile, supabaseUpsertProfile } from "./sync.js";
-import { ensureAllCourseIndexes, fetchIndex } from "./loader.js";
+import { ensureAllCourseIndexes } from "./loader.js";
 import { escapeHtml, getActiveLogoSrc, showToast } from "./utils.js";
 
 /* 1. Username + Password Login & Registration Gate */
@@ -148,7 +148,7 @@ export function bindLoginEvents() {
       localStorage.setItem(ACTIVE_USER_KEY, code);
       if (remoteRow?.updated_at) syncMeta.lastKnownRemoteUpdatedAt = remoteRow.updated_at;
       syncMeta.state = cfg.enabled ? "synced" : "local";
-      await Promise.all([fetchIndex(), ensureAllCourseIndexes()]);
+      await ensureAllCourseIndexes();
       state.view = "hub";
       hooks.render(true, true);
     } catch (_) {

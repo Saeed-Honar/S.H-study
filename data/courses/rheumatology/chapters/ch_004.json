@@ -2,7 +2,7 @@
   "unit_id": "ch_004",
   "number": 4,
   "title_fa": "استئوآرتریت",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "comprehensive_lessons": [
     {
       "lesson_id": "rhe_ch04_l01",
@@ -147,5 +147,5 @@
       "word_count": 35
     }
   ],
-  "question_count": 64
+  "question_count": 87
 }

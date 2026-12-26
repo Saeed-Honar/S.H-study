@@ -8,7 +8,7 @@ import {
   fetchCourseChartIndex,
   fetchCourseExamIndex,
   fetchCourseExamPage,
-  fetchCourseQuestions,
+  fetchIndex,
   openBookChapter,
   openChapter,
   openCourseUnit,
@@ -159,6 +159,7 @@ export async function applyHashRoute(hashStr) {
       state.selectedCourseId = null;
       state.expandedUnitId = null;
     } else if (clean === "roadmap") {
+      await fetchIndex();
       state.activeBookId = "mcgee";
       state.openParts.clear();
     } else if (clean === "practice") {

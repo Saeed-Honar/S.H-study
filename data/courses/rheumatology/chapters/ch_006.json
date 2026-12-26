@@ -2,7 +2,7 @@
   "unit_id": "ch_006",
   "number": 6,
   "title_fa": "آرتریت روماتوئید",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "comprehensive_lessons": [
     {
       "lesson_id": "rhe_ch06_l01",
@@ -147,5 +147,5 @@
       "word_count": 44
     }
   ],
-  "question_count": 53
+  "question_count": 72
 }
