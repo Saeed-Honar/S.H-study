@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v62";
+const CACHE_NAME = "mcgee-study-v63";
 const STATIC_CACHE_NAME = "mcgee-static-v1";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 

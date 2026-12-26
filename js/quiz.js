@@ -42,6 +42,66 @@ function normalizeExamYear(y) {
   return 0;
 }
 
+function getQuestionRecencyScore(q) {
+  if (!q) return 0;
+  const norm = toEnDigits(String(q.exam_label || "")).replace(/\u200c/g, " ");
+  const directY = normalizeExamYear(q.exam_year);
+  const ym = directY ? null : norm.match(/\b(1[34]\d{2}|[6-9]\d)\b/);
+  const year = directY || (ym ? normalizeExamYear(ym[1]) : 0);
+  const monthName = PERSIAN_MONTHS.find((m) => norm.includes(m)) || "";
+  const month = monthName ? PERSIAN_MONTH_NUM[monthName] : 0;
+  return year * 100 + month;
+}
+
+export function orderChapterQuestionsGuided(unitQs, lessonOrder = [], corePerLesson = 3) {
+  if (!Array.isArray(unitQs) || unitQs.length <= 1) return Array.isArray(unitQs) ? [...unitQs] : [];
+  const step = Math.max(1, Number(corePerLesson) || 3);
+  const buckets = new Map();
+  const orderedIds = [];
+  for (const lid of lessonOrder) {
+    if (lid && !buckets.has(lid)) {
+      buckets.set(lid, []);
+      orderedIds.push(lid);
+    }
+  }
+  const extraIds = [];
+  for (let i = 0; i < unitQs.length; i += 1) {
+    const q = unitQs[i];
+    const lid = q?.lesson_id || "__unmapped__";
+    if (!buckets.has(lid)) {
+      buckets.set(lid, []);
+      extraIds.push(lid);
+    }
+    buckets.get(lid).push({ q, idx: i, score: getQuestionRecencyScore(q) });
+  }
+  const allIds = [...orderedIds, ...extraIds];
+  const activeBuckets = [];
+  for (const lid of allIds) {
+    const arr = buckets.get(lid);
+    if (!arr || !arr.length) continue;
+    arr.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    activeBuckets.push({ arr, pos: 0 });
+  }
+  const out = [];
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (let b = 0; b < activeBuckets.length; b += 1) {
+      const bucket = activeBuckets[b];
+      if (bucket.pos >= bucket.arr.length) continue;
+      const end = Math.min(bucket.pos + step, bucket.arr.length);
+      for (let k = bucket.pos; k < end; k += 1) {
+        out.push(bucket.arr[k].q);
+      }
+      bucket.pos = end;
+      progressed = true;
+    }
+  }
+  return out;
+}
+
+const guidedChapterFallbackCache = new WeakMap();
+
 export function isBoardQuestion(q) {
   if (!q) return false;
   const et = String(q.exam_type || "").toLowerCase();
@@ -459,7 +519,24 @@ function getActiveQuizQuestions(qBundle) {
   const idx = getQuizBundleIndex(qBundle);
   if (!idx) return [];
   if (state.quizMode === "chapter" && state.quizChapterId) {
-    const chQs = idx.byChapter.get(state.quizChapterId) || [];
+    let chQs = idx.byChapter.get(state.quizChapterId) || [];
+    // Pre-sorted slices from build-perf-indexes.mjs cost 0 CPU; offline questions.json fallback sorts identically
+    if (qBundle.order_mode !== "guided_path" && chQs.length > 1) {
+      const chartIdx = state.courseChartIndexCache.get(state.selectedQuizCourseId);
+      const lessonOrder = (chartIdx?.lessons?.[state.quizChapterId] || []).map((row) => row[0]);
+      const cacheKey = `${state.quizChapterId}:${lessonOrder.length}`;
+      let perBundle = guidedChapterFallbackCache.get(qBundle);
+      if (!perBundle) {
+        perBundle = new Map();
+        guidedChapterFallbackCache.set(qBundle, perBundle);
+      }
+      if (perBundle.has(cacheKey)) {
+        chQs = perBundle.get(cacheKey);
+      } else {
+        chQs = orderChapterQuestionsGuided(chQs, lessonOrder, 3);
+        perBundle.set(cacheKey, chQs);
+      }
+    }
     return state.quizLessonId ? chQs.filter((q) => q.lesson_id === state.quizLessonId) : chQs;
   }
   if (state.quizMode === "exam_desc") {

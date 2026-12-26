@@ -573,3 +573,56 @@ test("prebuilt O(1) chart_index, per-chapter q slices, and sharded search meta s
     assert.equal(preSum, examIdx.pre.rows.length, `${courseId} pre_* pages sum to pre count`);
   }
 });
+
+test("orderChapterQuestionsGuided sweeps lessons in order with newest questions first per round", async () => {
+  const { orderChapterQuestionsGuided } = await import("../js/quiz.js");
+  const qs = [
+    { q_id: "l2_old", lesson_id: "l2", exam_year: 1392, exam_label: "" },
+    { q_id: "l1_1395", lesson_id: "l1", exam_year: 1395, exam_label: "" },
+    { q_id: "l1_1403", lesson_id: "l1", exam_year: 1403, exam_label: "" },
+    { q_id: "l1_1400", lesson_id: "l1", exam_year: 1400, exam_label: "" },
+    { q_id: "l1_1398", lesson_id: "l1", exam_year: 1398, exam_label: "" },
+    { q_id: "l1_1399", lesson_id: "l1", exam_year: 1399, exam_label: "" },
+    { q_id: "l2_1402", lesson_id: "l2", exam_year: 1402, exam_label: "پرانترنی اسفند ۱۴۰۲" },
+    { q_id: "l3_1401", lesson_id: "l3", exam_year: 1401, exam_label: "" }
+  ];
+  const ordered = orderChapterQuestionsGuided(qs, ["l1", "l2", "l3"], 3).map((q) => q.q_id);
+  assert.deepEqual(ordered, [
+    // Round 1: up to 3 newest from L1, then L2, then L3
+    "l1_1403", "l1_1400", "l1_1399",
+    "l2_1402", "l2_old",
+    "l3_1401",
+    // Round 2: remaining from L1 (newest first)
+    "l1_1398", "l1_1395"
+  ]);
+});
+
+test("all prebuilt chapter quiz slices use guided_path order starting at first populated lesson", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = process.cwd();
+  const courses = fs.readdirSync(path.join(root, "data/courses")).filter((n) =>
+    fs.statSync(path.join(root, "data/courses", n)).isDirectory()
+  );
+  let checked = 0;
+  for (const cid of courses) {
+    const chartIdx = JSON.parse(fs.readFileSync(path.join(root, `data/courses/${cid}/chart_index.json`), "utf8"));
+    const qDir = path.join(root, `data/courses/${cid}/q`);
+    for (const f of fs.readdirSync(qDir).filter((x) => x.startsWith("ch_") && x.endsWith(".json"))) {
+      const unitId = f.replace(/\.json$/, "");
+      const slice = JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8"));
+      assert.equal(slice.order_mode, "guided_path", `${cid}/${f} should have guided_path order_mode`);
+      assert.equal(slice.core_per_lesson, 3, `${cid}/${f} should use core_per_lesson=3`);
+      if (slice.questions.length > 0) {
+        const lessonOrder = (chartIdx.lessons[unitId] || []).map((r) => r[0]);
+        const present = new Set(slice.questions.map((q) => q.lesson_id));
+        const expectedFirstLesson = lessonOrder.find((lid) => present.has(lid));
+        if (expectedFirstLesson) {
+          assert.equal(slice.questions[0].lesson_id, expectedFirstLesson, `${cid}/${f} starts at first populated lesson`);
+        }
+      }
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 137, `expected at least 137 chapter slices, checked ${checked}`);
+});

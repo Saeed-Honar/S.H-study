@@ -21,6 +21,7 @@ const DOCS_DIR = path.join(SEARCH_DIR, "d");
 const NUM_SHARDS = 64;
 const Q_DOC_CHUNK = 250;
 const EXAM_PAGE_SIZE = 40;
+const GUIDED_PER_LESSON = 3;
 
 const PERSIAN_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 const PERSIAN_MONTH_NUM = Object.fromEntries(PERSIAN_MONTHS.map((m, i) => [m, i + 1]));
@@ -106,6 +107,69 @@ function normalizeYear(y) {
   if (n >= 60 && n <= 99) return 1300 + n;
   if (n >= 0 && n <= 25) return 1400 + n;
   return 0;
+}
+
+function getQuestionRecencyScore(q) {
+  if (!q) return 0;
+  const norm = toEnDigits(String(q.exam_label || "")).replace(/\u200c/g, " ");
+  const directY = normalizeYear(q.exam_year);
+  const ym = directY ? null : norm.match(/\b(1[34]\d{2}|[6-9]\d)\b/);
+  const year = directY || (ym ? normalizeYear(ym[1]) : 0);
+  const monthName = PERSIAN_MONTHS.find((m) => norm.includes(m)) || "";
+  const month = monthName ? PERSIAN_MONTH_NUM[monthName] : 0;
+  return year * 100 + month;
+}
+
+/**
+ * Guided spiral chapter ordering:
+ * sweeps lesson 1 -> lesson N in textbook order, picking up to `corePerLesson`
+ * newest questions per lesson per pass until all questions are placed.
+ */
+function orderChapterQuestionsGuided(unitQs, lessonOrder = [], corePerLesson = GUIDED_PER_LESSON) {
+  if (!Array.isArray(unitQs) || unitQs.length <= 1) return Array.isArray(unitQs) ? [...unitQs] : [];
+  const step = Math.max(1, Number(corePerLesson) || GUIDED_PER_LESSON);
+  const buckets = new Map();
+  const orderedIds = [];
+  for (const lid of lessonOrder) {
+    if (lid && !buckets.has(lid)) {
+      buckets.set(lid, []);
+      orderedIds.push(lid);
+    }
+  }
+  const extraIds = [];
+  for (let i = 0; i < unitQs.length; i += 1) {
+    const q = unitQs[i];
+    const lid = q?.lesson_id || "__unmapped__";
+    if (!buckets.has(lid)) {
+      buckets.set(lid, []);
+      extraIds.push(lid);
+    }
+    buckets.get(lid).push({ q, idx: i, score: getQuestionRecencyScore(q) });
+  }
+  const allIds = [...orderedIds, ...extraIds];
+  const activeBuckets = [];
+  for (const lid of allIds) {
+    const arr = buckets.get(lid);
+    if (!arr || !arr.length) continue;
+    arr.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    activeBuckets.push({ arr, pos: 0 });
+  }
+  const out = [];
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (let b = 0; b < activeBuckets.length; b += 1) {
+      const bucket = activeBuckets[b];
+      if (bucket.pos >= bucket.arr.length) continue;
+      const end = Math.min(bucket.pos + step, bucket.arr.length);
+      for (let k = bucket.pos; k < end; k += 1) {
+        out.push(bucket.arr[k].q);
+      }
+      bucket.pos = end;
+      progressed = true;
+    }
+  }
+  return out;
 }
 
 function getQuestionExamYear(q) {
@@ -324,10 +388,14 @@ for (const courseId of courseIds) {
   const qSliceDir = path.join(cDir, "q");
   if (fs.existsSync(qSliceDir)) fs.rmSync(qSliceDir, { recursive: true, force: true });
   for (const [unitId, unitQs] of qByUnit.entries()) {
+    const lessonOrder = (chartLessons[unitId] || []).map((row) => row[0]);
+    const guidedQs = orderChapterQuestionsGuided(unitQs, lessonOrder, GUIDED_PER_LESSON);
     const sl = writeJsonCompact(path.join(qSliceDir, `${unitId}.json`), {
       course_id: courseId,
       chapter_id: unitId,
-      questions: unitQs
+      order_mode: "guided_path",
+      core_per_lesson: GUIDED_PER_LESSON,
+      questions: guidedQs
     });
     totalQSliceGz += sl.gzBytes;
     totalQSliceCount += 1;
