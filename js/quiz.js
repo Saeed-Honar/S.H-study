@@ -4,7 +4,17 @@ import { hooks, state } from "./state.js";
 import { playBookmarkLiquid } from "./motion.js";
 import { saveAndSync } from "./storage.js";
 import { formatInline, renderRichExplanation } from "./markdown.js";
-import { fetchCourseChapterQuestions, fetchCourseChartIndex, fetchCourseQuestions, openCourseLessonById, showScreenLoader } from "./loader.js";
+import {
+  fetchCourseChapterQuestions,
+  fetchCourseChartIndex,
+  fetchCourseExamIndex,
+  fetchCourseExamPage,
+  fetchCourseQuestions,
+  openCourseLessonById,
+  prefetchCourseChapterQuestions,
+  prefetchCourseExamPage,
+  showScreenLoader
+} from "./loader.js";
 import { bindChartTriggerButtons } from "./qchart.js";
 import { Ico, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
 
@@ -208,16 +218,167 @@ function getNextUnansweredIndex(list, scopeKey) {
   return 0;
 }
 
-function recordQuizScopeProgress(scopeKey, list, qIdx, qId) {
-  if (!scopeKey || !state.profile || !Array.isArray(list) || !list.length) return;
+function getNextUnansweredFromIds(idList, scopeKey) {
+  if (!Array.isArray(idList) || !idList.length) return 0;
+  const prog = state.profile?.quizProgress?.[scopeKey] || { lastIndex: -1, seenIds: [], round: 1 };
+  const answers = state.profile?.quizAnswers || {};
+  const startFrom = typeof prog.lastIndex === "number" ? (prog.lastIndex + 1) % idList.length : 0;
+
+  let firstUnanswered = -1;
+  for (let i = 0; i < idList.length; i += 1) {
+    if (typeof answers[idList[i]]?.selectedIndex !== "number") {
+      if (i >= startFrom) return i;
+      if (firstUnanswered < 0) firstUnanswered = i;
+    }
+  }
+  if (firstUnanswered >= 0) return firstUnanswered;
+
+  const seenSet = new Set(Array.isArray(prog.seenIds) ? prog.seenIds : []);
+  let firstUnseen = -1;
+  for (let i = 0; i < idList.length; i += 1) {
+    if (!seenSet.has(idList[i])) {
+      if (i >= startFrom) return i;
+      if (firstUnseen < 0) firstUnseen = i;
+    }
+  }
+  return firstUnseen >= 0 ? firstUnseen : 0;
+}
+
+const examMetaLookupCache = new WeakMap();
+function getExamIndexLookup(examIdx) {
+  if (!examIdx || !examIdx.res || !examIdx.pre) return null;
+  let cached = examMetaLookupCache.get(examIdx);
+  if (cached) return cached;
+  const pageSize = examIdx.pageSize || 40;
+  const qLoc = new Map();
+  const resRows = examIdx.res.rows || [];
+  const preRows = examIdx.pre.rows || [];
+  for (let i = 0; i < resRows.length; i += 1) {
+    qLoc.set(resRows[i][0], { group: "residency", page: Math.floor(i / pageSize) });
+  }
+  for (let i = 0; i < preRows.length; i += 1) {
+    qLoc.set(preRows[i][0], { group: "pre_internship", page: Math.floor(i / pageSize) });
+  }
+  const allIds = [...resRows.map((r) => r[0]), ...preRows.map((r) => r[0])];
+  cached = { pageSize, qLoc, allIds };
+  examMetaLookupCache.set(examIdx, cached);
+  return cached;
+}
+
+function getExamGroupEntriesFromIndex(examIdx, group, periodKey = "all") {
+  if (!examIdx) return [];
+  const gObj = group === "residency" ? examIdx.res : examIdx.pre;
+  if (!gObj || !Array.isArray(gObj.rows)) return [];
+  const pageSize = examIdx.pageSize || 40;
+  const periods = gObj.periods || [];
+  const out = [];
+  let matchPIdx = -1;
+  if (periodKey && periodKey !== "all") {
+    matchPIdx = periods.findIndex((p) => p[0] === periodKey);
+  }
+  for (let i = 0; i < gObj.rows.length; i += 1) {
+    const row = gObj.rows[i];
+    if (matchPIdx >= 0 && row[1] !== matchPIdx) continue;
+    out.push({ q_id: row[0], pIdx: row[1], origPage: Math.floor(i / pageSize), group });
+  }
+  return out;
+}
+
+function buildPeriodOptionsFromIndex(examIdx, group, answers = {}) {
+  const gObj = group === "residency" ? examIdx?.res : examIdx?.pre;
+  if (!gObj || !Array.isArray(gObj.rows)) return [];
+  const periods = gObj.periods || [];
+  const counts = new Array(periods.length).fill(0);
+  const ansCounts = new Array(periods.length).fill(0);
+  let totalAns = 0;
+  for (let i = 0; i < gObj.rows.length; i += 1) {
+    const [qid, pIdx] = gObj.rows[i];
+    counts[pIdx] = (counts[pIdx] || 0) + 1;
+    if (typeof answers?.[qid]?.selectedIndex === "number") {
+      ansCounts[pIdx] = (ansCounts[pIdx] || 0) + 1;
+      totalAns += 1;
+    }
+  }
+  const items = periods.map((p, i) => ({
+    key: p[0],
+    label: p[1],
+    sortVal: p[2],
+    count: counts[i] || 0,
+    answered: ansCounts[i] || 0
+  })).filter((x) => x.count > 0);
+  const named = items.filter((x) => x.key !== "other" && x.key !== "board").sort((a, b) => b.sortVal - a.sortVal);
+  const board = items.find((x) => x.key === "board");
+  const other = items.find((x) => x.key === "other");
+  const result = [{ key: "all", label: "همه دوره‌ها", sortVal: Infinity, count: gObj.rows.length, answered: totalAns }, ...named];
+  if (board) result.push(board);
+  if (other) result.push(other);
+  return result;
+}
+
+function getExamGroupStatsFromIndex(examIdx, group, answers = {}) {
+  const rows = group === "residency" ? (examIdx?.res?.rows || []) : (examIdx?.pre?.rows || []);
+  let answered = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    if (typeof answers?.[rows[i][0]]?.selectedIndex === "number") answered += 1;
+  }
+  return { total: rows.length, answered };
+}
+
+function getActiveQuizIdList(courseId) {
+  if (state.quizMode === "chapter" && state.quizChapterId) {
+    const b = getScopedQuizBundle(courseId);
+    return b ? getActiveQuizQuestions(b).map((q) => q.q_id) : [];
+  }
+  const examIdx = state.courseExamIndexCache.get(courseId);
+  if (examIdx) {
+    if (state.quizMode === "exam_desc" && state.quizExamGroup) {
+      return getExamGroupEntriesFromIndex(examIdx, state.quizExamGroup, state.quizExamPeriod || "all").map((e) => e.q_id);
+    }
+    if (state.quizMode === "mixed") {
+      const lookup = getExamIndexLookup(examIdx);
+      if (lookup) {
+        if (state.quizMixedIds.length !== lookup.allIds.length) {
+          state.quizMixedIds = shuffleArray([...lookup.allIds]);
+        }
+        return state.quizMixedIds;
+      }
+    }
+  }
+  const qBundle = state.courseQuestionsCache.get(courseId);
+  return qBundle ? getActiveQuizQuestions(qBundle).map((q) => q.q_id) : [];
+}
+
+function resolveQuestionLocation(courseId, qId) {
+  const examIdx = state.courseExamIndexCache.get(courseId);
+  const lookup = getExamIndexLookup(examIdx);
+  if (lookup && lookup.qLoc.has(qId)) return lookup.qLoc.get(qId);
+  return null;
+}
+
+function getQuestionById(courseId, qId) {
+  const cached = state.courseExamQuestionCache.get(`${courseId}:${qId}`);
+  if (cached) return cached;
+  const full = state.courseQuestionsCache.get(courseId);
+  if (full) {
+    const idx = getQuizBundleIndex(full);
+    return idx?.byId.get(qId) || null;
+  }
+  return null;
+}
+
+function recordQuizScopeProgress(scopeKey, listOrIds, qIdx, qId) {
+  if (!scopeKey || !state.profile || !Array.isArray(listOrIds) || !listOrIds.length) return;
   if (!state.profile.quizProgress) state.profile.quizProgress = {};
   const prev = state.profile.quizProgress[scopeKey] || { lastIndex: -1, seenIds: [], round: 1, updatedAt: 0 };
-  const allAnswered = list.every((q) => typeof state.profile.quizAnswers?.[q.q_id]?.selectedIndex === "number");
+  const allAnswered = listOrIds.every((item) => {
+    const id = typeof item === "string" ? item : item.q_id;
+    return typeof state.profile.quizAnswers?.[id]?.selectedIndex === "number";
+  });
 
   let nextSeen = Array.isArray(prev.seenIds) ? [...prev.seenIds] : [];
   let nextRound = Number(prev.round) || 1;
   if (allAnswered) {
-    if (nextSeen.length >= list.length) {
+    if (nextSeen.length >= listOrIds.length) {
       nextSeen = [];
       nextRound += 1;
     }
@@ -437,16 +598,18 @@ export function renderQuizView() {
 
   const qBundle = state.courseQuestionsCache.get(courseMeta.id);
   const chartIdx = state.courseChartIndexCache.get(courseMeta.id);
+  const examIdx = state.courseExamIndexCache.get(courseMeta.id);
 
-  // Stage 3a: Exam group picker inside "طبق آزمون" (reads tiny chart_index.json if full questions not yet loaded!)
+  // Stage 3a: Exam group picker inside "طبق آزمون" (EXACT answered/total from tiny exam_index.json!)
   if (state.quizMode === "exam_desc" && !state.quizExamGroup) {
-    if (!qBundle && !chartIdx) return `<div class="card empty-state">در حال آماده‌سازی...</div>`;
-    const resStats = qBundle
-      ? getExamGroupStats(getExamGroupQuestions(qBundle, "residency"))
-      : { total: chartIdx.resTotal || 0, answered: 0 };
-    const preStats = qBundle
-      ? getExamGroupStats(getExamGroupQuestions(qBundle, "pre_internship"))
-      : { total: chartIdx.preTotal || 0, answered: 0 };
+    if (!examIdx && !qBundle && !chartIdx) return `<div class="card empty-state">در حال آماده‌سازی...</div>`;
+    const answers = state.profile?.quizAnswers || {};
+    const resStats = examIdx
+      ? getExamGroupStatsFromIndex(examIdx, "residency", answers)
+      : (qBundle ? getExamGroupStats(getExamGroupQuestions(qBundle, "residency")) : { total: chartIdx.resTotal || 0, answered: 0 });
+    const preStats = examIdx
+      ? getExamGroupStatsFromIndex(examIdx, "pre_internship", answers)
+      : (qBundle ? getExamGroupStats(getExamGroupQuestions(qBundle, "pre_internship")) : { total: chartIdx.preTotal || 0, answered: 0 });
     const pct = (s) => (s.total ? Math.round((s.answered / s.total) * 100) : 0);
 
     return `
@@ -582,15 +745,38 @@ export function renderQuizView() {
     `;
   }
 
-  // Stage 4: Active Quiz Runner (uses per-chapter slice if available for instant O(1) chapter load!)
-  const activeBundle = getScopedQuizBundle(courseMeta.id);
-  if (!activeBundle) return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
-  const list = getActiveQuizQuestions(activeBundle);
-  if (!list.length) return `<div class="card empty-state">هنوز تستی برای این بخش ثبت نشده است.</div>`;
+  // Stage 4: Active Quiz Runner (O(1) lazy paging for exam/mixed modes + per-chapter slices!)
+  const isPagedExamOrMixed = (state.quizMode === "exam_desc" || state.quizMode === "mixed") && Boolean(examIdx);
+  const activeBundle = !isPagedExamOrMixed ? getScopedQuizBundle(courseMeta.id) : null;
+  let listIds = [];
+  let q = null;
 
-  const qIdx = Math.max(0, Math.min(state.quizIndex, list.length - 1));
-  state.quizIndex = qIdx;
-  const q = list[qIdx];
+  if (isPagedExamOrMixed) {
+    listIds = getActiveQuizIdList(courseMeta.id);
+    if (!listIds.length) return `<div class="card empty-state">هنوز تستی برای این بخش ثبت نشده است.</div>`;
+    const safeIdx = Math.max(0, Math.min(state.quizIndex, listIds.length - 1));
+    state.quizIndex = safeIdx;
+    q = getQuestionById(courseMeta.id, listIds[safeIdx]);
+    if (!q) {
+      return `<div class="card empty-state">در حال دریافت سؤال...</div>`;
+    }
+    // Background prefetch of next question's page so paging never waits
+    const nextLoc = safeIdx + 1 < listIds.length ? resolveQuestionLocation(courseMeta.id, listIds[safeIdx + 1]) : null;
+    if (nextLoc) prefetchCourseExamPage(courseMeta.id, nextLoc.group, nextLoc.page);
+    const curLoc = resolveQuestionLocation(courseMeta.id, q.q_id);
+    if (curLoc && safeIdx % 40 >= 30) prefetchCourseExamPage(courseMeta.id, curLoc.group, curLoc.page + 1);
+  } else {
+    if (!activeBundle) return `<div class="card empty-state">در حال بارگذاری تست‌ها...</div>`;
+    const fullList = getActiveQuizQuestions(activeBundle);
+    if (!fullList.length) return `<div class="card empty-state">هنوز تستی برای این بخش ثبت نشده است.</div>`;
+    const safeIdx = Math.max(0, Math.min(state.quizIndex, fullList.length - 1));
+    state.quizIndex = safeIdx;
+    q = fullList[safeIdx];
+    listIds = fullList.map((it) => it.q_id);
+  }
+
+  const list = { length: listIds.length };
+  const qIdx = state.quizIndex;
   const hasPick = state.quizCurrentPick && state.quizCurrentPick.qId === q.q_id && typeof state.quizCurrentPick.selected === "number";
   const selectedOpt = hasPick ? state.quizCurrentPick.selected : null;
   const isAnswered = hasPick;
@@ -618,7 +804,9 @@ export function renderQuizView() {
 
   const isExamMode = state.quizMode === "exam_desc" && Boolean(state.quizExamGroup);
   const periodOptions = isExamMode
-    ? getCachedExamPeriodOptions(activeBundle, state.quizExamGroup, state.profile?.quizAnswers || {})
+    ? (examIdx
+      ? buildPeriodOptionsFromIndex(examIdx, state.quizExamGroup, state.profile?.quizAnswers || {})
+      : getCachedExamPeriodOptions(activeBundle, state.quizExamGroup, state.profile?.quizAnswers || {}))
     : [];
   const activePeriodOpt = isExamMode
     ? (periodOptions.find((x) => x.key === state.quizExamPeriod) || periodOptions[0])
@@ -632,7 +820,7 @@ export function renderQuizView() {
   const pPage = Math.max(0, Math.min(state.quizPalettePage, totalPages - 1));
   state.quizPalettePage = pPage;
   const pageStart = pPage * PAGE_SIZE;
-  const pageSlice = list.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageSlice = listIds.slice(pageStart, pageStart + PAGE_SIZE);
 
   return `
     <div class="breadcrumb-row">
@@ -717,9 +905,9 @@ export function renderQuizView() {
           <button type="button" class="btn btn-ghost btn-sm" id="btnCloseQuizPalette">✕ بستن</button>
         </div>
         <div class="quiz-palette-grid">
-          ${pageSlice.map((it, localI) => {
+          ${pageSlice.map((qidItem, localI) => {
             const idx = pageStart + localI;
-            const st = state.profile.quizStats?.[it.q_id];
+            const st = state.profile.quizStats?.[qidItem];
             const cls = idx === qIdx ? "current" : (st && st.ok > 0 && st.ok >= (st.err || 0) ? "q-ok" : (st && st.err > 0 ? "q-bad" : ""));
             return `<button type="button" class="q-num-pill ${cls}" data-q-jump="${idx}">${idx + 1}</button>`;
           }).join("")}
@@ -871,8 +1059,9 @@ export function bindQuizEvents() {
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
-      // Silently warm tiny chart_index.json (~10 KB gz) so Stage 3 opens instantaneously
+      // Silently warm tiny chart_index.json & exam_index.json (~15 KB gz total)
       fetchCourseChartIndex(cId).catch(() => {});
+      fetchCourseExamIndex(cId).catch(() => {});
       hooks.render(true, true);
     };
   });
@@ -891,9 +1080,9 @@ export function bindQuizEvents() {
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
 
-      if (mode === "chapter" || mode === "exam_desc") {
+      if (mode === "chapter") {
         if (!state.courseChartIndexCache.has(cId) && !state.courseQuestionsCache.has(cId)) {
-          showScreenLoader("در حال آماده‌سازی...");
+          showScreenLoader("در حال آماده‌سازی فصل‌ها...");
           await fetchCourseChartIndex(cId);
         }
         state.quizIndex = 0;
@@ -901,6 +1090,38 @@ export function bindQuizEvents() {
         return;
       }
 
+      if (mode === "exam_desc") {
+        if (!state.courseExamIndexCache.has(cId) && !state.courseQuestionsCache.has(cId)) {
+          showScreenLoader("در حال آماده‌سازی...");
+          await fetchCourseExamIndex(cId);
+        }
+        state.quizIndex = 0;
+        hooks.render(true, true);
+        return;
+      }
+
+      // Mixed mode: O(1) via exam_index.json + single 40-Q page (no 6 MB download!)
+      let examIdx = state.courseExamIndexCache.get(cId);
+      if (!examIdx && !state.courseQuestionsCache.has(cId)) {
+        showScreenLoader("در حال آماده‌سازی تست‌ها...");
+        examIdx = await fetchCourseExamIndex(cId);
+      }
+      if (examIdx) {
+        const lookup = getExamIndexLookup(examIdx);
+        state.quizMixedIds = shuffleArray([...lookup.allIds]);
+        const targetIdx = getNextUnansweredFromIds(state.quizMixedIds, `mixed:${cId}`);
+        state.quizIndex = targetIdx;
+        state.quizPalettePage = Math.floor(targetIdx / 20);
+        const loc = lookup.qLoc.get(state.quizMixedIds[targetIdx]);
+        if (loc && !getQuestionById(cId, state.quizMixedIds[targetIdx])) {
+          showScreenLoader("در حال دریافت سؤال...");
+          await fetchCourseExamPage(cId, loc.group, loc.page);
+        }
+        hooks.render(true, true);
+        return;
+      }
+
+      // Fallback to full questions.json if exam_index unavailable
       if (!state.courseQuestionsCache.has(cId)) showScreenLoader("در حال آماده‌سازی تست‌ها...");
       const qBundle = await fetchCourseQuestions(cId);
       if (mode === "mixed" && qBundle) {
@@ -919,14 +1140,34 @@ export function bindQuizEvents() {
     card.onclick = async () => {
       const group = card.dataset.pickExamGroup;
       const cId = state.selectedQuizCourseId;
-      if (!state.courseQuestionsCache.has(cId)) showScreenLoader("در حال دریافت تست‌ها...");
-      const qBundle = await fetchCourseQuestions(cId);
       state.quizExamGroup = group;
       state.quizExamPeriod = "all";
       state.quizPeriodOpen = false;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
       state.quizCurrentPick = null;
+
+      let examIdx = state.courseExamIndexCache.get(cId);
+      if (!examIdx && !state.courseQuestionsCache.has(cId)) {
+        examIdx = await fetchCourseExamIndex(cId);
+      }
+      if (examIdx) {
+        const entries = getExamGroupEntriesFromIndex(examIdx, group, "all");
+        const ids = entries.map((e) => e.q_id);
+        const targetIdx = getNextUnansweredFromIds(ids, `exam:${cId}:${group}`);
+        state.quizIndex = targetIdx;
+        state.quizPalettePage = Math.floor(targetIdx / 20);
+        const targetEntry = entries[targetIdx];
+        if (targetEntry && !getQuestionById(cId, targetEntry.q_id)) {
+          showScreenLoader("در حال دریافت تست‌ها...");
+          await fetchCourseExamPage(cId, group, targetEntry.origPage);
+        }
+        hooks.render(true, true);
+        return;
+      }
+
+      if (!state.courseQuestionsCache.has(cId)) showScreenLoader("در حال دریافت تست‌ها...");
+      const qBundle = await fetchCourseQuestions(cId);
       const list = getExamGroupQuestions(qBundle, group, "all");
       state.quizIndex = getNextUnansweredIndex(list, `exam:${cId}:${group}`);
       state.quizPalettePage = Math.floor(state.quizIndex / 20);
@@ -935,9 +1176,12 @@ export function bindQuizEvents() {
   });
 
   document.querySelectorAll("[data-pick-qch]").forEach((card) => {
+    const chId = card.dataset.pickQch;
+    const cId = state.selectedQuizCourseId;
+    // Prefetch chapter slice on hover/touch so opening feels instantaneous
+    card.addEventListener("pointerenter", () => prefetchCourseChapterQuestions(cId, chId), { passive: true });
+    card.addEventListener("touchstart", () => prefetchCourseChapterQuestions(cId, chId), { passive: true });
     card.onclick = async () => {
-      const chId = card.dataset.pickQch;
-      const cId = state.selectedQuizCourseId;
       const cachedSlice = state.courseChapterQuestionsCache.get(`${cId}:${chId}`);
       if (!cachedSlice && !state.courseQuestionsCache.has(cId)) {
         showScreenLoader("در حال دریافت تست‌های فصل...");
@@ -962,11 +1206,36 @@ export function bindQuizEvents() {
     (state.quizMode === "exam_desc" && !state.quizExamGroup)
   ) return;
 
-  const qBundle = getScopedQuizBundle(state.selectedQuizCourseId);
-  if (!qBundle) return;
-  const list = getActiveQuizQuestions(qBundle);
-  const currentQ = list[state.quizIndex];
+  const cIdActive = state.selectedQuizCourseId;
+  const examIdxActive = state.courseExamIndexCache.get(cIdActive);
+  const isPagedExamOrMixed = (state.quizMode === "exam_desc" || state.quizMode === "mixed") && Boolean(examIdxActive);
+  const qBundle = !isPagedExamOrMixed ? getScopedQuizBundle(cIdActive) : null;
+  if (!isPagedExamOrMixed && !qBundle) return;
+
+  const listIds = isPagedExamOrMixed
+    ? getActiveQuizIdList(cIdActive)
+    : getActiveQuizQuestions(qBundle).map((it) => it.q_id);
+  const list = { length: listIds.length };
+  const currentQId = listIds[state.quizIndex];
+  const currentQ = isPagedExamOrMixed
+    ? getQuestionById(cIdActive, currentQId)
+    : getActiveQuizQuestions(qBundle)[state.quizIndex];
   const scopeKey = getQuizScopeKey();
+
+  const navigateToQuizIndex = async (targetIdx, scrollTop = true, pushHist = true) => {
+    const clamped = Math.max(0, Math.min(targetIdx, listIds.length - 1));
+    state.quizIndex = clamped;
+    state.quizPalettePage = Math.floor(clamped / 20);
+    state.quizCurrentPick = null;
+    if (isPagedExamOrMixed) {
+      const targetQid = listIds[clamped];
+      if (!getQuestionById(cIdActive, targetQid)) {
+        const loc = resolveQuestionLocation(cIdActive, targetQid);
+        if (loc) await fetchCourseExamPage(cIdActive, loc.group, loc.page);
+      }
+    }
+    hooks.render(scrollTop, pushHist);
+  };
 
   // Lock native browser text selection / Chrome tap-to-search across the quiz card
   const quizCard = document.getElementById("activeQuizCard");
@@ -981,12 +1250,22 @@ export function bindQuizEvents() {
   }
 
   const reshuffleBtn = document.getElementById("btnReshuffleQuiz");
-  if (reshuffleBtn && qBundle) {
-    reshuffleBtn.onclick = () => {
-      state.quizMixedIds = shuffleArray(qBundle.questions.map((q) => q.q_id));
+  if (reshuffleBtn && (qBundle || examIdxActive)) {
+    reshuffleBtn.onclick = async () => {
+      const allIds = isPagedExamOrMixed
+        ? [...(getExamIndexLookup(examIdxActive)?.allIds || [])]
+        : qBundle.questions.map((q) => q.q_id);
+      state.quizMixedIds = shuffleArray(allIds);
       state.quizIndex = 0;
       state.quizPalettePage = 0;
       state.quizCurrentPick = null;
+      if (isPagedExamOrMixed && state.quizMixedIds.length) {
+        const firstId = state.quizMixedIds[0];
+        if (!getQuestionById(cIdActive, firstId)) {
+          const loc = resolveQuestionLocation(cIdActive, firstId);
+          if (loc) await fetchCourseExamPage(cIdActive, loc.group, loc.page);
+        }
+      }
       hooks.render(false, true);
     };
   }
@@ -1017,18 +1296,30 @@ export function bindQuizEvents() {
   if (periodClose) periodClose.onclick = () => { state.quizPeriodOpen = false; hooks.render(false, false); };
 
   document.querySelectorAll("[data-pick-exam-period]").forEach((chip) => {
-    chip.onclick = () => {
+    chip.onclick = async () => {
       const periodKey = chip.dataset.pickExamPeriod || "all";
       state.quizExamPeriod = periodKey;
       state.quizPeriodOpen = false;
       state.quizPaletteOpen = false;
       state.quizCurrentPick = null;
-      const nextList = getExamGroupQuestions(qBundle, state.quizExamGroup, periodKey);
       const nextScope = periodKey !== "all"
-        ? `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}:${periodKey}`
-        : `exam:${state.selectedQuizCourseId}:${state.quizExamGroup}`;
-      state.quizIndex = getNextUnansweredIndex(nextList, nextScope);
-      state.quizPalettePage = Math.floor(state.quizIndex / 20);
+        ? `exam:${cIdActive}:${state.quizExamGroup}:${periodKey}`
+        : `exam:${cIdActive}:${state.quizExamGroup}`;
+      if (isPagedExamOrMixed) {
+        const entries = getExamGroupEntriesFromIndex(examIdxActive, state.quizExamGroup, periodKey);
+        const ids = entries.map((e) => e.q_id);
+        const targetIdx = getNextUnansweredFromIds(ids, nextScope);
+        state.quizIndex = targetIdx;
+        state.quizPalettePage = Math.floor(targetIdx / 20);
+        const targetEntry = entries[targetIdx];
+        if (targetEntry && !getQuestionById(cIdActive, targetEntry.q_id)) {
+          await fetchCourseExamPage(cIdActive, state.quizExamGroup, targetEntry.origPage);
+        }
+      } else {
+        const nextList = getExamGroupQuestions(qBundle, state.quizExamGroup, periodKey);
+        state.quizIndex = getNextUnansweredIndex(nextList, nextScope);
+        state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      }
       hooks.render(true, true);
     };
   });
@@ -1045,11 +1336,8 @@ export function bindQuizEvents() {
       const inp = document.getElementById("quizGotoInput");
       const num = parseInt(inp?.value || "", 10);
       if (!Number.isNaN(num) && num >= 1 && num <= list.length) {
-        state.quizIndex = num - 1;
-        state.quizPalettePage = Math.floor((num - 1) / 20);
-        state.quizCurrentPick = null;
         state.quizPaletteOpen = false;
-        hooks.render(true, true);
+        navigateToQuizIndex(num - 1, true, true);
       } else {
         showToast(`عدد بین ۱ تا ${list.length} وارد کنید`);
       }
@@ -1058,10 +1346,8 @@ export function bindQuizEvents() {
 
   document.querySelectorAll("[data-q-jump]").forEach((pill) => {
     pill.onclick = () => {
-      state.quizIndex = Number(pill.dataset.qJump || 0);
-      state.quizCurrentPick = null;
       state.quizPaletteOpen = false;
-      hooks.render(true, true);
+      navigateToQuizIndex(Number(pill.dataset.qJump || 0), true, true);
     };
   });
 
@@ -1094,7 +1380,7 @@ export function bindQuizEvents() {
         correctEver: Boolean(isCorrect || (prev && prev.correctEver)),
         answeredAt: Date.now()
       };
-      recordQuizScopeProgress(scopeKey, list, state.quizIndex, currentQ.q_id);
+      recordQuizScopeProgress(scopeKey, listIds, state.quizIndex, currentQ.q_id);
       recordDailyActivity(state.profile, { questions: 1, puzzles: firstCorrect ? PUZZLES_COMPLETE : 0 });
       touchStreak();
       if (firstCorrect) {
@@ -1218,6 +1504,6 @@ export function bindQuizEvents() {
 
   const prevBtn = document.getElementById("btnQuizPrev");
   const nextBtn = document.getElementById("btnQuizNext");
-  if (prevBtn) prevBtn.onclick = () => { if (state.quizIndex > 0) { state.quizIndex--; state.quizCurrentPick = null; hooks.render(true, true); } };
-  if (nextBtn) nextBtn.onclick = () => { if (state.quizIndex < list.length - 1) { state.quizIndex++; state.quizCurrentPick = null; hooks.render(true, true); } };
+  if (prevBtn) prevBtn.onclick = () => { if (state.quizIndex > 0) navigateToQuizIndex(state.quizIndex - 1, true, true); };
+  if (nextBtn) nextBtn.onclick = () => { if (state.quizIndex < list.length - 1) navigateToQuizIndex(state.quizIndex + 1, true, true); };
 }

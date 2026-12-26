@@ -175,6 +175,7 @@ if (!fs.existsSync(metaIndexPath)) {
     if (!fs.statSync(cDir).isDirectory()) continue;
     for (const rel of [
       `data/courses/${name}/chart_index.json`,
+      `data/courses/${name}/exam_index.json`,
       `data/search/d/l_${name}.json`
     ]) {
       if (!fs.existsSync(path.join(ROOT, rel))) {

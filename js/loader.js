@@ -191,6 +191,90 @@ export async function fetchCourseChartIndex(courseId) {
   });
 }
 
+export async function fetchCourseExamIndex(courseId) {
+  if (state.courseExamIndexCache.has(courseId)) return state.courseExamIndexCache.get(courseId);
+  return dedupFetch(`cexi:${courseId}`, async () => {
+    try {
+      const resp = await fetch(`data/courses/${courseId}/exam_index.json`);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      state.courseExamIndexCache.set(courseId, data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+function cacheExamPageQuestions(courseId, group, pageIdx, data) {
+  const key = `${courseId}:${group}:${pageIdx}`;
+  state.courseExamPageCache.set(key, data);
+  const qs = Array.isArray(data?.questions) ? data.questions : [];
+  for (let i = 0; i < qs.length; i += 1) {
+    const q = qs[i];
+    if (q && q.q_id) state.courseExamQuestionCache.set(`${courseId}:${q.q_id}`, q);
+  }
+}
+
+export async function fetchCourseExamPage(courseId, group, pageIdx) {
+  const safePage = Math.max(0, Number(pageIdx) || 0);
+  const key = `${courseId}:${group}:${safePage}`;
+  if (state.courseExamPageCache.has(key)) return state.courseExamPageCache.get(key);
+
+  const prefix = group === "residency" ? "res" : "pre";
+  const full = state.courseQuestionsCache.get(courseId);
+  if (full && Array.isArray(full.questions)) {
+    const examIdx = state.courseExamIndexCache.get(courseId);
+    const groupRows = examIdx ? (group === "residency" ? examIdx.res?.rows : examIdx.pre?.rows) : null;
+    const pageSize = examIdx?.pageSize || 40;
+    if (Array.isArray(groupRows)) {
+      const byId = new Map(full.questions.map((q) => [q.q_id, q]));
+      const slice = groupRows.slice(safePage * pageSize, (safePage + 1) * pageSize)
+        .map((r) => byId.get(r[0]))
+        .filter(Boolean);
+      const data = { course_id: courseId, group, page: safePage, questions: slice };
+      cacheExamPageQuestions(courseId, group, safePage, data);
+      return data;
+    }
+  }
+
+  return dedupFetch(`cexpg:${key}`, async () => {
+    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+      try {
+        const resp = await fetch(`data/courses/${courseId}/q/${prefix}_${safePage}.json`);
+        if (resp.ok) {
+          const data = await resp.json();
+          cacheExamPageQuestions(courseId, group, safePage, data);
+          return data;
+        }
+      } catch (_) {}
+    }
+    // Offline fallback: read full questions.json (stored in OFFLINE_CACHE_NAME)
+    const fallback = await fetchCourseQuestions(courseId);
+    if (!fallback || !Array.isArray(fallback.questions)) return null;
+    for (let i = 0; i < fallback.questions.length; i += 1) {
+      const q = fallback.questions[i];
+      if (q && q.q_id) state.courseExamQuestionCache.set(`${courseId}:${q.q_id}`, q);
+    }
+    return fallback;
+  });
+}
+
+export function prefetchCourseExamPage(courseId, group, pageIdx) {
+  if (!courseId || !group) return;
+  const safePage = Math.max(0, Number(pageIdx) || 0);
+  const key = `${courseId}:${group}:${safePage}`;
+  if (state.courseExamPageCache.has(key) || state.courseQuestionsCache.has(courseId) || inFlightFetches.has(`cexpg:${key}`)) return;
+  fetchCourseExamPage(courseId, group, safePage).catch(() => {});
+}
+
+export function prefetchCourseChapterQuestions(courseId, unitId) {
+  if (!courseId || !unitId) return;
+  const key = `${courseId}:${unitId}`;
+  if (state.courseChapterQuestionsCache.has(key) || state.courseQuestionsCache.has(courseId) || inFlightFetches.has(`cqch:${key}`)) return;
+  fetchCourseChapterQuestions(courseId, unitId).catch(() => {});
+}
+
 export async function fetchCourseChapterQuestions(courseId, unitId) {
   const key = `${courseId}:${unitId}`;
   if (state.courseChapterQuestionsCache.has(key)) return state.courseChapterQuestionsCache.get(key);
@@ -205,14 +289,16 @@ export async function fetchCourseChapterQuestions(courseId, unitId) {
     return slice;
   }
   return dedupFetch(`cqch:${key}`, async () => {
-    try {
-      const resp = await fetch(`data/courses/${courseId}/q/${unitId}.json`);
-      if (resp.ok) {
-        const data = await resp.json();
-        state.courseChapterQuestionsCache.set(key, data);
-        return data;
-      }
-    } catch (_) {}
+    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+      try {
+        const resp = await fetch(`data/courses/${courseId}/q/${unitId}.json`);
+        if (resp.ok) {
+          const data = await resp.json();
+          state.courseChapterQuestionsCache.set(key, data);
+          return data;
+        }
+      } catch (_) {}
+    }
     const fallback = await fetchCourseQuestions(courseId);
     if (!fallback || !Array.isArray(fallback.questions)) return null;
     const slice = {

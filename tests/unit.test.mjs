@@ -415,7 +415,9 @@ test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", 
       { url: "./data/books/bates/index.json", size: 30 },
       { url: "./data/courses/dermatology/course_index.json", size: 40 },
       { url: "./data/courses/dermatology/chart_index.json", size: 45 },
+      { url: "./data/courses/dermatology/exam_index.json", size: 46 },
       { url: "./data/courses/dermatology/q/ch_001.json", size: 48 },
+      { url: "./data/courses/dermatology/q/res_0.json", size: 49 },
       { url: "./data/courses/dermatology/questions.json", size: 50 },
       { url: "./data/courses/dermatology/chapters/ch_001.json", size: 60 }
     ],
@@ -451,7 +453,7 @@ test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", 
       "./data/search/d/q_dermatology_0.json",
       "./data/courses/dermatology/course_index.json",
       "./data/courses/dermatology/chart_index.json",
-      "./data/courses/dermatology/q/ch_001.json",
+      "./data/courses/dermatology/exam_index.json",
       "./data/courses/dermatology/questions.json",
       "./images/courses/dermatology/ch_006/fig_06_06.webp"
     ]
@@ -469,6 +471,7 @@ test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", 
       "./images/courses/dermatology/ch_006/fig_06_06.webp"
     ]
   );
+  // "all" skips the 2 redundant q/*.json slices (uses questions.json offline)
   assert.equal(offline.buildOfflineCategoryItems(mockManifest, "all").length, 17);
 });
 
@@ -528,8 +531,19 @@ test("prebuilt O(1) chart_index, per-chapter q slices, and sharded search meta s
     assert.equal(chartIdx.resTotal + chartIdx.preTotal, idx.total_questions, `${courseId} exam split sums to total`);
 
     const qDir = path.join(root, `data/courses/${courseId}/q`);
-    const qFiles = fs.readdirSync(qDir).filter((f) => f.endsWith(".json"));
+    const qFiles = fs.readdirSync(qDir).filter((f) => f.startsWith("ch_") && f.endsWith(".json"));
     const sliceSum = qFiles.reduce((s, f) => s + JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8")).questions.length, 0);
     assert.equal(sliceSum, idx.total_questions, `${courseId} per-chapter q slices sum to total`);
+
+    const examIdx = JSON.parse(fs.readFileSync(path.join(root, `data/courses/${courseId}/exam_index.json`), "utf8"));
+    assert.equal(examIdx.res.rows.length + examIdx.pre.rows.length, idx.total_questions, `${courseId} exam_index sums to total`);
+    assert.equal(examIdx.res.rows.length, chartIdx.resTotal, `${courseId} exam_index res count matches chart_index`);
+    assert.equal(examIdx.pre.rows.length, chartIdx.preTotal, `${courseId} exam_index pre count matches chart_index`);
+    const resPages = fs.readdirSync(qDir).filter((f) => f.startsWith("res_") && f.endsWith(".json"));
+    const resSum = resPages.reduce((s, f) => s + JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8")).questions.length, 0);
+    assert.equal(resSum, examIdx.res.rows.length, `${courseId} res_* pages sum to res count`);
+    const prePages = fs.readdirSync(qDir).filter((f) => f.startsWith("pre_") && f.endsWith(".json"));
+    const preSum = prePages.reduce((s, f) => s + JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8")).questions.length, 0);
+    assert.equal(preSum, examIdx.pre.rows.length, `${courseId} pre_* pages sum to pre count`);
   }
 });

@@ -1,6 +1,19 @@
 /* Hash Router: URL hash sync & deep-link restoration */
 import { hooks, state } from "./state.js";
-import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, fetchCourseQuestions, openBookChapter, openChapter, openCourseUnit, showScreenLoader } from "./loader.js";
+import {
+  ensureAllBookIndexes,
+  ensureAllCourseIndexes,
+  fetchBookIndex,
+  fetchCourseChapterQuestions,
+  fetchCourseChartIndex,
+  fetchCourseExamIndex,
+  fetchCourseExamPage,
+  fetchCourseQuestions,
+  openBookChapter,
+  openChapter,
+  openCourseUnit,
+  showScreenLoader
+} from "./loader.js";
 
 /* Hash Router */
 export function buildCurrentHash() {
@@ -80,10 +93,6 @@ export async function applyHashRoute(hashStr) {
     const parts = clean.split("/");
     state.selectedQuizCourseId = parts[1] || null;
     state.quizMode = parts[2] || null;
-    if (state.selectedQuizCourseId && !state.courseQuestionsCache.has(state.selectedQuizCourseId)) {
-      showScreenLoader("در حال دریافت تست‌ها...");
-    }
-    if (state.selectedQuizCourseId) await fetchCourseQuestions(state.selectedQuizCourseId);
     state.quizPaletteOpen = false;
     state.quizShowMeta = false;
     state.quizCurrentPick = null;
@@ -92,21 +101,44 @@ export async function applyHashRoute(hashStr) {
       state.quizChapterId = parts[3] || null;
       state.quizLessonId = null;
       state.quizIndex = Math.max(0, Number(parts[4] || 0));
+      if (state.selectedQuizCourseId) {
+        if (state.quizChapterId) {
+          if (!state.courseChapterQuestionsCache.has(`${state.selectedQuizCourseId}:${state.quizChapterId}`)) showScreenLoader("در حال دریافت تست‌ها...");
+          await fetchCourseChapterQuestions(state.selectedQuizCourseId, state.quizChapterId);
+        } else {
+          await fetchCourseChartIndex(state.selectedQuizCourseId);
+        }
+      }
     } else if (state.quizMode === "exam_desc") {
       state.quizChapterId = null;
       state.quizLessonId = null;
       if (parts[3] === "residency" || parts[3] === "pre_internship") {
         state.quizExamGroup = parts[3];
         state.quizIndex = Math.max(0, Number(parts[4] || 0));
+        if (state.selectedQuizCourseId) {
+          const ei = await fetchCourseExamIndex(state.selectedQuizCourseId);
+          const page = Math.floor(state.quizIndex / (ei?.pageSize || 40));
+          await fetchCourseExamPage(state.selectedQuizCourseId, state.quizExamGroup, page);
+        }
       } else {
         state.quizExamGroup = null;
         state.quizIndex = Math.max(0, Number(parts[3] || 0));
+        if (state.selectedQuizCourseId) await fetchCourseExamIndex(state.selectedQuizCourseId);
       }
     } else {
       state.quizExamGroup = null;
       state.quizChapterId = null;
       state.quizLessonId = null;
       state.quizIndex = Math.max(0, Number(parts[3] || 0));
+      if (state.selectedQuizCourseId) {
+        if (state.quizMode === "mixed") {
+          await fetchCourseExamIndex(state.selectedQuizCourseId);
+          await fetchCourseExamPage(state.selectedQuizCourseId, "residency", 0);
+        } else {
+          fetchCourseChartIndex(state.selectedQuizCourseId).catch(() => {});
+          fetchCourseExamIndex(state.selectedQuizCourseId).catch(() => {});
+        }
+      }
     }
     state.view = "quiz";
     hooks.render(true, false);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v58";
+const CACHE_NAME = "mcgee-study-v59";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -151,6 +151,7 @@ self.addEventListener("fetch", (event) => {
   const isVersionedPerfIndex =
     url.pathname.includes("/data/search/") ||
     url.pathname.endsWith("/chart_index.json") ||
+    url.pathname.endsWith("/exam_index.json") ||
     /\/data\/courses\/[^/]+\/q\/[^/]+\.json$/.test(url.pathname);
   const isShell =
     url.pathname.endsWith("/") ||

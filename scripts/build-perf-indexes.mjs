@@ -20,6 +20,10 @@ const DOCS_DIR = path.join(SEARCH_DIR, "d");
 
 const NUM_SHARDS = 64;
 const Q_DOC_CHUNK = 250;
+const EXAM_PAGE_SIZE = 40;
+
+const PERSIAN_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+const PERSIAN_MONTH_NUM = Object.fromEntries(PERSIAN_MONTHS.map((m, i) => [m, i + 1]));
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -65,6 +69,34 @@ function toEnDigits(str) {
   return String(str || "")
     .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+function toFaDigits(val) {
+  return String(val ?? "").replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+function getQuestionExamPeriod(q, group) {
+  if (!q) return { key: "other", label: "سایر", sortVal: -1 };
+  const et = String(q.exam_type || "").toLowerCase().trim();
+  const label = String(q.exam_label || "").trim();
+  const norm = toEnDigits(label).replace(/\u200c/g, " ");
+  const month = PERSIAN_MONTHS.find((m) => norm.includes(m)) || "";
+  const ym = norm.match(/\b(1[34]\d{2}|[6-9]\d)\b/);
+  const year = ym ? normalizeYear(ym[1]) : normalizeYear(q.exam_year);
+
+  if (group === "residency") {
+    if (isBoardQuestion(q)) return { key: "board", label: "بورد", sortVal: -0.5 };
+    if (!year || year < 1393) return { key: "other", label: "سایر", sortVal: -1 };
+    if (month) return { key: `res_${year}_${PERSIAN_MONTH_NUM[month]}`, label: `${month} ${toFaDigits(year)}`, sortVal: year * 100 + PERSIAN_MONTH_NUM[month] };
+    return { key: `res_${year}_0`, label: toFaDigits(year), sortVal: year * 100 };
+  }
+
+  const isPre = et === "pre_internship" || et === "preinternship" ||
+    et.includes("پرانترنی") || et.includes("پیش") ||
+    norm.includes("پرانترنی") || norm.includes("پیش کارورزی");
+  if (!isPre || !year || year < 1393) return { key: "other", label: "سایر", sortVal: -1 };
+  if (month) return { key: `pre_${year}_${PERSIAN_MONTH_NUM[month]}`, label: `${month} ${toFaDigits(year)}`, sortVal: year * 100 + PERSIAN_MONTH_NUM[month] };
+  return { key: `pre_${year}_0`, label: toFaDigits(year), sortVal: year * 100 };
 }
 
 function normalizeYear(y) {
@@ -192,6 +224,9 @@ let totalChartRaw = 0;
 let totalChartGz = 0;
 let totalQSliceGz = 0;
 let totalQSliceCount = 0;
+let totalExamIdxGz = 0;
+let totalExamPagesGz = 0;
+let totalExamPagesCount = 0;
 let totalDocsGz = 0;
 
 for (const courseId of courseIds) {
@@ -254,18 +289,21 @@ for (const courseId of courseIds) {
     }
   }
 
-  // Questions: write chart_index.json + per-chapter q/<unitId>.json slices
+  // Questions: write chart_index.json + exam_index.json + per-chapter q/<unitId>.json + 40-Q exam pages
   let maxYear = 0;
   let resTotal = 0;
   let preTotal = 0;
   const chartQ = [];
   const qByUnit = new Map();
   const qListRaw = [];
+  let examOrderedQs = [];
 
   if (fs.existsSync(qPath)) {
     const qBundle = JSON.parse(fs.readFileSync(qPath, "utf8"));
     const qList = Array.isArray(qBundle.questions) ? qBundle.questions : [];
+    const byId = new Map();
     for (const q of qList) {
+      byId.set(q.q_id, q);
       const y = getQuestionExamYear(q);
       if (y > maxYear) maxYear = y;
       if (isResidencyQuestion(q)) resTotal += 1;
@@ -277,9 +315,12 @@ for (const courseId of courseIds) {
       qByUnit.get(q.chapter_id).push(q);
       qListRaw.push({ q, chIdx });
     }
+    const orderIds = Array.isArray(qBundle.orders?.exam_desc) ? qBundle.orders.exam_desc : [];
+    const ordered = orderIds.length ? orderIds.map((id) => byId.get(id)).filter(Boolean) : qList;
+    examOrderedQs = ordered.length ? ordered : qList;
   }
 
-  // Clear stale per-chapter quiz slices for this course
+  // Clear stale per-chapter & exam quiz slices for this course
   const qSliceDir = path.join(cDir, "q");
   if (fs.existsSync(qSliceDir)) fs.rmSync(qSliceDir, { recursive: true, force: true });
   for (const [unitId, unitQs] of qByUnit.entries()) {
@@ -291,6 +332,53 @@ for (const courseId of courseIds) {
     totalQSliceGz += sl.gzBytes;
     totalQSliceCount += 1;
   }
+
+  // Build compact exam_index.json + 40-question paged slices for O(1) first-open in exam/mixed mode
+  const buildGroupIndex = (groupQs, groupKey, prefix) => {
+    const periodMap = new Map();
+    const periods = [];
+    const rows = [];
+    for (let i = 0; i < groupQs.length; i += 1) {
+      const q = groupQs[i];
+      const p = getQuestionExamPeriod(q, groupKey);
+      let pIdx = periodMap.get(p.key);
+      if (pIdx === undefined) {
+        pIdx = periods.length;
+        periodMap.set(p.key, pIdx);
+        periods.push([p.key, p.label, p.sortVal]);
+      }
+      rows.push([q.q_id, pIdx]);
+    }
+    for (let off = 0; off < groupQs.length; off += EXAM_PAGE_SIZE) {
+      const pageIdx = Math.floor(off / EXAM_PAGE_SIZE);
+      const pg = writeJsonCompact(path.join(qSliceDir, `${prefix}_${pageIdx}.json`), {
+        course_id: courseId,
+        group: groupKey,
+        page: pageIdx,
+        questions: groupQs.slice(off, off + EXAM_PAGE_SIZE)
+      });
+      totalExamPagesGz += pg.gzBytes;
+      totalExamPagesCount += 1;
+    }
+    return { periods, rows };
+  };
+
+  const resQs = [];
+  const preQs = [];
+  for (let i = 0; i < examOrderedQs.length; i += 1) {
+    const q = examOrderedQs[i];
+    if (isResidencyQuestion(q)) resQs.push(q);
+    else preQs.push(q);
+  }
+  const resIdx = buildGroupIndex(resQs, "residency", "res");
+  const preIdx = buildGroupIndex(preQs, "pre_internship", "pre");
+  const ei = writeJsonCompact(path.join(cDir, "exam_index.json"), {
+    v: 1,
+    pageSize: EXAM_PAGE_SIZE,
+    res: resIdx,
+    pre: preIdx
+  });
+  totalExamIdxGz += ei.gzBytes;
 
   const cs = writeJsonCompact(path.join(cDir, "chart_index.json"), {
     v: 2,
@@ -483,6 +571,8 @@ const metaStat = writeJsonCompact(path.join(SEARCH_DIR, "meta.json"), {
 console.log(
   `Built O(1) perf indexes (${courseIds.length} courses, ${nextDocId} docs, ${totalTerms} term entries):\n` +
   `  chart_index.json total : ${(totalChartRaw / 1024).toFixed(1)} KB raw / ${(totalChartGz / 1024).toFixed(1)} KB gz\n` +
+  `  exam_index.json total  : ${(totalExamIdxGz / 1024).toFixed(1)} KB gz\n` +
+  `  exam pages (40 Q/page) : ${totalExamPagesCount} files / ${(totalExamPagesGz / 1024).toFixed(1)} KB gz total\n` +
   `  per-ch q/*.json slices : ${totalQSliceCount} files / ${(totalQSliceGz / 1024).toFixed(1)} KB gz total\n` +
   `  search/meta.json       : ${(metaStat.rawBytes / 1024).toFixed(1)} KB raw / ${(metaStat.gzBytes / 1024).toFixed(1)} KB gz\n` +
   `  search/s/*.json (x${NUM_SHARDS}) : ${(totalShardRaw / 1024).toFixed(1)} KB raw / ${(totalShardGz / 1024).toFixed(1)} KB gz (avg ${(totalShardGz / NUM_SHARDS / 1024).toFixed(1)} KB, max ${(maxShardGz / 1024).toFixed(1)} KB)\n` +

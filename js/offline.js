@@ -223,7 +223,7 @@ export function buildOfflineCategoryItems(manifest, categoryId) {
       f.url.endsWith("/questions.json") ||
       f.url.endsWith("/course_index.json") ||
       f.url.endsWith("/chart_index.json") ||
-      (f.url.startsWith("./data/courses/") && f.url.includes("/q/")) ||
+      f.url.endsWith("/exam_index.json") ||
       f.url === "./data/search/meta.json" ||
       f.url.startsWith("./data/search/d/q_") ||
       f.url.startsWith("./data/search/s/")
@@ -244,7 +244,9 @@ export function buildOfflineCategoryItems(manifest, categoryId) {
     return dedupe([...lData, ...lImgs]);
   }
 
-  return dedupe([...data, ...images]);
+  // "all" skips redundant q/*.json slices because questions.json is already cached for full offline playback
+  const allData = data.filter((f) => !(f.url.startsWith("./data/courses/") && f.url.includes("/q/")));
+  return dedupe([...allData, ...images]);
 }
 
 async function getCachedKeySet(cache) {
