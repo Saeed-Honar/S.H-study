@@ -50,6 +50,7 @@ export const state = {
   courseIndexCache: new Map(),
   courseChartIndexCache: new Map(),
   courseChapterCache: new Map(),
+  courseChapterQuestionsCache: new Map(),
   courseQuestionsCache: new Map(),
   isAuthenticated: Boolean(localStorage.getItem(ACTIVE_USER_KEY)),
   userCode: localStorage.getItem(ACTIVE_USER_KEY) || "",

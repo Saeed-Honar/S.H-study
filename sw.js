@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v56";
+const CACHE_NAME = "mcgee-study-v57";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -150,22 +150,30 @@ self.addEventListener("fetch", (event) => {
     url.pathname.includes("/chapters/");
   const isVersionedPerfIndex =
     url.pathname.includes("/data/search/") ||
-    url.pathname.endsWith("/chart_index.json");
+    url.pathname.endsWith("/chart_index.json") ||
+    /\/data\/courses\/[^/]+\/q\/[^/]+\.json$/.test(url.pathname);
   const isShell =
     url.pathname.endsWith("/") ||
     (/\.(html|js|css|json)$/.test(url.pathname) && !isChapterData && !isVersionedPerfIndex);
+
+  // Versioned app shell: cache-first scoped to CACHE_NAME (0 RTT on warm load!).
+  // Updates are detected live via version.json (no-store) and activate a brand-new CACHE_NAME.
   if (isShell) {
     event.respondWith(
-      fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === "basic") {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      }).catch(() =>
-        caches.match(event.request, { ignoreSearch: url.pathname.endsWith("/") })
-          .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)))
-      )
+      caches.open(CACHE_NAME).then((appCache) =>
+        appCache.match(event.request, { ignoreSearch: url.pathname.endsWith("/") })
+      ).then((hit) => {
+        if (hit) return hit;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        }).catch(() =>
+          caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request))
+        );
+      })
     );
     return;
   }

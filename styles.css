@@ -2877,6 +2877,13 @@ body.theme-dark .quiz-ref-warning {
   pointer-events: none;
   transition: opacity var(--dur-mid) var(--ease-out);
 }
+@media (max-width: 768px) {
+  .modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 20, 26, 0.68);
+  }
+}
 .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 .modal {
   width: 100%;

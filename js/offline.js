@@ -188,7 +188,8 @@ export function buildOfflineCategoryItems(manifest, categoryId) {
   if (categoryId === "md") {
     const mdData = data.filter((f) =>
       f.url === "./data/index.json" ||
-      f.url === "./data/search/titles.json" ||
+      f.url === "./data/search/meta.json" ||
+      f.url.startsWith("./data/search/d/b_") ||
       f.url.startsWith("./data/chapters/") ||
       f.url.startsWith("./data/books/")
     );
@@ -201,8 +202,10 @@ export function buildOfflineCategoryItems(manifest, categoryId) {
       f.url.endsWith("/questions.json") ||
       f.url.endsWith("/course_index.json") ||
       f.url.endsWith("/chart_index.json") ||
-      f.url === "./data/search/titles.json" ||
-      f.url.startsWith("./data/search/quiz_")
+      (f.url.startsWith("./data/courses/") && f.url.includes("/q/")) ||
+      f.url === "./data/search/meta.json" ||
+      f.url.startsWith("./data/search/d/q_") ||
+      f.url.startsWith("./data/search/s/")
     );
     const qImgs = images.filter((f) => quizImgSet.has(f.url));
     return dedupe([...qData, ...qImgs]);
@@ -212,8 +215,9 @@ export function buildOfflineCategoryItems(manifest, categoryId) {
     const lData = data.filter((f) =>
       (f.url.startsWith("./data/courses/") &&
         (f.url.includes("/chapters/") || f.url.endsWith("/course_index.json") || f.url.endsWith("/chart_index.json"))) ||
-      f.url === "./data/search/titles.json" ||
-      f.url.startsWith("./data/search/body_")
+      f.url === "./data/search/meta.json" ||
+      f.url.startsWith("./data/search/d/l_") ||
+      f.url.startsWith("./data/search/s/")
     );
     const lImgs = images.filter((f) => lessonImgSet.has(f.url));
     return dedupe([...lData, ...lImgs]);

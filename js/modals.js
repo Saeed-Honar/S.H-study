@@ -5,7 +5,7 @@ import { toggleTimer } from "./chrome.js";
 import { saveAndSync } from "./storage.js";
 import { cancelAutoRetry } from "./sync.js";
 import { ensureAllCourseIndexes, openChapter, openCourseLessonById, openMicroById } from "./loader.js";
-import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml } from "./search.js";
+import { ensureSearchMeta, renderSearchInto } from "./search.js";
 import { cleanTitle, escapeHtml } from "./utils.js";
 import { openModalFrom, playLampTap, setButtonMorph, transitionThemeCircular } from "./motion.js";
 import { setNextTabSlideDir } from "./swipe.js";
@@ -166,7 +166,7 @@ export function bindGlobalControls() {
   let gSearchFilter = "";
   let gSearchTimer = null;
 
-  const paintGlobalSearch = (includeBody = true) => {
+  const paintGlobalSearch = () => {
     if (!gSearchInput || !gSearchBox) return;
     const val = gSearchInput.value;
     if (gClearTextBtn) gClearTextBtn.hidden = !val.length;
@@ -174,18 +174,16 @@ export function bindGlobalControls() {
       gSearchBox.innerHTML = "";
       return;
     }
-    gSearchBox.innerHTML = renderSearchResultsHtml(val, gSearchFilter, { includeBody, allowFuzzy: includeBody });
-    bindSearchResultsActions(gSearchBox, {
-      query: val,
+    renderSearchInto(gSearchBox, val, gSearchFilter, {
       onNavigate: () => searchModal.classList.remove("open"),
       onSuggestion: (term) => {
         gSearchInput.value = term;
         gSearchFilter = "";
-        paintGlobalSearch(true);
+        paintGlobalSearch();
       },
       onFilter: (nextFilter) => {
         gSearchFilter = nextFilter;
-        paintGlobalSearch(true);
+        paintGlobalSearch();
       }
     });
   };
@@ -193,12 +191,8 @@ export function bindGlobalControls() {
   const openSearchModal = async (originEl = null) => {
     if (!state.isAuthenticated) return;
     openModalFrom(searchModal, originEl);
-    if (!isSearchCorpusReady()) {
-      ensureSearchCorpus(() => {
-        if (searchModal.classList.contains("open") && gSearchInput.value.trim()) paintGlobalSearch(true);
-      }).catch(() => {});
-    }
-    paintGlobalSearch(true);
+    ensureSearchMeta().catch(() => {});
+    paintGlobalSearch();
     gSearchInput.focus();
   };
   document.getElementById("railSearchBtn").onclick = (e) => openSearchModal(e.currentTarget);

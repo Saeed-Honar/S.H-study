@@ -2,7 +2,7 @@
   "unit_id": "ch_015",
   "number": 15,
   "title_fa": "مراقبت‌های تسکینی",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch15_l01",
@@ -49,5 +49,5 @@
       "word_count": 81
     }
   ],
-  "question_count": 4
+  "question_count": 5
 }

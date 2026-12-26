@@ -5,6 +5,7 @@ import {
   buildInlineLoaderHtml,
   ensureAllCourseIndexes,
   fetchCourseChapter,
+  fetchCourseChapterQuestions,
   fetchCourseChartIndex,
   fetchCourseQuestions,
   openCourseLessonById,
@@ -192,11 +193,11 @@ function bindModalChromeOnce() {
 }
 
 async function launchQuizTarget(courseId, chapterId, lessonId = null) {
-  let qBundle = state.courseQuestionsCache.get(courseId);
+  let qBundle = state.courseChapterQuestionsCache.get(`${courseId}:${chapterId}`) || state.courseQuestionsCache.get(courseId);
   if (!qBundle) {
     const { body } = getModalEls();
     if (body) body.innerHTML = buildInlineLoaderHtml("در حال آماده‌سازی تست‌ها...");
-    qBundle = await fetchCourseQuestions(courseId);
+    qBundle = await fetchCourseChapterQuestions(courseId, chapterId);
   }
   closeQchartModal();
   const filtered = (qBundle?.questions || []).filter((q) => {

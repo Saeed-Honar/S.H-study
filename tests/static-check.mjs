@@ -156,28 +156,38 @@ if (!fs.existsSync(offlineManifestPath)) {
   if (missing === 0) ok(`offline-manifest.json verified (${om.data.length} data, ${om.images.length} images)`);
 }
 
-// 8. Prebuilt performance indexes exist (search + chart)
-const titlesIndexPath = path.join(ROOT, "data/search/titles.json");
-if (!fs.existsSync(titlesIndexPath)) {
-  fail("data/search/titles.json missing (run node scripts/build-perf-indexes.mjs)");
+// 8. Prebuilt O(1) performance indexes exist (sharded search + chart + per-chapter quiz slices)
+const metaIndexPath = path.join(ROOT, "data/search/meta.json");
+if (!fs.existsSync(metaIndexPath)) {
+  fail("data/search/meta.json missing (run node scripts/build-perf-indexes.mjs)");
 } else {
+  const meta = JSON.parse(fs.readFileSync(metaIndexPath, "utf8"));
   const coursesRoot = path.join(ROOT, "data/courses");
   let perfMissing = 0;
+  for (let s = 0; s < (meta.numShards || 64); s += 1) {
+    if (!fs.existsSync(path.join(ROOT, `data/search/s/${s}.json`))) {
+      fail(`Missing search shard: data/search/s/${s}.json`);
+      perfMissing += 1;
+    }
+  }
   for (const name of fs.readdirSync(coursesRoot)) {
     const cDir = path.join(coursesRoot, name);
     if (!fs.statSync(cDir).isDirectory()) continue;
     for (const rel of [
       `data/courses/${name}/chart_index.json`,
-      `data/search/quiz_${name}.json`,
-      `data/search/body_${name}.json`
+      `data/search/d/l_${name}.json`
     ]) {
       if (!fs.existsSync(path.join(ROOT, rel))) {
         fail(`Missing prebuilt perf index: ${rel}`);
         perfMissing += 1;
       }
     }
+    if (!fs.existsSync(path.join(ROOT, `data/courses/${name}/q`))) {
+      fail(`Missing per-chapter quiz slices dir: data/courses/${name}/q`);
+      perfMissing += 1;
+    }
   }
-  if (perfMissing === 0) ok("Prebuilt search & chart indexes verified");
+  if (perfMissing === 0) ok(`Prebuilt O(1) search (${meta.numShards} shards) & chart/quiz indexes verified`);
 }
 
 if (failures > 0) {

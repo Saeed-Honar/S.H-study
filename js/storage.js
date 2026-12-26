@@ -106,8 +106,30 @@ export async function loadLocalProfile(code) {
   return defaultProfile(code);
 }
 
+const pendingLsWrites = new Map();
+let lsFlushTimer = null;
+
+function flushLocalStorageMirror() {
+  if (lsFlushTimer) { clearTimeout(lsFlushTimer); lsFlushTimer = null; }
+  for (const [code, profile] of pendingLsWrites.entries()) {
+    try { localStorage.setItem(`mcgee_profile_${code}`, JSON.stringify(profile)); } catch (_) {}
+  }
+  pendingLsWrites.clear();
+}
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pagehide", flushLocalStorageMirror);
+}
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushLocalStorageMirror();
+  });
+}
+
 export async function saveLocalOnly(profile) {
-  try { localStorage.setItem(`mcgee_profile_${profile.code}`, JSON.stringify(profile)); } catch (_) {}
+  if (!profile || !profile.code) return;
+  pendingLsWrites.set(profile.code, profile);
+  if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 350);
   const db = await openDB();
   if (db) {
     await new Promise((resolve) => {

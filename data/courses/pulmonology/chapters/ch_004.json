@@ -2,7 +2,7 @@
   "unit_id": "ch_004",
   "number": 4,
   "title_fa": "آسم",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch04_m01",
@@ -133,5 +133,5 @@
       "word_count": 92
     }
   ],
-  "question_count": 95
+  "question_count": 101
 }

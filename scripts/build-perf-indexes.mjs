@@ -1,4 +1,12 @@
-/* Generates compact precomputed chart_index.json and data/search/*.json derived views from source data */
+/* Generates O(1)-scaling derived indexes:
+ *  - data/courses/<id>/chart_index.json (compact chart + exam-group counts)
+ *  - data/courses/<id>/q/<unitId>.json (per-chapter quiz slices for instant chapter quiz launch)
+ *  - data/search/meta.json (doc ranges, course/book tables, chapter tables)
+ *  - data/search/s/<0..63>.json (2-char-prefix sharded delta-encoded inverted index)
+ *  - data/search/d/l_<courseId>.json (compact lesson title/unit lookup per course)
+ *  - data/search/d/q_<courseId>_<chunk>.json (250-question doc lookup chunks)
+ *  - data/search/d/b_<bookId>.json (compact M.D book lookup)
+ */
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -7,16 +15,50 @@ const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, "data");
 const COURSES_DIR = path.join(DATA_DIR, "courses");
 const SEARCH_DIR = path.join(DATA_DIR, "search");
+const SHARDS_DIR = path.join(SEARCH_DIR, "s");
+const DOCS_DIR = path.join(SEARCH_DIR, "d");
+
+const NUM_SHARDS = 64;
+const Q_DOC_CHUNK = 250;
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const HEADING_RE = /^#{1,4}\s+(.+)$/gm;
+const TOKEN_RE = /[\p{L}\p{N}]{2,}/gu;
+
+const STOP_WORDS = new Set([
+  "در", "از", "به", "با", "که", "را", "این", "آن", "های", "ها", "است", "بود", "شود", "می", "برای", "تا", "بر", "یا", "هم", "اگر", "اما", "ولی", "پس", "چون", "چه", "کل", "یک", "دو", "سه",
+  "the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "have", "has", "not", "but", "can", "into", "more", "than", "when", "who"
+]);
 
 function cleanTitle(str) {
   return String(str || "")
     .replace(/\u200f|\u200e/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[`\u200c\u200f\u200e\u064b-\u065f\u0670]/g, " ")
+    .replace(/[يیى]/g, "ی")
+    .replace(/[كک]/g, "ک")
+    .replace(/[ةهۀ]/g, "ه")
+    .replace(/[أإآا]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ی")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function prefixShard(tok) {
+  const p = tok.slice(0, 2);
+  let h = 2166136261;
+  for (let i = 0; i < p.length; i += 1) {
+    h = Math.imul(h ^ p.charCodeAt(i), 16777619);
+  }
+  return (h >>> 0) % NUM_SHARDS;
 }
 
 function toEnDigits(str) {
@@ -43,6 +85,25 @@ function getQuestionExamYear(q) {
   return ym ? normalizeYear(ym[1]) : 0;
 }
 
+function isBoardQuestion(q) {
+  if (!q) return false;
+  const et = String(q.exam_type || "").toLowerCase();
+  if (et.includes("board") || et.includes("بورد")) return true;
+  if (String(q.exam_label || "").includes("بورد")) return true;
+  if (Array.isArray(q.topic_tags) && q.topic_tags.some((t) => String(t).includes("بورد"))) return true;
+  return false;
+}
+
+function isResidencyQuestion(q) {
+  if (!q) return false;
+  if (isBoardQuestion(q)) return true;
+  const et = String(q.exam_type || "").toLowerCase();
+  if (et === "residency" || et.includes("دستیاری")) return true;
+  if (String(q.exam_label || "").includes("دستیاری")) return true;
+  if (Array.isArray(q.topic_tags) && q.topic_tags.some((t) => String(t).includes("آزمون دستیاری") || String(t).trim() === "دستیاری")) return true;
+  return false;
+}
+
 function stripMarkdownFast(md) {
   return String(md || "")
     .replace(/!\[[^\]]*\]\((?:[^()]+|\([^()]*\))*\)/g, " ")
@@ -64,51 +125,74 @@ function extractHeadings(md) {
   return out;
 }
 
+function extractTokens(text, outSet) {
+  if (!text) return;
+  const norm = normalizeSearchText(text);
+  TOKEN_RE.lastIndex = 0;
+  let m;
+  while ((m = TOKEN_RE.exec(norm)) !== null) {
+    const t = m[0];
+    if (t.length < 2 || STOP_WORDS.has(t) || /^\d+$/.test(t)) continue;
+    outSet.add(t);
+  }
+}
+
+function deltaEncode(sortedIds) {
+  const out = new Array(sortedIds.length);
+  let prev = 0;
+  for (let i = 0; i < sortedIds.length; i += 1) {
+    out[i] = sortedIds[i] - prev;
+    prev = sortedIds[i];
+  }
+  return out;
+}
+
 function writeJsonCompact(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const text = JSON.stringify(data);
   fs.writeFileSync(filePath, text, "utf8");
-  const rawBytes = Buffer.byteLength(text, "utf8");
-  const gzBytes = zlib.gzipSync(text).length;
-  return { rawBytes, gzBytes };
+  return { rawBytes: Buffer.byteLength(text, "utf8"), gzBytes: zlib.gzipSync(text).length };
 }
 
-function buildBookItems(indexJson) {
-  const items = [];
-  for (const part of (Array.isArray(indexJson?.parts) ? indexJson.parts : [])) {
-    const partName = cleanTitle(part.title_fa || part.title || "");
-    const partNum = Number(part.index) || 0;
-    for (const ch of (part.chapters || [])) {
-      const chName = cleanTitle(ch.title_fa || ch.title || "");
-      const chNum = Number(ch.number) || 0;
-      const chRawTitle = String(ch.title || "").trim();
-      items.push([1, part.id, partNum, partName, ch.id, chNum, chName, "", 0, `فصل ${ch.number}: ${chName}`, chRawTitle]);
-      (ch.micro_titles || []).forEach((m, mi) => {
-        items.push([0, part.id, partNum, partName, ch.id, chNum, chName, m.id, mi + 1, cleanTitle(m.title || ""), ""]);
-      });
-    }
-  }
-  return items;
-}
-
-// Clear stale files in data/search so removed courses never linger
+// Clean old data/search completely (removes legacy quiz_*/body_*/titles.json too)
 if (fs.existsSync(SEARCH_DIR)) {
-  for (const f of fs.readdirSync(SEARCH_DIR)) {
-    if (f.endsWith(".json")) fs.unlinkSync(path.join(SEARCH_DIR, f));
+  fs.rmSync(SEARCH_DIR, { recursive: true, force: true });
+}
+fs.mkdirSync(SHARDS_DIR, { recursive: true });
+fs.mkdirSync(DOCS_DIR, { recursive: true });
+
+// Separate title/tag posting map (t) from body-only posting map (b) for exact relevance ranking
+const shardMaps = Array.from({ length: NUM_SHARDS }, () => ({ t: new Map(), b: new Map() }));
+
+function indexPosting(bucket, token, docId) {
+  const map = shardMaps[prefixShard(token)][bucket];
+  let list = map.get(token);
+  if (!list) {
+    list = [];
+    map.set(token, list);
   }
+  list.push(docId);
 }
 
 const courseIds = fs.readdirSync(COURSES_DIR)
   .filter((name) => fs.statSync(path.join(COURSES_DIR, name)).isDirectory())
   .sort();
 
-const titlesCourses = [];
+const metaChapters = {};
+const compRanges = [];
+const microRanges = [];
+const quizRanges = [];
+const practiceRanges = [];
+
+// Pre-collect courses & books to keep docIds strictly contiguous per (tab, courseId)
+let nextDocId = 0;
+const courseDataCache = new Map();
+
 let totalChartRaw = 0;
 let totalChartGz = 0;
-let totalQuizRaw = 0;
-let totalQuizGz = 0;
-let totalBodyRaw = 0;
-let totalBodyGz = 0;
+let totalQSliceGz = 0;
+let totalQSliceCount = 0;
+let totalDocsGz = 0;
 
 for (const courseId of courseIds) {
   const cDir = path.join(COURSES_DIR, courseId);
@@ -127,14 +211,15 @@ for (const courseId of courseIds) {
     Number(ch.lesson_count) || 0
   ]);
   const chartLessons = {};
-
-  const searchChapters = chapters.map((ch) => [
+  metaChapters[courseId] = chapters.map((ch) => [
     ch.unit_id,
     Number(ch.number) || 0,
     cleanTitle(ch.title_fa || ch.title || ch.unit_id)
   ]);
-  const searchLessons = [];
-  const bodyRows = [];
+
+  const compLessons = [];
+  const microLessons = [];
+  const lessonTitleByKey = new Map();
 
   for (const ch of chapters) {
     const chFile = path.join(chDir, `${ch.unit_id}.json`);
@@ -151,21 +236,31 @@ for (const courseId of courseIds) {
       cleanTitle(l.title || `مبحث ${i + 1}`)
     ]);
 
-    for (const [modeKey, list] of [["c", unit.comprehensive_lessons || []], ["m", unit.micro_lessons || []]]) {
+    for (const [modeKey, list, target] of [
+      ["c", unit.comprehensive_lessons || [], compLessons],
+      ["m", unit.micro_lessons || [], microLessons]
+    ]) {
       list.forEach((l, li) => {
         const title = cleanTitle(l.title || "");
         const heads = extractHeadings(l.markdown);
         const lessonIdx = Number(l.index) || (li + 1);
-        searchLessons.push([modeKey, chIdx, l.lesson_id, lessonIdx, title, heads]);
         const plain = stripMarkdownFast(l.markdown);
-        if (plain) bodyRows.push([modeKey, chIdx, l.lesson_id, plain]);
+        const lk = `${ch.unit_id}:${l.lesson_id}`;
+        if (!lessonTitleByKey.has(lk)) {
+          lessonTitleByKey.set(lk, { title, index: lessonIdx });
+        }
+        target.push({ chIdx, unitId: ch.unit_id, chTitle: chartChapters[chIdx][2], lessonId: l.lesson_id, lessonIdx, title, heads, plain });
       });
     }
   }
 
+  // Questions: write chart_index.json + per-chapter q/<unitId>.json slices
   let maxYear = 0;
+  let resTotal = 0;
+  let preTotal = 0;
   const chartQ = [];
-  const searchQ = [];
+  const qByUnit = new Map();
+  const qListRaw = [];
 
   if (fs.existsSync(qPath)) {
     const qBundle = JSON.parse(fs.readFileSync(qPath, "utf8"));
@@ -173,26 +268,35 @@ for (const courseId of courseIds) {
     for (const q of qList) {
       const y = getQuestionExamYear(q);
       if (y > maxYear) maxYear = y;
+      if (isResidencyQuestion(q)) resTotal += 1;
+      else preTotal += 1;
       const chIdx = chIdxMap.has(q.chapter_id) ? chIdxMap.get(q.chapter_id) : -1;
       chartQ.push([q.q_id, chIdx, q.lesson_id || "", y]);
 
-      const stem = String(q.stem || "").replace(/\s+/g, " ").trim();
-      const stemShort = stem.length > 96 ? `${stem.slice(0, 96)}…` : stem;
-      const tags = Array.isArray(q.topic_tags) ? q.topic_tags.map((t) => cleanTitle(t)).filter(Boolean) : [];
-      searchQ.push([
-        chIdx,
-        q.lesson_id || "",
-        q.q_id,
-        stemShort,
-        tags,
-        q.exam_label || q.exam_type || "آزمون"
-      ]);
+      if (!qByUnit.has(q.chapter_id)) qByUnit.set(q.chapter_id, []);
+      qByUnit.get(q.chapter_id).push(q);
+      qListRaw.push({ q, chIdx });
     }
   }
 
+  // Clear stale per-chapter quiz slices for this course
+  const qSliceDir = path.join(cDir, "q");
+  if (fs.existsSync(qSliceDir)) fs.rmSync(qSliceDir, { recursive: true, force: true });
+  for (const [unitId, unitQs] of qByUnit.entries()) {
+    const sl = writeJsonCompact(path.join(qSliceDir, `${unitId}.json`), {
+      course_id: courseId,
+      chapter_id: unitId,
+      questions: unitQs
+    });
+    totalQSliceGz += sl.gzBytes;
+    totalQSliceCount += 1;
+  }
+
   const cs = writeJsonCompact(path.join(cDir, "chart_index.json"), {
-    v: 1,
+    v: 2,
     maxYear,
+    resTotal,
+    preTotal,
     chapters: chartChapters,
     lessons: chartLessons,
     q: chartQ
@@ -200,49 +304,187 @@ for (const courseId of courseIds) {
   totalChartRaw += cs.rawBytes;
   totalChartGz += cs.gzBytes;
 
-  titlesCourses.push({
-    id: courseId,
-    chapters: searchChapters,
-    lessons: searchLessons
-  });
-
-  const qs = writeJsonCompact(path.join(SEARCH_DIR, `quiz_${courseId}.json`), {
-    v: 1,
-    courseId,
-    q: searchQ
-  });
-  totalQuizRaw += qs.rawBytes;
-  totalQuizGz += qs.gzBytes;
-
-  const bs = writeJsonCompact(path.join(SEARCH_DIR, `body_${courseId}.json`), {
-    v: 1,
-    courseId,
-    b: bodyRows
-  });
-  totalBodyRaw += bs.rawBytes;
-  totalBodyGz += bs.gzBytes;
+  courseDataCache.set(courseId, { compLessons, microLessons, qListRaw, lessonTitleByKey });
 }
 
-const books = [];
-const mcgeePath = path.join(DATA_DIR, "index.json");
-if (fs.existsSync(mcgeePath)) {
-  books.push({ id: "mcgee", items: buildBookItems(JSON.parse(fs.readFileSync(mcgeePath, "utf8"))) });
-}
-const batesPath = path.join(DATA_DIR, "books", "bates", "index.json");
-if (fs.existsSync(batesPath)) {
-  books.push({ id: "bates", items: buildBookItems(JSON.parse(fs.readFileSync(batesPath, "utf8"))) });
+// 1) Assign contiguous docIds for Deep (comp)
+for (const courseId of courseIds) {
+  const cd = courseDataCache.get(courseId);
+  if (!cd) continue;
+  const start = nextDocId;
+  const docRows = [];
+  for (const l of cd.compLessons) {
+    const id = nextDocId++;
+    docRows.push([l.chIdx, l.lessonId, l.lessonIdx, l.title]);
+    const tSet = new Set();
+    extractTokens(`${l.title} ${l.chTitle} ${l.heads.join(" ")}`, tSet);
+    const bSet = new Set();
+    extractTokens(l.plain, bSet);
+    for (const t of tSet) indexPosting("t", t, id);
+    for (const t of bSet) {
+      if (!tSet.has(t)) indexPosting("b", t, id);
+    }
+  }
+  const end = nextDocId;
+  compRanges.push([courseId, start, end]);
+  cd.compDocs = docRows;
 }
 
-const ts = writeJsonCompact(path.join(SEARCH_DIR, "titles.json"), {
-  v: 1,
-  courses: titlesCourses,
-  books
+// 2) Assign contiguous docIds for Flash (micro)
+for (const courseId of courseIds) {
+  const cd = courseDataCache.get(courseId);
+  if (!cd) continue;
+  const start = nextDocId;
+  const docRows = [];
+  for (const l of cd.microLessons) {
+    const id = nextDocId++;
+    docRows.push([l.chIdx, l.lessonId, l.lessonIdx, l.title]);
+    const tSet = new Set();
+    extractTokens(`${l.title} ${l.chTitle} ${l.heads.join(" ")}`, tSet);
+    const bSet = new Set();
+    extractTokens(l.plain, bSet);
+    for (const t of tSet) indexPosting("t", t, id);
+    for (const t of bSet) {
+      if (!tSet.has(t)) indexPosting("b", t, id);
+    }
+  }
+  const end = nextDocId;
+  microRanges.push([courseId, start, end]);
+  cd.microDocs = docRows;
+
+  // Write single tiny lesson-doc lookup file for this course (Deep + Flash)
+  const ds = writeJsonCompact(path.join(DOCS_DIR, `l_${courseId}.json`), {
+    c: cd.compDocs,
+    m: cd.microDocs
+  });
+  totalDocsGz += ds.gzBytes;
+}
+
+// 3) Assign contiguous docIds for Quiz & write 250-question doc chunks
+for (const courseId of courseIds) {
+  const cd = courseDataCache.get(courseId);
+  if (!cd) continue;
+  const start = nextDocId;
+  const qDocs = [];
+  for (const { q, chIdx } of cd.qListRaw) {
+    const id = nextDocId++;
+    const stem = String(q.stem || "").replace(/\s+/g, " ").trim();
+    const stemShort = stem.length > 96 ? `${stem.slice(0, 96)}…` : stem;
+    const tags = Array.isArray(q.topic_tags) ? q.topic_tags.map((t) => cleanTitle(t)).filter(Boolean) : [];
+    const lessonMeta = q.lesson_id ? cd.lessonTitleByKey.get(`${q.chapter_id}:${q.lesson_id}`) : null;
+    const subTitle = lessonMeta?.title || tags[0] || "سوالات متفرقه";
+    const subIdx = lessonMeta?.index || 999;
+    qDocs.push([chIdx, q.lesson_id || "", q.q_id, stemShort, q.exam_label || q.exam_type || "آزمون", subTitle, subIdx]);
+
+    const tSet = new Set();
+    extractTokens(`${tags.join(" ")} ${subTitle}`, tSet);
+    const bSet = new Set();
+    extractTokens(stem, bSet);
+    for (const t of tSet) indexPosting("t", t, id);
+    for (const t of bSet) {
+      if (!tSet.has(t)) indexPosting("b", t, id);
+    }
+  }
+  const end = nextDocId;
+  quizRanges.push([courseId, start, end, Q_DOC_CHUNK]);
+  for (let off = 0; off < qDocs.length; off += Q_DOC_CHUNK) {
+    const chunkIdx = Math.floor(off / Q_DOC_CHUNK);
+    const ds = writeJsonCompact(path.join(DOCS_DIR, `q_${courseId}_${chunkIdx}.json`), qDocs.slice(off, off + Q_DOC_CHUNK));
+    totalDocsGz += ds.gzBytes;
+  }
+}
+
+// 4) Assign contiguous docIds for M.D books (McGee & Bates)
+const bookSources = [
+  { id: "mcgee", file: path.join(DATA_DIR, "index.json") },
+  { id: "bates", file: path.join(DATA_DIR, "books", "bates", "index.json") }
+];
+
+for (const bs of bookSources) {
+  if (!fs.existsSync(bs.file)) continue;
+  const idx = JSON.parse(fs.readFileSync(bs.file, "utf8"));
+  const start = nextDocId;
+  const rows = [];
+  for (const part of (Array.isArray(idx?.parts) ? idx.parts : [])) {
+    const partName = cleanTitle(part.title_fa || part.title || "");
+    const partNum = Number(part.index) || 0;
+    for (const ch of (part.chapters || [])) {
+      const chName = cleanTitle(ch.title_fa || ch.title || "");
+      const chNum = Number(ch.number) || 0;
+      const chTitle = `فصل ${ch.number}: ${chName}`;
+      const chDocId = nextDocId++;
+      rows.push([1, part.id, partNum, partName, ch.id, chNum, chName, "", 0, chTitle]);
+      const ctSet = new Set();
+      extractTokens(`${ch.title || ""} ${chName}`, ctSet);
+      const cbSet = new Set();
+      extractTokens(partName, cbSet);
+      for (const t of ctSet) indexPosting("t", t, chDocId);
+      for (const t of cbSet) { if (!ctSet.has(t)) indexPosting("b", t, chDocId); }
+
+      (ch.micro_titles || []).forEach((m, mi) => {
+        const mTitle = cleanTitle(m.title || "");
+        const mDocId = nextDocId++;
+        rows.push([0, part.id, partNum, partName, ch.id, chNum, chName, m.id, mi + 1, mTitle]);
+        const mtSet = new Set();
+        extractTokens(mTitle, mtSet);
+        const mbSet = new Set();
+        extractTokens(`${chName} ${partName}`, mbSet);
+        for (const t of mtSet) indexPosting("t", t, mDocId);
+        for (const t of mbSet) { if (!mtSet.has(t)) indexPosting("b", t, mDocId); }
+      });
+    }
+  }
+  const end = nextDocId;
+  practiceRanges.push([bs.id, start, end]);
+  const ds = writeJsonCompact(path.join(DOCS_DIR, `b_${bs.id}.json`), rows);
+  totalDocsGz += ds.gzBytes;
+}
+
+// 5) Write 64 delta-encoded inverted index shards
+let totalShardRaw = 0;
+let totalShardGz = 0;
+let maxShardGz = 0;
+let totalTerms = 0;
+
+for (let s = 0; s < NUM_SHARDS; s += 1) {
+  const sm = shardMaps[s];
+  const tOut = {};
+  const bOut = {};
+  for (const [tok, ids] of sm.t.entries()) {
+    ids.sort((a, b) => a - b);
+    tOut[tok] = deltaEncode(ids);
+    totalTerms += 1;
+  }
+  for (const [tok, ids] of sm.b.entries()) {
+    ids.sort((a, b) => a - b);
+    bOut[tok] = deltaEncode(ids);
+    totalTerms += 1;
+  }
+  const st = writeJsonCompact(path.join(SHARDS_DIR, `${s}.json`), { t: tOut, b: bOut });
+  totalShardRaw += st.rawBytes;
+  totalShardGz += st.gzBytes;
+  if (st.gzBytes > maxShardGz) maxShardGz = st.gzBytes;
+}
+
+const metaStat = writeJsonCompact(path.join(SEARCH_DIR, "meta.json"), {
+  v: 2,
+  numShards: NUM_SHARDS,
+  qChunkSize: Q_DOC_CHUNK,
+  totalDocs: nextDocId,
+  chapters: metaChapters,
+  ranges: {
+    comp: compRanges,
+    micro: microRanges,
+    quiz: quizRanges,
+    practice: practiceRanges
+  }
 });
 
 console.log(
-  `Built perf indexes for ${courseIds.length} courses:\n` +
+  `Built O(1) perf indexes (${courseIds.length} courses, ${nextDocId} docs, ${totalTerms} term entries):\n` +
   `  chart_index.json total : ${(totalChartRaw / 1024).toFixed(1)} KB raw / ${(totalChartGz / 1024).toFixed(1)} KB gz\n` +
-  `  search/titles.json     : ${(ts.rawBytes / 1024).toFixed(1)} KB raw / ${(ts.gzBytes / 1024).toFixed(1)} KB gz\n` +
-  `  search/quiz_*.json     : ${(totalQuizRaw / 1024).toFixed(1)} KB raw / ${(totalQuizGz / 1024).toFixed(1)} KB gz\n` +
-  `  search/body_*.json     : ${(totalBodyRaw / 1024).toFixed(1)} KB raw / ${(totalBodyGz / 1024).toFixed(1)} KB gz`
+  `  per-ch q/*.json slices : ${totalQSliceCount} files / ${(totalQSliceGz / 1024).toFixed(1)} KB gz total\n` +
+  `  search/meta.json       : ${(metaStat.rawBytes / 1024).toFixed(1)} KB raw / ${(metaStat.gzBytes / 1024).toFixed(1)} KB gz\n` +
+  `  search/s/*.json (x${NUM_SHARDS}) : ${(totalShardRaw / 1024).toFixed(1)} KB raw / ${(totalShardGz / 1024).toFixed(1)} KB gz (avg ${(totalShardGz / NUM_SHARDS / 1024).toFixed(1)} KB, max ${(maxShardGz / 1024).toFixed(1)} KB)\n` +
+  `  search/d/*.json        : ${(totalDocsGz / 1024).toFixed(1)} KB gz total`
 );

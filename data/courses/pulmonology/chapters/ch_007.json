@@ -2,7 +2,7 @@
   "unit_id": "ch_007",
   "number": 7,
   "title_fa": "ترومبوز وریدهای عمقی و ترومبوآمبولی ریه",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch07_l01",
@@ -147,5 +147,5 @@
       "word_count": 57
     }
   ],
-  "question_count": 75
+  "question_count": 81
 }

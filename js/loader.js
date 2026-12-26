@@ -191,6 +191,40 @@ export async function fetchCourseChartIndex(courseId) {
   });
 }
 
+export async function fetchCourseChapterQuestions(courseId, unitId) {
+  const key = `${courseId}:${unitId}`;
+  if (state.courseChapterQuestionsCache.has(key)) return state.courseChapterQuestionsCache.get(key);
+  const full = state.courseQuestionsCache.get(courseId);
+  if (full && Array.isArray(full.questions)) {
+    const slice = {
+      course_id: courseId,
+      chapter_id: unitId,
+      questions: full.questions.filter((q) => q.chapter_id === unitId)
+    };
+    state.courseChapterQuestionsCache.set(key, slice);
+    return slice;
+  }
+  return dedupFetch(`cqch:${key}`, async () => {
+    try {
+      const resp = await fetch(`data/courses/${courseId}/q/${unitId}.json`);
+      if (resp.ok) {
+        const data = await resp.json();
+        state.courseChapterQuestionsCache.set(key, data);
+        return data;
+      }
+    } catch (_) {}
+    const fallback = await fetchCourseQuestions(courseId);
+    if (!fallback || !Array.isArray(fallback.questions)) return null;
+    const slice = {
+      course_id: courseId,
+      chapter_id: unitId,
+      questions: fallback.questions.filter((q) => q.chapter_id === unitId)
+    };
+    state.courseChapterQuestionsCache.set(key, slice);
+    return slice;
+  });
+}
+
 export async function fetchCourseQuestions(courseId) {
   if (state.courseQuestionsCache.has(courseId)) return state.courseQuestionsCache.get(courseId);
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);

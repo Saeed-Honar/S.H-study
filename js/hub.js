@@ -2,7 +2,7 @@
 import { PRACTICE_RESOURCES, SECTION_ART } from "./constants.js";
 import { hooks, state, syncMeta } from "./state.js";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, fetchBookIndex, getActiveBookIndex, getContinueTarget, openBookMicroById, openCourseUnit, openMicroById } from "./loader.js";
-import { bindSearchResultsActions, ensureSearchCorpus, isSearchCorpusReady, renderSearchResultsHtml } from "./search.js";
+import { ensureSearchMeta, renderSearchInto } from "./search.js";
 import { getSyncStatusSummary, pullAndMerge } from "./sync.js";
 import { Ico, escapeHtml } from "./utils.js";
 
@@ -181,7 +181,7 @@ export function bindHubEvents() {
       if (clearTextBtn) clearTextBtn.hidden = !hasText;
     };
 
-    const paintResults = (includeBody = true) => {
+    const paintResults = () => {
       const val = searchInput.value;
       syncBarControls();
       if (!val.trim()) {
@@ -190,32 +190,22 @@ export function bindHubEvents() {
         return;
       }
       searchPanel.hidden = false;
-      searchPanel.innerHTML = renderSearchResultsHtml(val, hubSearchFilter, { includeBody, allowFuzzy: includeBody });
-      bindSearchResultsActions(searchPanel, {
-        query: val,
+      renderSearchInto(searchPanel, val, hubSearchFilter, {
         onNavigate: () => closeSearch(true),
         onSuggestion: (term) => {
           searchInput.value = term;
           hubSearchFilter = "";
-          paintResults(true);
+          paintResults();
         },
         onFilter: (nextFilter) => {
           hubSearchFilter = nextFilter;
-          paintResults(true);
+          paintResults();
         }
       });
     };
 
-    let lastProgressPaintAt = 0;
     const warmCorpusLive = () => {
-      if (isSearchCorpusReady()) return;
-      ensureSearchCorpus((isFinal) => {
-        if (!searchShell.classList.contains("is-expanded") || !searchInput.value.trim()) return;
-        const now = Date.now();
-        if (!isFinal && now - lastProgressPaintAt < 220) return;
-        lastProgressPaintAt = now;
-        paintResults(true);
-      }).catch(() => {});
+      ensureSearchMeta().catch(() => {});
     };
 
     const expandSearch = () => {
