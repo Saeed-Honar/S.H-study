@@ -438,3 +438,11 @@ test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", 
   );
   assert.equal(offline.buildOfflineCategoryItems(mockManifest, "all").length, 10);
 });
+
+test("isRemoteVersionNewer prevents false update popups on same or older versions", async () => {
+  const { isRemoteVersionNewer } = await import("../js/updater.js");
+  assert.equal(isRemoteVersionNewer("v55", "v55"), false);
+  assert.equal(isRemoteVersionNewer("v54", "v55"), false);
+  assert.equal(isRemoteVersionNewer("v56", "v55"), true);
+  assert.equal(isRemoteVersionNewer("", "v55"), false);
+});

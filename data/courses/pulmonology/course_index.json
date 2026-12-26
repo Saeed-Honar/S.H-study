@@ -3,8 +3,8 @@
   "title_fa": "ریه",
   "title_en": "Pulmonology",
   "version": "1.0.0",
-  "total_chapters": 11,
-  "total_questions": 586,
+  "total_chapters": 15,
+  "total_questions": 641,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -82,6 +82,34 @@
       "title_fa": "شوک کاردیوژنیک و ادم ریه",
       "lesson_count": 6,
       "question_count": 33
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "مراقبت‌های قبل و بعد از جراحی",
+      "lesson_count": 4,
+      "question_count": 11
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "سوءمصرف مواد و الکل مسمومیت‌ها",
+      "lesson_count": 6,
+      "question_count": 33
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "بیمار سالمند طب سالمندان",
+      "lesson_count": 4,
+      "question_count": 8
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "مراقبت‌های تسکینی",
+      "lesson_count": 2,
+      "question_count": 3
     }
   ]
 }

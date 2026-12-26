@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v54";
+const CACHE_NAME = "mcgee-study-v55";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
@@ -37,18 +37,11 @@ const APP_SHELL = [
   "./offline-manifest.json",
   "./data/index.json",
   "./data/courses/psychiatry/course_index.json",
-  "./data/courses/psychiatry/questions.json",
-  "./data/courses/psychiatry/chapters/ch_001.json",
   "./data/courses/dermatology/course_index.json",
-  "./data/courses/dermatology/questions.json",
   "./data/courses/cardiology/course_index.json",
-  "./data/courses/cardiology/questions.json",
   "./data/courses/pediatrics/course_index.json",
-  "./data/courses/pediatrics/questions.json",
   "./data/courses/pulmonology/course_index.json",
-  "./data/courses/pulmonology/questions.json",
   "./data/courses/rheumatology/course_index.json",
-  "./data/courses/rheumatology/questions.json",
   "./data/books/bates/index.json",
   "./icons/icon-192.png?v=38",
   "./icons/icon-512.png?v=38",
@@ -146,7 +139,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isShell = url.pathname.endsWith("/") || (/\.(html|js|css|json)$/.test(url.pathname) && !url.pathname.includes("/data/chapters/"));
+  // Bypass SW double-caching when offline.js writes directly into OFFLINE_CACHE_NAME.
+  if (event.request.headers.get("X-Scrub-Offline") === "1") {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  const isChapterData =
+    url.pathname.includes("/data/chapters/") ||
+    url.pathname.includes("/chapters/");
+  const isShell =
+    url.pathname.endsWith("/") ||
+    (/\.(html|js|css|json)$/.test(url.pathname) && !isChapterData);
   if (isShell) {
     event.respondWith(
       fetch(event.request).then((resp) => {
@@ -155,21 +159,27 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match(event.request))
+      }).catch(() =>
+        caches.match(event.request, { ignoreSearch: url.pathname.endsWith("/") })
+          .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)))
+      )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === "basic") {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      }).catch(() => cached);
+    caches.open(OFFLINE_CACHE_NAME).then((offCache) => offCache.match(event.request)).then((offHit) => {
+      if (offHit) return offHit;
+      return caches.open(CACHE_NAME).then((appCache) => appCache.match(event.request)).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        }).catch(() => undefined);
+      });
     })
   );
 });

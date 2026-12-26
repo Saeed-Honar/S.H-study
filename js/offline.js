@@ -4,7 +4,10 @@ import { openModalFrom } from "./motion.js";
 import { Ico, showToast } from "./utils.js";
 
 const MANIFEST_URL = "offline-manifest.json";
-const BATCH_SIZE = 6;
+const BATCH_SIZE = 4;
+const FILE_TIMEOUT_MS = 20000;
+const MANIFEST_TIMEOUT_MS = 10000;
+const MAX_RETRIES = 2;
 const META_KEY = "scrub_offline_pack_meta";
 
 let manifestCache = null;
@@ -97,21 +100,71 @@ function isMutableContentUrl(url) {
   );
 }
 
-async function loadManifest(forceFresh = false) {
-  if (manifestCache && !forceFresh) return manifestCache;
-  const opts = forceFresh && navigator.onLine !== false ? { cache: "no-store" } : undefined;
+async function fetchWithTimeout(url, opts = {}, timeoutMs = FILE_TIMEOUT_MS, parentSignal = null) {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, timeoutMs);
+  const onParentAbort = () => ctrl.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      clearTimeout(timer);
+      ctrl.abort();
+    } else {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
+  }
   try {
-    const resp = await fetch(MANIFEST_URL, opts);
-    if (!resp.ok) return manifestCache;
-    manifestCache = await resp.json();
-    return manifestCache;
-  } catch (_) {
-    return manifestCache;
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } catch (err) {
+    if (timedOut) {
+      const e = new Error("Request timeout");
+      e.name = "TimeoutError";
+      throw e;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (parentSignal) parentSignal.removeEventListener("abort", onParentAbort);
   }
 }
 
+async function loadManifest(forceFresh = false) {
+  if (manifestCache && !forceFresh) return manifestCache;
+  const absUrl = toAbsoluteUrl(MANIFEST_URL);
+  if (navigator.onLine !== false) {
+    try {
+      const resp = await fetchWithTimeout(
+        forceFresh ? `${absUrl}?t=${Date.now()}` : absUrl,
+        {
+          cache: forceFresh ? "no-store" : "default",
+          headers: { "X-Scrub-Offline": "1" }
+        },
+        MANIFEST_TIMEOUT_MS
+      );
+      if (resp && resp.ok) {
+        manifestCache = await resp.json();
+        return manifestCache;
+      }
+    } catch (_) {}
+  }
+  if (typeof caches !== "undefined") {
+    try {
+      const cached = await caches.match(absUrl);
+      if (cached) {
+        manifestCache = await cached.json();
+        return manifestCache;
+      }
+    } catch (_) {}
+  }
+  return manifestCache;
+}
+
 function toAbsoluteUrl(relUrl) {
-  return new URL(relUrl, location.href).toString();
+  const base = new URL("./", location.href);
+  return new URL(relUrl, base).toString();
 }
 
 export function buildOfflineCategoryItems(manifest, categoryId) {
@@ -175,6 +228,20 @@ function countHits(keySet, items) {
   return hit;
 }
 
+function updateProgressUI(done = 0, total = 0, label = "") {
+  const els = getEls();
+  if (els.modalProgressBar) {
+    const ratio = total > 0 ? Math.min(1, done / total) : 0;
+    els.modalProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+  if (els.modalProgressLabel) {
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const catMeta = CATEGORIES.find((c) => c.id === activeCategory);
+    const prefix = catMeta ? `${catMeta.title} · ` : "";
+    els.modalProgressLabel.textContent = label || `${prefix}${done} از ${total} فایل (${pct}٪)`;
+  }
+}
+
 function setBusyUI(busy, done = 0, total = 0, label = "") {
   const els = getEls();
   if (els.modalProgressWrap) els.modalProgressWrap.hidden = !busy;
@@ -187,16 +254,7 @@ function setBusyUI(busy, done = 0, total = 0, label = "") {
       b.classList.toggle("is-downloading", busy && b.dataset.offlineCat === activeCategory);
     });
   }
-  if (busy && els.modalProgressBar) {
-    const ratio = total > 0 ? Math.min(1, done / total) : 0;
-    els.modalProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-  }
-  if (busy && els.modalProgressLabel) {
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    const catMeta = CATEGORIES.find((c) => c.id === activeCategory);
-    const prefix = catMeta ? `${catMeta.title} · ` : "";
-    els.modalProgressLabel.textContent = label || `${prefix}${done} از ${total} فایل (${pct}٪)`;
-  }
+  if (busy) updateProgressUI(done, total, label);
 }
 
 function renderModalCategories(manifest, keySet, isOutdated) {
@@ -279,7 +337,19 @@ export async function refreshOfflinePackUI() {
 
   const manifest = await loadManifest(false);
   if (!manifest) {
+    if (els.badge) {
+      els.badge.textContent = "خطا";
+      els.badge.className = "offline-pack-badge is-warn";
+    }
     if (els.status) els.status.textContent = "دریافت فهرست فایل‌های آفلاین انجام نشد.";
+    if (els.catList) {
+      els.catList.innerHTML = `<div class="card empty-state" style="padding:16px;text-align:center;">
+        <div style="margin-bottom:8px;font-weight:600;">دریافت فهرست فایل‌های آفلاین انجام نشد</div>
+        <button type="button" class="btn btn-sm btn-primary" id="btnOfflineRetryManifest">تلاش مجدد</button>
+      </div>`;
+      const retryBtn = document.getElementById("btnOfflineRetryManifest");
+      if (retryBtn) retryBtn.onclick = () => refreshOfflinePackUI();
+    }
     return;
   }
 
@@ -398,44 +468,75 @@ export async function downloadOfflineCategory(categoryId = "all") {
     let done = targets.length - queue.length;
     const total = targets.length;
     let failed = 0;
+    let quotaHit = false;
+    let rafPending = false;
+
+    const scheduleProgress = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        updateProgressUI(done, total);
+      });
+    };
 
     setBusyUI(true, done, total);
+
+    const downloadOne = async (item) => {
+      const reqUrl = toAbsoluteUrl(item.url);
+      const isMutable = isMutableContentUrl(item.url);
+      const reqCache = isMutable && versionChanged ? "reload" : "default";
+      for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
+        if (signal.aborted || quotaHit) return;
+        try {
+          const resp = await fetchWithTimeout(
+            reqUrl,
+            { cache: reqCache, headers: { "X-Scrub-Offline": "1" } },
+            FILE_TIMEOUT_MS,
+            signal
+          );
+          if (resp && resp.ok && resp.status === 200) {
+            await cache.put(reqUrl, resp);
+            return;
+          }
+          if (resp && resp.status >= 400 && resp.status < 500) break;
+        } catch (err) {
+          if (err && err.name === "QuotaExceededError") {
+            quotaHit = true;
+            activeController.abort();
+            return;
+          }
+          if (signal.aborted) return;
+        }
+        if (attempt < MAX_RETRIES) {
+          await new Promise((r) => setTimeout(r, 450 * (attempt + 1)));
+        }
+      }
+      failed += 1;
+    };
 
     let cursor = 0;
     const worker = async () => {
       while (cursor < queue.length && !signal.aborted) {
         const idx = cursor++;
-        const item = queue[idx];
-        const reqUrl = toAbsoluteUrl(item.url);
-        try {
-          const resp = await fetch(
-            new Request(reqUrl, { cache: isMutableContentUrl(item.url) ? "reload" : "default" }),
-            { signal }
-          );
-          if (resp && resp.ok && resp.status === 200) {
-            await cache.put(reqUrl, resp.clone());
-          } else {
-            failed += 1;
-          }
-        } catch (err) {
-          if (err && err.name === "AbortError") break;
-          failed += 1;
-        }
+        await downloadOne(queue[idx]);
         done += 1;
-        setBusyUI(true, done, total);
+        scheduleProgress();
       }
     };
 
     const workers = Array.from({ length: Math.min(BATCH_SIZE, queue.length) }, () => worker());
     await Promise.all(workers);
 
-    if (signal.aborted) {
+    if (quotaHit) {
+      showToast("فضای ذخیره‌سازی دستگاه پر است");
+    } else if (signal.aborted) {
       showToast("دانلود متوقف شد — فایل‌های دریافت‌شده نگه داشته شدند");
     } else if (failed === 0) {
       writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now() });
       showToast(`${catTitle} برای استفاده آفلاین ذخیره شد`);
     } else {
-      showToast(`${failed} فایل دریافت نشد — دوباره تلاش کنید`);
+      showToast(`${failed} فایل دریافت نشد — برای تکمیل دوباره بزنید`);
     }
   } finally {
     isDownloading = false;

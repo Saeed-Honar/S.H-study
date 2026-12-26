@@ -5,17 +5,41 @@ import { pushProfileNow } from "./sync.js";
 import { showToast } from "./utils.js";
 import { setButtonMorph } from "./motion.js";
 
-const CHECK_THROTTLE_MS = 30 * 1000;
+const CHECK_THROTTLE_MS = 60 * 1000;
 const PERIODIC_CHECK_MS = 15 * 60 * 1000;
 const VERSION_URL = "version.json";
+const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
 
 let swReg = null;
 let waitingWorker = null;
 let availableVersion = "";
-let dismissedVersion = "";
+let dismissedVersion = (() => {
+  try { return sessionStorage.getItem(DISMISSED_VER_KEY) || ""; } catch (_) { return ""; }
+})();
 let lastCheckAt = 0;
 let isApplying = false;
 let initialized = false;
+
+function parseVersionNum(ver) {
+  const m = String(ver || "").match(/(\d+)/);
+  return m ? Number(m[1]) : NaN;
+}
+
+export function isRemoteVersionNewer(remoteVer, localVer) {
+  if (!remoteVer || !localVer || remoteVer === localVer) return false;
+  const r = parseVersionNum(remoteVer);
+  const l = parseVersionNum(localVer);
+  if (Number.isFinite(r) && Number.isFinite(l)) return r > l;
+  return remoteVer !== localVer;
+}
+
+function setDismissedVersion(val) {
+  dismissedVersion = val;
+  try {
+    if (val) sessionStorage.setItem(DISMISSED_VER_KEY, val);
+    else sessionStorage.removeItem(DISMISSED_VER_KEY);
+  } catch (_) {}
+}
 
 function isSwSupported() {
   return (
@@ -38,7 +62,8 @@ function getPopupEls() {
 
 function showUpdatePopup(targetVersion = "") {
   const labelVersion = targetVersion || availableVersion || "";
-  if (labelVersion && labelVersion === dismissedVersion && !isApplying) return;
+  const dismissKey = labelVersion || "waiting-sw";
+  if (dismissKey === dismissedVersion && !isApplying) return;
 
   const { popup, title, sub } = getPopupEls();
   if (!popup) return;
@@ -64,13 +89,21 @@ function hideUpdatePopup() {
   }, 220);
 }
 
-function handleWaitingWorker(worker, versionHint = "") {
-  if (!worker) return;
+async function handleWaitingWorker(worker, versionHint = "") {
+  if (!worker || !navigator.serviceWorker.controller) return;
   waitingWorker = worker;
   if (versionHint) availableVersion = versionHint;
-  if (navigator.serviceWorker.controller) {
-    showUpdatePopup(availableVersion);
+
+  // Verify version.json before nagging the user — avoids false popups when the app is already up to date.
+  const remoteVersion = await fetchRemoteVersion();
+  if (remoteVersion && !isRemoteVersionNewer(remoteVersion, APP_VERSION)) {
+    // Already running the latest version; activate the waiting SW silently on next load without popup.
+    try { worker.postMessage({ type: "SKIP_WAITING" }); } catch (_) {}
+    hideUpdatePopup();
+    return;
   }
+  if (remoteVersion) availableVersion = remoteVersion;
+  showUpdatePopup(availableVersion);
 }
 
 async function fetchRemoteVersion() {
@@ -100,10 +133,16 @@ export async function checkForAppUpdate(manual = false) {
 
   // 1. Live check against version.json (bypasses aggressive mobile/WebAPK SW caches).
   const remoteVersion = await fetchRemoteVersion();
-  if (remoteVersion && remoteVersion !== APP_VERSION) {
+  if (remoteVersion && isRemoteVersionNewer(remoteVersion, APP_VERSION)) {
     availableVersion = remoteVersion;
-    if (manual) dismissedVersion = "";
+    if (manual) setDismissedVersion("");
     found = true;
+  } else if (remoteVersion && !isRemoteVersionNewer(remoteVersion, APP_VERSION)) {
+    // Server confirms we are already on the latest version — never show a stale popup.
+    availableVersion = "";
+    hideUpdatePopup();
+    if (manual) showToast(`برنامه به‌روز است (${APP_VERSION})`);
+    return false;
   }
 
   // 2. Ask the browser to check sw.js without HTTP caching.
@@ -111,10 +150,8 @@ export async function checkForAppUpdate(manual = false) {
     try {
       await swReg.update();
     } catch (_) {}
-    if (swReg.waiting && navigator.serviceWorker.controller) {
+    if (swReg.waiting && navigator.serviceWorker.controller && found) {
       waitingWorker = swReg.waiting;
-      if (manual) dismissedVersion = "";
-      found = true;
     }
   }
 
@@ -129,12 +166,16 @@ export async function checkForAppUpdate(manual = false) {
   return false;
 }
 
-async function clearAllCaches() {
+async function clearOldCaches(keepCacheName = "") {
   if (typeof caches === "undefined") return;
   try {
     const keys = await caches.keys();
-    // Preserve user-downloaded offline study pack across app updates.
-    await Promise.all(keys.filter((k) => k !== OFFLINE_CACHE_NAME).map((k) => caches.delete(k)));
+    // Preserve user-downloaded offline study pack and the newly targeted SW cache.
+    await Promise.all(
+      keys
+        .filter((k) => k !== OFFLINE_CACHE_NAME && (!keepCacheName || k !== keepCacheName))
+        .map((k) => caches.delete(k))
+    );
   } catch (_) {}
 }
 
@@ -188,7 +229,8 @@ export async function applyAppUpdate() {
     } catch (_) {}
   }
 
-  await clearAllCaches();
+  const targetCache = availableVersion ? `mcgee-study-${availableVersion}` : "";
+  await clearOldCaches(targetCache);
   setTimeout(finishReload, 900);
 }
 
@@ -212,7 +254,7 @@ export function initAppUpdater() {
   if (applyBtn) applyBtn.onclick = () => applyAppUpdate();
   if (dismissBtn) {
     dismissBtn.onclick = () => {
-      dismissedVersion = availableVersion || "pending";
+      setDismissedVersion(availableVersion || "waiting-sw");
       hideUpdatePopup();
     };
   }

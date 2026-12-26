@@ -1,5 +1,5 @@
 /* Scrub: Thin entry point — wires master render, hooks & boot */
-import { THEME_KEY } from "./js/constants.js";
+import { APP_VERSION, THEME_KEY } from "./js/constants.js";
 import { hooks, state, syncMeta } from "./js/state.js";
 import { escapeHtml, hydrateStaticIcons } from "./js/utils.js";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./js/storage.js";
@@ -33,6 +33,7 @@ function saveBootSnapshot() {
     }
     if (Object.keys(courseIndexes).length) {
       localStorage.setItem(BOOT_SNAPSHOT_KEY, JSON.stringify({
+        version: APP_VERSION,
         ts: Date.now(),
         courseIndexes
       }));
@@ -46,7 +47,7 @@ function hydrateBootSnapshot() {
     const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
     if (!raw) return false;
     const snap = JSON.parse(raw);
-    if (!snap || typeof snap !== "object") return false;
+    if (!snap || typeof snap !== "object" || snap.version !== APP_VERSION) return false;
     let loaded = false;
     for (const [k, v] of Object.entries(snap.courseIndexes || {})) {
       if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {

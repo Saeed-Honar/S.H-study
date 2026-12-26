@@ -3,8 +3,8 @@
   "title_fa": "روماتولوژی",
   "title_en": "Rheumatology",
   "version": "1.2.0",
-  "total_chapters": 2,
-  "total_questions": 95,
+  "total_chapters": 4,
+  "total_questions": 235,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -19,6 +19,20 @@
       "title_fa": "درد گردن",
       "lesson_count": 10,
       "question_count": 48
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "درد کمر",
+      "lesson_count": 12,
+      "question_count": 76
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "استئوآرتریت",
+      "lesson_count": 10,
+      "question_count": 64
     }
   ]
 }
