@@ -2,7 +2,7 @@
   "unit_id": "ch_013",
   "number": 13,
   "title_fa": "سوءمصرف مواد و الکل مسمومیت‌ها",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch13_l01",
@@ -105,5 +105,5 @@
       "word_count": 50
     }
   ],
-  "question_count": 35
+  "question_count": 38
 }

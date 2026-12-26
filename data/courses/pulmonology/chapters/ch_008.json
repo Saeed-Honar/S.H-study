@@ -2,7 +2,7 @@
   "unit_id": "ch_008",
   "number": 8,
   "title_fa": "بیماری‌های عروقی ریه",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch08_l01",
@@ -63,5 +63,5 @@
       "word_count": 59
     }
   ],
-  "question_count": 16
+  "question_count": 19
 }

@@ -480,6 +480,31 @@ test("isRemoteVersionNewer prevents false update popups on same or older version
   assert.equal(isRemoteVersionNewer("", "v55"), false);
 });
 
+test("selectOfflineQueue downloads only missing or hash-changed files on version upgrades", async () => {
+  const { selectOfflineQueue } = await import("../js/offline.js");
+  const targets = [
+    { url: "./data/courses/cardiology/course_index.json", size: 100, hash: "aaa111" },
+    { url: "./data/courses/cardiology/chapters/ch_001.json", size: 200, hash: "bbb222" },
+    { url: "./data/courses/cardiology/chapters/ch_002.json", size: 300, hash: "ccc333" },
+    { url: "./images/courses/cardiology/ch_001/fig.webp", size: 400, hash: "ddd444" }
+  ];
+  const existing = new Set([
+    "./data/courses/cardiology/course_index.json",
+    "./data/courses/cardiology/chapters/ch_001.json",
+    "./images/courses/cardiology/ch_001/fig.webp"
+  ]);
+  const savedHashes = {
+    "./data/courses/cardiology/course_index.json": "aaa111", // unchanged -> SKIP!
+    "./data/courses/cardiology/chapters/ch_001.json": "old000", // changed -> REDOWNLOAD!
+    "./images/courses/cardiology/ch_001/fig.webp": "ddd444" // unchanged -> SKIP!
+  };
+  const queue = selectOfflineQueue(targets, existing, savedHashes, true).map((x) => x.url);
+  assert.deepEqual(queue, [
+    "./data/courses/cardiology/chapters/ch_001.json",
+    "./data/courses/cardiology/chapters/ch_002.json"
+  ]);
+});
+
 test("prebuilt O(1) chart_index, per-chapter q slices, and sharded search meta stay exact across all courses", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");

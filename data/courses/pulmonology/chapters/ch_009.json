@@ -2,7 +2,7 @@
   "unit_id": "ch_009",
   "number": 9,
   "title_fa": "اختلالات پلور، مدیاستن و دیواره قفسه‌سینه",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch09_l01",
@@ -105,5 +105,5 @@
       "word_count": 35
     }
   ],
-  "question_count": 62
+  "question_count": 77
 }

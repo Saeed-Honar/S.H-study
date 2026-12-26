@@ -2,7 +2,7 @@
   "unit_id": "ch_002",
   "number": 2,
   "title_fa": "ارزیابی ساختمان و عملکرد ریه",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch02_m01",
@@ -105,5 +105,5 @@
       "word_count": 48
     }
   ],
-  "question_count": 62
+  "question_count": 67
 }

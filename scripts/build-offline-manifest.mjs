@@ -1,6 +1,7 @@
 /* Generates offline-manifest.json listing all data JSONs and lesson images with exact byte sizes */
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 const ROOT = process.cwd();
 const versionInfo = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
@@ -12,9 +13,10 @@ function walk(dir, filterFn, acc = []) {
     if (entry.isDirectory()) {
       walk(full, filterFn, acc);
     } else if (entry.isFile() && filterFn(full)) {
-      const stat = fs.statSync(full);
+      const buf = fs.readFileSync(full);
+      const hash = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 10);
       const rel = path.relative(ROOT, full).split(path.sep).join("/");
-      acc.push({ url: `./${rel}`, size: stat.size });
+      acc.push({ url: `./${rel}`, size: buf.length, hash });
     }
   }
   return acc;

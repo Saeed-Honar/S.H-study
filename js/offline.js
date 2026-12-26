@@ -4,7 +4,7 @@ import { openModalFrom } from "./motion.js";
 import { Ico, showToast } from "./utils.js";
 
 const MANIFEST_URL = "offline-manifest.json";
-const BATCH_SIZE = 4;
+const BATCH_SIZE = 12;
 const FILE_TIMEOUT_MS = 20000;
 const MANIFEST_TIMEOUT_MS = 10000;
 const MAX_RETRIES = 2;
@@ -96,8 +96,29 @@ function clearMeta() {
 function isMutableContentUrl(url) {
   return (
     url === "./data/index.json" ||
-    url.includes("/courses/")
+    url.includes("/courses/") ||
+    url.startsWith("./data/search/")
   );
+}
+
+/**
+ * Computes the minimal delta queue using per-file hashes when available.
+ * Unchanged files already present in Cache Storage are never re-downloaded.
+ */
+export function selectOfflineQueue(targets, existingKeySet, savedHashes = {}, versionChanged = false, resolveUrl = (u) => u) {
+  const hasHashMap = Boolean(savedHashes && typeof savedHashes === "object" && Object.keys(savedHashes).length > 0);
+  return (targets || []).filter((item) => {
+    const abs = resolveUrl(item.url);
+    if (!existingKeySet.has(abs)) return true;
+    if (item.hash && savedHashes && savedHashes[item.url]) {
+      return savedHashes[item.url] !== item.hash;
+    }
+    if (item.hash && hasHashMap) {
+      // File exists in cache but hash wasn't recorded yet; only re-fetch mutable content on version change
+      return versionChanged && isMutableContentUrl(item.url);
+    }
+    return versionChanged && isMutableContentUrl(item.url);
+  });
 }
 
 async function fetchWithTimeout(url, opts = {}, timeoutMs = FILE_TIMEOUT_MS, parentSignal = null) {
@@ -460,18 +481,19 @@ export async function downloadOfflineCategory(categoryId = "all") {
     const existing = await getCachedKeySet(cache);
     const meta = readMeta();
     const versionChanged = Boolean(!meta || meta.version !== manifest.version);
+    const savedHashes = meta && meta.hashes && typeof meta.hashes === "object" ? { ...meta.hashes } : {};
 
-    const queue = targets.filter((item) => {
-      const abs = toAbsoluteUrl(item.url);
-      if (!existing.has(abs)) return true;
-      return versionChanged && isMutableContentUrl(item.url);
-    });
+    const queue = selectOfflineQueue(targets, existing, savedHashes, versionChanged, toAbsoluteUrl);
 
     const catMeta = CATEGORIES.find((c) => c.id === categoryId);
     const catTitle = catMeta ? catMeta.title.replace(/^دانلود\s+/, "") : "بسته آفلاین";
 
     if (queue.length === 0) {
-      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now() });
+      // Backfill hashes for already-cached files so future updates are true deltas
+      for (const it of targets) {
+        if (it.hash && !savedHashes[it.url]) savedHashes[it.url] = it.hash;
+      }
+      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now(), hashes: savedHashes });
       showToast(`${catTitle} از قبل به‌روز است`);
       return;
     }
@@ -479,8 +501,14 @@ export async function downloadOfflineCategory(categoryId = "all") {
     let done = targets.length - queue.length;
     const total = targets.length;
     let failed = 0;
+    let completedSinceFlush = 0;
     let quotaHit = false;
     let rafPending = false;
+
+    const flushHashes = () => {
+      completedSinceFlush = 0;
+      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now(), hashes: savedHashes });
+    };
 
     const scheduleProgress = () => {
       if (rafPending) return;
@@ -495,8 +523,9 @@ export async function downloadOfflineCategory(categoryId = "all") {
 
     const downloadOne = async (item) => {
       const reqUrl = toAbsoluteUrl(item.url);
+      const isHashChanged = Boolean(item.hash && savedHashes[item.url] && savedHashes[item.url] !== item.hash);
       const isMutable = isMutableContentUrl(item.url);
-      const reqCache = isMutable && versionChanged ? "reload" : "default";
+      const reqCache = isHashChanged || (isMutable && versionChanged) ? "reload" : "default";
       for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
         if (signal.aborted || quotaHit) return;
         try {
@@ -508,6 +537,9 @@ export async function downloadOfflineCategory(categoryId = "all") {
           );
           if (resp && resp.ok && resp.status === 200) {
             await cache.put(reqUrl, resp);
+            if (item.hash) savedHashes[item.url] = item.hash;
+            completedSinceFlush += 1;
+            if (completedSinceFlush >= 25) flushHashes();
             return;
           }
           if (resp && resp.status >= 400 && resp.status < 500) break;
@@ -538,13 +570,17 @@ export async function downloadOfflineCategory(categoryId = "all") {
 
     const workers = Array.from({ length: Math.min(BATCH_SIZE, queue.length) }, () => worker());
     await Promise.all(workers);
+    flushHashes();
 
     if (quotaHit) {
       showToast("فضای ذخیره‌سازی دستگاه پر است");
     } else if (signal.aborted) {
       showToast("دانلود متوقف شد — فایل‌های دریافت‌شده نگه داشته شدند");
     } else if (failed === 0) {
-      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now() });
+      for (const it of targets) {
+        if (it.hash && !savedHashes[it.url]) savedHashes[it.url] = it.hash;
+      }
+      writeMeta({ version: manifest.version, lastCategory: categoryId, savedAt: Date.now(), hashes: savedHashes });
       showToast(`${catTitle} برای استفاده آفلاین ذخیره شد`);
     } else {
       showToast(`${failed} فایل دریافت نشد — برای تکمیل دوباره بزنید`);

@@ -35,6 +35,8 @@
       }
     } catch (_) {}
   </script>
+  <link rel="preload" href="fonts/IRANSansX-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="fonts/IRANSansX-Bold.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -287,8 +289,8 @@
 
   <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
-  <script src="supabase-config.js"></script>
-  <script src="icons.js"></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="icons.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

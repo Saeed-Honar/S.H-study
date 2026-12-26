@@ -2,7 +2,7 @@
   "unit_id": "ch_005",
   "number": 5,
   "title_fa": "بیماری‌های انسدادی مزمن ریه COPD",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch05_m01",
@@ -133,5 +133,5 @@
       "word_count": 86
     }
   ],
-  "question_count": 116
+  "question_count": 139
 }

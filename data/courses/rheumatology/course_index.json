@@ -3,8 +3,8 @@
   "title_fa": "روماتولوژی",
   "title_en": "Rheumatology",
   "version": "1.2.0",
-  "total_chapters": 5,
-  "total_questions": 291,
+  "total_chapters": 9,
+  "total_questions": 501,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -40,6 +40,34 @@
       "title_fa": "بیماری‌های اطراف مفصل",
       "lesson_count": 10,
       "question_count": 56
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "آرتریت روماتوئید",
+      "lesson_count": 10,
+      "question_count": 53
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "اسپوندیلوآرتریت‌ها",
+      "lesson_count": 9,
+      "question_count": 53
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "لوپوس",
+      "lesson_count": 10,
+      "question_count": 64
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "اسکلرودرمی",
+      "lesson_count": 6,
+      "question_count": 40
     }
   ]
 }

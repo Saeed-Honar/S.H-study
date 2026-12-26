@@ -2,7 +2,7 @@
   "unit_id": "ch_001",
   "number": 1,
   "title_fa": "نحوه برخورد با بیمار ریوی",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pul_ch01_m01",
@@ -63,5 +63,5 @@
       "word_count": 73
     }
   ],
-  "question_count": 12
+  "question_count": 27
 }
