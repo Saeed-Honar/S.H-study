@@ -16,7 +16,7 @@ import {
   showScreenLoader
 } from "./loader.js";
 import { bindChartTriggerButtons } from "./qchart.js";
-import { Ico, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
+import { Ico, buildQuestionJumpHint, cleanTitle, escapeHtml, recordDailyActivity, showToast, shuffleArray, touchStreak, triggerIconSwap } from "./utils.js";
 
 const PERSIAN_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 const PERSIAN_MONTH_NUM = Object.fromEntries(PERSIAN_MONTHS.map((m, i) => [m, i + 1]));
@@ -53,8 +53,22 @@ function getQuestionRecencyScore(q) {
   return year * 100 + month;
 }
 
+function hasExplicitPedagogicalOrder(unitQs) {
+  if (!Array.isArray(unitQs) || !unitQs.length) return false;
+  return unitQs.every((q) => {
+    const n = Number(q?.pedagogical_order);
+    return Number.isFinite(n) && n > 0;
+  });
+}
+
 export function orderChapterQuestionsGuided(unitQs, lessonOrder = [], corePerLesson = 3) {
   if (!Array.isArray(unitQs) || unitQs.length <= 1) return Array.isArray(unitQs) ? [...unitQs] : [];
+  if (hasExplicitPedagogicalOrder(unitQs)) {
+    return unitQs
+      .map((q, idx) => ({ q, idx, ord: Number(q.pedagogical_order) }))
+      .sort((a, b) => (a.ord - b.ord) || (a.idx - b.idx))
+      .map((it) => it.q);
+  }
   const step = Math.max(1, Number(corePerLesson) || 3);
   const buckets = new Map();
   const orderedIds = [];
@@ -227,6 +241,29 @@ export function renderReferenceWarningHtml(q) {
       </div>
     </div>
   `;
+}
+
+function getNextQuizChapterMeta(courseId, currentChapterId) {
+  const courseIdx = state.courseIndexCache.get(courseId);
+  const chapters = Array.isArray(courseIdx?.chapters) ? courseIdx.chapters : [];
+  if (!chapters.length || !currentChapterId) return null;
+  const curIdx = chapters.findIndex((c) => c.unit_id === currentChapterId);
+  if (curIdx < 0) return null;
+  const chartIdx = state.courseChartIndexCache.get(courseId);
+  const qCountByCh = new Map();
+  if (chartIdx && Array.isArray(chartIdx.q) && Array.isArray(chartIdx.chapters)) {
+    for (let i = 0; i < chartIdx.q.length; i += 1) {
+      const chMeta = chartIdx.chapters[chartIdx.q[i][1]];
+      if (chMeta) qCountByCh.set(chMeta[0], (qCountByCh.get(chMeta[0]) || 0) + 1);
+    }
+  }
+  for (let i = curIdx + 1; i < chapters.length; i += 1) {
+    const cand = chapters[i];
+    if (!qCountByCh.size || (qCountByCh.get(cand.unit_id) || 0) > 0) {
+      return cand;
+    }
+  }
+  return null;
 }
 
 function getQuizScopeKey() {
@@ -1092,11 +1129,31 @@ export function renderQuizView() {
         </div>
       ` : ""}
 
-      <div class="quiz-nav-strip">
-        <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>قبلی</button>
-        <div class="quiz-progress-nums"><bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi></div>
-        <button type="button" class="btn nav-action-btn btn-next-green" id="btnQuizNext" ${qIdx < list.length - 1 ? "" : "disabled"}>بعدی</button>
-      </div>
+      ${(() => {
+        const isLastQ = qIdx >= list.length - 1;
+        if (!isLastQ) {
+          return `
+            <div class="quiz-nav-strip">
+              <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>قبلی</button>
+              <div class="quiz-progress-nums"><bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi></div>
+              <button type="button" class="btn nav-action-btn btn-next-green" id="btnQuizNext">بعدی</button>
+            </div>
+          `;
+        }
+        const nextCh = state.quizMode === "chapter"
+          ? getNextQuizChapterMeta(courseMeta.id, state.quizChapterId)
+          : null;
+        return `
+          <div class="quiz-nav-strip is-end-actions">
+            <button type="button" class="btn nav-action-btn btn-prev-red" id="btnQuizPrev" ${qIdx > 0 ? "" : "disabled"}>قبلی</button>
+            <div class="quiz-progress-nums"><bdi dir="ltr">${qIdx + 1} / ${list.length}</bdi></div>
+            <div class="quiz-nav-end-actions">
+              ${nextCh ? `<button type="button" class="btn nav-action-btn btn-next-green btn-nav-compact" id="btnQuizNextChapter" data-next-qch="${escapeHtml(nextCh.unit_id)}" title="فصل ${nextCh.number}: ${escapeHtml(cleanTitle(nextCh.title_fa))}">فصل بعدی</button>` : ""}
+              <button type="button" class="btn nav-action-btn btn-nav-list btn-nav-compact" id="btnQuizEndList">فهرست</button>
+            </div>
+          </div>
+        `;
+      })()}
     </article>
   `;
 }
@@ -1575,12 +1632,56 @@ export function bindQuizEvents() {
   document.querySelectorAll("[data-jump-q-lesson]").forEach((btn) => {
     btn.onclick = () => {
       const [cId, unitId, lessonId, mode] = btn.dataset.jumpQLesson.split("|");
-      openCourseLessonById(cId, unitId, lessonId, mode, 0);
+      const jumpHint = buildQuestionJumpHint(currentQ);
+      openCourseLessonById(cId, unitId, lessonId, mode, 0, jumpHint);
     };
   });
 
   const prevBtn = document.getElementById("btnQuizPrev");
   const nextBtn = document.getElementById("btnQuizNext");
+  const nextChBtn = document.getElementById("btnQuizNextChapter");
+  const endListBtn = document.getElementById("btnQuizEndList");
   if (prevBtn) prevBtn.onclick = () => { if (state.quizIndex > 0) navigateToQuizIndex(state.quizIndex - 1, true, true); };
   if (nextBtn) nextBtn.onclick = () => { if (state.quizIndex < list.length - 1) navigateToQuizIndex(state.quizIndex + 1, true, true); };
+  if (nextChBtn) {
+    const targetChId = nextChBtn.dataset.nextQch;
+    nextChBtn.addEventListener("pointerenter", () => prefetchCourseChapterQuestions(cIdActive, targetChId), { passive: true });
+    nextChBtn.onclick = async () => {
+      if (!targetChId) return;
+      const cachedSlice = state.courseChapterQuestionsCache.get(`${cIdActive}:${targetChId}`);
+      if (!cachedSlice && !state.courseQuestionsCache.has(cIdActive)) {
+        showScreenLoader("در حال دریافت تست‌های فصل بعدی...");
+      }
+      const chBundle = await fetchCourseChapterQuestions(cIdActive, targetChId);
+      state.quizChapterId = targetChId;
+      state.quizLessonId = null;
+      state.quizPaletteOpen = false;
+      state.quizShowMeta = false;
+      state.quizCurrentPick = null;
+      const chList = chBundle?.questions || [];
+      state.quizIndex = getNextUnansweredIndex(chList, `chapter:${cIdActive}:${targetChId}`);
+      state.quizPalettePage = Math.floor(state.quizIndex / 20);
+      hooks.render(true, true);
+    };
+  }
+  if (endListBtn) {
+    endListBtn.onclick = () => {
+      state.quizPaletteOpen = false;
+      state.quizPeriodOpen = false;
+      state.quizShowMeta = false;
+      state.quizCurrentPick = null;
+      state.quizIndex = 0;
+      if (state.quizMode === "chapter") {
+        state.quizChapterId = null;
+        state.quizLessonId = null;
+      } else if (state.quizMode === "exam_desc") {
+        state.quizExamGroup = null;
+        state.quizExamPeriod = "all";
+        state.quizLessonId = null;
+      } else {
+        state.quizMode = null;
+      }
+      hooks.render(true, true);
+    };
+  }
 }

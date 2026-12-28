@@ -125,8 +125,22 @@ function getQuestionRecencyScore(q) {
  * sweeps lesson 1 -> lesson N in textbook order, picking up to `corePerLesson`
  * newest questions per lesson per pass until all questions are placed.
  */
+function hasExplicitPedagogicalOrder(unitQs) {
+  if (!Array.isArray(unitQs) || !unitQs.length) return false;
+  return unitQs.every((q) => {
+    const n = Number(q?.pedagogical_order);
+    return Number.isFinite(n) && n > 0;
+  });
+}
+
 function orderChapterQuestionsGuided(unitQs, lessonOrder = [], corePerLesson = GUIDED_PER_LESSON) {
   if (!Array.isArray(unitQs) || unitQs.length <= 1) return Array.isArray(unitQs) ? [...unitQs] : [];
+  if (hasExplicitPedagogicalOrder(unitQs)) {
+    return unitQs
+      .map((q, idx) => ({ q, idx, ord: Number(q.pedagogical_order) }))
+      .sort((a, b) => (a.ord - b.ord) || (a.idx - b.idx))
+      .map((it) => it.q);
+  }
   const step = Math.max(1, Number(corePerLesson) || GUIDED_PER_LESSON);
   const buckets = new Map();
   const orderedIds = [];
@@ -389,11 +403,12 @@ for (const courseId of courseIds) {
   if (fs.existsSync(qSliceDir)) fs.rmSync(qSliceDir, { recursive: true, force: true });
   for (const [unitId, unitQs] of qByUnit.entries()) {
     const lessonOrder = (chartLessons[unitId] || []).map((row) => row[0]);
+    const isPedagogical = hasExplicitPedagogicalOrder(unitQs);
     const guidedQs = orderChapterQuestionsGuided(unitQs, lessonOrder, GUIDED_PER_LESSON);
     const sl = writeJsonCompact(path.join(qSliceDir, `${unitId}.json`), {
       course_id: courseId,
       chapter_id: unitId,
-      order_mode: "guided_path",
+      order_mode: isPedagogical ? "pedagogical_path" : "guided_path",
       core_per_lesson: GUIDED_PER_LESSON,
       questions: guidedQs
     });

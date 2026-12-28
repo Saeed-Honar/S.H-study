@@ -626,3 +626,34 @@ test("all prebuilt chapter quiz slices use guided_path order starting at first p
   }
   assert.ok(checked >= 137, `expected at least 137 chapter slices, checked ${checked}`);
 });
+
+test("buildQuestionJumpHint and findBestSlideIndexSmart locate the exact slide discussing the question", () => {
+  const slides = [
+    "# علائم عمومی\n\nدر این بخش درباره سطح هوشیاری و جهت‌یابی صحبت می‌کنیم.",
+    "# اختلالات حافظه\n\nفراموشی پیش‌گستر در آسیب هیپوکامپ دیده می‌شود.",
+    "## حافظه کاذب (`False Memory`)\n\nدر **حافظه کاذب** فرد خاطره‌ای را که رخ نداده با اطمینان به یاد می‌آورد.\n\nبرعکس آن کانفابولاسیون (`Confabulation`) در کورساکوف دیده می‌شود."
+  ];
+  const q = {
+    stem: "بیمار خاطره‌ای را که اصلاً رخ نداده با اطمینان به یاد می‌آورد. کدام اختلال است؟",
+    options: ["فراموشی", "False Memory", "Confabulation", "Deja vu"],
+    correct_index: 1,
+    topic_tags: ["حافظه کاذب", "False Memory"],
+    explanation_fa: "حافظه کاذب یعنی یادآوری مطمئن خاطره‌ای که رخ نداده است."
+  };
+  const hint = utils.buildQuestionJumpHint(q);
+  assert.ok(hint && hint.mode === "quiz");
+  const hit = utils.findBestSlideIndexSmart(slides, hint);
+  assert.equal(hit.index, 2);
+  assert.ok(hit.score > 100);
+});
+
+test("orderChapterQuestionsGuided honors explicit pedagogical_order when present on all questions", async () => {
+  const { orderChapterQuestionsGuided } = await import("../js/quiz.js");
+  const qs = [
+    { q_id: "q_trap", lesson_id: "l1", exam_year: 1404, pedagogical_order: 3 },
+    { q_id: "q_basic", lesson_id: "l2", exam_year: 1392, pedagogical_order: 1 },
+    { q_id: "q_mid", lesson_id: "l1", exam_year: 1400, pedagogical_order: 2 }
+  ];
+  const ordered = orderChapterQuestionsGuided(qs, ["l1", "l2"], 3).map((q) => q.q_id);
+  assert.deepEqual(ordered, ["q_basic", "q_mid", "q_trap"]);
+});

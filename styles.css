@@ -1820,6 +1820,44 @@ body.theme-dark .quiz-ref-warning {
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
+.quiz-nav-end-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn-nav-compact {
+  min-width: auto;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.btn-nav-list {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+.btn-nav-list:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+@media (max-width: 520px) {
+  .quiz-nav-strip.is-end-actions {
+    grid-template-columns: auto 1fr;
+    row-gap: 10px;
+  }
+  .quiz-nav-strip.is-end-actions .quiz-progress-nums {
+    text-align: end;
+    padding-inline-end: 4px;
+  }
+  .quiz-nav-strip.is-end-actions .quiz-nav-end-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .quiz-nav-strip.is-end-actions .quiz-nav-end-actions .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
 .quiz-progress-nums {
   text-align: center;
   font-size: 12.5px;
@@ -1919,7 +1957,11 @@ body.theme-dark .quiz-ref-warning {
   z-index: -1;
   pointer-events: none;
 }
-.lesson-card.full-scroll-mode { min-height: auto; }
+.lesson-card.full-scroll-mode {
+  min-height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
 .lesson-body-scroll {
   flex: 1;
   min-width: 0;
@@ -1932,7 +1974,18 @@ body.theme-dark .quiz-ref-warning {
   display: flex;
   flex-direction: column;
 }
-.lesson-card.full-scroll-mode .lesson-body-scroll { overflow-y: visible; }
+/* Use overflow-x: clip (not hidden) so overflow-y remains truly visible and never traps mobile touch scroll */
+.lesson-card.full-scroll-mode .lesson-body-scroll {
+  flex: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior: auto;
+  touch-action: pan-y;
+}
+.lesson-card.full-scroll-mode .book-body,
+.lesson-card.full-scroll-mode .info-chunk {
+  touch-action: pan-y;
+}
 
 /* Slide direction transitions */
 @keyframes slideRevealNext {
@@ -2650,6 +2703,7 @@ body.theme-dark .quiz-ref-warning {
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   scrollbar-width: thin;
   margin: 6px 0 12px;
   background: var(--bg-elev);
@@ -3703,7 +3757,7 @@ body.theme-dark .seg-glide-pill {
 }
 
 /* Smoothness & Mobile/Tablet Tactile Polish (v33) */
-.lesson-body-scroll,
+.lesson-card:not(.full-scroll-mode) .lesson-body-scroll,
 .modal,
 .search-results-list,
 .quiz-palette-drawer {

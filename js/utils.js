@@ -184,34 +184,164 @@ export function normalizeForMatch(str) {
     .replace(/\s+/g, " ")
     .trim();
 }
-export function findBestSlideIndex(slides, rawQuery) {
-  if (!Array.isArray(slides) || slides.length <= 1) return 0;
-  const qNorm = normalizeForMatch(rawQuery);
-  if (!qNorm) return 0;
-  const tokens = qNorm.split(" ").filter(Boolean);
-  if (!tokens.length) return 0;
+const JUMP_STOP_WORDS = new Set([
+  "در", "از", "به", "با", "که", "را", "این", "آن", "های", "ها", "است", "بود", "شود", "شده", "می", "برای", "تا", "بر", "یا", "هم", "اگر", "اما", "ولی", "پس", "چون", "چه", "کل", "یک", "دو", "سه", "چهار",
+  "کدام", "گزینه", "مورد", "بیشتر", "کمتر", "احتمال", "محتمل", "ترین", "زیر", "بالا", "صحیح", "درست", "غلط", "نادرست", "نیست", "هست", "دارد", "دارند", "باشد", "باشند", "شود", "شوند", "استفاده", "باعث", "موجب",
+  "بیمار", "ساله", "مرد", "زن", "آقا", "خانم", "کودک", "نوزاد", "دختر", "پسر", "مراجعه", "مراجعه‌کننده", "معاینه", "شرح", "حال", "درمان", "تشخیص", "علائم", "نشانه", "یافته", "سؤال", "سوال", "آزمون", "دستیاری", "پرانترنی", "پیش", "کارورزی", "بورد", "توضیح", "پاسخ",
+  "تعریف", "ویژگی", "اصلی", "بهترین", "اولین", "اقدام", "بعدی", "گام", "علت", "شایع", "روش", "همه", "هیچ", "به‌طور", "معمول", "معمولاً", "مثال", "مثلا", "تفاوت", "مقایسه", "مشاهده", "دیده", "وجود", "عدم", "بدون", "هنگام", "سپس", "قبل", "بعد", "بین", "روی", "نسبت", "درباره", "راجع", "نوع", "حالت", "میزان", "سطح", "دوز",
+  "the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "have", "has", "had", "not", "but", "can", "into", "more", "than", "when", "who", "which", "what", "most", "likely", "best", "next", "step", "management", "diagnosis", "treatment", "patient", "year", "old", "man", "woman", "child"
+]);
+
+function splitDistinctPhrases(rawText) {
+  const s = String(rawText || "").replace(/`/g, "").trim();
+  if (!s) return [];
+  const out = [];
+  const seen = new Set();
+  const push = (val) => {
+    const norm = normalizeForMatch(val);
+    if (norm.length < 3 || JUMP_STOP_WORDS.has(norm) || seen.has(norm)) return;
+    seen.add(norm);
+    out.push(norm);
+  };
+  // Pull parenthetical English/medical terms separately (very high precision)
+  const parens = s.match(/\(([^()]{2,80})\)/g) || [];
+  for (const p of parens) {
+    push(p.slice(1, -1));
+  }
+  const withoutParens = s.replace(/\([^()]*\)/g, " ").trim();
+  push(withoutParens);
+  return out;
+}
+
+function extractDistinctTokens(rawText, limit = 16) {
+  const norm = normalizeForMatch(rawText);
+  if (!norm) return [];
+  const parts = norm.split(" ").filter(Boolean);
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < parts.length; i += 1) {
+    const t = parts[i];
+    if (t.length < 3 || /^\d+$/.test(t) || JUMP_STOP_WORDS.has(t) || seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+export function buildQuestionJumpHint(q) {
+  if (!q) return null;
+  const correctOpt = Array.isArray(q.options) && typeof q.correct_index === "number"
+    ? String(q.options[q.correct_index] || "")
+    : "";
+  const optPhrases = splitDistinctPhrases(correctOpt);
+  const tagPhrases = [];
+  const seenTag = new Set();
+  for (const rawTag of (Array.isArray(q.topic_tags) ? q.topic_tags : [])) {
+    for (const p of splitDistinctPhrases(rawTag)) {
+      if (!seenTag.has(p)) {
+        seenTag.add(p);
+        tagPhrases.push(p);
+      }
+    }
+  }
+  const primaryPhrases = [...optPhrases, ...tagPhrases].slice(0, 10);
+  const stemTokens = extractDistinctTokens(`${correctOpt} ${(q.topic_tags || []).join(" ")} ${q.stem || ""}`, 18);
+  const expTokens = extractDistinctTokens(q.explanation_fa || "", 14)
+    .filter((t) => !stemTokens.includes(t));
+  const fallbackQuery = optPhrases[0] || tagPhrases[0] || stemTokens.slice(0, 3).join(" ");
+  if (!primaryPhrases.length && !stemTokens.length && !fallbackQuery) return null;
+  return {
+    mode: "quiz",
+    query: fallbackQuery,
+    optPhrases,
+    tagPhrases,
+    primaryPhrases,
+    stemTokens,
+    expTokens
+  };
+}
+
+export function scoreTextMatch(rawText, jumpObj, opts = {}) {
+  if (!rawText || !jumpObj) return 0;
+  const tNorm = normalizeForMatch(rawText);
+  if (!tNorm) return 0;
+  const isHeading = Boolean(opts.isHeading);
+
+  if (jumpObj.mode !== "quiz") {
+    const qNorm = normalizeForMatch(jumpObj.query || "");
+    if (!qNorm) return 0;
+    const tokens = qNorm.split(" ").filter(Boolean);
+    if (tNorm.includes(qNorm)) return 1000 + (isHeading ? 120 : 0);
+    let matched = 0;
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (tNorm.includes(tokens[i])) matched += 1;
+    }
+    if (tokens.length > 0 && matched === tokens.length) return 500 + matched + (isHeading ? 60 : 0);
+    return matched * 10;
+  }
+
+  let score = 0;
+  const optPhrases = jumpObj.optPhrases || [];
+  const tagPhrases = jumpObj.tagPhrases || [];
+  const stemTokens = jumpObj.stemTokens || [];
+  const expTokens = jumpObj.expTokens || [];
+
+  let phraseHit = false;
+  for (let i = 0; i < optPhrases.length; i += 1) {
+    const p = optPhrases[i];
+    if (p.length >= 3 && tNorm.includes(p)) {
+      score += 180 + Math.min(p.length, 24) * 3;
+      phraseHit = true;
+    }
+  }
+  for (let i = 0; i < tagPhrases.length; i += 1) {
+    const p = tagPhrases[i];
+    if (p.length >= 3 && tNorm.includes(p)) {
+      score += 140 + Math.min(p.length, 24) * 2;
+      phraseHit = true;
+    }
+  }
+  let stemHits = 0;
+  for (let i = 0; i < stemTokens.length; i += 1) {
+    if (tNorm.includes(stemTokens[i])) {
+      stemHits += 1;
+      score += stemTokens[i].length >= 5 ? 18 : 11;
+    }
+  }
+  if (stemHits >= 3) score += 24;
+  for (let i = 0; i < expTokens.length; i += 1) {
+    if (tNorm.includes(expTokens[i])) {
+      score += 5;
+    }
+  }
+  if (isHeading && (phraseHit || stemHits >= 1)) {
+    score += phraseHit ? 110 : 40;
+  }
+  return score;
+}
+
+export function findBestSlideIndexSmart(slides, jumpObj) {
+  if (!Array.isArray(slides) || slides.length <= 1 || !jumpObj) return { index: 0, score: 0 };
   let bestIdx = 0;
   let bestScore = 0;
-  for (let i = 0; i < slides.length; i++) {
-    const sNorm = normalizeForMatch(slides[i]);
-    if (!sNorm) continue;
-    let score = 0;
-    if (sNorm.includes(qNorm)) {
-      score = 1000;
-    } else {
-      let matched = 0;
-      for (let t = 0; t < tokens.length; t++) {
-        if (sNorm.includes(tokens[t])) matched++;
-      }
-      if (matched === tokens.length) score = 500 + matched;
-      else if (matched > 0) score = matched * 10;
-    }
-    if (score > bestScore) {
-      bestScore = score;
+  for (let i = 0; i < slides.length; i += 1) {
+    const s = slides[i] || "";
+    const bodyScore = scoreTextMatch(s, jumpObj, { isHeading: false });
+    const heads = (s.match(/^#{1,4}\s+.+$/gm) || []).join(" ");
+    const headScore = heads ? scoreTextMatch(heads, jumpObj, { isHeading: true }) : 0;
+    const total = bodyScore + (headScore > 0 ? Math.round(headScore * 0.55) : 0);
+    if (total > bestScore) {
+      bestScore = total;
       bestIdx = i;
     }
   }
-  return bestIdx;
+  return { index: bestIdx, score: bestScore };
+}
+
+export function findBestSlideIndex(slides, rawQuery) {
+  if (!Array.isArray(slides) || slides.length <= 1) return 0;
+  return findBestSlideIndexSmart(slides, { query: rawQuery }).index;
 }
 export function recordDailyActivity(profile, delta = {}) {
   if (!profile) return;

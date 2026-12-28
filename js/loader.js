@@ -3,7 +3,7 @@ import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants.js";
 import { hooks, state } from "./state.js";
 import { saveAndSync } from "./storage.js";
 import { splitMarkdownIntoSlides, stripDecorativeChapterBanner } from "./markdown.js";
-import { escapeHtml, estimateMinutes, findBestSlideIndex, showToast } from "./utils.js";
+import { escapeHtml, estimateMinutes, findBestSlideIndexSmart, scoreTextMatch, showToast } from "./utils.js";
 
 const inFlightFetches = new Map();
 
@@ -384,12 +384,12 @@ export function setActiveMicro(microIdx, slideIdx = 0) {
 
 function applyPendingSearchSlide() {
   const pending = state.pendingSearchJump;
-  if (!pending || !pending.query) return;
+  if (!pending || (!pending.query && pending.mode !== "quiz")) return;
   if (Date.now() - (pending.ts || 0) > 15000) {
     state.pendingSearchJump = null;
     return;
   }
-  const targetIdx = findBestSlideIndex(state.activeSlides, pending.query);
+  const { index: targetIdx } = findBestSlideIndexSmart(state.activeSlides, pending);
   if (targetIdx !== state.activeSlideIndex) {
     setActiveMicro(state.activeMicroIndex, targetIdx);
   }
@@ -502,7 +502,7 @@ export async function openCourseUnit(courseId, unitId, mode = "comprehensive", m
   hooks.render(true, pushHistory);
 }
 
-export async function openCourseLessonById(courseId, unitId, lessonId, mode = "comprehensive", slideIdx = 0) {
+export async function openCourseLessonById(courseId, unitId, lessonId, mode = "comprehensive", slideIdx = 0, jumpHint = null) {
   const cached = state.courseChapterCache.get(`${courseId}:${unitId}`);
   if (!cached) showScreenLoader("در حال یافتن مبحث...");
   const unitData = cached || await fetchCourseChapter(courseId, unitId);
@@ -513,7 +513,29 @@ export async function openCourseLessonById(courseId, unitId, lessonId, mode = "c
   }
   const list = mode === "micro" ? (unitData.micro_lessons || []) : (unitData.comprehensive_lessons || []);
   const cleanTarget = String(lessonId || "").replace(/__(comp|micro)$/, "");
-  const idx = Math.max(0, list.findIndex((l) => l.lesson_id === cleanTarget));
+  let idx = Math.max(0, list.findIndex((l) => l.lesson_id === cleanTarget));
+  if (jumpHint) {
+    state.pendingSearchJump = { ...jumpHint, ts: Date.now() };
+    // If the tagged lesson doesn't mention the question's core concept at all, check sibling lessons in this chapter
+    if (list.length > 1) {
+      const targetMd = list[idx]?.markdown || "";
+      const targetScore = scoreTextMatch(`${list[idx]?.title || ""} ${targetMd}`, jumpHint);
+      if (targetScore < 20) {
+        let bestL = idx;
+        let bestS = targetScore;
+        for (let i = 0; i < list.length; i += 1) {
+          const s = scoreTextMatch(`${list[i]?.title || ""} ${list[i]?.markdown || ""}`, jumpHint);
+          if (s > bestS) {
+            bestS = s;
+            bestL = i;
+          }
+        }
+        if (bestS >= 40) idx = bestL;
+      }
+    }
+  } else {
+    state.pendingSearchJump = null;
+  }
   await openCourseUnit(courseId, unitId, mode, idx, slideIdx, true);
 }
 

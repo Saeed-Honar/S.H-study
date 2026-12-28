@@ -1,4 +1,4 @@
-const CACHE_NAME = "mcgee-study-v63";
+const CACHE_NAME = "mcgee-study-v64";
 const STATIC_CACHE_NAME = "mcgee-static-v1";
 const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 
@@ -7,7 +7,7 @@ const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.min.css?v=62",
+  "./styles.min.css?v=64",
   "./icons.js",
   "./app.js",
   "./js/constants.js",
