@@ -1,0 +1,39 @@
+# Local personal notes and unused helper files (kept on disk, excluded from commits)
+IDEAS.md
+logos.html
+Start_App.bat
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs, temp files, and backups
+*.log
+*.tmp
+*.bak
+*.orig
+tmp/
+scratch/
+
+# Node / Python tooling caches & virtualenvs
+node_modules/
+npm-debug.log*
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local environment overrides / secrets
+.env
+.env.*
+*.local
+
+# Future mobile build outputs
+*.apk
+*.aab
+*.keystore
+*.jks

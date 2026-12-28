@@ -1114,7 +1114,7 @@ export function renderQuizView() {
               : (q.reference_verified ? `<span class="quiz-exp-ref-pill">تطبیق‌شده با رفرنس</span>` : "")}
           </div>
           <div class="quiz-exp-content" id="quizExpContent">
-            ${renderRichExplanation(q.explanation_fa || "", q)}
+            ${renderRichExplanation(q.explanation_fa || q.explanation_core || "", q)}
           </div>
           <div class="quiz-jump-bar">
             <button type="button" class="btn btn-sm" data-jump-q-lesson="${q.course_id}|${q.chapter_id}|${q.lesson_id}|comprehensive">

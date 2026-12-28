@@ -1,4 +1,5 @@
 /* Markdown: chunker, viewport slide splitter, tables, callouts & quiz explanations */
+import { OPT_KEYS_FA } from "./constants.js";
 import { state } from "./state.js";
 import { cleanTitle, escapeHtml } from "./utils.js";
 
@@ -39,8 +40,12 @@ function splitIntoInfoChunks(plainText) {
   for (const piece of refined) {
     const pWords = piece.split(/\s+/).length;
     const bWords = buf ? buf.split(/\s+/).length : 0;
+    const hasUnclosedMd = buf && (
+      ((buf.match(/\*\*/g) || []).length % 2 === 1) ||
+      ((buf.match(/`/g) || []).length % 2 === 1)
+    );
     if (!buf) buf = piece;
-    else if ((bWords < 10 || pWords < 9) && bWords + pWords <= 32) buf = `${buf} ${piece}`;
+    else if (hasUnclosedMd || ((bWords < 10 || pWords < 9) && bWords + pWords <= 32)) buf = `${buf} ${piece}`;
     else { chunks.push(buf); buf = piece; }
   }
   if (buf) chunks.push(buf);
@@ -218,8 +223,13 @@ export function formatInline(text) {
     return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" draggable="false" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
-  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/`([^`]+)`/g, (_, codeBody) => {
+    const idx = tokens.length;
+    tokens.push(`<code>${codeBody}</code>`);
+    return `@@TAG${idx}@@`;
+  });
+  out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+  out = out.replace(/\*\*((?:[^*]|\*(?!\*))+?)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(^|[\s(])_([^_]+)_([\s.,;:)!?]|$)/g, "$1<em>$2</em>$3");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
   out = out.replace(/@@TAG(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
@@ -354,17 +364,159 @@ export function renderMarkdown(md, chunkPrefix = "", enableChunks = false) {
 
 
 
-/* Structure rich quiz explanation into highlightable core takeaway + figures + per-distractor cards */
+const LEGACY_OPT_DROP_HEADINGS = [
+  /^(?:\*\*|__)?\s*بررسی\s+(?:تک[‌\s]*تک\s+)?گزینه[‌\s]*های\s+غلط\s*:?\s*(?:\*\*|__)?\s*:?\s*$/,
+  /^(?:\*\*|__)?\s*بررسی\s+گزینه[‌\s]*ها\s*:?\s*(?:\*\*|__)?\s*:?\s*$/,
+  /^(?:\*\*|__)?\s*کلید\s+تفکیک\s*(?:و\s*دام\s+امتحانی)?\s*:?\s*(?:\*\*|__)?\s*:?\s*$/,
+  /^(?:\*\*|__)?\s*دام\s+امتحانی\s*:?\s*(?:\*\*|__)?\s*:?\s*$/,
+  /^(?:\*\*|__)?\s*تله\s+امتحانی\s*:?\s*(?:\*\*|__)?\s*:?\s*$/
+];
+
+const LEGACY_CORE_PREFIX_RE = /^(?:\*\*)?(?:دلیل\s+پاسخ\s+صحیح|پاسخ\s+صحیح|گزینه\s+صحیح|کلید\s+تفکیک\s*(?:و\s*دام\s+امتحانی)?|دام\s+امتحانی|تله\s+امتحانی)\s*:(?:\*\*)?\s*/;
+const LEGACY_CORRECT_TAG_RE = /^(?:گزینه\s+)?(?:الف|ب|ج|د)(?:\s*\([^)]{0,120}\))?\s*(?:درست\s+است\.?\s*|صحیح\s+است\.?\s*|[—–-]\s*[^.\n]+\n?)/;
+
+function isolateInlineBidiChains(html) {
+  return String(html || "")
+    .replace(
+      /(?:<strong>)?<code>[^<]+<\/code>(?:\s*[←→]\s*<code>[^<]+<\/code>)+(?:<\/strong>)?/g,
+      (m) => `<bdi dir="ltr" class="bidi-chain">${m.replace(/←/g, "→")}</bdi>`
+    )
+    .replace(
+      /<code>([^<]*[←→][^<]*)<\/code>/g,
+      (m) => `<bdi dir="ltr" class="bidi-chain">${m}</bdi>`
+    );
+}
+
+function renderExpInline(text, chunkKey) {
+  const rendered = chunkKey ? renderChunkedInline(text, chunkKey, true) : formatInline(text);
+  return isolateInlineBidiChains(rendered);
+}
+
+function renderSummaryTableHtml(tblObj) {
+  if (!tblObj || typeof tblObj !== "object") return "";
+  const headers = Array.isArray(tblObj.headers) ? tblObj.headers : [];
+  const rows = Array.isArray(tblObj.rows) ? tblObj.rows : [];
+  if (!headers.length || !rows.length) return "";
+  const title = tblObj.title ? String(tblObj.title).trim() : "";
+  let out = '<div class="quiz-exp-summary">';
+  if (title) out += `<div class="quiz-exp-summary-title">${isolateInlineBidiChains(formatInline(title))}</div>`;
+  out += '<div class="table-wrap quiz-exp-summary-table"><table><thead><tr>';
+  for (const h of headers) out += `<th>${isolateInlineBidiChains(formatInline(String(h ?? "")))}</th>`;
+  out += "</tr></thead><tbody>";
+  for (const r of rows) {
+    if (!Array.isArray(r)) continue;
+    out += "<tr>";
+    for (let c = 0; c < headers.length; c++) {
+      out += `<td>${isolateInlineBidiChains(formatInline(String(r[c] ?? "")))}</td>`;
+    }
+    out += "</tr>";
+  }
+  out += "</tbody></table></div></div>";
+  return out;
+}
+
+function parseLegacyOptionRow(rawBody) {
+  const body = String(rawBody || "").trim();
+  let badge = "•";
+  let cleaned = body;
+
+  const radMatch = body.match(/^(?:\*\*)?رد\s+گزینه\s*(الف|ب|ج|د)(?:\s*\*\*)?\s*/);
+  const optMatch = !radMatch && body.match(/^(?:\*\*)?گزینه\s*(الف|ب|ج|د)(?:\s*\*\*)?\s*/);
+  const bareMatch = !radMatch && !optMatch && body.match(/^(?:\*\*)?(الف|ب|ج|د)(?=\s*[\(\):—–-]|\*\*)/);
+  const m = radMatch || optMatch || bareMatch;
+  if (m) {
+    badge = m[1];
+    cleaned = body.slice(m[0].length).trim();
+    cleaned = cleaned.replace(/^\*\*:\s*/, "**").replace(/^[:—–-]+\s*/, "").replace(/^\*\*\s*/, "");
+    if (!cleaned.startsWith("(") && body.startsWith("**") && cleaned.includes("**") && !cleaned.startsWith("**")) {
+      cleaned = `**${cleaned}`;
+    }
+    // Remove unbalanced leading bold markers left after prefix stripping
+    const boldCount = (cleaned.match(/\*\*/g) || []).length;
+    if (boldCount % 2 === 1) cleaned = cleaned.replace(/\*\*/, "");
+    cleaned = cleaned.trim();
+  }
+  return { badge, body: cleaned || body };
+}
+
+/* Structure quiz explanation into 4 cards: Card 1 green (correct answer) + 3 secondary cards (الف→د wrong options) + optional end-of-subtopic summary table */
 export function renderRichExplanation(rawMd, qObj = null) {
+  const qPrefix = qObj ? `qexp_${qObj.q_id}` : "";
+  const correctIdx = (qObj && Number.isInteger(qObj.correct_index) && qObj.correct_index >= 0 && qObj.correct_index < 4)
+    ? qObj.correct_index
+    : -1;
+  const correctBadge = correctIdx >= 0 ? OPT_KEYS_FA[correctIdx] : "✓";
+
+  // 1) New 4-card structured schema: explanation_core + option_notes[4] + optional summary_table
+  if (qObj && typeof qObj.explanation_core === "string" && qObj.explanation_core.trim() && Array.isArray(qObj.option_notes) && qObj.option_notes.length === 4) {
+    const coreLines = qObj.explanation_core.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+    const coreTextLines = [];
+    const imgLines = [];
+    for (const ln of coreLines) {
+      if (/^!\[[^\]]*\]\([^)]+\)$/.test(ln)) imgLines.push(ln);
+      else coreTextLines.push(ln);
+    }
+    const coreHtml = coreTextLines
+      .map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : ""))
+      .join("<br>");
+
+    const wrongRows = [];
+    for (let i = 0; i < 4; i++) {
+      if (i === correctIdx) continue;
+      const note = String(qObj.option_notes[i] || "").trim();
+      if (!note) continue;
+      wrongRows.push({ badge: OPT_KEYS_FA[i], body: note, idx: i });
+    }
+
+    let html = '<div class="exp-options-list exp-four-cards">';
+    if (coreHtml) {
+      html += `
+        <div class="exp-opt-row is-correct">
+          <span class="exp-opt-badge is-correct">${escapeHtml(correctBadge)}</span>
+          <span class="exp-opt-text">${coreHtml}</span>
+        </div>
+      `;
+    }
+    wrongRows.forEach((row, i) => {
+      html += `
+        <div class="exp-opt-row is-wrong">
+          <span class="exp-opt-badge is-wrong">${escapeHtml(row.badge)}</span>
+          <span class="exp-opt-text">${renderExpInline(row.body, qPrefix ? `${qPrefix}_o${row.idx ?? i}` : "")}</span>
+        </div>
+      `;
+    });
+    html += "</div>";
+    if (imgLines.length) {
+      html += `<div class="quiz-exp-figures ${imgLines.length > 1 ? "is-multi" : ""}">${imgLines.map((l) => formatInline(l)).join("")}</div>`;
+    }
+    if (qObj.summary_table) {
+      html += renderSummaryTableHtml(qObj.summary_table);
+    }
+    return html;
+  }
+
+  // 2) Legacy explanation_fa fallback: render clean 4 cards, real HTML tables, and proper الف/ب/ج/د badges
   const lines = String(rawMd || "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
   const coreLines = [];
   const callouts = [];
   const imgLines = [];
   const optRows = [];
+  const tables = [];
+
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i];
     if (/^!\[[^\]]*\]\([^)]+\)$/.test(ln)) {
       imgLines.push(ln);
+    } else if (ln.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1])) {
+      const headers = ln.split("|").slice(1, -1).map((c) => c.trim());
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) {
+        rows.push(lines[i].split("|").slice(1, -1).map((c) => c.trim()));
+        i++;
+      }
+      i--;
+      if (headers.length && rows.length) tables.push({ headers, rows });
     } else if (ln.startsWith(">")) {
       const bq = [];
       while (i < lines.length && lines[i].startsWith(">")) {
@@ -374,18 +526,44 @@ export function renderRichExplanation(rawMd, qObj = null) {
       i--;
       callouts.push(bq);
     } else if (/^[-*+]\s+/.test(ln)) {
-      const body = ln.replace(/^[-*+]\s+/, "");
-      const keyMatch = body.match(/رد گزینه\s*(الف|ب|ج|د)/);
-      const badge = keyMatch ? keyMatch[1] : "•";
-      optRows.push({ badge, body });
+      const rawBody = ln.replace(/^[-*+]\s+/, "");
+      optRows.push(parseLegacyOptionRow(rawBody));
     } else {
-      coreLines.push(ln);
+      if (LEGACY_OPT_DROP_HEADINGS.some((re) => re.test(ln))) continue;
+      let cleanLn = ln.replace(LEGACY_CORE_PREFIX_RE, "");
+      if (coreLines.length === 0 && cleanLn !== ln) {
+        cleanLn = cleanLn.replace(LEGACY_CORRECT_TAG_RE, "").trim();
+      }
+      if (cleanLn) coreLines.push(cleanLn);
     }
   }
-  const qPrefix = qObj ? `qexp_${qObj.q_id}` : "";
+
+  // Sort wrong-option cards in natural الف -> د order and drop any duplicate card matching the correct letter
+  const letterOrder = new Map(OPT_KEYS_FA.map((k, idx) => [k, idx]));
+  const filteredOpts = optRows
+    .filter((r) => !(correctIdx >= 0 && r.badge === OPT_KEYS_FA[correctIdx]))
+    .sort((a, b) => (letterOrder.has(a.badge) ? letterOrder.get(a.badge) : 9) - (letterOrder.has(b.badge) ? letterOrder.get(b.badge) : 9));
+
   let html = "";
-  if (coreLines.length) {
-    html += `<div class="quiz-exp-core">${coreLines.map((l, i) => qPrefix ? renderChunkedInline(l, `${qPrefix}_c${i}`, true) : formatInline(l)).join("<br>")}</div>`;
+  if (coreLines.length || filteredOpts.length) {
+    html += '<div class="exp-options-list exp-four-cards">';
+    if (coreLines.length) {
+      html += `
+        <div class="exp-opt-row is-correct">
+          <span class="exp-opt-badge is-correct">${escapeHtml(correctBadge)}</span>
+          <span class="exp-opt-text">${coreLines.map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : "")).join("<br>")}</span>
+        </div>
+      `;
+    }
+    filteredOpts.forEach((row, i) => {
+      html += `
+        <div class="exp-opt-row is-wrong">
+          <span class="exp-opt-badge is-wrong">${escapeHtml(row.badge)}</span>
+          <span class="exp-opt-text">${renderExpInline(row.body, qPrefix ? `${qPrefix}_o${i}` : "")}</span>
+        </div>
+      `;
+    });
+    html += "</div>";
   }
   if (callouts.length) {
     html += callouts.map((bq, idx) => {
@@ -396,23 +574,18 @@ export function renderRichExplanation(rawMd, qObj = null) {
         const info = CALLOUT_LABELS[kind] || { title: kind, cls: "" };
         const customHead = (calloutMatch[2] || "").replace(/[🔎💎🩺📌]/g, "").trim();
         const bodyLines = bq.slice(1).filter(Boolean);
-        const bodyHtml = bodyLines.map((l, bi) => qPrefix ? renderChunkedInline(l, `${qPrefix}_co${idx}_${bi}`, true) : formatInline(l)).join("<br>");
+        const bodyHtml = bodyLines.map((l, bi) => renderExpInline(l, qPrefix ? `${qPrefix}_co${idx}_${bi}` : "")).join("<br>");
         return `<div class="clinical-callout ${info.cls}"><div class="clinical-callout-head">${escapeHtml(customHead || info.title)}</div><div class="clinical-callout-body">${bodyHtml}</div></div>`;
       }
       const bqText = bq.filter(Boolean).join(" ");
-      return `<blockquote>${qPrefix ? renderChunkedInline(bqText, `${qPrefix}_bq${idx}`, true) : formatInline(bqText)}</blockquote>`;
+      return `<blockquote>${renderExpInline(bqText, qPrefix ? `${qPrefix}_bq${idx}` : "")}</blockquote>`;
     }).join("");
   }
   if (imgLines.length) {
     html += `<div class="quiz-exp-figures ${imgLines.length > 1 ? "is-multi" : ""}">${imgLines.map((l) => formatInline(l)).join("")}</div>`;
   }
-  if (optRows.length) {
-    html += `<div class="exp-options-list">${optRows.map((row, i) => `
-      <div class="exp-opt-row">
-        <span class="exp-opt-badge">${escapeHtml(row.badge)}</span>
-        <span class="exp-opt-text">${qPrefix ? renderChunkedInline(row.body, `${qPrefix}_o${i}`, true) : formatInline(row.body)}</span>
-      </div>
-    `).join("")}</div>`;
+  if (tables.length) {
+    html += tables.map((t) => renderSummaryTableHtml(t)).join("");
   }
   return html || renderMarkdown(rawMd, qPrefix, Boolean(qPrefix));
 }

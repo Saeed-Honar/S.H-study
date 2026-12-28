@@ -403,6 +403,59 @@ test("renderRichExplanation puts quiz images in responsive figure container with
   assert.ok(html.includes("info-chunk"));
 });
 
+test("renderRichExplanation renders 4-card structured schema: green Card 1 + 3 wrong cards in الف..د order + summary_table", () => {
+  const q = {
+    q_id: "psy_test_4card",
+    correct_index: 2,
+    explanation_core: "آمیگدال مرکز اصلی تشخیص تهدید، خشم و ترس در چهره است و آسیب دوطرفه آن درک همین هیجان‌ها را مختل می‌کند.",
+    option_notes: [
+      "پوتامن در تنظیم حرکت ارادی نقش دارد.",
+      "جسم سیاه عامل پارکینسون است.",
+      "",
+      "هیپوکامپ مسئول تثبیت حافظه رویدادی است."
+    ],
+    summary_table: {
+      title: "جدول جمع‌بندی",
+      headers: ["ساختار", "کارکرد"],
+      rows: [["آمیگدال", "تشخیص ترس و خشم"]]
+    }
+  };
+  const html = md.renderRichExplanation("", q);
+  const posCorrect = html.indexOf('class="exp-opt-row is-correct"');
+  const posA = html.indexOf(">الف</span>");
+  const posB = html.indexOf(">ب</span>");
+  const posD = html.indexOf(">د</span>");
+  const posTbl = html.indexOf("quiz-exp-summary-table");
+  assert.ok(posCorrect > 0 && html.includes('<span class="exp-opt-badge is-correct">ج</span>'));
+  assert.ok(posCorrect < posA && posA < posB && posB < posD);
+  assert.ok(posD < posTbl);
+  assert.ok(html.includes("<table>") && html.includes("جدول جمع‌بندی"));
+});
+
+test("renderRichExplanation legacy fallback parses Markdown tables, real option badges, and BiDi arrow chains", () => {
+  const legacyMd = [
+    "**دلیل پاسخ صحیح:** گزینه ج درست است. ترتیب کاهش شدت عاطفه: `Restricted / Constricted` ← `Blunted` ← `Flat`.",
+    "**بررسی تک‌تک گزینه‌های غلط:**",
+    "**کلید تفکیک و دام امتحانی:**",
+    "| اصطلاح | معنای کلیدی |",
+    "| --- | --- |",
+    "| آلکسی‌تایمی | ناتوانی در شناخت هیجان |",
+    "- **د (عاطفه متغیر):** مربوط به نوسان است.",
+    "- **ب (عاطفه محدود):** خفیف‌ترین پله کاهش شدت است.",
+    "- **الف (عاطفه نامتناسب):** مربوط به عدم تناسب است."
+  ].join("\n");
+  const html = md.renderRichExplanation(legacyMd, { q_id: "psy_test_legacy", correct_index: 2 });
+  assert.ok(!html.includes("بررسی تک‌تک گزینه‌های غلط"));
+  assert.ok(!html.includes("کلید تفکیک و دام امتحانی"));
+  assert.ok(!html.includes(">•</span>"));
+  assert.ok(html.includes('dir="ltr" class="bidi-chain"'));
+  assert.ok(html.includes("<table>") && html.includes("آلکسی‌تایمی"));
+  const posA = html.indexOf(">الف</span>");
+  const posB = html.indexOf(">ب</span>");
+  const posD = html.indexOf(">د</span>");
+  assert.ok(posA > 0 && posA < posB && posB < posD);
+});
+
 test("buildOfflineCategoryItems splits M.D, Quiz, Lessons, and All accurately", async () => {
   const offline = await import("../js/offline.js");
   const mockManifest = {
@@ -670,4 +723,19 @@ test("orderChapterQuestionsGuided honors explicit pedagogical_order when present
   ];
   const ordered = orderChapterQuestionsGuided(qs, ["l1", "l2"], 3).map((q) => q.q_id);
   assert.deepEqual(ordered, ["q_basic", "q_mid", "q_trap"]);
+});
+
+test("renderRichExplanation keeps bold markers intact across semicolons and code asterisks", async () => {
+  const { renderRichExplanation } = await import("../js/markdown.js");
+  const q = {
+    q_id: "reg_md_1",
+    correct_index: 0,
+    explanation_core: "در **فاز شیرخوارگی (`Infantile`؛ ۲ ماهگی تا ۲ سالگی)** این یافته رخ می‌دهد و برای نمونه در بیماران با **تغییر طول موج و آلل `HLA-B*1502` همراه با افزایش `DHEAS` و خطر واکنش پوستی شدید** باید دقت کرد که هرگز این دو نشانه اشتباه نشوند و پایش بالینی و آزمایشگاهی منظم انجام گیرد.",
+    option_notes: ["", "نادرست است چون به فاز کودکی مربوط می‌شود.", "نادرست است چون در بزرگسالی برجسته است.", "نادرست است چون الگوی بالینی دیگری دارد."]
+  };
+  const html = renderRichExplanation("", q);
+  const plain = html.replace(/<[^>]+>/g, "");
+  assert.ok(!plain.includes("**"), "no raw ** markers should leak");
+  assert.ok(html.includes("<code>HLA-B*1502</code>"), "asterisk inside code stays literal");
+  assert.ok(html.includes("<strong>"), "surrounding bold still renders");
 });
