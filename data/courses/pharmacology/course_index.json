@@ -1,0 +1,38 @@
+{
+  "course_id": "pharmacology",
+  "title_fa": "فارماکولوژی",
+  "title_en": "Pharmacology",
+  "version": "1.4.0",
+  "total_chapters": 4,
+  "total_questions": 165,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "داروهای آنتی‌کولینرژیک و احیاکننده‌های کولین‌استراز",
+      "lesson_count": 5,
+      "question_count": 36
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "آلفا و بتا بلوکرها",
+      "lesson_count": 6,
+      "question_count": 33
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "دارودرمانی فشارخون",
+      "lesson_count": 8,
+      "question_count": 66
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "داروهای آنژین صدری",
+      "lesson_count": 4,
+      "question_count": 30
+    }
+  ]
+}

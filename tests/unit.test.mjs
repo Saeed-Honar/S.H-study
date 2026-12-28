@@ -541,8 +541,11 @@ test("prebuilt O(1) chart_index, per-chapter q slices, and sharded search meta s
   const meta = JSON.parse(fs.readFileSync(path.join(root, "data/search/meta.json"), "utf8"));
   assert.equal(meta.v, 2);
   assert.equal(meta.numShards, 64);
-  assert.equal(meta.ranges.comp.length, 6);
-  assert.equal(meta.ranges.quiz.length, 6);
+  const diskCourses = fs.readdirSync(path.join(root, "data/courses")).filter((n) =>
+    fs.statSync(path.join(root, "data/courses", n)).isDirectory()
+  );
+  assert.equal(meta.ranges.comp.length, diskCourses.length);
+  assert.equal(meta.ranges.quiz.length, diskCourses.length);
 
   // Verify pediatrics repeated lesson_ids are NOT collapsed in lesson doc lookup
   const pedDocs = JSON.parse(fs.readFileSync(path.join(root, "data/search/d/l_pediatrics.json"), "utf8"));
@@ -597,7 +600,7 @@ test("orderChapterQuestionsGuided sweeps lessons in order with newest questions 
   ]);
 });
 
-test("all prebuilt chapter quiz slices use guided_path order starting at first populated lesson", async () => {
+test("all prebuilt chapter quiz slices use valid guided_path or pedagogical_path order", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const root = process.cwd();
@@ -611,20 +614,29 @@ test("all prebuilt chapter quiz slices use guided_path order starting at first p
     for (const f of fs.readdirSync(qDir).filter((x) => x.startsWith("ch_") && x.endsWith(".json"))) {
       const unitId = f.replace(/\.json$/, "");
       const slice = JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8"));
-      assert.equal(slice.order_mode, "guided_path", `${cid}/${f} should have guided_path order_mode`);
-      assert.equal(slice.core_per_lesson, 3, `${cid}/${f} should use core_per_lesson=3`);
-      if (slice.questions.length > 0) {
-        const lessonOrder = (chartIdx.lessons[unitId] || []).map((r) => r[0]);
-        const present = new Set(slice.questions.map((q) => q.lesson_id));
-        const expectedFirstLesson = lessonOrder.find((lid) => present.has(lid));
-        if (expectedFirstLesson) {
-          assert.equal(slice.questions[0].lesson_id, expectedFirstLesson, `${cid}/${f} starts at first populated lesson`);
+      assert.ok(
+        slice.order_mode === "guided_path" || slice.order_mode === "pedagogical_path",
+        `${cid}/${f} should have guided_path or pedagogical_path order_mode (got ${slice.order_mode})`
+      );
+      if (slice.order_mode === "pedagogical_path") {
+        const orders = slice.questions.map((q) => q.pedagogical_order);
+        const sorted = [...orders].sort((a, b) => a - b);
+        assert.deepEqual(orders, sorted, `${cid}/${f} should be sorted by ascending pedagogical_order`);
+      } else {
+        assert.equal(slice.core_per_lesson, 3, `${cid}/${f} should use core_per_lesson=3`);
+        if (slice.questions.length > 0) {
+          const lessonOrder = (chartIdx.lessons[unitId] || []).map((r) => r[0]);
+          const present = new Set(slice.questions.map((q) => q.lesson_id));
+          const expectedFirstLesson = lessonOrder.find((lid) => present.has(lid));
+          if (expectedFirstLesson) {
+            assert.equal(slice.questions[0].lesson_id, expectedFirstLesson, `${cid}/${f} starts at first populated lesson`);
+          }
         }
       }
       checked += 1;
     }
   }
-  assert.ok(checked >= 137, `expected at least 137 chapter slices, checked ${checked}`);
+  assert.ok(checked >= 156, `expected at least 156 chapter slices, checked ${checked}`);
 });
 
 test("buildQuestionJumpHint and findBestSlideIndexSmart locate the exact slide discussing the question", () => {
