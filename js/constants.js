@@ -1,5 +1,5 @@
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v65";
+export const APP_VERSION = "v66";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -28,6 +28,8 @@ export const SECTION_ART = {
   pediatrics: "icons/sections/pediatrics.svg?v=60",
   pulmonology: "icons/sections/pulmonology.svg?v=60",
   rheumatology: "icons/sections/rheumatology.svg?v=60",
+  endocrinology: "icons/sections/endocrinology.svg?v=66",
+  pharmacology: "icons/sections/pharmacology.svg?v=66",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
   mcgee: "icons/sections/mcgee.svg?v=60",
   bates: "icons/sections/bates.svg?v=60"
@@ -105,6 +107,30 @@ export const AVAILABLE_COURSES = [
     questionsUrl: "data/courses/rheumatology/questions.json",
     chapterUrl: (unitId) => `data/courses/rheumatology/chapters/${unitId}.json`,
     accent: "oklch(0.52 0.075 68)"
+  },
+  {
+    id: "endocrinology",
+    qPrefix: "end_",
+    titleFa: "غدد",
+    titleEn: "Endocrinology",
+    art: SECTION_ART.endocrinology,
+    indexUrl: "data/courses/endocrinology/course_index.json",
+    chartIndexUrl: "data/courses/endocrinology/chart_index.json",
+    questionsUrl: "data/courses/endocrinology/questions.json",
+    chapterUrl: (unitId) => `data/courses/endocrinology/chapters/${unitId}.json`,
+    accent: "oklch(0.56 0.095 72)"
+  },
+  {
+    id: "pharmacology",
+    qPrefix: "pha_",
+    titleFa: "فارماکولوژی",
+    titleEn: "Pharmacology",
+    art: SECTION_ART.pharmacology,
+    indexUrl: "data/courses/pharmacology/course_index.json",
+    chartIndexUrl: "data/courses/pharmacology/chart_index.json",
+    questionsUrl: "data/courses/pharmacology/questions.json",
+    chapterUrl: (unitId) => `data/courses/pharmacology/chapters/${unitId}.json`,
+    accent: "oklch(0.47 0.075 198)"
   }
 ];
 
