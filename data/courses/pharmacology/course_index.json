@@ -2,9 +2,9 @@
   "course_id": "pharmacology",
   "title_fa": "فارماکولوژی",
   "title_en": "Pharmacology",
-  "version": "1.5.0",
-  "total_chapters": 4,
-  "total_questions": 165,
+  "version": "1.13.0",
+  "total_chapters": 12,
+  "total_questions": 456,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -33,6 +33,62 @@
       "title_fa": "داروهای آنژین صدری",
       "lesson_count": 4,
       "question_count": 30
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "درمان نارسایی قلب",
+      "lesson_count": 5,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "دیورتیک‌ها",
+      "lesson_count": 6,
+      "question_count": 41
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "هیستامین، سروتونین، داروهای چاقی، ارگوت و داروهای میگرن",
+      "lesson_count": 5,
+      "question_count": 42
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "دارودرمانی آسم و COPD",
+      "lesson_count": 6,
+      "question_count": 48
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "داروهای آرام‌بخش–خواب‌آور",
+      "lesson_count": 5,
+      "question_count": 39
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "داروهای ضدتشنج",
+      "lesson_count": 5,
+      "question_count": 36
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "دارودرمانی پارکینسون و اختلالات حرکتی",
+      "lesson_count": 5,
+      "question_count": 25
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "داروهای آنتی‌سایکوتیک و درمان اختلالات دوقطبی",
+      "lesson_count": 5,
+      "question_count": 33
     }
   ]
 }
