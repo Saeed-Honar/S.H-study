@@ -307,7 +307,10 @@ export async function supabaseFetchProfile(code: string): Promise<SupabaseProfil
   const token = await getValidAccessToken();
   const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=*`;
   const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey, {}, token), cache: "no-store" });
-  if (!resp.ok) throw new Error(`Supabase GET ${resp.status}`);
+  if (!resp.ok) {
+    const errTxt = await resp.text().catch(() => "");
+    throw new Error(`Supabase GET ${resp.status}${errTxt ? ` ${errTxt.slice(0, 140)}` : ""}`);
+  }
   const rows = (await resp.json()) as SupabaseProfileRow[];
   return rows && rows.length ? rows[0] : null;
 }
@@ -356,7 +359,10 @@ export async function supabaseUpsertProfile(profile: Profile, useKeepalive = fal
   };
   if (useKeepalive || payloadStr.length < 60000) opts.keepalive = true;
   const resp = await fetch(endpoint, opts);
-  if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);
+  if (!resp.ok) {
+    const errTxt = await resp.text().catch(() => "");
+    throw new Error(`Supabase UPSERT ${resp.status}${errTxt ? ` ${errTxt.slice(0, 160)}` : ""}`);
+  }
   syncMeta.lastKnownRemoteUpdatedAt = String(body.updated_at);
   return true;
 }

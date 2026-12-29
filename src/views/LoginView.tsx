@@ -158,11 +158,15 @@ export function LoginView() {
       state.view = "hub";
       hooks.render(true, true);
       showToast(isReg ? "حساب کاربری ساخته شد" : "خوش آمدید");
-    } catch {
+    } catch (err) {
+      console.error("[Scrub Auth]", err);
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      const detail = err instanceof Error ? err.message : "";
       state.authError = offline
         ? "آفلاین هستید؛ ورود بدون اینترنت فقط برای حساب‌هایی که قبلاً روی این دستگاه وارد شده‌اند ممکن است."
-        : "خطا در ارتباط با سرور. اتصال اینترنت را بررسی کنید.";
+        : detail && /^Supabase\s/i.test(detail)
+          ? `خطای سرور (${detail}).`
+          : `خطا در ارتباط با سرور. اتصال اینترنت یا VPN را بررسی کنید.${detail ? ` (${detail})` : ""}`;
       hooks.render(false, false);
     } finally {
       setSubmitting(false);
