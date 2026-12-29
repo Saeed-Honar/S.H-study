@@ -590,7 +590,11 @@ export default function App() {
               <span className="net-banner-msg">
                 {syncMeta.isOffline
                   ? "آفلاین هستید، تغییرات روی این دستگاه ذخیره می‌شوند"
-                  : "ارتباط با سرور همگام‌سازی برقرار نشد"}
+                  : syncMeta.needsReauth
+                    ? "نشست همگام‌سازی منقضی شده؛ یک بار دوباره وارد شوید (داده‌های دستگاه محفوظ است)"
+                    : syncMeta.lastError === "payload_too_large"
+                      ? "حجم داده‌های ذخیره‌شده بیش از سقف سرور (۲ مگابایت) است"
+                      : "ارتباط با سرور همگام‌سازی برقرار نشد"}
               </span>
               {lastSyncStr && (
                 <span className="net-banner-sub">آخرین همگام‌سازی: {lastSyncStr}</span>
@@ -599,9 +603,19 @@ export default function App() {
             <button
               type="button"
               className="btn btn-sm net-banner-btn"
-              onClick={() => void retrySyncNow(false)}
+              onClick={() => {
+                if (syncMeta.needsReauth) {
+                  state.authDraftUser = state.userCode;
+                  state.authMode = "login";
+                  state.authError = "";
+                  state.view = "login";
+                  hooks.render(true, true);
+                  return;
+                }
+                void retrySyncNow(false);
+              }}
             >
-              {syncMeta.isOffline ? "بررسی اتصال" : "تلاش مجدد"}
+              {syncMeta.isOffline ? "بررسی اتصال" : syncMeta.needsReauth ? "ورود مجدد" : "تلاش مجدد"}
             </button>
           </div>
         )}

@@ -405,6 +405,8 @@ export interface SyncMeta {
   pushDirty: boolean;
   retryInSec: number;
   isOffline: boolean;
+  needsReauth?: boolean;
+  lastError?: string;
 }
 
 export interface BeforeInstallPromptEvent extends Event {

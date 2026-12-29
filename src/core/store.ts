@@ -49,7 +49,9 @@ export const syncMeta: SyncMeta = {
   lastSyncedAt: safeGetLS("elitemd_last_sync_at") || "",
   pushDirty: false,
   retryInSec: 0,
-  isOffline: typeof navigator !== "undefined" && navigator.onLine === false
+  isOffline: typeof navigator !== "undefined" && navigator.onLine === false,
+  needsReauth: false,
+  lastError: ""
 };
 
 export const ui: {

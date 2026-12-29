@@ -98,6 +98,9 @@ export function LoginView() {
             await saveLocalOnly(existing);
             // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
             await supabaseUpsertProfile(existing, false);
+            syncMeta.state = "synced";
+            syncMeta.needsReauth = false;
+            syncMeta.lastError = "";
           } else {
             // Seamless one-time migration for pre-Auth legacy accounts verified by existing pwHash
             remoteRow = await supabaseFetchProfile(code).catch(() => null);

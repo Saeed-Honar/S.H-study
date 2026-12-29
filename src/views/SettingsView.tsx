@@ -112,6 +112,8 @@ export default function SettingsView() {
     localStorage.removeItem(ACTIVE_USER_KEY);
     cancelAutoRetry();
     syncMeta.lastKnownRemoteUpdatedAt = "";
+    syncMeta.needsReauth = false;
+    syncMeta.lastError = "";
     state.isAuthenticated = false;
     state.authError = "";
     state.authMode = "login";
