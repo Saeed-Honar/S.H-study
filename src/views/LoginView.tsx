@@ -12,6 +12,7 @@ import {
   supabaseFetchProfile,
   supabaseUpsertProfile
 } from "../core/sync";
+import { Icon } from "../components/Icon";
 import { getActiveLogoSrc, showToast } from "../core/utils";
 
 export function LoginView() {
@@ -154,19 +155,25 @@ export function LoginView() {
       state.authError = "";
       state.authDraftUser = "";
       setFieldErrors({});
-      await ensureAllCourseIndexes();
       state.view = "hub";
       hooks.render(true, true);
       showToast(isReg ? "حساب کاربری ساخته شد" : "خوش آمدید");
+      void ensureAllCourseIndexes().then(() => hooks.updateChrome()).catch(() => {});
     } catch (err) {
       console.error("[Scrub Auth]", err);
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
       const detail = err instanceof Error ? err.message : "";
+      const isTimeout = /timeout|abort/i.test(detail);
+      const isNetwork = /failed to fetch|network|load failed/i.test(detail);
       state.authError = offline
         ? "آفلاین هستید؛ ورود بدون اینترنت فقط برای حساب‌هایی که قبلاً روی این دستگاه وارد شده‌اند ممکن است."
-        : detail && /^Supabase\s/i.test(detail)
-          ? `خطای سرور (${detail}).`
-          : `خطا در ارتباط با سرور. اتصال اینترنت یا VPN را بررسی کنید.${detail ? ` (${detail})` : ""}`;
+        : isTimeout
+          ? "پاسخ سرور بیش از حد طول کشید. چند لحظه دیگر دوباره تلاش کنید."
+          : isNetwork
+            ? "ارتباط با سرور برقرار نشد. اینترنت یا فیلترشکن خود را بررسی کنید."
+            : detail && /^Supabase\s/i.test(detail)
+              ? "سرور موقتاً در دسترس نیست. چند لحظه دیگر دوباره امتحان کنید."
+              : "ورود انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
       hooks.render(false, false);
     } finally {
       setSubmitting(false);
@@ -243,7 +250,7 @@ export function LoginView() {
                 autoComplete={isReg ? "new-password" : "current-password"}
                 dir="ltr"
                 maxLength={128}
-                placeholder="حداقل ۴ کاراکتر"
+                placeholder={isReg ? "حداقل ۶ کاراکتر" : "رمز عبور"}
                 aria-invalid={Boolean(fieldErrors.pass)}
                 value={password}
                 onChange={(e) => {
@@ -254,11 +261,13 @@ export function LoginView() {
               />
               <button
                 type="button"
-                className="pass-toggle-btn"
+                className="pass-toggle-btn pass-toggle-ico"
                 aria-label={showPass ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
+                aria-pressed={showPass}
+                title={showPass ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
                 onClick={() => setShowPass((v) => !v)}
               >
-                {showPass ? "مخفی" : "نمایش"}
+                <Icon name={showPass ? "eyeOff" : "eye"} className="ico-slot-sm" />
               </button>
             </div>
             {fieldErrors.pass && <div className="field-error-msg">{fieldErrors.pass}</div>}

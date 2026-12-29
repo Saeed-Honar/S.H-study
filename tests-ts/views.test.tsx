@@ -11,7 +11,11 @@ import LibraryView from "../src/views/LibraryView";
 import ProfileView from "../src/views/ProfileView";
 import SettingsView from "../src/views/SettingsView";
 import VaultView from "../src/views/VaultView";
+import RoadmapView from "../src/views/RoadmapView";
 import { HubView } from "../src/views/HubView";
+import { LoginView } from "../src/views/LoginView";
+import { runHybridQuickSearch } from "../src/core/hybridSearch";
+import { formatJalaliDate, formatPersianNumber } from "../src/core/utils";
 
 const ROOT = process.cwd();
 
@@ -269,5 +273,78 @@ describe("Full real-data React view integration", () => {
     await waitFor(() => {
       expect(res.container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
     });
+  });
+
+  it("separates M.D highlights in VaultView and defaults sort to course", () => {
+    state.savedTab = "chunks";
+    state.savedSearch = "";
+    state.profile = {
+      ...defaultProfile("qa_local"),
+      savedChunks: {
+        c1: {
+          id: "c1",
+          sourceType: "course",
+          courseId: "psychiatry",
+          chapterTitle: "فصل اول",
+          text: "نکته درس روانپزشکی"
+        },
+        m1: {
+          id: "m1",
+          sourceType: "mcgee",
+          bookId: "mcgee",
+          chapterTitle: "معاینه قلب",
+          text: "نکته کتاب مک‌گی"
+        }
+      }
+    };
+    render(<VaultView />);
+    expect(screen.getByRole("combobox", { name: "مرتب‌سازی" })).toHaveValue("course");
+    expect(screen.getByText("نکته درس روانپزشکی")).toBeInTheDocument();
+    expect(screen.queryByText("نکته کتاب مک‌گی")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "M.D" }));
+    expect(screen.getByText("نکته کتاب مک‌گی")).toBeInTheDocument();
+    expect(screen.queryByText("نکته درس روانپزشکی")).not.toBeInTheDocument();
+  });
+
+  it("keeps all parts collapsed by default when entering RoadmapView", () => {
+    state.activeBookId = "mcgee";
+    state.openParts.clear();
+    state.openPartsInitialized = false;
+    state.index = {
+      id: "mcgee",
+      title: "McGee",
+      parts: [
+        {
+          id: "part_01",
+          title: "Part 1",
+          title_fa: "بخش اول",
+          chapters: [{ id: "ch_01", number: 1, title: "Intro", title_fa: "مقدمه", micro_titles: [] }]
+        }
+      ]
+    };
+    render(<RoadmapView />);
+    expect(state.openParts.size).toBe(0);
+    expect(screen.getByRole("button", { name: /بخش اول/ })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("uses dynamic password placeholder and icon toggle in LoginView", () => {
+    state.authMode = "login";
+    state.authError = "";
+    render(<LoginView />);
+    expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("placeholder", "رمز عبور");
+    const toggleBtn = screen.getByRole("button", { name: "نمایش رمز عبور" });
+    fireEvent.click(toggleBtn);
+    expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("type", "text");
+
+    fireEvent.click(screen.getByRole("tab", { name: "ساخت حساب" }));
+    expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("placeholder", "حداقل ۶ کاراکتر");
+  });
+
+  it("returns hybrid MiniSearch + FlexSearch matches and formats Jalali/Persian numbers", () => {
+    const hits = runHybridQuickSearch("روانپزشک", 5);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(formatPersianNumber(10164)).toContain("۱۰");
+    expect(formatJalaliDate("2026-12-29")).toMatch(/\d|[۰-۹]/);
   });
 });

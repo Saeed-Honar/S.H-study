@@ -54,6 +54,7 @@ export function HubView() {
 
   const hasHistory = Boolean(state.profile?.lastPosition);
   const syncLabel = getSyncStatusSummary();
+  const topBannerVisible = syncMeta.isOffline || syncMeta.state === "error";
 
   const resumeInfo = (() => {
     const lp = state.profile?.lastPosition;
@@ -142,12 +143,12 @@ export function HubView() {
 
   return (
     <>
-      <div className={`landing-top-row ${searchOpen ? "is-searching" : ""} ${hasHistory ? "has-resume" : ""}`} id="landingTopRow">
+      <div className={`landing-top-row ${searchOpen ? "is-searching" : ""} has-resume`} id="landingTopRow">
         <h1 className="landing-title" dir="ltr">
           Scrub
         </h1>
         <div className="landing-top-actions">
-          {hasHistory && resumeInfo && (
+          {hasHistory && resumeInfo ? (
             <button
               type="button"
               className="btn-resume-compact"
@@ -172,6 +173,30 @@ export function HubView() {
                       <span className="resume-chapter">{resumeInfo.chapterName}</span>
                     </>
                   )}
+                </span>
+              </span>
+              <span className="resume-chevron" aria-hidden="true">
+                <Icon name="chevronLeft" className="ico-slot-xs" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn-resume-compact is-quick-start"
+              title="شروع سریع از فصل اول"
+              onClick={() => void openCourseUnit("psychiatry", "ch_001", "comprehensive", 0, 0, true)}
+            >
+              <span className="resume-ico-chip" aria-hidden="true">
+                <Icon name="compass" className="ico-slot-xs" />
+              </span>
+              <span className="resume-text-col">
+                <span className="resume-eyebrow">
+                  <span>شروع سریع</span>
+                </span>
+                <span className="resume-target-line">
+                  <span className="resume-course">روانپزشکی</span>
+                  <span className="resume-sep" aria-hidden="true" />
+                  <span className="resume-chapter">فصل اول</span>
                 </span>
               </span>
               <span className="resume-chevron" aria-hidden="true">
@@ -242,7 +267,7 @@ export function HubView() {
       </div>
 
       <section className="hub-square-grid" aria-label="بخش‌های اصلی">
-        {TILES.map((t) => {
+        {TILES.map((t, idx) => {
           const prefetchTile = () => {
             if (t.key === "comprehensive" || t.key === "micro") void import("./LibraryView");
             else if (t.key === "quiz") void import("./QuizView");
@@ -253,13 +278,20 @@ export function HubView() {
             <button
               key={t.key}
               type="button"
-              className="hub-sq-tile"
+              className={`hub-sq-tile ${t.key === "saved" ? "is-bank-wide" : ""}`}
               onMouseEnter={prefetchTile}
               onFocus={prefetchTile}
               onClick={() => void openSection(t.key)}
             >
               <span className="hub-sq-art">
-                <img src={t.art} alt="" width="112" height="112" fetchPriority="high" />
+                <img
+                  src={t.art}
+                  alt=""
+                  width="112"
+                  height="112"
+                  decoding="async"
+                  fetchPriority={idx < 4 ? "high" : "auto"}
+                />
               </span>
               <span className="hub-sq-title" dir="ltr">
                 {t.title}
@@ -269,20 +301,22 @@ export function HubView() {
         })}
       </section>
 
-      <div className="hub-foot-meta">
-        <button
-          type="button"
-          className="hub-sync-link"
-          title="همگام‌سازی با سرور"
-          onClick={() => void pullAndMerge(true, false)}
-        >
-          <span
-            className={`sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
-            aria-hidden="true"
-          />
-          <span>{syncLabel}</span>
-        </button>
-      </div>
+      {!topBannerVisible && (
+        <div className="hub-foot-meta">
+          <button
+            type="button"
+            className="hub-sync-link"
+            title="همگام‌سازی با سرور"
+            onClick={() => void pullAndMerge(true, false)}
+          >
+            <span
+              className={`sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
+              aria-hidden="true"
+            />
+            <span>{syncLabel}</span>
+          </button>
+        </div>
+      )}
     </>
   );
 }

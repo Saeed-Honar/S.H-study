@@ -1,54 +1,127 @@
-import { useMemo, useState } from "react";
-import { AVAILABLE_COURSES, OPT_KEYS_FA } from "../core/constants";
+import { useMemo, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import type { Question, SavedChunk, SavedQuestion } from "../types";
+import { AVAILABLE_COURSES, OPT_KEYS_FA, PRACTICE_RESOURCES } from "../core/constants";
 import { openBookMicroById, openCourseLessonById, openCourseUnit, openMicroById } from "../core/loader";
 import { renderRichExplanation } from "../core/markdown";
 import { hooks, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
-import { buildQuestionJumpHint, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
+import { buildQuestionJumpHint, getCourseTitleFa, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml } from "../components/MarkdownHtml";
+
+const VIRTUAL_THRESHOLD = 24;
+
+function isMdChunk(c: SavedChunk): boolean {
+  return c.sourceType !== "course" && !c.courseId;
+}
+
+function getChunkGroupTitle(c: SavedChunk): string {
+  if (isMdChunk(c)) {
+    const book = PRACTICE_RESOURCES.find((b) => b.id === (c.bookId || "mcgee"));
+    return book?.titleFa || "McGee";
+  }
+  return getCourseTitleFa(c.courseId) || c.chapterTitle || "سایر دروس";
+}
+
+function getQuestionGroupTitle(q: SavedQuestion): string {
+  return q.courseTitle || getCourseTitleFa(q.courseId) || "سایر دروس";
+}
 
 export default function VaultView() {
   const [, forceTick] = useState(0);
   const [courseFilter, setCourseFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "course">("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "course">("course");
+  const listParentRef = useRef<HTMLDivElement | null>(null);
   const tab = state.savedTab;
   const searchNorm = normalizeForMatch(state.savedSearch);
 
-  const savedChunks = useMemo(() => {
-    const list = Object.entries(state.profile?.savedChunks || {})
-      .map(([id, item]) => ({ ...item, id }))
-      .filter((c) => {
-        if (courseFilter !== "all" && c.courseId !== courseFilter) return false;
-        if (!searchNorm) return true;
-        return normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""}`).includes(searchNorm);
-      });
-    if (sortBy === "oldest") list.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
-    else if (sortBy === "course") list.sort((a, b) => (a.chapterTitle || "").localeCompare(b.chapterTitle || "", "fa"));
-    else list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-    return list;
-  }, [state.profile?.savedChunks, courseFilter, sortBy, searchNorm]);
+  const { lessonChunks, mdChunks } = useMemo(() => {
+    const lessons: Array<SavedChunk & { id: string }> = [];
+    const md: Array<SavedChunk & { id: string }> = [];
+    for (const [id, item] of Object.entries(state.profile?.savedChunks || {})) {
+      const c = { ...item, id };
+      if (isMdChunk(c)) {
+        if (courseFilter !== "all" && !courseFilter.startsWith("book:")) {
+          // Keep course filter scoped to lessons/questions unless user picked a book filter
+          if (tab === "practice") {
+            // show all M.D highlights when a course filter isn't a book id
+          } else {
+            continue;
+          }
+        }
+        if (courseFilter.startsWith("book:") && (c.bookId || "mcgee") !== courseFilter.slice(5)) continue;
+        if (searchNorm && !normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""}`).includes(searchNorm)) {
+          continue;
+        }
+        md.push(c);
+      } else {
+        if (courseFilter !== "all" && !courseFilter.startsWith("book:") && c.courseId !== courseFilter) continue;
+        if (searchNorm && !normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""}`).includes(searchNorm)) {
+          continue;
+        }
+        lessons.push(c);
+      }
+    }
+    const sortFn = (a: SavedChunk, b: SavedChunk) => {
+      if (sortBy === "oldest") return (a.savedAt || 0) - (b.savedAt || 0);
+      if (sortBy === "course") {
+        const g = getChunkGroupTitle(a).localeCompare(getChunkGroupTitle(b), "fa");
+        if (g !== 0) return g;
+        const ch = (a.chapterTitle || "").localeCompare(b.chapterTitle || "", "fa");
+        if (ch !== 0) return ch;
+        return (b.savedAt || 0) - (a.savedAt || 0);
+      }
+      return (b.savedAt || 0) - (a.savedAt || 0);
+    };
+    lessons.sort(sortFn);
+    md.sort(sortFn);
+    return { lessonChunks: lessons, mdChunks: md };
+  }, [state.profile?.savedChunks, courseFilter, sortBy, searchNorm, tab]);
 
   const savedQs = useMemo(() => {
     const list = Object.entries(state.profile?.savedQuestions || {})
       .map(([id, item]) => ({ ...item, q_id: id }))
       .filter((q) => {
-        if (courseFilter !== "all" && q.courseId !== courseFilter) return false;
+        if (courseFilter !== "all" && !courseFilter.startsWith("book:") && q.courseId !== courseFilter) return false;
         if (!searchNorm) return true;
         return normalizeForMatch(`${q.stem} ${q.courseTitle || ""} ${q.exam_label || ""}`).includes(searchNorm);
       });
     if (sortBy === "oldest") list.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
-    else if (sortBy === "course") list.sort((a, b) => (a.courseTitle || "").localeCompare(b.courseTitle || "", "fa"));
-    else list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    else if (sortBy === "course") {
+      list.sort((a, b) => {
+        const g = getQuestionGroupTitle(a).localeCompare(getQuestionGroupTitle(b), "fa");
+        if (g !== 0) return g;
+        return (b.savedAt || 0) - (a.savedAt || 0);
+      });
+    } else list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
     return list;
   }, [state.profile?.savedQuestions, courseFilter, sortBy, searchNorm]);
 
+  const activeChunkList = tab === "practice" ? mdChunks : lessonChunks;
+  const activeCount = tab === "questions" ? savedQs.length : activeChunkList.length;
+  const shouldVirtualize = activeCount > VIRTUAL_THRESHOLD;
+
+  const rowVirtualizer = useVirtualizer({
+    count: shouldVirtualize ? activeCount : 0,
+    getScrollElement: () => listParentRef.current,
+    estimateSize: () => (tab === "questions" ? 240 : 148),
+    overscan: 6
+  });
+
   const exportMarkdown = () => {
     const lines: string[] = ["# ذخیره‌های Bank در Scrub", ""];
-    if (savedChunks.length) {
+    if (lessonChunks.length) {
       lines.push("## نکات", "");
-      for (const c of savedChunks) {
+      for (const c of lessonChunks) {
         lines.push(`- **${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${c.text}`);
+      }
+      lines.push("");
+    }
+    if (mdChunks.length) {
+      lines.push("## M.D", "");
+      for (const c of mdChunks) {
+        lines.push(`- **${getChunkGroupTitle(c)} · ${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${c.text}`);
       }
       lines.push("");
     }
@@ -105,6 +178,148 @@ export default function VaultView() {
     });
   };
 
+  const renderChunkCard = (c: SavedChunk & { id: string }, showGroupHeader: boolean, groupCount?: number) => {
+    const groupTitle = getChunkGroupTitle(c);
+    return (
+      <div key={c.id}>
+        {showGroupHeader && (
+          <div className="vault-group-head">
+            <span>{groupTitle}</span>
+            {typeof groupCount === "number" && <span className="vault-group-count">{groupCount}</span>}
+          </div>
+        )}
+        <div className="card saved-chunk-card" style={{ padding: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+            <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
+              {c.chapterTitle || ""} {c.microTitle ? `· ${c.microTitle}` : ""}
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="حذف نکته"
+              onClick={() => deleteChunk(c.id)}
+            >
+              <Icon name="trash" />
+            </button>
+          </div>
+          <p style={{ margin: "0 0 10px", lineHeight: 1.75 }}>{c.text}</p>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              if (c.sourceType === "course" && c.courseId && c.unitId) {
+                void openCourseUnit(c.courseId, c.unitId, c.lessonMode || "comprehensive", c.microIndex || 0, c.slideIdx || 0, true);
+              } else if (c.bookId && c.bookId !== "mcgee" && c.microId) {
+                void openBookMicroById(c.bookId, c.microId, c.slideIdx || 0);
+              } else if (c.microId) {
+                void openMicroById(c.microId, c.slideIdx || 0);
+              }
+            }}
+          >
+            مشاهده در درسنامه
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderQuestionCard = (q: SavedQuestion, showGroupHeader: boolean, groupCount?: number) => {
+    const revealed = state.revealedSavedQs.has(q.q_id);
+    const chId = q.chapterId || q.chapter_id || "";
+    const groupTitle = getQuestionGroupTitle(q);
+    return (
+      <div key={q.q_id}>
+        {showGroupHeader && (
+          <div className="vault-group-head">
+            <span>{groupTitle}</span>
+            {typeof groupCount === "number" && <span className="vault-group-count">{groupCount}</span>}
+          </div>
+        )}
+        <div className="card saved-q-card" style={{ padding: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <span className="quiz-exam-badge">
+              {q.courseTitle || q.courseId} {q.exam_label ? `· ${q.exam_label}` : ""}
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="حذف سؤال"
+              onClick={() => deleteQuestion(q.q_id)}
+            >
+              <Icon name="trash" />
+            </button>
+          </div>
+          <p style={{ fontWeight: 600, margin: "0 0 10px", lineHeight: 1.75 }}>{q.stem}</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+            {(q.options || []).map((opt, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid var(--border)",
+                  background: revealed && idx === q.correct_index ? "var(--ok-soft)" : "var(--bg-elev)",
+                  fontSize: 13.5
+                }}
+              >
+                <strong>{OPT_KEYS_FA[idx] || idx + 1})</strong> {opt}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                if (revealed) state.revealedSavedQs.delete(q.q_id);
+                else state.revealedSavedQs.add(q.q_id);
+                forceTick((n) => n + 1);
+              }}
+            >
+              {revealed ? "پنهان کردن پاسخنامه" : "نمایش پاسخنامه"}
+            </button>
+            {q.courseId && chId && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  const hint = buildQuestionJumpHint(q as unknown as Partial<Question>);
+                  void openCourseLessonById(q.courseId, chId, q.lessonId || q.lesson_id || "", "comprehensive", 0, hint);
+                }}
+              >
+                مشاهده در درسنامه
+              </button>
+            )}
+          </div>
+          {revealed && (
+            <MarkdownHtml
+              className="quiz-exp-content"
+              html={renderRichExplanation(q.explanation_fa || q.explanation_core || "", q as unknown as Partial<Question>)}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const chunkGroupCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const c of activeChunkList) {
+      const k = getChunkGroupTitle(c);
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+    return m;
+  }, [activeChunkList]);
+
+  const qGroupCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const q of savedQs) {
+      const k = getQuestionGroupTitle(q);
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+    return m;
+  }, [savedQs]);
+
   return (
     <>
       <div className="breadcrumb-row">
@@ -142,14 +357,16 @@ export default function VaultView() {
           </h1>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          {(savedChunks.length > 0 || savedQs.length > 0) && (
+          {(lessonChunks.length > 0 || mdChunks.length > 0 || savedQs.length > 0) && (
             <button type="button" className="btn btn-sm" onClick={exportMarkdown}>
               خروجی MD
             </button>
           )}
-          <div className="segmented-ctrl" role="tablist">
+          <div className="segmented-ctrl" role="tablist" aria-label="بخش‌های Bank">
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "chunks"}
               className={`seg-btn ${tab === "chunks" ? "active" : ""}`}
               onClick={() => {
                 state.savedTab = "chunks";
@@ -160,6 +377,21 @@ export default function VaultView() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "practice"}
+              className={`seg-btn ${tab === "practice" ? "active" : ""}`}
+              dir="ltr"
+              onClick={() => {
+                state.savedTab = "practice";
+                forceTick((n) => n + 1);
+              }}
+            >
+              M.D
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "questions"}
               className={`seg-btn ${tab === "questions" ? "active" : ""}`}
               onClick={() => {
                 state.savedTab = "questions";
@@ -185,151 +417,96 @@ export default function VaultView() {
         />
         <select
           className="search-input"
-          aria-label="فیلتر درس"
+          aria-label={tab === "practice" ? "فیلتر منبع" : "فیلتر درس"}
           style={{ width: "auto", minWidth: 120 }}
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
         >
-          <option value="all">همه دروس</option>
-          {AVAILABLE_COURSES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.titleFa}
-            </option>
-          ))}
+          <option value="all">{tab === "practice" ? "همه منابع" : "همه دروس"}</option>
+          {tab === "practice"
+            ? PRACTICE_RESOURCES.map((b) => (
+                <option key={b.id} value={`book:${b.id}`}>
+                  {b.titleFa}
+                </option>
+              ))
+            : AVAILABLE_COURSES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.titleFa}
+                </option>
+              ))}
         </select>
         <select
           className="search-input"
           aria-label="مرتب‌سازی"
-          style={{ width: "auto", minWidth: 110 }}
+          style={{ width: "auto", minWidth: 120 }}
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "course")}
         >
+          <option value="course">بر اساس درس</option>
           <option value="newest">جدیدترین</option>
           <option value="oldest">قدیمی‌ترین</option>
-          <option value="course">بر اساس درس</option>
         </select>
       </div>
 
-      {tab === "chunks" ? (
-        savedChunks.length === 0 ? (
-          <div className="card empty-state" style={{ padding: 32 }}>
-            <Icon name="emptySavedScene" className="empty-scene-svg" />
-            <div style={{ marginTop: 10 }}>هنوز نکته‌ای ذخیره نکرده‌اید.</div>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {savedChunks.map((c) => (
-              <div key={c.id} className="card saved-chunk-card" style={{ padding: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                    {c.chapterTitle || ""} {c.microTitle ? `· ${c.microTitle}` : ""}
-                  </span>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label="حذف نکته"
-                    onClick={() => deleteChunk(c.id!)}
-                  >
-                    <Icon name="trash" />
-                  </button>
-                </div>
-                <p style={{ margin: "0 0 10px", lineHeight: 1.75 }}>{c.text}</p>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => {
-                    if (c.sourceType === "course" && c.courseId && c.unitId) {
-                      void openCourseUnit(c.courseId, c.unitId, c.lessonMode || "comprehensive", c.microIndex || 0, c.slideIdx || 0, true);
-                    } else if (c.bookId && c.bookId !== "mcgee" && c.microId) {
-                      void openBookMicroById(c.bookId, c.microId, c.slideIdx || 0);
-                    } else if (c.microId) {
-                      void openMicroById(c.microId, c.slideIdx || 0);
-                    }
-                  }}
-                >
-                  مشاهده در درسنامه
-                </button>
-              </div>
-            ))}
-          </div>
-        )
-      ) : savedQs.length === 0 ? (
+      {activeCount === 0 ? (
         <div className="card empty-state" style={{ padding: 32 }}>
           <Icon name="emptySavedScene" className="empty-scene-svg" />
-          <div style={{ marginTop: 10 }}>هنوز تستی ذخیره نکرده‌اید.</div>
+          <div style={{ marginTop: 10 }}>
+            {tab === "questions"
+              ? "هنوز تستی ذخیره نکرده‌اید."
+              : tab === "practice"
+                ? "هنوز نکته‌ای از بخش M.D ذخیره نکرده‌اید."
+                : "هنوز نکته‌ای ذخیره نکرده‌اید."}
+          </div>
+        </div>
+      ) : shouldVirtualize ? (
+        <div ref={listParentRef} className="virtual-list-viewport">
+          <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative", width: "100%" }}>
+            {rowVirtualizer.getVirtualItems().map((vRow) => {
+              const i = vRow.index;
+              const isQ = tab === "questions";
+              const groupTitle = isQ ? getQuestionGroupTitle(savedQs[i]) : getChunkGroupTitle(activeChunkList[i]);
+              const prevGroup =
+                i > 0
+                  ? isQ
+                    ? getQuestionGroupTitle(savedQs[i - 1])
+                    : getChunkGroupTitle(activeChunkList[i - 1])
+                  : "";
+              const showHead = sortBy === "course" && groupTitle !== prevGroup;
+              return (
+                <div
+                  key={vRow.key}
+                  data-index={i}
+                  ref={rowVirtualizer.measureElement}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    insetInline: 0,
+                    transform: `translateY(${vRow.start}px)`,
+                    paddingBottom: 10
+                  }}
+                >
+                  {isQ
+                    ? renderQuestionCard(savedQs[i], showHead, qGroupCounts.get(groupTitle))
+                    : renderChunkCard(activeChunkList[i], showHead, chunkGroupCounts.get(groupTitle))}
+                </div>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {savedQs.map((q) => {
-            const revealed = state.revealedSavedQs.has(q.q_id);
-            const chId = q.chapterId || q.chapter_id || "";
-            return (
-              <div key={q.q_id} className="card saved-q-card" style={{ padding: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <span className="quiz-exam-badge">
-                    {q.courseTitle || q.courseId} {q.exam_label ? `· ${q.exam_label}` : ""}
-                  </span>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label="حذف سؤال"
-                    onClick={() => deleteQuestion(q.q_id)}
-                  >
-                    <Icon name="trash" />
-                  </button>
-                </div>
-                <p style={{ fontWeight: 600, margin: "0 0 10px", lineHeight: 1.75 }}>{q.stem}</p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
-                  {(q.options || []).map((opt, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        padding: "8px 10px",
-                        borderRadius: 8,
-                        border: "1px solid var(--border)",
-                        background:
-                          revealed && idx === q.correct_index ? "var(--ok-soft)" : "var(--bg-elev)",
-                        fontSize: 13.5
-                      }}
-                    >
-                      <strong>{OPT_KEYS_FA[idx] || idx + 1})</strong> {opt}
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => {
-                      if (revealed) state.revealedSavedQs.delete(q.q_id);
-                      else state.revealedSavedQs.add(q.q_id);
-                      forceTick((n) => n + 1);
-                    }}
-                  >
-                    {revealed ? "پنهان کردن پاسخنامه" : "نمایش پاسخنامه"}
-                  </button>
-                  {q.courseId && chId && (
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => {
-                        const hint = buildQuestionJumpHint(q);
-                        void openCourseLessonById(q.courseId, chId, q.lessonId || q.lesson_id || "", "comprehensive", 0, hint);
-                      }}
-                    >
-                      مشاهده در درسنامه
-                    </button>
-                  )}
-                </div>
-                {revealed && (
-                  <MarkdownHtml
-                    className="quiz-exp-content"
-                    html={renderRichExplanation(q.explanation_fa || q.explanation_core || "", q)}
-                  />
-                )}
-              </div>
-            );
-          })}
+          {tab === "questions"
+            ? savedQs.map((q, i) => {
+                const groupTitle = getQuestionGroupTitle(q);
+                const prevGroup = i > 0 ? getQuestionGroupTitle(savedQs[i - 1]) : "";
+                return renderQuestionCard(q, sortBy === "course" && groupTitle !== prevGroup, qGroupCounts.get(groupTitle));
+              })
+            : activeChunkList.map((c, i) => {
+                const groupTitle = getChunkGroupTitle(c);
+                const prevGroup = i > 0 ? getChunkGroupTitle(activeChunkList[i - 1]) : "";
+                return renderChunkCard(c, sortBy === "course" && groupTitle !== prevGroup, chunkGroupCounts.get(groupTitle));
+              })}
         </div>
       )}
     </>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { buildSync } from "esbuild";
 
 const ROOT = process.cwd();
 
@@ -121,20 +122,57 @@ function scrubStaticAssetsPlugin(): Plugin {
         }
       }
 
-      // Generate dist/sw.js with the exact built Vite JS/CSS asset list
-      const templatePath = path.join(ROOT, "src", "sw.template.js");
-      if (fs.existsSync(templatePath)) {
-        let ver = "v70";
-        try {
-          const vj = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
-          if (vj && typeof vj.version === "string") ver = vj.version;
-        } catch {
-          // keep default
+      // Minify built JS/CSS chunks file-to-file via esbuild to avoid Windows temp-file lock errors on large chunks
+      const assetsDir = path.join(distDir, "assets");
+      if (fs.existsSync(assetsDir)) {
+        const assetFiles = fs
+          .readdirSync(assetsDir)
+          .filter((f) => /\.(js|css)$/.test(f))
+          .map((f) => path.join(assetsDir, f));
+        if (assetFiles.length > 0) {
+          buildSync({
+            entryPoints: assetFiles,
+            outdir: assetsDir,
+            allowOverwrite: true,
+            minify: true,
+            bundle: false,
+            target: "es2022",
+            logLevel: "silent"
+          });
         }
-        const builtAssets = collectBuiltAssets(distDir);
-        const coreEntryAssets = builtAssets.filter((a) => /index-|vendor-react-/.test(a) || a.endsWith(".css"));
-        const lazyAssets = builtAssets.filter((a) => !coreEntryAssets.includes(a));
-        const tpl = fs.readFileSync(templatePath, "utf8");
+      }
+
+      // Bundle Workbox Service Worker (src/sw.workbox.js) into dist/sw.js with exact built assets
+      const workboxEntry = path.join(ROOT, "src", "sw.workbox.js");
+      const fallbackTemplate = path.join(ROOT, "src", "sw.template.js");
+      let ver = "v73";
+      try {
+        const vj = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
+        if (vj && typeof vj.version === "string") ver = vj.version;
+      } catch {
+        // keep default
+      }
+      const builtAssets = collectBuiltAssets(distDir);
+      const coreEntryAssets = builtAssets.filter((a) => /index-|vendor-react-/.test(a) || a.endsWith(".css"));
+      const lazyAssets = builtAssets.filter((a) => !coreEntryAssets.includes(a));
+      if (fs.existsSync(workboxEntry)) {
+        const res = buildSync({
+          entryPoints: [workboxEntry],
+          bundle: true,
+          minify: true,
+          format: "iife",
+          target: "es2020",
+          write: false,
+          define: {
+            "process.env.NODE_ENV": '"production"',
+            __SW_CACHE_NAME__: JSON.stringify(`mcgee-study-${ver}`),
+            __BUILT_CORE_ASSETS__: JSON.stringify(coreEntryAssets),
+            __BUILT_LAZY_ASSETS__: JSON.stringify(lazyAssets)
+          }
+        });
+        fs.writeFileSync(path.join(distDir, "sw.js"), res.outputFiles[0].text, "utf8");
+      } else if (fs.existsSync(fallbackTemplate)) {
+        const tpl = fs.readFileSync(fallbackTemplate, "utf8");
         const output = tpl
           .replace("__SW_CACHE_NAME__", `mcgee-study-${ver}`)
           .replace("__BUILT_CORE_ASSETS__", JSON.stringify(coreEntryAssets, null, 2))
@@ -152,12 +190,22 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    target: "es2022",
+    target: "esnext",
+    minify: false,
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
             return "vendor-react";
+          }
+          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
+            return "vendor-charts";
+          }
+          if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) {
+            return "vendor-motion";
+          }
+          if (id.includes("node_modules/minisearch") || id.includes("node_modules/flexsearch")) {
+            return "vendor-search";
           }
           return undefined;
         }

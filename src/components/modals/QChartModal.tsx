@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AVAILABLE_COURSES } from "../../core/constants";
 import {
   fetchCourseChapterQuestions,
@@ -413,32 +414,85 @@ export function QChartModal() {
                   حداکثر <bdi dir="ltr">{maxCount}</bdi>
                 </span>
               </div>
-              <div className="qchart-col-strip">
-                {topColumns.map((col) => {
-                  const hPct = Math.max(8, Math.round((col.count / maxCount) * 100));
-                  const donePct = col.count > 0 ? Math.min(100, Math.round((col.answered / col.count) * 100)) : 0;
-                  const isSel = selectedId === col.id;
-                  return (
-                    <button
-                      key={col.id}
-                      type="button"
-                      className={`qchart-col-btn ${isSel ? "is-selected" : ""}`}
-                      title={`${isChapterScope ? "مبحث" : "فصل"} ${col.num}: ${col.title} (${col.count} تست)`}
-                      onClick={() => selectAndScrollRow(col.id)}
+              <div className="qchart-recharts-wrap">
+                <ResponsiveContainer width="100%" height={180}>
+                  <BarChart
+                    data={topColumns.map((col) => ({
+                      id: col.id,
+                      label: String(col.num),
+                      title: col.title,
+                      count: col.count,
+                      answered: col.answered
+                    }))}
+                    margin={{ top: 10, right: 8, left: -16, bottom: 2 }}
+                  >
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 11, fill: "var(--text-muted)" }}
+                      axisLine={{ stroke: "var(--border)" }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 10.5, fill: "var(--text-muted)" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "color-mix(in oklch, var(--accent) 8%, transparent)" }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const d = payload[0].payload as { label: string; title: string; count: number; answered: number };
+                        return (
+                          <div
+                            dir="rtl"
+                            style={{
+                              background: "var(--card)",
+                              border: "1px solid var(--border-strong)",
+                              borderRadius: 10,
+                              padding: "8px 10px",
+                              fontSize: 12,
+                              color: "var(--text-bright)",
+                              boxShadow: "var(--shadow-sm)",
+                              maxWidth: 220
+                            }}
+                          >
+                            <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                              {isChapterScope ? "مبحث" : "فصل"} {toFaDigits(d.label)}: {d.title}
+                            </div>
+                            <div style={{ color: "var(--text-muted)" }}>
+                              کل تست‌ها: <bdi dir="ltr">{d.count}</bdi> · پاسخ‌داده‌شده: <bdi dir="ltr">{d.answered}</bdi>
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Bar
+                      dataKey="count"
+                      radius={[6, 6, 2, 2]}
+                      maxBarSize={36}
+                      onClick={(data) => {
+                        const id = (data as unknown as { id?: string })?.id;
+                        if (id) selectAndScrollRow(id);
+                      }}
+                      style={{ cursor: "pointer" }}
                     >
-                      <span className="qchart-col-tube">
-                        <span className="qchart-col-fill" style={{ height: `${hPct}%` }}>
-                          {col.answered > 0 && (
-                            <span className="qchart-col-done" style={{ height: `${donePct}%` }} />
-                          )}
-                        </span>
-                      </span>
-                      <span className="qchart-col-lbl">
-                        <bdi dir="ltr">{col.num}</bdi>
-                      </span>
-                    </button>
-                  );
-                })}
+                      {topColumns.map((col) => (
+                        <Cell
+                          key={col.id}
+                          fill={
+                            selectedId === col.id
+                              ? "var(--ochre)"
+                              : col.answered >= col.count && col.count > 0
+                                ? "var(--ok)"
+                                : "var(--accent)"
+                          }
+                          fillOpacity={selectedId && selectedId !== col.id ? 0.55 : 0.92}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </div>
           )}

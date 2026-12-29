@@ -1005,3 +1005,175 @@ body.theme-dark .react-screen-loader {
   }
 }
 
+/* FarsiUI / RTL-first logical properties & microinteraction polish */
+.pass-toggle-btn.pass-toggle-ico {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--text-muted);
+  transition: color 150ms ease, background 150ms ease, transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.pass-toggle-btn.pass-toggle-ico:hover {
+  color: var(--text-bright);
+  background: color-mix(in oklch, var(--accent) 8%, transparent);
+}
+
+.pass-toggle-btn.pass-toggle-ico:active {
+  transform: scale(0.95);
+}
+
+.btn-resume-compact.is-quick-start {
+  background: color-mix(in oklch, var(--bg-elev) 90%, var(--card));
+  border-color: var(--border);
+}
+
+.btn-resume-compact.is-quick-start:hover {
+  border-color: color-mix(in oklch, var(--accent) 34%, transparent);
+}
+
+.hub-sq-tile.is-bank-wide .hub-sq-art {
+  aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 680px) {
+  .hub-sq-tile.is-bank-wide {
+    flex-direction: row;
+    justify-content: center;
+    gap: 18px;
+    padding-block: 14px;
+    padding-inline: 20px;
+  }
+
+  .hub-sq-tile.is-bank-wide .hub-sq-art {
+    width: 72px;
+    height: 72px;
+    margin: 0;
+  }
+
+  .hub-sq-tile.is-bank-wide .hub-sq-art img {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+/* NilaMarkdown-Editor inspired RTL/LTR collapsible & clinical formula styling */
+.md-collapsible {
+  margin-block: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--bg-elev) 70%, var(--card));
+  overflow: hidden;
+}
+
+.md-collapsible summary {
+  cursor: pointer;
+  padding-block: 10px;
+  padding-inline: 14px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text-bright);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.md-collapsible summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-collapsible summary::after {
+  content: "+";
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--accent-text);
+  line-height: 1;
+}
+
+.md-collapsible[open] summary::after {
+  content: "−";
+}
+
+.md-collapsible-body {
+  padding-block: 2px 12px;
+  padding-inline: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.md-formula {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  padding-inline: 5px;
+  padding-block: 1px;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--accent-soft) 75%, transparent);
+  color: var(--accent-text);
+}
+
+.md-formula-block {
+  margin-block: 10px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  text-align: center;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vault M.D grouping headers & virtualized container */
+.vault-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 6px 2px;
+  padding-inline: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.vault-group-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding-block: 1px;
+  padding-inline: 7px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.virtual-list-viewport {
+  width: 100%;
+  overflow-y: auto;
+  max-height: min(72dvh, 720px);
+  contain: strict;
+}
+
+.qchart-recharts-wrap {
+  width: 100%;
+  height: 184px;
+  direction: ltr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass-toggle-btn.pass-toggle-ico,
+  .resume-chevron,
+  .hub-sq-tile,
+  .mnav-btn,
+  .rail-icon-btn {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+

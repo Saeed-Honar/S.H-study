@@ -32,9 +32,8 @@ export default function RoadmapView() {
   const qNorm = normalizeForMatch(chapterQuery);
   const parts = bookIdx.parts || [];
 
-  // Initialize first part open ONCE so closing it never snaps back open
-  if (!state.openPartsInitialized && parts.length > 0) {
-    state.openParts.add(parts[0].id);
+  // Keep all parts collapsed by default when entering a book roadmap.
+  if (!state.openPartsInitialized) {
     state.openPartsInitialized = true;
   }
 

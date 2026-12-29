@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { APP_VERSION, AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, getActiveBookMeta } from "./core/loader";
-import { playLampTap, transitionThemeCircular } from "./core/motion";
+import { VIEW_MOTION_PROPS, playLampTap, transitionThemeCircular } from "./core/motion";
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { hooks, modalState, notify, state, syncMeta, ui, useStoreVersion } from "./core/store";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
@@ -387,6 +388,7 @@ export default function App() {
   const lastSyncStr = formatLastSyncTime();
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app-shell" id="appShell">
       {showChrome && (
         <aside
@@ -441,7 +443,7 @@ export default function App() {
               aria-label="صفحه اصلی"
               onClick={() => void navigateRail("hub")}
             >
-              <Icon name="hub" className="ico-slot" />
+              <Icon name={state.view === "hub" ? "hubActive" : "hub"} className="ico-slot" />
               <span className="rail-label">صفحه اصلی</span>
             </button>
 
@@ -453,7 +455,7 @@ export default function App() {
               onMouseEnter={() => { void import("./views/LibraryView"); }}
               onClick={() => void navigateRail("learning")}
             >
-              <Icon name="learning" className="ico-slot" />
+              <Icon name={["learning", "comprehensive", "micro"].includes(state.view) ? "learningActive" : "learning"} className="ico-slot" />
               <span className="rail-label" dir="ltr">
                 Learning
               </span>
@@ -467,7 +469,7 @@ export default function App() {
               onMouseEnter={() => { void import("./views/QuizView"); }}
               onClick={() => void navigateRail("quiz")}
             >
-              <Icon name="quiz" className="ico-slot" />
+              <Icon name={state.view === "quiz" ? "quizActive" : "quiz"} className="ico-slot" />
               <span className="rail-label" dir="ltr">
                 Quiz
               </span>
@@ -496,7 +498,7 @@ export default function App() {
               onMouseEnter={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
-              <Icon name="profile" className="ico-slot" />
+              <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
               <span className="rail-label">پنل کاربری</span>
               <span
                 className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
@@ -512,7 +514,7 @@ export default function App() {
               onMouseEnter={() => { void import("./views/SettingsView"); }}
               onClick={() => void navigateRail("settings")}
             >
-              <Icon name="settings" className="ico-slot" />
+              <Icon name={state.view === "settings" ? "settingsActive" : "settings"} className="ico-slot" />
               <span className="rail-label">تنظیمات</span>
             </button>
           </div>
@@ -567,7 +569,7 @@ export default function App() {
                   aria-label="توقف یا ادامه ثبت دقایق مطالعه"
                   onClick={toggleStudyTimer}
                 >
-                  <Icon name="timer" className="ico-slot-sm" />
+                  <Icon name={state.timerPausedByUser ? "timerPaused" : "timer"} className="ico-slot-sm" />
                   <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
                 </button>
                 <button
@@ -643,7 +645,16 @@ export default function App() {
           id="appRoot"
         >
           <ErrorBoundary>
-            <Suspense fallback={<LazyFallback />}>{renderView()}</Suspense>
+            <Suspense fallback={<LazyFallback />}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${state.view}:${state.selectedCourseId || ""}:${state.activeBookId || ""}`}
+                  {...VIEW_MOTION_PROPS}
+                >
+                  {renderView()}
+                </motion.div>
+              </AnimatePresence>
+            </Suspense>
           </ErrorBoundary>
         </main>
 
@@ -654,7 +665,7 @@ export default function App() {
               className={`mnav-btn ${state.view === "hub" ? "active" : ""}`}
               onClick={() => void navigateRail("hub")}
             >
-              <Icon name="hub" className="ico-slot" />
+              <Icon name={state.view === "hub" ? "hubActive" : "hub"} className="ico-slot" />
               <span>خانه</span>
             </button>
             <button
@@ -663,7 +674,7 @@ export default function App() {
               onTouchStart={() => { void import("./views/LibraryView"); }}
               onClick={() => void navigateRail("learning")}
             >
-              <Icon name="learning" className="ico-slot" />
+              <Icon name={["learning", "comprehensive", "micro"].includes(state.view) ? "learningActive" : "learning"} className="ico-slot" />
               <span dir="ltr">Learning</span>
             </button>
             <button
@@ -672,7 +683,7 @@ export default function App() {
               onTouchStart={() => { void import("./views/QuizView"); }}
               onClick={() => void navigateRail("quiz")}
             >
-              <Icon name="quiz" className="ico-slot" />
+              <Icon name={state.view === "quiz" ? "quizActive" : "quiz"} className="ico-slot" />
               <span dir="ltr">Quiz</span>
             </button>
             <button
@@ -682,7 +693,7 @@ export default function App() {
               onTouchStart={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
-              <Icon name="profile" className="ico-slot" />
+              <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
               <span>پروفایل</span>
               <span
                 className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
@@ -695,7 +706,7 @@ export default function App() {
               onTouchStart={() => { void import("./views/SettingsView"); }}
               onClick={() => void navigateRail("settings")}
             >
-              <Icon name="settings" className="ico-slot" />
+              <Icon name={state.view === "settings" ? "settingsActive" : "settings"} className="ico-slot" />
               <span>تنظیمات</span>
             </button>
           </nav>
@@ -715,5 +726,6 @@ export default function App() {
         {modalState.offlineOpen && <OfflineModal />}
       </Suspense>
     </div>
+    </MotionConfig>
   );
 }

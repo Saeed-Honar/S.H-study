@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "../../core/constants";
+import { runHybridQuickSearch, type HybridSearchHit } from "../../core/hybridSearch";
 import {
   fetchCourseChapterQuestions,
   openBookChapter,
   openBookMicroById,
-  openCourseLessonById
+  openCourseLessonById,
+  openCourseUnit
 } from "../../core/loader";
 import {
   SEARCH_TABS,
@@ -73,6 +75,28 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
     return () => window.clearTimeout(timer);
   }, [query]);
 
+  const quickHits = useMemo(() => runHybridQuickSearch(query, 6), [query]);
+
+  const openQuickHit = (hit: HybridSearchHit) => {
+    onNavigate?.();
+    if (hit.kind === "course" && hit.courseId) {
+      state.selectedCourseId = hit.courseId;
+      state.expandedUnitId = null;
+      state.view = "comprehensive";
+      hooks.render(true, true);
+    } else if (hit.kind === "chapter" && hit.courseId && hit.unitId) {
+      void openCourseUnit(hit.courseId, hit.unitId, "comprehensive", 0, 0, true);
+    } else if (hit.kind === "book" && hit.bookId) {
+      state.activeBookId = hit.bookId;
+      state.openParts.clear();
+      state.openPartsInitialized = false;
+      state.view = "roadmap";
+      hooks.render(true, true);
+    } else if (hit.kind === "book_chapter" && hit.bookId && hit.chapterId) {
+      void openBookChapter(hit.bookId, hit.chapterId, 0, 0, true);
+    }
+  };
+
   if (query.trim().length < 2) {
     return (
       <div className="srch-empty-guide">
@@ -81,7 +105,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
     );
   }
 
-  if (loading && !result) {
+  if (loading && !result && quickHits.length === 0) {
     return (
       <div className="srch-empty-guide">
         <div className="srch-empty-title">در حال جستجو...</div>
@@ -89,7 +113,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
     );
   }
 
-  if (!result || result.total === 0) {
+  if ((!result || result.total === 0) && quickHits.length === 0) {
     return (
       <div className="srch-empty-guide">
         <div className="srch-empty-title">نتیجه‌ای پیدا نشد</div>
@@ -112,6 +136,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
   }
 
   const toggleGroup = async (tab: SearchTabKey, group: SearchHitGroup) => {
+    if (!result) return;
     const gk = `${tab}:${group.id}`;
     setOpenGroups((prev) => {
       const next = new Set(prev);
@@ -178,30 +203,56 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
     else void openBookChapter(bookId, chId, 0, 0, true);
   };
 
-  const groups = result.groups[activeTab] || [];
+  const groups = result?.groups[activeTab] || [];
 
   return (
     <div className="srch-results-shell">
-      <div className="srch-filter-row" role="tablist">
-        {SEARCH_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === t.key}
-            className={`srch-ftab ${activeTab === t.key ? "active" : ""}`}
-            onClick={() => setActiveTab(t.key)}
-          >
-            <span dir="ltr">{t.label}</span>
-            <span className="srch-ftab-cnt">
-              <bdi dir="ltr">{result.counts[t.key]}</bdi>
-            </span>
-          </button>
-        ))}
-      </div>
+      {quickHits.length > 0 && (
+        <div className="srch-quick-hits" style={{ marginBottom: 8 }}>
+          <div style={{ fontSize: 11.5, color: "var(--text-muted)", paddingInline: 6, marginBottom: 4 }}>
+            پرش سریع (جستجوی فازی و فوری)
+          </div>
+          {quickHits.map((hit) => (
+            <button
+              key={hit.id}
+              type="button"
+              className="srch-leaf-btn"
+              onClick={() => openQuickHit(hit)}
+            >
+              <span className="srch-leaf-num">
+                <bdi dir="ltr">{hit.num ? hit.num : "•"}</bdi>
+              </span>
+              <span className="srch-leaf-copy">
+                <span className="srch-leaf-title">{hit.title}</span>
+                <span className="srch-leaf-meta">{hit.subtitle}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {result && result.total > 0 && (
+        <div className="srch-filter-row" role="tablist">
+          {SEARCH_TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.key}
+              className={`srch-ftab ${activeTab === t.key ? "active" : ""}`}
+              onClick={() => setActiveTab(t.key)}
+            >
+              <span dir="ltr">{t.label}</span>
+              <span className="srch-ftab-cnt">
+                <bdi dir="ltr">{result.counts[t.key]}</bdi>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="srch-tree-wrap">
-        {groups.length === 0 ? (
+        {!result || result.total === 0 ? null : groups.length === 0 ? (
           <div className="srch-empty-guide">
             <div className="srch-empty-title">در این تب موردی نیست</div>
           </div>

@@ -2,7 +2,7 @@ import type { Profile, SupabaseConfig } from "../types";
 import { PUZZLES_COMPLETE } from "./constants";
 import { hooks, state, syncMeta } from "./store";
 import { normalizeProfile, registerSchedulePush, saveLocalOnly } from "./storage";
-import { showToast } from "./utils";
+import { enDigitsToFa, formatRelativePersianTime, showToast } from "./utils";
 
 export interface SupabaseProfileRow {
   code: string;
@@ -258,12 +258,8 @@ export function formatLastSyncTime(isoStr: string = syncMeta.lastSyncedAt): stri
   if (!ms) return "";
   const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
   if (diffSec < 60) return "همین الان";
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} دقیقه پیش`;
-  try {
-    return new Date(ms).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return "";
-  }
+  if (diffSec < 3600) return `${enDigitsToFa(Math.floor(diffSec / 60))} دقیقه پیش`;
+  return formatRelativePersianTime(ms);
 }
 
 export function getSyncStatusSummary(): string {
@@ -275,7 +271,7 @@ export function getSyncStatusSummary(): string {
   if (syncMeta.state === "syncing") return "در حال همگام‌سازی...";
   if (syncMeta.state === "error") {
     return syncMeta.retryInSec > 0
-      ? `خطای اتصال · تلاش مجدد تا ${syncMeta.retryInSec} ثانیه`
+      ? `خطای اتصال · تلاش مجدد تا ${enDigitsToFa(syncMeta.retryInSec)} ثانیه`
       : "خطای اتصال سرور";
   }
   if (syncMeta.state === "synced") {

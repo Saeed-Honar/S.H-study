@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { useScrubStore } from "./zustandStore";
 import {
   ACTIVE_USER_KEY,
   BOOK_SIZE_KEY,
@@ -158,8 +159,18 @@ export function getStoreVersion(): number {
 
 export function notify(): void {
   version += 1;
+  useScrubStore.getState().setSnapshot({
+    storeVersion: version,
+    activeView: state.view,
+    theme: ui.theme,
+    syncState: syncMeta.state,
+    isOffline: syncMeta.isOffline,
+    toastItems: toasts
+  });
   listeners.forEach((fn) => fn());
 }
+
+export { useActiveView, useReactiveVersion, useScrubStore, useSyncStatus, useThemeMode, useToastList } from "./zustandStore";
 
 export function subscribe(listener: Listener): () => void {
   listeners.add(listener);

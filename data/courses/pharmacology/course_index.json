@@ -2,9 +2,9 @@
   "course_id": "pharmacology",
   "title_fa": "فارماکولوژی",
   "title_en": "Pharmacology",
-  "version": "1.13.0",
-  "total_chapters": 12,
-  "total_questions": 456,
+  "version": "1.17.0",
+  "total_chapters": 16,
+  "total_questions": 604,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -89,6 +89,34 @@
       "title_fa": "داروهای آنتی‌سایکوتیک و درمان اختلالات دوقطبی",
       "lesson_count": 5,
       "question_count": 33
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "داروهای ضدافسردگی",
+      "lesson_count": 6,
+      "question_count": 39
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "مسکن‌های اپیوئیدی و آنتاگونیست‌های اپیوئیدی",
+      "lesson_count": 8,
+      "question_count": 39
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "دارودرمانی اختلالات انعقادی",
+      "lesson_count": 7,
+      "question_count": 41
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "دارودرمانی دیس‌لیپیدمی",
+      "lesson_count": 6,
+      "question_count": 29
     }
   ]
 }

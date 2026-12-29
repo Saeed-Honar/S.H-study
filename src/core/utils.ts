@@ -70,10 +70,70 @@ const FA_PERSIAN_MONTHS = [
 const FA_WEEKDAYS_SHORT = ["یک", "دو", "سه", "چهار", "پنج", "جمعه", "شنبه"] as const;
 const FA_WEEKDAYS_FULL = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه"] as const;
 
+export function getCourseTitleFa(courseId?: string): string {
+  if (!courseId) return "";
+  const map: Record<string, string> = {
+    psychiatry: "روانپزشکی",
+    dermatology: "پوست",
+    cardiology: "قلب",
+    pediatrics: "اطفال",
+    pulmonology: "ریه",
+    rheumatology: "روماتولوژی",
+    endocrinology: "غدد",
+    pharmacology: "فارماکولوژی"
+  };
+  return map[courseId] || courseId;
+}
+
 export function faDigitsToEn(str: unknown): string {
   return String(str || "")
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660));
+}
+
+export function enDigitsToFa(str: unknown): string {
+  return String(str ?? "").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
+
+export function formatPersianNumber(n: number | string): string {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return enDigitsToFa(n);
+  try {
+    return new Intl.NumberFormat("fa-IR").format(num);
+  } catch {
+    return enDigitsToFa(num.toLocaleString("en-US"));
+  }
+}
+
+export function formatJalaliDate(dateInput: Date | string | number = new Date(), withTime = false): string {
+  const d =
+    dateInput instanceof Date
+      ? dateInput
+      : typeof dateInput === "number"
+        ? new Date(dateInput)
+        : parseDateKey(dateInput);
+  if (Number.isNaN(d.getTime())) return "";
+  const j = toJalaliParts(d);
+  const dateStr = `${enDigitsToFa(j.day)} ${j.monthName} ${enDigitsToFa(j.year)}`;
+  if (!withTime) return dateStr;
+  const hh = enDigitsToFa(String(d.getHours()).padStart(2, "0"));
+  const mm = enDigitsToFa(String(d.getMinutes()).padStart(2, "0"));
+  return `${dateStr}، ${hh}:${mm}`;
+}
+
+export function formatRelativePersianTime(ms: number): string {
+  if (!ms || !Number.isFinite(ms)) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diffSec < 60) return "همین الان";
+  if (diffSec < 3600) return `${enDigitsToFa(Math.floor(diffSec / 60))} دقیقه پیش`;
+  if (diffSec < 86400) {
+    try {
+      return new Date(ms).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return "";
+    }
+  }
+  return formatJalaliDate(ms, true);
 }
 
 export interface JalaliParts {

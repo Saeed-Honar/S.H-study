@@ -242,6 +242,11 @@ export function formatInline(text: string): string {
     return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" draggable="false" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  out = out.replace(/\$\$([^$]+)\$\$/g, (_, expr: string) => {
+    const idx = tokens.length;
+    tokens.push(`<bdi dir="ltr" class="md-formula">${expr.trim()}</bdi>`);
+    return `@@TAG${idx}@@`;
+  });
   out = out.replace(/`([^`]+)`/g, (_, codeBody: string) => {
     const idx = tokens.length;
     tokens.push(`<code>${codeBody}</code>`);
@@ -284,10 +289,34 @@ export function renderMarkdown(md: string, chunkPrefix = "", enableChunks = fals
       continue;
     }
 
+    if (/^:::details(?:\s+(.+))?$/.test(trimmed)) {
+      const m = trimmed.match(/^:::details(?:\s+(.+))?$/);
+      const summaryText = (m?.[1] || "جزئیات بیشتر").trim();
+      const innerLines: string[] = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        innerLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length && lines[i].trim() === ":::") i += 1;
+      blockCounter += 1;
+      html.push(
+        `<details class="md-collapsible"><summary>${escapeHtml(summaryText)}</summary><div class="md-collapsible-body">${renderMarkdown(innerLines.join("\n"), `${chunkPrefix}_dt${blockCounter}`, enableChunks)}</div></details>`
+      );
+      continue;
+    }
+
+    if (/^\$\$[\s\S]*\$\$$/.test(trimmed)) {
+      const expr = trimmed.slice(2, -2).trim();
+      html.push(`<div class="md-formula-block" dir="ltr"><code>${escapeHtml(expr)}</code></div>`);
+      i += 1;
+      continue;
+    }
+
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (hMatch) {
       const lvl = Math.min(4, Math.max(2, hMatch[1].length));
-      html.push(`<h${lvl}>${formatInline(hMatch[2])}</h${lvl}>`);
+      html.push(`<h${lvl} dir="auto">${formatInline(hMatch[2])}</h${lvl}>`);
       i += 1;
       continue;
     }
@@ -393,7 +422,8 @@ export function renderMarkdown(md: string, chunkPrefix = "", enableChunks = fals
     }
     if (pLines.length) {
       blockCounter += 1;
-      html.push(`<p>${renderChunkedInline(pLines.join(" "), `${chunkPrefix}_b${blockCounter}`, enableChunks)}</p>`);
+      const pText = pLines.join(" ");
+      html.push(`<p dir="auto">${renderChunkedInline(pText, `${chunkPrefix}_b${blockCounter}`, enableChunks)}</p>`);
     }
   }
   return html.join("\n");
