@@ -353,6 +353,19 @@ export async function fetchCourseQuestions(courseId: string): Promise<QuestionsP
   });
 }
 
+export function getCourseLessonKey(
+  courseId: string,
+  unitId: string,
+  lessonId: string,
+  mode: LessonMode
+): string {
+  const modePrefix = mode === "micro" ? "micro" : "comp";
+  if (lessonId.startsWith("lsn_")) {
+    return `${courseId}_${unitId}_${lessonId}__${modePrefix}`;
+  }
+  return `${lessonId}__${modePrefix}`;
+}
+
 function normalizeCourseChapterForReader(
   courseMeta: CourseCatalogItem,
   unitData: CourseUnitData,
@@ -375,7 +388,7 @@ function normalizeCourseChapterForReader(
     lang: "fa",
     question_count: unitData.question_count || 0,
     micro_lessons: rawList.map((l, idx) => ({
-      id: `${l.lesson_id}__${modePrefix}`,
+      id: getCourseLessonKey(courseMeta.id, unitData.unit_id, l.lesson_id, mode),
       raw_lesson_id: l.lesson_id,
       index: l.index || idx + 1,
       title: l.title,

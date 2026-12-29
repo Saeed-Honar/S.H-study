@@ -25,7 +25,8 @@ import {
   getReferenceMismatchNote,
   hasReferenceMismatch,
   isResidencyQuestion,
-  orderChapterQuestionsGuided
+  orderChapterQuestionsGuided,
+  toFaDigits
 } from "../core/quizLogic";
 import { hooks, modalState, notify, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
@@ -39,6 +40,7 @@ import {
 } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml } from "../components/MarkdownHtml";
+import { AmorphousNode, ProgressCylinder } from "../components/ChapterVisuals";
 
 const PALETTE_PAGE_SIZE = 20;
 
@@ -384,33 +386,34 @@ export default function QuizView() {
               idx?.total_questions ||
               (idx?.chapters || []).reduce((s, ch) => s + Number(ch.question_count || ch.questions_count || 0), 0);
             return (
-              <button
-                key={c.id}
-                type="button"
-                className="subject-card"
-                onClick={() => {
-                  state.selectedQuizCourseId = c.id;
-                  state.quizMode = null;
-                  state.quizExamGroup = null;
-                  state.quizChapterId = null;
-                  state.quizLessonId = null;
-                  state.quizExamPeriod = "all";
-                  setSessionPick(null);
-                  void fetchCourseChartIndex(c.id);
-                  void fetchCourseExamIndex(c.id);
-                  hooks.render(true, true);
-                }}
-              >
-                <span className="subject-art">
-                  <img src={c.art} alt="" width="88" height="88" loading="lazy" decoding="async" />
-                </span>
-                <span className="subject-name">{c.titleFa}</span>
-                {qTotal > 0 && (
-                  <span className="subject-count-pill">
-                    <bdi dir="ltr">{qTotal}</bdi> تست
+              <div key={c.id} className="subject-card-shell">
+                <button
+                  type="button"
+                  className="subject-card"
+                  onClick={() => {
+                    state.selectedQuizCourseId = c.id;
+                    state.quizMode = null;
+                    state.quizExamGroup = null;
+                    state.quizChapterId = null;
+                    state.quizLessonId = null;
+                    state.quizExamPeriod = "all";
+                    setSessionPick(null);
+                    void fetchCourseChartIndex(c.id);
+                    void fetchCourseExamIndex(c.id);
+                    hooks.render(true, true);
+                  }}
+                >
+                  <span className="subject-art">
+                    <img src={c.art} alt={c.titleFa} width="88" height="88" loading="lazy" decoding="async" />
                   </span>
-                )}
-              </button>
+                  <span className="subject-name">{c.titleFa}</span>
+                  {qTotal > 0 && (
+                    <span className="subject-count-pill">
+                      <bdi dir="ltr">{qTotal}</bdi> تست
+                    </span>
+                  )}
+                </button>
+              </div>
             );
           })}
         </div>
@@ -455,22 +458,26 @@ export default function QuizView() {
               <Icon name="arrowRight" className="ico-slot-xs" />
               <span>بازگشت</span>
             </button>
+            <span className="header-mini-art">
+              <img src={courseMeta.art} alt="" width="38" height="38" />
+            </span>
             <h1 className="view-title">{courseMeta.titleFa}</h1>
           </div>
           <button
             type="button"
-            className="btn btn-sm"
+            className="chart-halo-btn"
+            aria-label={`نمودار ${courseMeta.titleFa}`}
+            title="نمودار سوالات"
             onClick={() => {
               modalState.qchartTarget = {
                 kind: "course",
                 courseId: courseMeta.id,
-                title: `نمودار · ${courseMeta.titleFa}`
+                title: `نمودار ${courseMeta.titleFa}`
               };
               notify();
             }}
           >
-            <Icon name="yieldChart" className="ico-slot-xs" />
-            <span>نمودار</span>
+            <Icon name="yieldChart" className="ico-slot-sm" />
           </button>
         </div>
 
@@ -584,24 +591,51 @@ export default function QuizView() {
               <Icon name="arrowRight" className="ico-slot-xs" />
               <span>بازگشت</span>
             </button>
+            <span className="header-mini-art">
+              <img src={courseMeta.art} alt="" width="38" height="38" />
+            </span>
             <h1 className="view-title">فصل‌های {courseMeta.titleFa}</h1>
           </div>
+          <button
+            type="button"
+            className="chart-halo-btn"
+            aria-label={`نمودار ${courseMeta.titleFa}`}
+            title="نمودار سوالات"
+            onClick={() => {
+              modalState.qchartTarget = {
+                kind: "course",
+                courseId: courseMeta.id,
+                title: `نمودار ${courseMeta.titleFa}`
+              };
+              notify();
+            }}
+          >
+            <Icon name="yieldChart" className="ico-slot-sm" />
+          </button>
         </div>
 
-        <div className="chapters-acc-list">
+        <div className="chapter-stations-list">
           {(courseIdx?.chapters || []).map((ch, idx) => {
             const st = counts.get(ch.unit_id) || {
               total: Number(ch.question_count || ch.questions_count || 0),
               answered: 0
             };
             if (!st.total) return null;
+            const fullDone = st.total > 0 && st.answered >= st.total;
+            const isStarted = st.answered > 0 && !fullDone;
+            const nodeState: "untouched" | "current" | "done" = fullDone
+              ? "done"
+              : isStarted
+                ? "current"
+                : "untouched";
+
             return (
               <button
                 key={ch.unit_id}
                 type="button"
-                className="chapter-acc-card chapter-acc-head"
-                style={{ width: "100%", textAlign: "start" }}
+                className="unified-chapter-card"
                 onMouseEnter={() => prefetchCourseChapterQuestions(courseMeta.id, ch.unit_id)}
+                onTouchStart={() => prefetchCourseChapterQuestions(courseMeta.id, ch.unit_id)}
                 onClick={() => {
                   state.quizChapterId = ch.unit_id;
                   state.quizLessonId = null;
@@ -611,21 +645,41 @@ export default function QuizView() {
                   void fetchCourseChapterQuestions(courseMeta.id, ch.unit_id).then((pack) => {
                     const scope = getQuizScopeKey();
                     state.quizIndex = getNextUnansweredIndex(pack?.questions || [], scope);
+                    state.quizPalettePage = Math.floor(state.quizIndex / PALETTE_PAGE_SIZE);
                     hooks.render(true, true);
                   });
                 }}
               >
-                <span className="chapter-acc-num">
-                  <bdi dir="ltr">{ch.number || idx + 1}</bdi>
-                </span>
-                <span className="chapter-acc-title">{cleanTitle(ch.title_fa || ch.title)}</span>
-                <span className="chapter-acc-meta-end">
-                  <span className="chapter-acc-pill">
-                    <bdi dir="ltr">
-                      {st.answered}/{st.total}
-                    </bdi>
-                  </span>
-                  <Icon name="chevronLeft" className="ico-slot-xs" />
+                <div className="unified-chapter-start">
+                  <div className="unified-chapter-node">
+                    <AmorphousNode
+                      seedIdx={(ch.number || idx + 1) + idx}
+                      imgSrc={courseMeta.art}
+                      accentColor={courseMeta.accent}
+                      stateCls={nodeState}
+                      chapterNum={ch.number || idx + 1}
+                    />
+                    <ProgressCylinder
+                      total={st.total || 1}
+                      done={st.answered}
+                      accentColor={courseMeta.accent}
+                      unitLabel="تست"
+                      compactLabel={false}
+                    />
+                  </div>
+                  <div style={{ minWidth: 0, textAlign: "right" }}>
+                    <div className="chapter-kicker-label is-quiz">فصل {toFaDigits(ch.number || idx + 1)}</div>
+                    <div className="unified-chapter-title">{cleanTitle(ch.title_fa || ch.title)}</div>
+                    <div className="unified-chapter-meta">
+                      <bdi dir="ltr">
+                        {st.answered} / {st.total}
+                      </bdi>{" "}
+                      تست
+                    </div>
+                  </div>
+                </div>
+                <span className="ico-slot-sm" style={{ color: "var(--text-muted)", flexShrink: 0 }} aria-hidden="true">
+                  <Icon name="arrowLeft" className="ico-slot-sm" />
                 </span>
               </button>
             );

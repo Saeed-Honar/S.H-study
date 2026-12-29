@@ -323,10 +323,12 @@ export default function ReaderView() {
       await saveAndSync(state.profile);
       hooks.render(true, true);
     } else if (isCourse) {
+      await saveAndSync(state.profile);
       state.selectedCourseId = state.activeCourseId;
       state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
       hooks.render(true, true);
     } else {
+      await saveAndSync(state.profile);
       const targetBookId = ch.bookId || state.activeBookId || "mcgee";
       const nextChId = findNextChapterId(ch.id, targetBookId);
       if (nextChId) await openBookChapter(targetBookId, nextChId, 0, 0, true);
