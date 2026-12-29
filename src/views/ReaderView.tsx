@@ -1,0 +1,583 @@
+import { useEffect, useRef, useState } from "react";
+import { AVAILABLE_COURSES, PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from "../core/constants";
+import {
+  fetchCourseQuestions,
+  findNextChapterId,
+  getActiveBookMeta,
+  hideScreenLoader,
+  openBookChapter,
+  openCourseUnit,
+  setActiveMicro,
+  showScreenLoader
+} from "../core/loader";
+import { renderMarkdown, stripDecorativeChapterBanner } from "../core/markdown";
+import { hooks, modalState, notify, state } from "../core/store";
+import { saveAndSync } from "../core/storage";
+import {
+  cleanTitle,
+  hasPersian,
+  normalizeForMatch,
+  recordDailyActivity,
+  scoreTextMatch,
+  showToast,
+  touchStreak
+} from "../core/utils";
+import { Icon } from "../components/Icon";
+import { MarkdownHtml } from "../components/MarkdownHtml";
+
+export default function ReaderView() {
+  const [, forceTick] = useState(0);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const ch = state.activeChapter;
+  const micro = ch?.micro_lessons?.[state.activeMicroIndex] || ch?.micro_lessons?.[0];
+  const slides = micro ? (state.activeSlides.length ? state.activeSlides : [micro.markdown || ""]) : [""];
+  const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
+
+  // Scroll & pulse-highlight exact searched phrase or quiz concept inside rendered body
+  useEffect(() => {
+    const pendingJump = state.pendingSearchJump;
+    const container = bodyRef.current;
+    if (!pendingJump || !container || (!pendingJump.query && pendingJump.mode !== "quiz")) return;
+    state.pendingSearchJump = null;
+    if (Date.now() - (pendingJump.ts || 0) > 15000) return;
+
+    const candidates = Array.from(
+      container.querySelectorAll<HTMLElement>("h2, h3, h4, .info-chunk, td, th, li, p, blockquote")
+    );
+    let target: HTMLElement | null = null;
+
+    if (pendingJump.mode === "quiz") {
+      let bestScore = 0;
+      for (const el of candidates) {
+        const isHeading = el.tagName === "H2" || el.tagName === "H3" || el.tagName === "H4";
+        const text = el.textContent || "";
+        if (!text.trim()) continue;
+        let sc = scoreTextMatch(text, pendingJump, { isHeading });
+        if (sc > 0 && el.classList.contains("info-chunk") && text.length <= 280) sc += 8;
+        if (sc > bestScore) {
+          bestScore = sc;
+          target = el;
+        }
+      }
+      if (bestScore < 12) target = null;
+    } else {
+      const qNorm = normalizeForMatch(pendingJump.query);
+      const tokens = qNorm.split(" ").filter(Boolean);
+      if (qNorm && tokens.length) {
+        target = candidates.find((el) => normalizeForMatch(el.textContent).includes(qNorm)) || null;
+        if (!target && tokens.length > 1) {
+          target =
+            candidates.find((el) => {
+              const t = normalizeForMatch(el.textContent);
+              return tokens.every((tk) => t.includes(tk));
+            }) || null;
+        }
+        if (!target) {
+          let bestCount = 0;
+          for (const el of candidates) {
+            const t = normalizeForMatch(el.textContent);
+            const cnt = tokens.reduce((s, tk) => s + (t.includes(tk) ? 1 : 0), 0);
+            if (cnt > bestCount) {
+              bestCount = cnt;
+              target = el;
+            }
+          }
+        }
+      }
+    }
+
+    if (target) {
+      const el = target;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("is-search-hit");
+          window.setTimeout(() => el.classList.remove("is-search-hit"), 2800);
+        });
+      });
+    }
+  }, [ch?.id, state.activeMicroIndex, sIdx, state.showFullMicro]);
+
+  if (!ch || !micro) {
+    return (
+      <div className="card empty-state" style={{ padding: 32 }}>
+        <div style={{ marginBottom: 12 }}>مطلبی برای نمایش انتخاب نشده است.</div>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => {
+            state.view = "hub";
+            hooks.render(true, true);
+          }}
+        >
+          بازگشت به خانه
+        </button>
+      </div>
+    );
+  }
+
+  const p = state.profile;
+  const chDone = ch.micro_lessons.filter((m) => Boolean(p?.completed?.[m.id])).length;
+  const isDone = Boolean(p?.completed?.[micro.id]);
+  const hasNote = Boolean((p?.notes?.[micro.id] || "").trim());
+  const isCourse = state.activeSourceType === "course";
+  const activeBookMeta = !isCourse ? getActiveBookMeta(ch.bookId || state.activeBookId || "mcgee") : null;
+  const activeCourseMeta = isCourse ? AVAILABLE_COURSES.find((c) => c.id === ch.courseId) || null : null;
+
+  const isLastSlide = sIdx >= slides.length - 1;
+  const cleanFullMd = isCourse
+    ? micro.markdown || ""
+    : stripDecorativeChapterBanner(micro.markdown || "", state.activeMicroIndex === 0);
+  const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
+  const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
+  const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
+  const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
+  const isLastMicro = state.activeMicroIndex === ch.micro_lessons.length - 1;
+  const isChapterEnd = isCourse && isLastMicro && (state.showFullMicro || isLastSlide);
+  const cachedQBundle = isCourse && ch.courseId ? state.courseQuestionsCache.get(ch.courseId) : null;
+  const chapterQCount = isCourse
+    ? cachedQBundle
+      ? (cachedQBundle.questions || []).filter((q) => q.chapter_id === ch.unit_id).length
+      : ch.question_count || 0
+    : 0;
+  const showChapterQuizCta = isChapterEnd && chapterQCount > 0;
+  const hasRefs = Boolean(ch.references_md || (Array.isArray(ch.references) && ch.references.length > 0));
+  const isDesktop = typeof window !== "undefined" ? window.innerWidth > 1024 : true;
+
+  const html = renderMarkdown(contentToRender, chunkPrefix, true);
+
+  const toggleChunkHighlight = (cid: string, cText: string, el: HTMLElement) => {
+    if (!state.profile) return;
+    window.getSelection()?.removeAllRanges();
+    if (state.profile.savedChunks[cid]) {
+      delete state.profile.savedChunks[cid];
+      state.profile.deletedChunks[cid] = Date.now();
+      el.classList.remove("saved");
+      showToast("از Bank حذف شد");
+    } else {
+      delete state.profile.deletedChunks[cid];
+      state.profile.savedChunks[cid] = {
+        id: cid,
+        text: cText,
+        sourceType: state.activeSourceType,
+        bookId: state.activeSourceType === "course" ? undefined : ch.bookId || state.activeBookId || "mcgee",
+        courseId: ch.courseId || undefined,
+        unitId: ch.unit_id || undefined,
+        lessonMode: ch.lessonMode || undefined,
+        chapterId: ch.id,
+        chapterTitle: ch.title_fa || ch.title,
+        microId: micro.id,
+        microTitle: micro.title,
+        microIndex: state.activeMicroIndex,
+        slideIdx: sIdx,
+        savedAt: Date.now()
+      };
+      el.classList.add("saved");
+      showToast("در Bank ذخیره شد");
+    }
+    void saveAndSync(state.profile);
+  };
+
+  const markMicroCompleteIfNeeded = () => {
+    if (!state.profile) return;
+    touchStreak();
+    if (!state.profile.completed[micro.id]) {
+      state.profile.completed[micro.id] = Date.now();
+      state.profile.puzzles = (state.profile.puzzles || 0) + PUZZLES_COMPLETE;
+      recordDailyActivity(state.profile, { lessons: 1, puzzles: PUZZLES_COMPLETE });
+      showToast(`+${PUZZLES_COMPLETE} امتیاز`);
+    }
+    if (ch.micro_lessons.every((m) => Boolean(state.profile?.completed?.[m.id]))) {
+      showToast("فصل تکمیل شد");
+    }
+  };
+
+  const advanceToNextLesson = async () => {
+    if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
+      setActiveMicro(state.activeMicroIndex + 1, 0);
+      await saveAndSync(state.profile);
+      hooks.render(true, true);
+    } else if (isCourse) {
+      state.selectedCourseId = state.activeCourseId;
+      state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+      hooks.render(true, true);
+    } else {
+      const targetBookId = ch.bookId || state.activeBookId || "mcgee";
+      const nextChId = findNextChapterId(ch.id, targetBookId);
+      if (nextChId) await openBookChapter(targetBookId, nextChId, 0, 0, true);
+      else {
+        state.view = "roadmap";
+        hooks.render(true, true);
+      }
+    }
+  };
+
+  const goPrev = () => {
+    if (!state.showFullMicro && sIdx > 0) {
+      state.lastSlideDir = "prev";
+      setActiveMicro(state.activeMicroIndex, sIdx - 1);
+      void saveAndSync(state.profile);
+      hooks.render(false, false);
+    } else if (state.activeMicroIndex > 0) {
+      state.lastSlideDir = "prev";
+      setActiveMicro(state.activeMicroIndex - 1, 0);
+      void saveAndSync(state.profile);
+      hooks.render(true, true);
+    }
+  };
+
+  const goNextSlide = () => {
+    if (sIdx < slides.length - 1) {
+      state.lastSlideDir = "next";
+      setActiveMicro(state.activeMicroIndex, sIdx + 1);
+      void saveAndSync(state.profile);
+      hooks.render(false, false);
+    }
+  };
+
+  const openChapterQuiz = async () => {
+    if (!ch.courseId || !ch.unit_id) return;
+    markMicroCompleteIfNeeded();
+    await saveAndSync(state.profile);
+    const cached = state.courseQuestionsCache.get(ch.courseId);
+    if (!cached) showScreenLoader("در حال آماده‌سازی تست‌های فصل...");
+    const qBundle = cached || (await fetchCourseQuestions(ch.courseId));
+    hideScreenLoader();
+    if (!qBundle) {
+      showToast("خطا در بارگذاری تست‌ها");
+      return;
+    }
+    state.selectedQuizCourseId = ch.courseId;
+    state.quizMode = "chapter";
+    state.quizChapterId = ch.unit_id;
+    state.quizLessonId = null;
+    state.quizIndex = 0;
+    state.quizPaletteOpen = false;
+    state.quizShowMeta = false;
+    state.quizCurrentPick = null;
+    state.view = "quiz";
+    hooks.render(true, true);
+  };
+
+  const openRefs = () => {
+    modalState.refsOpen = true;
+    modalState.refsTitle = `منابع · ${cleanTitle(ch.title_fa || ch.title)}`;
+    modalState.refsItems = ch.references_md ? [ch.references_md] : ch.references || [];
+    notify();
+  };
+
+  return (
+    <>
+      <div className="reader-top-strip">
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              state.view = "hub";
+              hooks.render(true, true);
+            }}
+          >
+            <Icon name="hub" className="ico-slot-xs" />
+            <span>خانه</span>
+          </button>
+          {isCourse ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  state.selectedCourseId = state.activeCourseId;
+                  state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+                  hooks.render(true, true);
+                }}
+              >
+                <span>فهرست فصل</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  if (!state.activeCourseId || !ch.unit_id) return;
+                  const nextMode = state.activeLessonMode === "micro" ? "comprehensive" : "micro";
+                  void openCourseUnit(state.activeCourseId, ch.unit_id, nextMode, state.activeMicroIndex, 0, true);
+                }}
+              >
+                <span dir="ltr">{state.activeLessonMode === "micro" ? "Deep" : "Flash"}</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                state.view = "roadmap";
+                hooks.render(true, true);
+              }}
+            >
+              <span dir="ltr">{activeBookMeta?.titleFa || "McGee"}</span>
+            </button>
+          )}
+        </div>
+        <div className="pill-sm">
+          <bdi dir="ltr">
+            {chDone}/{ch.micro_lessons.length}
+          </bdi>
+        </div>
+      </div>
+
+      <div className="reader-layout">
+        <aside className="card stepper-panel">
+          <button
+            type="button"
+            className="stepper-toggle-head"
+            style={{ width: "100%", background: "transparent", border: "none", padding: 0, textAlign: "start" }}
+            onClick={() => {
+              if (!isDesktop) {
+                state.mobileStepperOpen = !state.mobileStepperOpen;
+                forceTick((n) => n + 1);
+              }
+            }}
+          >
+            <span style={{ fontWeight: 600, fontSize: 13, color: "var(--text-bright)" }}>
+              مبحث <bdi dir="ltr">{micro.index || state.activeMicroIndex + 1}/{ch.micro_lessons.length}</bdi>
+            </span>
+            {!isDesktop && (
+              <Icon
+                name={state.mobileStepperOpen ? "chevronUp" : "chevronDown"}
+                className="ico-slot-xs"
+              />
+            )}
+          </button>
+          <div className="progress-bar-wrap" style={{ height: 4, marginTop: 7 }}>
+            <div
+              className="progress-bar-fill"
+              style={{ width: `${Math.round((chDone / ch.micro_lessons.length) * 100)}%` }}
+            />
+          </div>
+          {(isDesktop || state.mobileStepperOpen) && (
+            <div className="stepper-list">
+              {ch.micro_lessons.map((m, idx) => {
+                const done = Boolean(p?.completed?.[m.id]);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`step-item ${hasPersian(m.title) ? "rtl-step" : ""} ${idx === state.activeMicroIndex ? "active" : ""} ${done ? "done" : ""}`}
+                    onClick={() => {
+                      if (!isDesktop) state.mobileStepperOpen = false;
+                      setActiveMicro(idx, 0);
+                      void saveAndSync(state.profile);
+                      hooks.render(true, true);
+                    }}
+                  >
+                    <span className="step-status">
+                      {done ? <Icon name="check" className="ico-slot-xs" /> : idx + 1}
+                    </span>
+                    <span className="step-title">{cleanTitle(m.title)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </aside>
+
+        <article className={`card lesson-card ${state.showFullMicro ? "full-scroll-mode reader-full-scroll" : ""}`}>
+          <div className={`lesson-header-row ${isPersianContent ? "rtl-head" : ""}`}>
+            <div style={{ minWidth: 0, width: "100%" }}>
+              <div className="lesson-kicker">
+                <img
+                  className="inline-sys-ico"
+                  src={
+                    isCourse
+                      ? activeCourseMeta?.art || SECTION_ART.psychiatry
+                      : activeBookMeta?.id === "bates"
+                        ? activeBookMeta.art
+                        : PART_WEB_ICONS[ch.part_id || ""] || "icons/systems/intro.webp"
+                  }
+                  alt=""
+                  width="22"
+                  height="22"
+                />
+                <span>
+                  {isCourse
+                    ? `${ch.courseTitle || ""} · فصل ${ch.number || 1}`
+                    : `${activeBookMeta?.titleFa || "McGee"} · فصل ${ch.number || 1}`}
+                </span>
+              </div>
+              <h1 className="lesson-h1">{cleanTitle(micro.title)}</h1>
+              {isDone && (
+                <div className="lesson-chips">
+                  <span style={{ color: "var(--ok-text)", fontWeight: 500 }}>تکمیل شد</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="lesson-body-scroll reader-full-scroll"
+            onTouchStart={(e) => {
+              if (state.showFullMicro || e.touches.length !== 1) return;
+              touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }}
+            onTouchEnd={(e) => {
+              if (state.showFullMicro || !touchStartRef.current) return;
+              const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+              const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+              touchStartRef.current = null;
+              if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx > 0) goNextSlide();
+                else goPrev();
+              }
+            }}
+          >
+            <div
+              ref={bodyRef}
+              id="lessonBody"
+              className={`book-body ${isPersianContent ? "rtl-body" : ""} ${
+                state.lastSlideDir === "next"
+                  ? "slide-anim-next"
+                  : state.lastSlideDir === "prev"
+                    ? "slide-anim-prev"
+                    : ""
+              }`}
+            >
+              <MarkdownHtml html={html} onChunkDoubleClick={toggleChunkHighlight} />
+            </div>
+
+            {showChapterQuizCta && (
+              <div className="chapter-end-quiz-bar">
+                <button
+                  type="button"
+                  className="btn btn-chapter-quiz"
+                  onClick={() => void openChapterQuiz()}
+                >
+                  <img src={SECTION_ART.quiz} alt="" width="24" height="24" />
+                  <span>
+                    سؤالات <bdi dir="ltr">Quiz</bdi> این فصل
+                  </span>
+                  <bdi dir="ltr" className="chapter-quiz-count">
+                    {chapterQCount}
+                  </bdi>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="reader-thumb-tools">
+            <button
+              type="button"
+              className={`thumb-tool-btn ${hasNote ? "has-data" : ""}`}
+              title="یادداشت شخصی"
+              aria-label="یادداشت شخصی"
+              onClick={() => {
+                modalState.noteTarget = {
+                  key: micro.id,
+                  subtitle: `فصل ${ch.number || 1} · ${cleanTitle(micro.title)}`,
+                  initialText: state.profile?.notes?.[micro.id] || ""
+                };
+                notify();
+              }}
+            >
+              <Icon name="note" />
+              <span>یادداشت</span>
+            </button>
+
+            {hasRefs ? (
+              <button
+                type="button"
+                className="thumb-tool-btn"
+                title="منابع فصل"
+                aria-label="منابع فصل"
+                onClick={openRefs}
+              >
+                <Icon name="refs" />
+              </button>
+            ) : (
+              <span />
+            )}
+
+            <button
+              type="button"
+              className={`thumb-tool-btn ${state.showFullMicro ? "is-active-mode" : ""}`}
+              title={state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}
+              aria-label={state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}
+              onClick={() => {
+                state.lastSlideDir = "";
+                state.showFullMicro = !state.showFullMicro;
+                hooks.render(false, false);
+              }}
+            >
+              <img className="thumb-tool-art" src="icons/sections/scroll_full.webp" alt="" width="20" height="20" />
+              <span>{state.showFullMicro ? "اسلاید" : "یکجا"}</span>
+            </button>
+          </div>
+
+          <div className="paged-nav-row">
+            <button
+              type="button"
+              className="btn nav-action-btn btn-prev-red"
+              disabled={!canPrev}
+              onClick={goPrev}
+            >
+              قبلی
+            </button>
+
+            <div className="paged-center-bar">
+              {!state.showFullMicro && slides.length > 1 ? (
+                <>
+                  <div className="slide-dots">
+                    {slides.map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}`}
+                        title={`صفحه ${idx + 1}`}
+                        onClick={() => {
+                          setActiveMicro(state.activeMicroIndex, idx);
+                          void saveAndSync(state.profile);
+                          hooks.render(true, false);
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div className="slide-count-lbl">
+                    <bdi dir="ltr">
+                      {sIdx + 1} / {slides.length}
+                    </bdi>
+                  </div>
+                </>
+              ) : (
+                <div className="slide-count-lbl">
+                  {state.showFullMicro ? "نمای کامل" : <bdi dir="ltr">1 / 1</bdi>}
+                </div>
+              )}
+            </div>
+
+            {!state.showFullMicro && !isLastSlide ? (
+              <button
+                type="button"
+                className="btn nav-action-btn btn-next-green"
+                onClick={goNextSlide}
+              >
+                بعدی
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn nav-action-btn btn-next-green"
+                onClick={() => {
+                  if (!isDone) markMicroCompleteIfNeeded();
+                  void advanceToNextLesson();
+                }}
+              >
+                بعدی
+              </button>
+            )}
+          </div>
+        </article>
+      </div>
+    </>
+  );
+}

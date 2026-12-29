@@ -1,0 +1,681 @@
+import { Suspense, lazy, useEffect, useRef } from "react";
+import { APP_VERSION, AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
+import { ensureAllBookIndexes, ensureAllCourseIndexes, getActiveBookMeta } from "./core/loader";
+import { playLampTap, transitionThemeCircular } from "./core/motion";
+import { applyHashRoute, pushAppRoute } from "./core/router";
+import { hooks, modalState, notify, state, syncMeta, ui, useStoreVersion } from "./core/store";
+import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
+import { startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
+import {
+  cancelAutoRetry,
+  formatLastSyncTime,
+  pullAndMerge,
+  pushProfileNow,
+  retrySyncNow,
+  schedulePush
+} from "./core/sync";
+import { initAppUpdater, stripUpdateQueryParam } from "./core/updater";
+import {
+  formatStudyDuration,
+  getActiveLogoSrc,
+  getTodayMinutes,
+  getTodayScore
+} from "./core/utils";
+import type { AppView, BeforeInstallPromptEvent } from "./types";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { Icon } from "./components/Icon";
+import {
+  ImageLightbox,
+  NoteModal,
+  RefsModal,
+  ScreenLoader,
+  ToastContainer,
+  UpdatePopup
+} from "./components/modals/GlobalOverlays";
+import { LoginView } from "./views/LoginView";
+import { HubView } from "./views/HubView";
+import { LearningHubView } from "./views/LearningHubView";
+import { PracticeHubView } from "./views/PracticeHubView";
+
+// Lazy code-split views & heavy modals
+const LibraryView = lazy(() => import("./views/LibraryView"));
+const QuizView = lazy(() => import("./views/QuizView"));
+const RoadmapView = lazy(() => import("./views/RoadmapView"));
+const ReaderView = lazy(() => import("./views/ReaderView"));
+const VaultView = lazy(() => import("./views/VaultView"));
+const ProfileView = lazy(() => import("./views/ProfileView"));
+const SettingsView = lazy(() => import("./views/SettingsView"));
+const SearchModal = lazy(() =>
+  import("./components/modals/SearchModal").then((m) => ({ default: m.SearchModal }))
+);
+const QChartModal = lazy(() =>
+  import("./components/modals/QChartModal").then((m) => ({ default: m.QChartModal }))
+);
+const OfflineModal = lazy(() =>
+  import("./components/modals/OfflineModal").then((m) => ({ default: m.OfflineModal }))
+);
+
+const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v2";
+
+function saveBootSnapshot(): void {
+  try {
+    const courseIndexes: Record<string, unknown> = {};
+    for (const [k, v] of state.courseIndexCache.entries()) {
+      if (v && Array.isArray(v.chapters)) courseIndexes[k] = v;
+    }
+    if (Object.keys(courseIndexes).length) {
+      localStorage.setItem(
+        BOOT_SNAPSHOT_KEY,
+        JSON.stringify({ version: APP_VERSION, ts: Date.now(), courseIndexes })
+      );
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function hydrateBootSnapshot(): boolean {
+  try {
+    localStorage.removeItem("elitemd_boot_snapshot_v1");
+    const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw) as { version?: string; courseIndexes?: Record<string, { chapters?: unknown[] }> };
+    if (!snap || snap.version !== APP_VERSION || !snap.courseIndexes) return false;
+    let loaded = false;
+    for (const [k, v] of Object.entries(snap.courseIndexes)) {
+      if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {
+        state.courseIndexCache.set(k, v as never);
+        loaded = true;
+      }
+    }
+    return loaded;
+  } catch {
+    return false;
+  }
+}
+
+function getContextLabel(): string {
+  switch (state.view) {
+    case "learning":
+      return "Learning";
+    case "practice":
+      return "M.D";
+    case "comprehensive": {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+      return c ? `Deep · ${c.titleFa}` : "Deep";
+    }
+    case "micro": {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedCourseId);
+      return c ? `Flash · ${c.titleFa}` : "Flash";
+    }
+    case "quiz": {
+      const c = AVAILABLE_COURSES.find((x) => x.id === state.selectedQuizCourseId);
+      return c ? `Quiz · ${c.titleFa}` : "Quiz";
+    }
+    case "roadmap":
+      return getActiveBookMeta(state.activeBookId).titleFa;
+    case "reader":
+      return state.activeChapter?.title_fa || state.activeChapter?.title || "مطالعه";
+    case "saved":
+      return "Bank";
+    case "profile":
+      return "پروفایل";
+    case "settings":
+      return "تنظیمات";
+    default:
+      return "Scrub";
+  }
+}
+
+function LazyFallback() {
+  return (
+    <div className="card empty-state" style={{ padding: "36px 16px" }}>
+      در حال آماده‌سازی...
+    </div>
+  );
+}
+
+export default function App() {
+  useStoreVersion();
+  const bootDoneRef = useRef(false);
+
+  // Wire global hooks for core modules
+  useEffect(() => {
+    hooks.render = (scrollTop = true, pushHistory = true) => {
+      if (pushHistory) pushAppRoute(false);
+      notify();
+      if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    };
+    hooks.updateChrome = () => notify();
+  }, []);
+
+  // Sync theme / reader lock classes to body
+  useEffect(() => {
+    const isDark = ui.theme === "dark";
+    document.body.classList.toggle("theme-dark", isDark);
+    document.documentElement.classList.toggle("theme-dark-boot", isDark);
+    document.documentElement.style.setProperty("--book-size", state.bookSize);
+    const lockMobile = state.view === "reader" && !state.showFullMicro && state.isAuthenticated;
+    document.body.classList.toggle("reader-mobile-locked", lockMobile);
+  });
+
+  // Boot lifecycle once
+  useEffect(() => {
+    if (bootDoneRef.current) return;
+    bootDoneRef.current = true;
+
+    stripUpdateQueryParam();
+    startStudyTicker();
+    initAppUpdater();
+
+    const onSelectStart = (e: Event) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      e.preventDefault();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        modalState.noteTarget = null;
+        modalState.refsOpen = false;
+        modalState.searchOpen = false;
+        modalState.qchartTarget = null;
+        modalState.offlineOpen = false;
+        modalState.lightboxSrc = null;
+        notify();
+        return;
+      }
+      if (
+        e.key === "/" &&
+        state.isAuthenticated &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement)
+      ) {
+        e.preventDefault();
+        modalState.searchOpen = true;
+        notify();
+      }
+    };
+    const onPopState = () => {
+      void applyHashRoute(location.hash);
+    };
+    const onVisibility = () => {
+      if (!state.isAuthenticated) return;
+      if (document.visibilityState === "hidden" && syncMeta.pushDirty) schedulePush(true, true);
+      else if (document.visibilityState === "visible") void pullAndMerge(false, true);
+    };
+    const onPageHide = () => {
+      if (state.isAuthenticated && state.profile && syncMeta.pushDirty) void pushProfileNow(true);
+    };
+    const onOffline = () => {
+      syncMeta.isOffline = true;
+      cancelAutoRetry();
+      syncMeta.state = "local";
+      notify();
+    };
+    const onOnline = () => {
+      syncMeta.isOffline = false;
+      if (!state.isAuthenticated) return;
+      if (syncMeta.pushDirty) void pushProfileNow(false);
+      void pullAndMerge(true, true);
+    };
+    const onInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      ui.deferredInstallPrompt = e as BeforeInstallPromptEvent;
+      notify();
+    };
+
+    document.addEventListener("selectstart", onSelectStart);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("popstate", onPopState);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
+
+    void (async () => {
+      await enforceAuthResetEpoch();
+      if (state.isAuthenticated && state.userCode) {
+        state.profile = await loadLocalProfile(state.userCode);
+        const bootHash = (location.hash || "#hub").replace(/^#/, "");
+        const fastViews = ["", "hub", "learning", "profile", "settings"];
+        if (fastViews.includes(bootHash) && hydrateBootSnapshot()) {
+          state.view = (bootHash || "hub") as AppView;
+          notify();
+          ensureAllCourseIndexes()
+            .then(() => {
+              saveBootSnapshot();
+              if (state.view === "profile") void ensureAllBookIndexes().then(() => notify());
+              return pullAndMerge(true, true);
+            })
+            .catch(() => {});
+        } else {
+          await ensureAllCourseIndexes();
+          saveBootSnapshot();
+          await applyHashRoute(location.hash);
+          pullAndMerge(true, true).catch(() => {});
+        }
+      } else {
+        state.view = "login";
+        notify();
+      }
+    })();
+
+    return () => {
+      document.removeEventListener("selectstart", onSelectStart);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("popstate", onPopState);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+    };
+  }, []);
+
+  const showChrome = state.isAuthenticated && Boolean(state.profile) && state.view !== "login";
+  const isDark = ui.theme === "dark";
+  const streak = state.profile?.streak?.count || 0;
+  const todayScore = getTodayScore(state.profile);
+  const todayMins = getTodayMinutes(state.profile);
+
+  const navigateRail = async (dest: AppView) => {
+    if (!state.isAuthenticated) return;
+    if (dest === "quiz") {
+      await ensureAllCourseIndexes();
+      state.selectedQuizCourseId = null;
+      state.quizMode = null;
+      state.quizExamGroup = null;
+      state.quizChapterId = null;
+      state.quizLessonId = null;
+      state.quizPaletteOpen = false;
+      state.quizShowMeta = false;
+    } else if (dest === "comprehensive" || dest === "micro" || dest === "learning") {
+      state.expandedUnitId = null;
+    } else if (dest === "roadmap") {
+      state.openParts.clear();
+    }
+    state.view = dest;
+    hooks.render(true, true);
+  };
+
+  const toggleTheme = (originEl: HTMLElement | null) => {
+    playLampTap(originEl);
+    transitionThemeCircular(originEl, () => {
+      const next = ui.theme === "dark" ? "light" : "dark";
+      ui.theme = next;
+      const dark = next === "dark";
+      document.body.classList.toggle("theme-dark", dark);
+      document.documentElement.classList.toggle("theme-dark-boot", dark);
+      localStorage.setItem(THEME_KEY, next);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151514" : "#f6f4ef");
+      document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", dark ? "black" : "default");
+      notify();
+    });
+  };
+
+  const toggleRailExpand = () => {
+    ui.railExpanded = !ui.railExpanded;
+    localStorage.setItem(RAIL_EXPANDED_KEY, ui.railExpanded ? "1" : "0");
+    notify();
+  };
+
+  const triggerInstall = async () => {
+    if (!ui.deferredInstallPrompt) return;
+    await ui.deferredInstallPrompt.prompt();
+    const { outcome } = await ui.deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      ui.deferredInstallPrompt = null;
+      notify();
+    }
+  };
+
+  const renderView = () => {
+    if (!state.isAuthenticated || !state.profile || state.view === "login") {
+      return <LoginView />;
+    }
+    switch (state.view) {
+      case "hub":
+        return <HubView />;
+      case "learning":
+        return <LearningHubView />;
+      case "practice":
+        return <PracticeHubView />;
+      case "comprehensive":
+        return <LibraryView mode="comprehensive" />;
+      case "micro":
+        return <LibraryView mode="micro" />;
+      case "quiz":
+        return <QuizView />;
+      case "roadmap":
+        return <RoadmapView />;
+      case "reader":
+        return <ReaderView />;
+      case "saved":
+        return <VaultView />;
+      case "profile":
+        return <ProfileView />;
+      case "settings":
+        return <SettingsView />;
+      default:
+        return <HubView />;
+    }
+  };
+
+  const showNetBanner = showChrome && (syncMeta.isOffline || syncMeta.state === "error");
+  const lastSyncStr = formatLastSyncTime();
+
+  return (
+    <div className="app-shell" id="appShell">
+      {showChrome && (
+        <aside
+          className={`side-rail ${ui.railExpanded ? "is-expanded" : ""}`}
+          id="sideRail"
+          aria-label="ناوبری اصلی"
+        >
+          <div className="rail-top">
+            <div className="rail-brand-row">
+              <button
+                type="button"
+                className="rail-logo-btn"
+                title="صفحه اصلی"
+                aria-label="صفحه اصلی"
+                onClick={() => void navigateRail("hub")}
+              >
+                <img src={getActiveLogoSrc()} alt="Scrub" width="40" height="40" />
+              </button>
+              <span className="rail-brand-name" dir="ltr">
+                Scrub
+              </span>
+              <button
+                type="button"
+                className="rail-expand-btn"
+                title="باز یا بسته کردن منو"
+                aria-label="باز یا بسته کردن منو"
+                aria-expanded={ui.railExpanded}
+                onClick={toggleRailExpand}
+              >
+                <Icon name="chevronLeft" className="ico-slot-xs" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="rail-icon-btn"
+              title="جستجو ( / )"
+              aria-label="جستجو"
+              onClick={() => {
+                modalState.searchOpen = true;
+                notify();
+              }}
+            >
+              <Icon name="search" className="ico-slot" />
+              <span className="rail-label">جستجو</span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-icon-btn ${state.view === "hub" ? "active" : ""}`}
+              title="صفحه اصلی"
+              aria-label="صفحه اصلی"
+              onClick={() => void navigateRail("hub")}
+            >
+              <Icon name="hub" className="ico-slot" />
+              <span className="rail-label">صفحه اصلی</span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-icon-btn ${["learning", "comprehensive", "micro"].includes(state.view) ? "active" : ""}`}
+              title="Learning"
+              aria-label="Learning"
+              onClick={() => void navigateRail("learning")}
+            >
+              <Icon name="learning" className="ico-slot" />
+              <span className="rail-label" dir="ltr">
+                Learning
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-icon-btn ${state.view === "quiz" ? "active" : ""}`}
+              title="Quiz"
+              aria-label="Quiz"
+              onClick={() => void navigateRail("quiz")}
+            >
+              <Icon name="quiz" className="ico-slot" />
+              <span className="rail-label" dir="ltr">
+                Quiz
+              </span>
+            </button>
+          </div>
+
+          <div className="rail-bottom">
+            {ui.deferredInstallPrompt && (
+              <button
+                type="button"
+                className="rail-icon-btn"
+                title="نصب وب‌اپ"
+                aria-label="نصب وب‌اپ"
+                onClick={() => void triggerInstall()}
+              >
+                <Icon name="install" className="ico-slot" />
+                <span className="rail-label">نصب وب‌اپ</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={`rail-icon-btn ${state.view === "profile" ? "active" : ""}`}
+              title="پنل کاربری"
+              aria-label="پنل کاربری"
+              onClick={() => void navigateRail("profile")}
+            >
+              <Icon name="profile" className="ico-slot" />
+              <span className="rail-label">پنل کاربری</span>
+              <span
+                className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <button
+              type="button"
+              className={`rail-icon-btn ${state.view === "settings" ? "active" : ""}`}
+              title="تنظیمات"
+              aria-label="تنظیمات"
+              onClick={() => void navigateRail("settings")}
+            >
+              <Icon name="settings" className="ico-slot" />
+              <span className="rail-label">تنظیمات</span>
+            </button>
+          </div>
+        </aside>
+      )}
+
+      <div className="main-column">
+        {showChrome && (
+          <header className="context-bar" id="topbar">
+            <div className="context-inner">
+              <div className="context-start">
+                <button
+                  type="button"
+                  className="mobile-logo-btn"
+                  title="صفحه اصلی"
+                  aria-label="صفحه اصلی"
+                  onClick={() => void navigateRail("hub")}
+                >
+                  <img src={getActiveLogoSrc()} alt="Scrub" width="34" height="34" />
+                </button>
+                <div className="context-pill">
+                  <Icon name="pulseDoc" className="context-doc-ico ico-slot-sm" />
+                  <span className="context-label">{getContextLabel()}</span>
+                </div>
+              </div>
+
+              <div className="context-stats">
+                <div className="stat-chip streak" title="روزهای پیوسته مطالعه">
+                  <img
+                    className="badge-art-img"
+                    src="icons/sections/streak_pulse.svg?v=40"
+                    alt=""
+                    width="24"
+                    height="24"
+                  />
+                  <bdi dir="ltr">{streak}</bdi>
+                </div>
+                <div className="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
+                  <img
+                    className="badge-art-img"
+                    src="icons/sections/score_diamond.svg?v=41"
+                    alt=""
+                    width="24"
+                    height="24"
+                  />
+                  <bdi dir="ltr">{todayScore}</bdi>
+                </div>
+                <button
+                  type="button"
+                  className="stat-chip timer"
+                  title="دقایق مطالعه امروز"
+                  aria-label="توقف یا ادامه ثبت دقایق مطالعه"
+                  onClick={toggleStudyTimer}
+                >
+                  <Icon name="timer" className="ico-slot-sm" />
+                  <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
+                </button>
+                <button
+                  type="button"
+                  className="btn-theme-toggle"
+                  title={isDark ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)"}
+                  aria-label="تغییر حالت روشن و تیره"
+                  onClick={(e) => toggleTheme(e.currentTarget)}
+                >
+                  <img
+                    src={isDark ? "icons/sections/lamp_light.svg?v=40" : "icons/sections/lamp_night.svg?v=40"}
+                    alt=""
+                    width="32"
+                    height="32"
+                  />
+                </button>
+              </div>
+            </div>
+            <svg className="ecg-line" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M0,11 L210,11 L218,8 L224,11 L230,11 L234,13 L239,2 L245,15 L250,11 L260,11 L268,7.5 L277,11 L1200,11"
+                fill="none"
+                stroke="url(#ecgGrad)"
+                strokeWidth="1.25"
+              />
+              <defs>
+                <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
+                  <stop offset="18%" stopColor="#1f4d72" stopOpacity="0.48" />
+                  <stop offset="28%" stopColor="#8a5e18" stopOpacity="0.42" />
+                  <stop offset="55%" stopColor="#1f4d72" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </header>
+        )}
+
+        {showNetBanner && (
+          <div
+            className={`network-status-banner ${syncMeta.isOffline ? "is-offline" : "is-error"}`}
+            role="status"
+            aria-live="polite"
+          >
+            <div className="net-banner-text">
+              <span className="net-banner-msg">
+                {syncMeta.isOffline
+                  ? "آفلاین هستید، تغییرات روی این دستگاه ذخیره می‌شوند"
+                  : "ارتباط با سرور همگام‌سازی برقرار نشد"}
+              </span>
+              {lastSyncStr && (
+                <span className="net-banner-sub">آخرین همگام‌سازی: {lastSyncStr}</span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm net-banner-btn"
+              onClick={() => void retrySyncNow(false)}
+            >
+              {syncMeta.isOffline ? "بررسی اتصال" : "تلاش مجدد"}
+            </button>
+          </div>
+        )}
+
+        <main
+          className={state.view === "reader" ? "container reader-container" : "container"}
+          id="appRoot"
+        >
+          <ErrorBoundary>
+            <Suspense fallback={<LazyFallback />}>{renderView()}</Suspense>
+          </ErrorBoundary>
+        </main>
+
+        {showChrome && state.view !== "reader" && (
+          <nav className="mobile-nav" id="mobileNav" aria-label="منوی اصلی">
+            <button
+              type="button"
+              className={`mnav-btn ${state.view === "hub" ? "active" : ""}`}
+              onClick={() => void navigateRail("hub")}
+            >
+              <Icon name="hub" className="ico-slot" />
+              <span>خانه</span>
+            </button>
+            <button
+              type="button"
+              className={`mnav-btn ${["learning", "comprehensive", "micro"].includes(state.view) ? "active" : ""}`}
+              onClick={() => void navigateRail("learning")}
+            >
+              <Icon name="learning" className="ico-slot" />
+              <span dir="ltr">Learning</span>
+            </button>
+            <button
+              type="button"
+              className={`mnav-btn ${state.view === "quiz" ? "active" : ""}`}
+              onClick={() => void navigateRail("quiz")}
+            >
+              <Icon name="quiz" className="ico-slot" />
+              <span dir="ltr">Quiz</span>
+            </button>
+            <button
+              type="button"
+              className={`mnav-btn ${state.view === "profile" ? "active" : ""}`}
+              onClick={() => void navigateRail("profile")}
+            >
+              <Icon name="profile" className="ico-slot" />
+              <span>پروفایل</span>
+            </button>
+            <button
+              type="button"
+              className={`mnav-btn ${state.view === "settings" ? "active" : ""}`}
+              onClick={() => void navigateRail("settings")}
+            >
+              <Icon name="settings" className="ico-slot" />
+              <span>تنظیمات</span>
+            </button>
+          </nav>
+        )}
+      </div>
+
+      <NoteModal />
+      <RefsModal />
+      <ImageLightbox />
+      <UpdatePopup />
+      <ScreenLoader />
+      <ToastContainer />
+
+      <Suspense fallback={null}>
+        {modalState.searchOpen && <SearchModal />}
+        {modalState.qchartTarget && <QChartModal />}
+        {modalState.offlineOpen && <OfflineModal />}
+      </Suspense>
+    </div>
+  );
+}

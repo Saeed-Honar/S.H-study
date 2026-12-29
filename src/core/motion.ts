@@ -1,0 +1,70 @@
+/* Motion Helpers: circular theme reveal, reduced-motion guard, button/lamp micro-interactions */
+
+export function prefersReducedMotion(): boolean {
+  return Boolean(
+    typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+export function transitionThemeCircular(originEl: HTMLElement | null, applyFn: () => void): void {
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => {
+      ready: Promise<void>;
+      finished: Promise<void>;
+    };
+  };
+  if (prefersReducedMotion() || typeof docWithVT.startViewTransition !== "function") {
+    applyFn();
+    return;
+  }
+  const rect = originEl?.getBoundingClientRect?.();
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+  const y = rect ? rect.top + rect.height / 2 : 28;
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+  const root = document.documentElement;
+  root.classList.add("theme-vt-active");
+  const transition = docWithVT.startViewTransition(() => {
+    applyFn();
+  });
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`
+          ]
+        },
+        {
+          duration: 420,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)"
+        }
+      );
+    })
+    .catch(() => {});
+  transition.finished.finally(() => {
+    root.classList.remove("theme-vt-active");
+  });
+}
+
+export function playLampTap(el: HTMLElement | null): void {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove("is-lamp-tapping");
+  void el.offsetWidth;
+  el.classList.add("is-lamp-tapping");
+  window.setTimeout(() => el.classList.remove("is-lamp-tapping"), 360);
+}
+
+export function playBookmarkLiquid(el: HTMLElement | null): void {
+  if (!el || prefersReducedMotion()) return;
+  el.classList.remove("is-liquid-pop");
+  void el.offsetWidth;
+  el.classList.add("is-liquid-pop");
+  window.setTimeout(() => el.classList.remove("is-liquid-pop"), 420);
+}

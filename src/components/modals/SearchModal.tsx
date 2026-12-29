@@ -1,0 +1,450 @@
+import { useEffect, useRef, useState } from "react";
+import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "../../core/constants";
+import {
+  fetchCourseChapterQuestions,
+  openBookChapter,
+  openBookMicroById,
+  openCourseLessonById
+} from "../../core/loader";
+import {
+  SEARCH_TABS,
+  loadBookGroupChapters,
+  loadLessonGroupChapters,
+  loadQuizGroupChapters,
+  runShardedSearch,
+  type SearchBookChapterGroup,
+  type SearchHitGroup,
+  type SearchLessonChapterGroup,
+  type SearchQuizChapterGroup,
+  type SearchTabKey,
+  type ShardedSearchResult
+} from "../../core/searchEngine";
+import { hooks, modalState, notify, state } from "../../core/store";
+import { cleanTitle } from "../../core/utils";
+import { Icon } from "../Icon";
+
+const courseById = new Map(AVAILABLE_COURSES.map((c) => [c.id, c]));
+const bookById = new Map(PRACTICE_RESOURCES.map((b) => [b.id, b]));
+
+export interface SearchPanelProps {
+  query: string;
+  onSelectSuggestion: (term: string) => void;
+  onNavigate?: () => void;
+}
+
+export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: SearchPanelProps) {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<ShardedSearchResult | null>(null);
+  const [activeTab, setActiveTab] = useState<SearchTabKey>("comp");
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
+  const [lessonCache, setLessonCache] = useState<Record<string, SearchLessonChapterGroup[]>>({});
+  const [quizCache, setQuizCache] = useState<Record<string, { chapters: SearchQuizChapterGroup[]; shown: number; total: number }>>({});
+  const [bookCache, setBookCache] = useState<Record<string, SearchBookChapterGroup[]>>({});
+  const seqRef = useRef(0);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setResult(null);
+      setLoading(false);
+      return;
+    }
+    const seq = ++seqRef.current;
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      void runShardedSearch(trimmed).then((res) => {
+        if (seq !== seqRef.current) return;
+        setResult(res);
+        setLoading(false);
+        setOpenGroups(new Set());
+        setOpenChapters(new Set());
+        setLessonCache({});
+        setQuizCache({});
+        setBookCache({});
+        if (res) {
+          const firstWithHits = SEARCH_TABS.find((t) => res.counts[t.key] > 0);
+          if (firstWithHits) setActiveTab(firstWithHits.key);
+        }
+      });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  if (query.trim().length < 2) {
+    return (
+      <div className="srch-empty-guide">
+        <div className="srch-empty-title">حداقل ۲ حرف بنویسید</div>
+      </div>
+    );
+  }
+
+  if (loading && !result) {
+    return (
+      <div className="srch-empty-guide">
+        <div className="srch-empty-title">در حال جستجو...</div>
+      </div>
+    );
+  }
+
+  if (!result || result.total === 0) {
+    return (
+      <div className="srch-empty-guide">
+        <div className="srch-empty-title">نتیجه‌ای پیدا نشد</div>
+        {result && result.suggestions.length > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginTop: 10 }}>
+            {result.suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="btn btn-sm"
+                onClick={() => onSelectSuggestion(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const toggleGroup = async (tab: SearchTabKey, group: SearchHitGroup) => {
+    const gk = `${tab}:${group.id}`;
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(gk)) next.delete(gk);
+      else next.add(gk);
+      return next;
+    });
+    if ((tab === "comp" || tab === "micro") && !lessonCache[gk]) {
+      const data = await loadLessonGroupChapters(tab, group, result.titleHitSet);
+      setLessonCache((prev) => ({ ...prev, [gk]: data }));
+    } else if (tab === "quiz" && !quizCache[gk]) {
+      const data = await loadQuizGroupChapters(group);
+      setQuizCache((prev) => ({ ...prev, [gk]: data }));
+    } else if (tab === "practice" && !bookCache[gk]) {
+      const data = await loadBookGroupChapters(group);
+      setBookCache((prev) => ({ ...prev, [gk]: data }));
+    }
+  };
+
+  const toggleChapter = (ck: string) => {
+    setOpenChapters((prev) => {
+      const next = new Set(prev);
+      if (next.has(ck)) next.delete(ck);
+      else next.add(ck);
+      return next;
+    });
+  };
+
+  const openLesson = (courseId: string, unitId: string, lessonId: string, tab: "comp" | "micro") => {
+    state.pendingSearchJump = { query: query.trim(), mode: "search", ts: Date.now() };
+    onNavigate?.();
+    void openCourseLessonById(
+      courseId,
+      unitId,
+      lessonId,
+      tab === "micro" ? "micro" : "comprehensive",
+      0,
+      { query: query.trim(), mode: "search" }
+    );
+  };
+
+  const openQuizLeaf = async (courseId: string, unitId: string, qId: string) => {
+    onNavigate?.();
+    const pack = await fetchCourseChapterQuestions(courseId, unitId);
+    const qs = pack?.questions || [];
+    const idx = Math.max(0, qs.findIndex((q) => q.q_id === qId));
+    state.selectedQuizCourseId = courseId;
+    state.quizMode = "chapter";
+    state.quizChapterId = unitId;
+    state.quizLessonId = null;
+    state.quizExamGroup = null;
+    state.quizIndex = idx;
+    state.quizCurrentPick = null;
+    state.quizPaletteOpen = false;
+    state.quizShowMeta = false;
+    state.view = "quiz";
+    hooks.render(true, true);
+  };
+
+  const openBookLeaf = (bookId: string, chId: string, mid?: string) => {
+    state.pendingSearchJump = { query: query.trim(), mode: "search", ts: Date.now() };
+    onNavigate?.();
+    if (mid) void openBookMicroById(bookId, mid, 0);
+    else void openBookChapter(bookId, chId, 0, 0, true);
+  };
+
+  const groups = result.groups[activeTab] || [];
+
+  return (
+    <div className="srch-results-shell">
+      <div className="srch-tabs-row" role="tablist">
+        {SEARCH_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === t.key}
+            className={`srch-tab-btn ${activeTab === t.key ? "active" : ""}`}
+            onClick={() => setActiveTab(t.key)}
+          >
+            <bdi dir="ltr">{result.counts[t.key]}</bdi>{" "}
+            <span dir="ltr">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="srch-tree">
+        {groups.length === 0 ? (
+          <div className="srch-empty-guide">
+            <div className="srch-empty-title">در این تب موردی نیست</div>
+          </div>
+        ) : (
+          groups.map((group) => {
+            const gk = `${activeTab}:${group.id}`;
+            const isOpen = openGroups.has(gk);
+            const title =
+              activeTab === "practice"
+                ? bookById.get(group.id)?.titleFa || group.id
+                : courseById.get(group.id)?.titleFa || group.id;
+            const art =
+              activeTab === "practice"
+                ? bookById.get(group.id)?.art
+                : courseById.get(group.id)?.art;
+
+            return (
+              <div key={gk} className={`srch-acc-group ${isOpen ? "is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="srch-acc-head"
+                  aria-expanded={isOpen}
+                  onClick={() => void toggleGroup(activeTab, group)}
+                >
+                  <span className="srch-acc-head-start">
+                    {art && <img src={art} alt="" width="24" height="24" />}
+                    <span>{title}</span>
+                  </span>
+                  <span className="srch-acc-end">
+                    <span className="srch-acc-count">
+                      <bdi dir="ltr">{group.ids.length}</bdi>
+                    </span>
+                    <Icon name={isOpen ? "chevronUp" : "chevronDown"} className="ico-slot-xs" />
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="srch-acc-body" style={{ display: "block" }}>
+                    <div className="srch-acc-inner">
+                      {(activeTab === "comp" || activeTab === "micro") &&
+                        (lessonCache[gk] || []).map((ch) => {
+                          const ck = `${gk}:${ch.unitId}`;
+                          const chOpen = openChapters.has(ck);
+                          return (
+                            <div key={ck} className={`srch-acc-ch ${chOpen ? "is-open" : ""}`}>
+                              <button
+                                type="button"
+                                className="srch-acc-ch-head"
+                                aria-expanded={chOpen}
+                                onClick={() => toggleChapter(ck)}
+                              >
+                                <span className="srch-acc-ch-title">
+                                  فصل <bdi dir="ltr">{ch.num}</bdi>: {ch.title}
+                                </span>
+                                <span className="srch-acc-end">
+                                  <span className="srch-acc-count">
+                                    <bdi dir="ltr">{ch.items.length}</bdi>
+                                  </span>
+                                  <Icon name={chOpen ? "chevronUp" : "chevronDown"} className="ico-slot-xs" />
+                                </span>
+                              </button>
+                              {chOpen && (
+                                <div className="srch-acc-inner">
+                                  {ch.items.slice(0, 40).map((it) => (
+                                    <button
+                                      key={it.lessonId}
+                                      type="button"
+                                      className="srch-leaf-btn"
+                                      onClick={() => openLesson(group.id, ch.unitId, it.lessonId, activeTab)}
+                                    >
+                                      <span className="srch-leaf-num">
+                                        <bdi dir="ltr">{it.lessonIdx}</bdi>
+                                      </span>
+                                      <span className="srch-leaf-copy">
+                                        <span className="srch-leaf-title">{cleanTitle(it.title)}</span>
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+
+                      {activeTab === "quiz" &&
+                        (quizCache[gk]?.chapters || []).map((ch) => {
+                          const ck = `${gk}:${ch.unitId}`;
+                          const chOpen = openChapters.has(ck);
+                          return (
+                            <div key={ck} className={`srch-acc-ch ${chOpen ? "is-open" : ""}`}>
+                              <button
+                                type="button"
+                                className="srch-acc-ch-head"
+                                aria-expanded={chOpen}
+                                onClick={() => toggleChapter(ck)}
+                              >
+                                <span className="srch-acc-ch-title">
+                                  فصل <bdi dir="ltr">{ch.num}</bdi>: {ch.title}
+                                </span>
+                                <span className="srch-acc-end">
+                                  <span className="srch-acc-count">
+                                    <bdi dir="ltr">{ch.count}</bdi>
+                                  </span>
+                                  <Icon name={chOpen ? "chevronUp" : "chevronDown"} className="ico-slot-xs" />
+                                </span>
+                              </button>
+                              {chOpen && (
+                                <div className="srch-acc-inner">
+                                  {ch.subtopics.flatMap((sub) => sub.items).slice(0, 40).map((item) => (
+                                    <button
+                                      key={item.qId}
+                                      type="button"
+                                      className="srch-leaf-btn"
+                                      onClick={() => void openQuizLeaf(group.id, ch.unitId, item.qId)}
+                                    >
+                                      <span className="srch-leaf-copy">
+                                        <span className="srch-leaf-title">{item.stem}</span>
+                                        {item.examLabel && (
+                                          <span className="srch-leaf-sub">{item.examLabel}</span>
+                                        )}
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+
+                      {activeTab === "practice" &&
+                        (bookCache[gk] || []).map((ch) => (
+                          <div key={ch.id} className="srch-acc-ch is-open">
+                            <button
+                              type="button"
+                              className="srch-leaf-btn"
+                              onClick={() => openBookLeaf(group.id, ch.id)}
+                            >
+                              <span className="srch-leaf-num">
+                                <bdi dir="ltr">{ch.num}</bdi>
+                              </span>
+                              <span className="srch-leaf-copy">
+                                <span className="srch-leaf-title">
+                                  فصل <bdi dir="ltr">{ch.num}</bdi>: {cleanTitle(ch.title)}
+                                </span>
+                              </span>
+                            </button>
+                            {ch.items.slice(0, 20).map((m) => (
+                              <button
+                                key={m.mid}
+                                type="button"
+                                className="srch-leaf-btn"
+                                style={{ paddingInlineStart: 28 }}
+                                onClick={() => openBookLeaf(group.id, ch.id, m.mid)}
+                              >
+                                <span className="srch-leaf-num">
+                                  <bdi dir="ltr">{m.microIndex || "•"}</bdi>
+                                </span>
+                                <span className="srch-leaf-copy">
+                                  <span className="srch-leaf-title">{cleanTitle(m.title)}</span>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function SearchModal() {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (modalState.searchOpen) {
+      window.setTimeout(() => inputRef.current?.focus(), 40);
+    }
+  }, [modalState.searchOpen]);
+
+  if (!modalState.searchOpen) return null;
+
+  const close = () => {
+    modalState.searchOpen = false;
+    notify();
+  };
+
+  return (
+    <div
+      className="modal-backdrop open"
+      id="searchModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="searchModalTitle"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="modal" style={{ maxWidth: 560 }}>
+        <div className="modal-head">
+          <h3 id="searchModalTitle" className="modal-title-row">
+            <Icon name="search" />
+            <span>جستجو</span>
+          </h3>
+          <button type="button" className="icon-btn" aria-label="بستن" onClick={close}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <div className="modal-search-bar">
+          <label className="sr-only" htmlFor="globalSearchInput">
+            جستجو
+          </label>
+          <input
+            ref={inputRef}
+            className="search-input"
+            id="globalSearchInput"
+            placeholder="جستجو"
+            dir="auto"
+            autoComplete="off"
+            enterKeyHint="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              className="hub-search-clear-text"
+              onClick={() => setQuery("")}
+            >
+              پاک کردن
+            </button>
+          )}
+        </div>
+        <div className="search-results-list">
+          <SearchResultsPanel
+            query={query}
+            onSelectSuggestion={(term) => setQuery(term)}
+            onNavigate={close}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

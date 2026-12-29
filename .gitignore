@@ -32,6 +32,9 @@ __pycache__/
 .env.*
 *.local
 
+# Build output
+dist/
+
 # Future mobile build outputs
 *.apk
 *.aab

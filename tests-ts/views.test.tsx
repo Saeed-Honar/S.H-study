@@ -1,0 +1,164 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { state } from "../src/core/store";
+import { defaultProfile } from "../src/core/storage";
+import { setActiveMicro } from "../src/core/loader";
+import QuizView from "../src/views/QuizView";
+import ReaderView from "../src/views/ReaderView";
+import LibraryView from "../src/views/LibraryView";
+import ProfileView from "../src/views/ProfileView";
+import SettingsView from "../src/views/SettingsView";
+import VaultView from "../src/views/VaultView";
+
+const ROOT = process.cwd();
+
+function readJson(relPath: string) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, relPath), "utf8"));
+}
+
+const psyCourseIndex = readJson("data/courses/psychiatry/course_index.json");
+const psyChartIndex = readJson("data/courses/psychiatry/chart_index.json");
+const psyExamIndex = readJson("data/courses/psychiatry/exam_index.json");
+const psyCh1 = readJson("data/courses/psychiatry/chapters/ch_001.json");
+const psyCh1Q = readJson("data/courses/psychiatry/q/ch_001.json");
+
+describe("Full real-data React view integration", () => {
+  beforeEach(() => {
+    state.profile = {
+      ...defaultProfile("qa_local"),
+      displayName: "QA Tester",
+      totalMinutes: 65,
+      puzzles: 40,
+      streak: { count: 3, lastDate: new Date().toISOString().slice(0, 10) }
+    };
+    state.isAuthenticated = true;
+    state.courseIndexCache.set("psychiatry", psyCourseIndex);
+    state.courseChartIndexCache.set("psychiatry", psyChartIndex);
+    state.courseExamIndexCache.set("psychiatry", psyExamIndex);
+    state.courseChapterCache.set("psychiatry:ch_001", psyCh1);
+    state.courseChapterQuestionsCache.set("psychiatry:ch_001", psyCh1Q);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const clean = String(url).replace(/^\.\//, "").split("?")[0];
+        const abs = path.join(ROOT, clean);
+        if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => JSON.parse(fs.readFileSync(abs, "utf8"))
+          };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      })
+    );
+  });
+
+  it("renders LibraryView for Psychiatry Deep with real chapters", () => {
+    state.view = "comprehensive";
+    state.selectedCourseId = "psychiatry";
+    state.expandedUnitId = null;
+    render(<LibraryView mode="comprehensive" />);
+    expect(screen.getByRole("heading", { name: "روانپزشکی" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /نمودار/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("button").length).toBeGreaterThan(5);
+  });
+
+  it("renders QuizView chapter mode with real Psychiatry Q and 4-card explanation on click", async () => {
+    state.view = "quiz";
+    state.selectedQuizCourseId = "psychiatry";
+    state.quizMode = "chapter";
+    state.quizChapterId = "ch_001";
+    state.quizLessonId = null;
+    state.quizIndex = 0;
+
+    const { container } = render(<QuizView />);
+    await waitFor(() => {
+      expect(container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
+    });
+
+    fireEvent.click(container.querySelectorAll(".quiz-opt-btn")[0]);
+    await waitFor(() => {
+      expect(container.querySelector(".quiz-explanation-box")).toBeInTheDocument();
+      expect(container.querySelectorAll(".exp-opt-row.is-correct").length).toBe(1);
+      expect(container.querySelectorAll(".exp-opt-row.is-wrong").length).toBe(3);
+      expect(screen.getByRole("button", { name: /مرور Deep/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /مرور Flash/ })).toBeInTheDocument();
+    });
+  });
+
+  it("renders QuizView exam_desc picker with پیش‌کارورزی and دستیاری", async () => {
+    state.view = "quiz";
+    state.selectedQuizCourseId = "psychiatry";
+    state.quizMode = "exam_desc";
+    state.quizExamGroup = null;
+
+    render(<QuizView />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /پیش‌کارورزی/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /دستیاری/ })).toBeInTheDocument();
+    });
+  });
+
+  it("renders ReaderView with real chapter, stepper, nav buttons, and full-view toggle", () => {
+    state.activeSourceType = "course";
+    state.activeCourseId = "psychiatry";
+    state.activeLessonMode = "comprehensive";
+    state.showFullMicro = false;
+    state.activeChapter = {
+      sourceType: "course",
+      courseId: "psychiatry",
+      courseTitle: "روانپزشکی",
+      lessonMode: "comprehensive",
+      unit_id: psyCh1.unit_id,
+      id: "psychiatry_ch_001_comp",
+      number: psyCh1.number || 1,
+      title: psyCh1.title_fa,
+      title_fa: psyCh1.title_fa,
+      lang: "fa",
+      question_count: psyCh1.question_count || 0,
+      micro_lessons: (psyCh1.comprehensive_lessons || []).map((l: { lesson_id: string; index?: number; title: string; markdown: string }, idx: number) => ({
+        id: `${l.lesson_id}__comp`,
+        raw_lesson_id: l.lesson_id,
+        index: l.index || idx + 1,
+        title: l.title,
+        markdown: l.markdown
+      }))
+    };
+    setActiveMicro(0, 0);
+
+    const { container } = render(<ReaderView />);
+    expect(container.querySelector(".stepper-panel")).toBeInTheDocument();
+    expect(container.querySelector(".btn-prev-red")).toBeInTheDocument();
+    expect(container.querySelector(".btn-next-green")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /یکجا/ })).toBeInTheDocument();
+  });
+
+  it("renders ProfileView with 1h 5min duration and chart controls", () => {
+    render(<ProfileView />);
+    expect(screen.getByText("1h 5min")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "چارت پیشرفت" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "پیشرفت منابع" })).toBeInTheDocument();
+  });
+
+  it("renders SettingsView with theme, font, goal presets, and offline download button", () => {
+    render(<SettingsView />);
+    expect(screen.getByRole("button", { name: "انتخاب بخش" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1h" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2h" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "4h" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "100" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "250" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "500" })).toBeInTheDocument();
+  });
+
+  it("renders VaultView cleanly with empty state", () => {
+    state.savedTab = "chunks";
+    state.savedSearch = "";
+    render(<VaultView />);
+    expect(screen.getByText("هنوز نکته‌ای ذخیره نکرده‌اید.")).toBeInTheDocument();
+  });
+});

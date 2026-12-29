@@ -1,0 +1,193 @@
+import { useSyncExternalStore } from "react";
+import {
+  ACTIVE_USER_KEY,
+  BOOK_SIZE_KEY,
+  DAILY_MINUTES_GOAL,
+  DAILY_MINUTES_GOAL_KEY,
+  DAILY_MINUTES_PRESETS,
+  DAILY_SCORE_GOAL,
+  DAILY_SCORE_GOAL_KEY,
+  DAILY_SCORE_PRESETS,
+  THEME_KEY
+} from "./constants";
+import type {
+  AppState,
+  BeforeInstallPromptEvent,
+  ModalState,
+  SyncMeta,
+  ToastItem
+} from "../types";
+
+function safeGetLS(key: string): string | null {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readPresetGoal(key: string, presets: readonly number[], fallback: number): number {
+  const raw = safeGetLS(key);
+  if (raw === null) return fallback;
+  const val = Number(raw);
+  return presets.includes(val) ? val : fallback;
+}
+
+export const hooks = {
+  render: (_scrollTop = true, _pushHistory = true) => {
+    notify();
+  },
+  updateChrome: () => {
+    notify();
+  }
+};
+
+export const syncMeta: SyncMeta = {
+  state: "local",
+  lastKnownRemoteUpdatedAt: "",
+  lastSyncedAt: safeGetLS("elitemd_last_sync_at") || "",
+  pushDirty: false,
+  retryInSec: 0,
+  isOffline: typeof navigator !== "undefined" && navigator.onLine === false
+};
+
+export const ui: {
+  deferredInstallPrompt: BeforeInstallPromptEvent | null;
+  theme: "light" | "dark";
+  railExpanded: boolean;
+} = {
+  deferredInstallPrompt: null,
+  theme: safeGetLS(THEME_KEY) === "dark" ? "dark" : "light",
+  railExpanded: safeGetLS("elitemd_rail_expanded") === "1"
+};
+
+export const modalState: ModalState = {
+  noteTarget: null,
+  refsOpen: false,
+  refsTitle: "منابع فصل",
+  refsItems: [],
+  searchOpen: false,
+  qchartTarget: null,
+  offlineOpen: false,
+  lightboxSrc: null,
+  lightboxAlt: "",
+  screenLoaderMsg: null,
+  updateAvailableVersion: null,
+  updateApplying: false
+};
+
+let nextToastId = 1;
+export let toasts: ToastItem[] = [];
+
+export const state: AppState = {
+  index: null,
+  chapterCache: new Map(),
+  microLookup: new Map(),
+  bookIndexCache: new Map(),
+  bookChapterCache: new Map(),
+  bookMicroLookup: new Map(),
+  courseIndexCache: new Map(),
+  courseChartIndexCache: new Map(),
+  courseExamIndexCache: new Map(),
+  courseExamPageCache: new Map(),
+  courseExamQuestionCache: new Map(),
+  courseChapterCache: new Map(),
+  courseChapterQuestionsCache: new Map(),
+  courseQuestionsCache: new Map(),
+  isAuthenticated: Boolean(safeGetLS(ACTIVE_USER_KEY)),
+  userCode: safeGetLS(ACTIVE_USER_KEY) || "",
+  authMode: "login",
+  authError: "",
+  authDraftUser: "",
+  profile: null,
+  view: "hub",
+  selectedCourseId: null,
+  expandedUnitId: null,
+  selectedQuizCourseId: null,
+  quizMode: null,
+  quizExamGroup: null,
+  quizExamPeriod: "all",
+  quizChapterId: null,
+  quizLessonId: null,
+  quizMixedIds: [],
+  quizIndex: 0,
+  quizPaletteOpen: false,
+  quizPeriodOpen: false,
+  quizPalettePage: 0,
+  quizShowMeta: false,
+  quizCurrentPick: null,
+  profileChartRange: "daily",
+  profileChartMetric: "score",
+  profileSelectedDay: null,
+  dailyScoreGoal: readPresetGoal(DAILY_SCORE_GOAL_KEY, DAILY_SCORE_PRESETS, DAILY_SCORE_GOAL),
+  dailyMinutesGoal: readPresetGoal(DAILY_MINUTES_GOAL_KEY, DAILY_MINUTES_PRESETS, DAILY_MINUTES_GOAL),
+  pendingSearchJump: null,
+  searchQuery: "",
+  roadmapFilter: "all",
+  savedTab: "chunks",
+  savedCategory: null,
+  savedSearch: "",
+  revealedSavedQs: new Set(),
+  openParts: new Set(),
+  openPartsInitialized: false,
+  activeSourceType: "mcgee",
+  activeBookId: "mcgee",
+  activeCourseId: null,
+  activeLessonMode: "comprehensive",
+  activeChapter: null,
+  activeMicroIndex: 0,
+  activeSlides: [],
+  activeSlideIndex: 0,
+  lastSlideDir: "",
+  showFullMicro: false,
+  mobileStepperOpen: typeof window !== "undefined" ? window.innerWidth > 1024 : true,
+  bookSize: safeGetLS(BOOK_SIZE_KEY) || "16.5px",
+  timerRunning: true,
+  timerPausedByUser: false,
+  timerSecondsBuf: 0,
+  timerInterval: null
+};
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+let version = 0;
+
+export function getStoreVersion(): number {
+  return version;
+}
+
+export function notify(): void {
+  version += 1;
+  listeners.forEach((fn) => fn());
+}
+
+export function subscribe(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useStoreVersion(): number {
+  return useSyncExternalStore(subscribe, getStoreVersion, getStoreVersion);
+}
+
+export function pushToast(msg: string, durationMs = 2400, onUndo?: () => void): number {
+  const id = nextToastId++;
+  toasts = [...toasts, { id, msg, durationMs, onUndo }];
+  notify();
+  if (typeof window !== "undefined") {
+    window.setTimeout(() => {
+      dismissToast(id);
+    }, durationMs);
+  }
+  return id;
+}
+
+export function dismissToast(id: number): void {
+  const next = toasts.filter((t) => t.id !== id);
+  if (next.length !== toasts.length) {
+    toasts = next;
+    notify();
+  }
+}
