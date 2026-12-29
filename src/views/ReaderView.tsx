@@ -40,7 +40,13 @@ export default function ReaderView() {
     }
   });
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeStateRef = useRef<{ x: number; y: number; dx: number; axis: "" | "x" | "y"; timer: number | null }>({
+    x: 0,
+    y: 0,
+    dx: 0,
+    axis: "",
+    timer: null
+  });
 
   useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth > 1024);
@@ -568,16 +574,78 @@ export default function ReaderView() {
             className="lesson-body-scroll reader-full-scroll"
             onTouchStart={(e) => {
               if (state.showFullMicro || e.touches.length !== 1) return;
-              touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+              const tgt = e.target as HTMLElement | null;
+              if (tgt?.closest?.(".table-wrap, pre, code")) return;
+              const sw = swipeStateRef.current;
+              if (sw.timer) {
+                window.clearTimeout(sw.timer);
+                sw.timer = null;
+              }
+              sw.x = e.touches[0].clientX;
+              sw.y = e.touches[0].clientY;
+              sw.dx = 0;
+              sw.axis = "";
             }}
-            onTouchEnd={(e) => {
-              if (state.showFullMicro || !touchStartRef.current) return;
-              const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-              const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
-              touchStartRef.current = null;
-              if (Math.abs(dx) >= 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            onTouchMove={(e) => {
+              if (state.showFullMicro || e.touches.length !== 1) return;
+              const sw = swipeStateRef.current;
+              const el = bodyRef.current;
+              if (!el || sw.axis === "y" || (sw.x === 0 && sw.y === 0)) return;
+              const curDx = e.touches[0].clientX - sw.x;
+              const curDy = e.touches[0].clientY - sw.y;
+              if (!sw.axis) {
+                if (Math.abs(curDx) < 14 && Math.abs(curDy) < 14) return;
+                if (Math.abs(curDy) >= Math.abs(curDx)) {
+                  sw.axis = "y";
+                  return;
+                }
+                if (Math.abs(curDx) > Math.abs(curDy) * 1.4) {
+                  sw.axis = "x";
+                  el.style.transition = "none";
+                } else {
+                  return;
+                }
+              }
+              sw.dx = curDx;
+              const canGoNext = sIdx < slides.length - 1;
+              const canGoPrev = sIdx > 0 || state.activeMicroIndex > 0;
+              const goNextGesture = curDx > 0;
+              const resisted = (goNextGesture && !canGoNext) || (!goNextGesture && !canGoPrev) ? curDx * 0.22 : curDx * 0.6;
+              el.style.transform = `translate3d(${Math.round(Math.max(-96, Math.min(96, resisted)))}px, 0, 0)`;
+            }}
+            onTouchEnd={() => {
+              const sw = swipeStateRef.current;
+              const el = bodyRef.current;
+              const wasX = sw.axis === "x";
+              const dx = sw.dx;
+              sw.x = 0;
+              sw.y = 0;
+              sw.dx = 0;
+              sw.axis = "";
+              if (el) {
+                el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+                el.style.transform = "";
+                sw.timer = window.setTimeout(() => {
+                  if (bodyRef.current) bodyRef.current.style.transition = "";
+                  sw.timer = null;
+                }, 240);
+              }
+              if (state.showFullMicro || !wasX) return;
+              if (Math.abs(dx) >= 56) {
                 if (dx > 0) goNextSlide();
                 else goPrev();
+              }
+            }}
+            onTouchCancel={() => {
+              const sw = swipeStateRef.current;
+              const el = bodyRef.current;
+              sw.x = 0;
+              sw.y = 0;
+              sw.dx = 0;
+              sw.axis = "";
+              if (el) {
+                el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+                el.style.transform = "";
               }
             }}
           >

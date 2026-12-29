@@ -87,15 +87,14 @@ export function HubView() {
     };
   })();
 
-  const openSection = async (key: (typeof TILES)[number]["key"]) => {
+  const openSection = (key: (typeof TILES)[number]["key"]) => {
     if (key === "comprehensive" || key === "micro") {
-      await ensureAllCourseIndexes();
       state.selectedCourseId = null;
       state.expandedUnitId = null;
       state.view = key;
       hooks.render(true, true);
+      void ensureAllCourseIndexes();
     } else if (key === "quiz") {
-      await ensureAllCourseIndexes();
       state.selectedQuizCourseId = null;
       state.quizMode = null;
       state.quizExamGroup = null;
@@ -105,10 +104,11 @@ export function HubView() {
       state.quizShowMeta = false;
       state.view = "quiz";
       hooks.render(true, true);
+      void ensureAllCourseIndexes();
     } else if (key === "practice") {
-      await ensureAllBookIndexes();
       state.view = "practice";
       hooks.render(true, true);
+      void ensureAllBookIndexes();
     } else if (key === "saved") {
       state.savedCategory = null;
       state.view = "saved";

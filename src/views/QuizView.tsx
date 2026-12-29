@@ -78,6 +78,7 @@ export default function QuizView() {
   const answersCount = Object.keys(state.profile?.quizAnswers || {}).length;
 
   useEffect(() => {
+    if (state.courseIndexCache.size >= AVAILABLE_COURSES.length) return;
     void ensureAllCourseIndexes().then(() => forceTick((n) => n + 1));
   }, []);
 
@@ -189,7 +190,14 @@ export default function QuizView() {
             return;
           }
           const courseIdx = state.courseIndexCache.get(courseId);
-          const chartIdx = state.courseChartIndexCache.get(courseId) || (await fetchCourseChartIndex(courseId));
+          // Only wait for chart_index.json if questions lack explicit pedagogical_order
+          const allOrdered = pack.questions.every((q) => {
+            const n = Number(q?.pedagogical_order);
+            return Number.isFinite(n) && n > 0;
+          });
+          const chartIdx = allOrdered
+            ? state.courseChartIndexCache.get(courseId)
+            : state.courseChartIndexCache.get(courseId) || (await fetchCourseChartIndex(courseId));
           const chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chapterId);
           const chartLessons = chartIdx?.lessons?.[chapterId];
           const lessonOrder = Array.isArray(chartLessons) && chartLessons.length
@@ -217,17 +225,25 @@ export default function QuizView() {
         }
 
         if (mode === "exam_desc") {
-          const ei = await fetchCourseExamIndex(courseId);
           if (!examGroup) {
+            await fetchCourseExamIndex(courseId);
             if (alive) setListState({ key: reqKey, items: [], error: false });
             return;
           }
+          // Fetch exam_index.json and first exam page in parallel instead of a serial waterfall
+          const [ei, firstPack] = await Promise.all([
+            fetchCourseExamIndex(courseId),
+            state.quizIndex < 40 ? fetchCourseExamPage(courseId, examGroup, 0) : Promise.resolve(null)
+          ]);
           const gIdx = examGroup === "residency" ? ei?.res : ei?.pre;
           const rows = Array.isArray(gIdx?.rows) ? gIdx!.rows : [];
           const pageSize = ei?.pageSize || 40;
           const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
           const targetPage = Math.max(0, Math.min(totalPages - 1, Math.floor(state.quizIndex / pageSize)));
-          const pack = await fetchCourseExamPage(courseId, examGroup, targetPage);
+          const pack =
+            targetPage === 0 && firstPack
+              ? firstPack
+              : await fetchCourseExamPage(courseId, examGroup, targetPage);
           if (targetPage + 1 < totalPages) prefetchCourseExamPage(courseId, examGroup, targetPage + 1);
 
           if (!pack && !ei) {
@@ -242,9 +258,15 @@ export default function QuizView() {
             if (cachedFiltered) {
               list = cachedFiltered;
             } else {
-              const allPages = await Promise.all(
-                Array.from({ length: totalPages }, (_, pi) => fetchCourseExamPage(courseId, examGroup, pi))
-              );
+              // Fetch exam pages in gentle batches of 4 to avoid saturating mobile connections
+              const allPages: Array<Awaited<ReturnType<typeof fetchCourseExamPage>>> = [];
+              for (let pi = 0; pi < totalPages; pi += 4) {
+                const batch = Array.from({ length: Math.min(4, totalPages - pi) }, (_, k) =>
+                  fetchCourseExamPage(courseId, examGroup, pi + k)
+                );
+                const resolved = await Promise.all(batch);
+                allPages.push(...resolved);
+              }
               const byId = new Map<string, Question>();
               for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
               list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
@@ -364,6 +386,25 @@ export default function QuizView() {
     }
     return buildExamPeriodOptions(loadedQs, examGroup, answers);
   }, [mode, examGroup, courseId, activeList.length, answersCount]);
+
+  const chartIdxForCounts = courseId ? state.courseChartIndexCache.get(courseId) : undefined;
+  const chapterProgressCounts = useMemo(() => {
+    const counts = new Map<string, { total: number; answered: number }>();
+    if (!courseId || mode !== "chapter" || chapterId || !chartIdxForCounts) return counts;
+    const answers = state.profile?.quizAnswers || {};
+    const rows = getChartTupleRows(chartIdxForCounts);
+    const chList = getChartChapters(chartIdxForCounts);
+    for (let i = 0; i < rows.length; i += 1) {
+      const r = rows[i];
+      const chM = chList[r[1]];
+      if (!chM) continue;
+      const prev = counts.get(chM[0]) || { total: 0, answered: 0 };
+      prev.total += 1;
+      if (typeof answers[r[0]]?.selectedIndex === "number") prev.answered += 1;
+      counts.set(chM[0], prev);
+    }
+    return counts;
+  }, [courseId, mode, chapterId, chartIdxForCounts, answersCount]);
 
   const goHub = () => {
     state.selectedQuizCourseId = null;
@@ -564,19 +605,7 @@ export default function QuizView() {
   // 3) Chapter picker
   if (mode === "chapter" && !chapterId) {
     const courseIdx = state.courseIndexCache.get(courseMeta.id);
-    const chartIdx = state.courseChartIndexCache.get(courseMeta.id);
-    const answers = state.profile?.quizAnswers || {};
-    const rows = getChartTupleRows(chartIdx);
-    const chList = getChartChapters(chartIdx);
-    const counts = new Map<string, { total: number; answered: number }>();
-    for (const r of rows) {
-      const chM = chList[r[1]];
-      if (!chM) continue;
-      const prev = counts.get(chM[0]) || { total: 0, answered: 0 };
-      prev.total += 1;
-      if (typeof answers[r[0]]?.selectedIndex === "number") prev.answered += 1;
-      counts.set(chM[0], prev);
-    }
+    const counts = chapterProgressCounts;
 
     return (
       <>

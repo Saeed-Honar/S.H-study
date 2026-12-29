@@ -12,19 +12,106 @@ import type {
   QuestionsPack,
   QuizExamGroup
 } from "../types";
-import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants";
+import { AVAILABLE_COURSES, OFFLINE_CACHE_NAME, PRACTICE_RESOURCES } from "./constants";
 import { hooks, modalState, notify, state } from "./store";
 import { saveAndSync } from "./storage";
 import { splitMarkdownIntoSlides, stripDecorativeChapterBanner } from "./markdown";
 import { estimateMinutes, findBestSlideIndexSmart, scoreTextMatch, showToast } from "./utils";
 
 const inFlightFetches = new Map<string, Promise<unknown>>();
+const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v2";
+const SLICE_FETCH_TIMEOUT_MS = 12000;
 
 function dedupFetch<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
   if (inFlightFetches.has(key)) return inFlightFetches.get(key) as Promise<T>;
   const p = fetcher().finally(() => inFlightFetches.delete(key));
   inFlightFetches.set(key, p);
   return p;
+}
+
+async function fetchWithTimeout(url: string, timeoutMs = SLICE_FETCH_TIMEOUT_MS): Promise<Response> {
+  if (typeof AbortController === "undefined") return fetch(url);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readJsonFromCaches(relUrl: string): Promise<unknown | null> {
+  if (typeof caches === "undefined") return null;
+  try {
+    const absUrl = typeof location !== "undefined" ? new URL(relUrl, new URL("./", location.href)).toString() : relUrl;
+    const offCache = await caches.open(OFFLINE_CACHE_NAME);
+    const offHit = await offCache.match(absUrl) || await offCache.match(relUrl);
+    if (offHit && offHit.ok && !isHtmlResponse(offHit)) return await offHit.json();
+    const keys = await caches.keys();
+    for (const k of keys) {
+      if (k === OFFLINE_CACHE_NAME || !k.startsWith("mcgee-study-")) continue;
+      const c = await caches.open(k);
+      const hit = (await c.match(absUrl)) || (await c.match(relUrl));
+      if (hit && hit.ok && !isHtmlResponse(hit)) return await hit.json();
+    }
+  } catch {
+    // ignore cache lookup errors
+  }
+  return null;
+}
+
+export function saveBootSnapshot(): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const courseIndexes: Record<string, unknown> = {};
+    for (const [k, v] of state.courseIndexCache.entries()) {
+      if (v && Array.isArray(v.chapters)) courseIndexes[k] = v;
+    }
+    const bookIndexes: Record<string, unknown> = {};
+    if (state.index && Array.isArray(state.index.parts)) bookIndexes.mcgee = state.index;
+    for (const [k, v] of state.bookIndexCache.entries()) {
+      if (v && Array.isArray(v.parts)) bookIndexes[k] = v;
+    }
+    if (Object.keys(courseIndexes).length || Object.keys(bookIndexes).length) {
+      localStorage.setItem(
+        BOOT_SNAPSHOT_KEY,
+        JSON.stringify({ ts: Date.now(), courseIndexes, bookIndexes })
+      );
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function hydrateBootSnapshot(): boolean {
+  try {
+    if (typeof localStorage === "undefined") return false;
+    localStorage.removeItem("elitemd_boot_snapshot_v1");
+    const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw) as {
+      courseIndexes?: Record<string, { chapters?: unknown[] }>;
+      bookIndexes?: Record<string, { parts?: unknown[] }>;
+    };
+    if (!snap || !snap.courseIndexes) return false;
+    let loaded = false;
+    for (const [k, v] of Object.entries(snap.courseIndexes)) {
+      if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {
+        state.courseIndexCache.set(k, v as never);
+        loaded = true;
+      }
+    }
+    if (snap.bookIndexes) {
+      for (const [k, v] of Object.entries(snap.bookIndexes)) {
+        if (!v || !Array.isArray(v.parts)) continue;
+        if (k === "mcgee" && !state.index) state.index = v as never;
+        else if (k !== "mcgee" && !state.bookIndexCache.has(k)) state.bookIndexCache.set(k, v as never);
+      }
+    }
+    return loaded;
+  } catch {
+    return false;
+  }
 }
 
 export function showScreenLoader(label = "در حال آماده‌سازی..."): void {
@@ -118,27 +205,52 @@ export async function ensureAllBookIndexes(): Promise<void> {
   await Promise.all(PRACTICE_RESOURCES.map((b) => fetchBookIndex(b.id)));
 }
 
-export async function fetchCourseIndex(courseId: string, force = false): Promise<CourseIndex | null> {
+export async function fetchCourseIndex(
+  courseId: string,
+  force = false,
+  silent = false
+): Promise<CourseIndex | null> {
   const cached = state.courseIndexCache.get(courseId);
   if (!force && cached && Array.isArray(cached.chapters)) return cached;
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
   if (!meta) return null;
   return dedupFetch(`cidx:${courseId}`, async () => {
     try {
-      const resp = await fetch(meta.indexUrl);
-      if (!resp.ok) return null;
+      const resp = await fetchWithTimeout(meta.indexUrl, 8000);
+      if (!resp.ok || isHtmlResponse(resp)) return null;
       const data = (await resp.json()) as CourseIndex;
       state.courseIndexCache.set(courseId, data);
-      notify();
+      if (!silent) {
+        saveBootSnapshot();
+        notify();
+      }
       return data;
     } catch {
+      const local = (await readJsonFromCaches(meta.indexUrl)) as CourseIndex | null;
+      if (local && Array.isArray(local.chapters)) {
+        state.courseIndexCache.set(courseId, local);
+        if (!silent) {
+          saveBootSnapshot();
+          notify();
+        }
+        return local;
+      }
       return null;
     }
   });
 }
 
 export async function ensureAllCourseIndexes(): Promise<void> {
-  await Promise.all(AVAILABLE_COURSES.map((c) => fetchCourseIndex(c.id)));
+  const missing = AVAILABLE_COURSES.filter((c) => {
+    const cached = state.courseIndexCache.get(c.id);
+    return !(cached && Array.isArray(cached.chapters));
+  });
+  if (!missing.length) return;
+  const results = await Promise.all(missing.map((c) => fetchCourseIndex(c.id, false, true)));
+  if (results.some(Boolean)) {
+    saveBootSnapshot();
+    notify();
+  }
 }
 
 export async function fetchCourseChapter(courseId: string, unitId: string): Promise<CourseUnitData | null> {
@@ -275,10 +387,25 @@ export async function fetchCourseExamPage(
   }
 
   return dedupFetch(`cexpg:${key}`, async () => {
-    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+    const sliceUrl = `data/courses/${courseId}/q/${prefix}_${safePage}.json`;
+    // 1) Check local Cache Storage for the slice first (instant 0ms, works even when navigator.onLine is flaky)
+    const cachedSlice = await readJsonFromCaches(sliceUrl);
+    if (isValidQuestionsPack(cachedSlice) && cachedSlice.questions.length > 0) {
+      cacheExamPageQuestions(courseId, group, safePage, cachedSlice);
+      return cachedSlice;
+    }
+
+    // 2) Check local Cache Storage for bundled full questions.json (offline pack stores questions.json, NOT q/*.json)
+    let fallback = await readCachedCourseQuestions(courseId);
+    let sliceNotFound = false;
+
+    // 3) Only hit network for the lightweight slice if neither local cache had it
+    if (!fallback && (typeof navigator === "undefined" || navigator.onLine !== false)) {
       try {
-        const resp = await fetch(`data/courses/${courseId}/q/${prefix}_${safePage}.json`);
-        if (resp.ok && !isHtmlResponse(resp)) {
+        const resp = await fetchWithTimeout(sliceUrl, SLICE_FETCH_TIMEOUT_MS);
+        if (resp.status === 404) {
+          sliceNotFound = true;
+        } else if (resp.ok && !isHtmlResponse(resp)) {
           const data = (await resp.json()) as unknown;
           if (isValidQuestionsPack(data) && data.questions.length > 0) {
             cacheExamPageQuestions(courseId, group, safePage, data);
@@ -286,10 +413,13 @@ export async function fetchCourseExamPage(
           }
         }
       } catch {
-        // fallback below
+        // only fall back to local cache below; never download 11MB over a flaky mobile link
       }
     }
-    const fallback = await fetchCourseQuestions(courseId);
+
+    if (!fallback && sliceNotFound) {
+      fallback = await fetchCourseQuestions(courseId);
+    }
     if (!fallback || !Array.isArray(fallback.questions)) return null;
     const examIdx = state.courseExamIndexCache.get(courseId);
     const groupRows = examIdx ? (group === "residency" ? examIdx.res?.rows : examIdx.pre?.rows) : null;
@@ -355,10 +485,25 @@ export async function fetchCourseChapterQuestions(
     return slice;
   }
   return dedupFetch(`cqch:${key}`, async () => {
-    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+    const sliceUrl = `data/courses/${courseId}/q/${unitId}.json`;
+    // 1) Check local Cache Storage for the slice first (instant 0ms)
+    const cachedSlice = await readJsonFromCaches(sliceUrl);
+    if (isValidQuestionsPack(cachedSlice) && cachedSlice.questions.length > 0) {
+      state.courseChapterQuestionsCache.set(key, cachedSlice);
+      return cachedSlice;
+    }
+
+    // 2) Check local Cache Storage for bundled full questions.json (offline pack) & index chapters once
+    let fallback = await readCachedCourseQuestions(courseId);
+    let sliceNotFound = false;
+
+    // 3) Only hit network for the lightweight slice if neither local cache had it
+    if (!fallback && (typeof navigator === "undefined" || navigator.onLine !== false)) {
       try {
-        const resp = await fetch(`data/courses/${courseId}/q/${unitId}.json`);
-        if (resp.ok && !isHtmlResponse(resp)) {
+        const resp = await fetchWithTimeout(sliceUrl, SLICE_FETCH_TIMEOUT_MS);
+        if (resp.status === 404) {
+          sliceNotFound = true;
+        } else if (resp.ok && !isHtmlResponse(resp)) {
           const data = (await resp.json()) as unknown;
           if (isValidQuestionsPack(data) && data.questions.length > 0) {
             state.courseChapterQuestionsCache.set(key, data);
@@ -366,10 +511,13 @@ export async function fetchCourseChapterQuestions(
           }
         }
       } catch {
-        // fallback below
+        // avoid downloading 11MB questions.json over a flaky network
       }
     }
-    const fallback = await fetchCourseQuestions(courseId);
+
+    if (!fallback && sliceNotFound) {
+      fallback = await fetchCourseQuestions(courseId);
+    }
     if (!fallback || !Array.isArray(fallback.questions)) return null;
     const slice: QuestionsPack = {
       course_id: courseId,
@@ -379,6 +527,17 @@ export async function fetchCourseChapterQuestions(
     if (slice.questions.length > 0) state.courseChapterQuestionsCache.set(key, slice);
     return slice;
   });
+}
+
+async function readCachedCourseQuestions(courseId: string): Promise<QuestionsPack | null> {
+  const existing = state.courseQuestionsCache.get(courseId);
+  if (existing && Array.isArray(existing.questions) && existing.questions.length > 0) return existing;
+  const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
+  if (!meta) return null;
+  const data = await readJsonFromCaches(meta.questionsUrl);
+  if (!isValidQuestionsPack(data) || !data.questions.length) return null;
+  state.courseQuestionsCache.set(courseId, data);
+  return data;
 }
 
 export async function fetchCourseQuestions(courseId: string): Promise<QuestionsPack | null> {

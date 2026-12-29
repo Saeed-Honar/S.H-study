@@ -1,9 +1,16 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { APP_VERSION, AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
-import { ensureAllBookIndexes, ensureAllCourseIndexes, getActiveBookMeta } from "./core/loader";
-import { VIEW_MOTION_PROPS, playLampTap, transitionThemeCircular } from "./core/motion";
+import { MotionConfig, motion } from "motion/react";
+import { AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
+import {
+  ensureAllBookIndexes,
+  ensureAllCourseIndexes,
+  getActiveBookMeta,
+  hydrateBootSnapshot,
+  saveBootSnapshot
+} from "./core/loader";
+import { playLampTap, transitionThemeCircular, VIEW_MOTION_PROPS } from "./core/motion";
 import { applyHashRoute, pushAppRoute } from "./core/router";
+import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
 import { hooks, modalState, notify, state, syncMeta, ui, useStoreVersion } from "./core/store";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
 import { startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
@@ -56,61 +63,6 @@ const OfflineModal = lazy(() =>
   import("./components/modals/OfflineModal").then((m) => ({ default: m.OfflineModal }))
 );
 
-const BOOT_SNAPSHOT_KEY = "elitemd_boot_snapshot_v2";
-
-function saveBootSnapshot(): void {
-  try {
-    const courseIndexes: Record<string, unknown> = {};
-    for (const [k, v] of state.courseIndexCache.entries()) {
-      if (v && Array.isArray(v.chapters)) courseIndexes[k] = v;
-    }
-    const bookIndexes: Record<string, unknown> = {};
-    if (state.index && Array.isArray(state.index.parts)) bookIndexes.mcgee = state.index;
-    for (const [k, v] of state.bookIndexCache.entries()) {
-      if (v && Array.isArray(v.parts)) bookIndexes[k] = v;
-    }
-    if (Object.keys(courseIndexes).length || Object.keys(bookIndexes).length) {
-      localStorage.setItem(
-        BOOT_SNAPSHOT_KEY,
-        JSON.stringify({ version: APP_VERSION, ts: Date.now(), courseIndexes, bookIndexes })
-      );
-    }
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function hydrateBootSnapshot(): boolean {
-  try {
-    localStorage.removeItem("elitemd_boot_snapshot_v1");
-    const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
-    if (!raw) return false;
-    const snap = JSON.parse(raw) as {
-      version?: string;
-      courseIndexes?: Record<string, { chapters?: unknown[] }>;
-      bookIndexes?: Record<string, { parts?: unknown[] }>;
-    };
-    if (!snap || snap.version !== APP_VERSION || !snap.courseIndexes) return false;
-    let loaded = false;
-    for (const [k, v] of Object.entries(snap.courseIndexes)) {
-      if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {
-        state.courseIndexCache.set(k, v as never);
-        loaded = true;
-      }
-    }
-    if (snap.bookIndexes) {
-      for (const [k, v] of Object.entries(snap.bookIndexes)) {
-        if (!v || !Array.isArray(v.parts)) continue;
-        if (k === "mcgee" && !state.index) state.index = v as never;
-        else if (k !== "mcgee" && !state.bookIndexCache.has(k)) state.bookIndexCache.set(k, v as never);
-      }
-    }
-    return loaded;
-  } catch {
-    return false;
-  }
-}
-
 function getContextLabel(): string {
   switch (state.view) {
     case "learning":
@@ -155,6 +107,16 @@ function LazyFallback() {
 export default function App() {
   useStoreVersion();
   const bootDoneRef = useRef(false);
+  const mainColRef = useRef<HTMLDivElement | null>(null);
+  const appRootRef = useRef<HTMLElement | null>(null);
+
+  // Restore smooth mobile horizontal RTL tab swipe slider (hub <-> learning <-> quiz <-> profile <-> settings)
+  useEffect(() => {
+    const shell = mainColRef.current;
+    const root = appRootRef.current;
+    if (!shell || !root) return;
+    return bindTabSwipe(shell, root);
+  }, []);
 
   // Wire global hooks for core modules
   useEffect(() => {
@@ -257,10 +219,10 @@ export default function App() {
       await enforceAuthResetEpoch();
       if (state.isAuthenticated && state.userCode) {
         state.profile = await loadLocalProfile(state.userCode);
+        hydrateBootSnapshot();
         const bootHash = (location.hash || "#hub").replace(/^#/, "");
-        const fastViews = ["", "hub", "learning", "profile", "settings"];
+        const fastViews = ["", "hub", "learning", "profile", "settings", "quiz", "comprehensive", "micro"];
         if (fastViews.includes(bootHash)) {
-          hydrateBootSnapshot();
           state.view = (bootHash || "hub") as AppView;
           notify();
           ensureAllCourseIndexes()
@@ -300,10 +262,10 @@ export default function App() {
   const todayScore = getTodayScore(state.profile);
   const todayMins = getTodayMinutes(state.profile);
 
-  const navigateRail = async (dest: AppView) => {
+  const navigateRail = (dest: AppView) => {
     if (!state.isAuthenticated) return;
+    setNextTabSlideDir(state.view, dest);
     if (dest === "quiz") {
-      await ensureAllCourseIndexes();
       state.selectedQuizCourseId = null;
       state.quizMode = null;
       state.quizExamGroup = null;
@@ -311,8 +273,10 @@ export default function App() {
       state.quizLessonId = null;
       state.quizPaletteOpen = false;
       state.quizShowMeta = false;
+      void ensureAllCourseIndexes();
     } else if (dest === "comprehensive" || dest === "micro" || dest === "learning") {
       state.expandedUnitId = null;
+      void ensureAllCourseIndexes();
     } else if (dest === "roadmap") {
       state.openParts.clear();
       state.openPartsInitialized = false;
@@ -386,6 +350,14 @@ export default function App() {
 
   const showNetBanner = showChrome && (syncMeta.isOffline || syncMeta.state === "error");
   const lastSyncStr = formatLastSyncTime();
+  const tabSlideDir = consumeTabSlideDir();
+  const viewKey = `${state.view}:${state.selectedCourseId || ""}:${state.activeBookId || ""}`;
+  const slideCls =
+    tabSlideDir === "to-left"
+      ? "md-tab-slide-left"
+      : tabSlideDir === "to-right"
+        ? "md-tab-slide-right"
+        : "";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -521,7 +493,7 @@ export default function App() {
         </aside>
       )}
 
-      <div className="main-column">
+      <div className="main-column" ref={mainColRef}>
         {showChrome && (
           <header className="context-bar" id="topbar">
             <div className="context-inner">
@@ -643,17 +615,19 @@ export default function App() {
                 : "container"
           }
           id="appRoot"
+          ref={appRootRef}
         >
           <ErrorBoundary>
             <Suspense fallback={<LazyFallback />}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={`${state.view}:${state.selectedCourseId || ""}:${state.activeBookId || ""}`}
-                  {...VIEW_MOTION_PROPS}
-                >
+              {slideCls ? (
+                <div key={viewKey} className={slideCls}>
+                  {renderView()}
+                </div>
+              ) : (
+                <motion.div key={viewKey} {...VIEW_MOTION_PROPS}>
                   {renderView()}
                 </motion.div>
-              </AnimatePresence>
+              )}
             </Suspense>
           </ErrorBoundary>
         </main>

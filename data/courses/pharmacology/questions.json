@@ -1,10 +1,11 @@
 {
   "course_id": "pharmacology",
-  "version": "1.17.0",
+  "version": "1.19.0",
   "orders": {
     "exam_desc": [
       "pha_ch03_q056",
       "pha_ch13_q018",
+      "pha_ch17_q014_ketorolac_72h",
       "pha_ch14_q023",
       "pha_ch16_q008",
       "pha_ch03_q020",
@@ -16,6 +17,7 @@
       "pha_ch03_q021",
       "pha_ch05_q025",
       "pha_ch08_q040",
+      "pha_ch18_q015_rai_permanent",
       "pha_ch02_q023",
       "pha_ch05_q027",
       "pha_ch07_q016",
@@ -48,6 +50,7 @@
       "pha_ch08_q015",
       "pha_ch09_q028",
       "pha_ch13_q004",
+      "pha_ch17_q019_rofecoxib_ihd",
       "pha_ch01_q006",
       "pha_ch07_q015",
       "pha_ch08_q029",
@@ -65,6 +68,7 @@
       "pha_ch14_q022",
       "pha_ch15_q009",
       "pha_ch16_q011",
+      "pha_ch17_q023_acetaminophen_actions",
       "pha_ch15_q006",
       "pha_ch01_q022",
       "pha_ch04_q026",
@@ -72,6 +76,7 @@
       "pha_ch14_q033",
       "pha_ch16_q009",
       "pha_ch06_q035",
+      "pha_ch17_q011_asa_asthma_leukotrienes",
       "pha_ch03_q019",
       "pha_ch04_q017",
       "pha_ch06_q010",
@@ -111,6 +116,8 @@
       "pha_ch16_q010",
       "pha_ch16_q017",
       "pha_ch16_q023",
+      "pha_ch17_q020_piroxicam_halflife",
+      "pha_ch17_q026_acetaminophen_asthma",
       "pha_ch01_q013",
       "pha_ch03_q041",
       "pha_ch07_q031",
@@ -130,10 +137,14 @@
       "pha_ch14_q032",
       "pha_ch15_q025",
       "pha_ch16_q007",
+      "pha_ch17_q015_celecoxib_less_ulcer",
+      "pha_ch17_q036_sulfinpyrazone_uricosuric",
+      "pha_ch18_q012_ptu_vs_mmi",
       "pha_ch02_q025",
       "pha_ch03_q017",
       "pha_ch15_q019",
       "pha_ch16_q006",
+      "pha_ch17_q007_ibuprofen_fastest_ra",
       "pha_ch01_q014",
       "pha_ch01_q031",
       "pha_ch01_q034",
@@ -162,6 +173,8 @@
       "pha_ch13_q020",
       "pha_ch15_q029",
       "pha_ch16_q018",
+      "pha_ch17_q018_valdecoxib_cv",
+      "pha_ch18_q010_thioamide_agranulocytosis_1",
       "pha_ch02_q007",
       "pha_ch04_q023",
       "pha_ch05_q013",
@@ -175,6 +188,7 @@
       "pha_ch10_q019",
       "pha_ch10_q023",
       "pha_ch12_q011",
+      "pha_ch17_q024_acetaminophen_no_antiinflamm",
       "pha_ch01_q020",
       "pha_ch02_q021",
       "pha_ch03_q001",
@@ -184,6 +198,7 @@
       "pha_ch06_q004",
       "pha_ch14_q002",
       "pha_ch14_q010",
+      "pha_ch18_q001_t4_overdose_weight_loss",
       "pha_ch13_q014",
       "pha_ch15_q003",
       "pha_ch01_q019",
@@ -217,6 +232,8 @@
       "pha_ch16_q012",
       "pha_ch16_q016",
       "pha_ch16_q019",
+      "pha_ch18_q007_ptu_allowed_pregnancy",
+      "pha_ch18_q009_methimazole_rash_2",
       "pha_ch03_q057",
       "pha_ch01_q001",
       "pha_ch01_q027",
@@ -238,6 +255,8 @@
       "pha_ch13_q015",
       "pha_ch13_q034",
       "pha_ch15_q008",
+      "pha_ch17_q001_celecoxib_cox2",
+      "pha_ch17_q031_methotrexate_lft",
       "pha_ch06_q002",
       "pha_ch06_q022",
       "pha_ch07_q013",
@@ -249,6 +268,7 @@
       "pha_ch12_q008",
       "pha_ch12_q018",
       "pha_ch12_q027",
+      "pha_ch17_q017_thrombosis_risk_drug",
       "pha_ch01_q029",
       "pha_ch02_q029",
       "pha_ch03_q002",
@@ -269,6 +289,9 @@
       "pha_ch16_q003",
       "pha_ch16_q022",
       "pha_ch16_q026",
+      "pha_ch17_q002_asa_irreversible_platelet",
+      "pha_ch18_q005_ptu_mechanism",
+      "pha_ch18_q011_methimazole_agranulocytosis_2",
       "pha_ch01_q002",
       "pha_ch01_q009",
       "pha_ch01_q016",
@@ -289,6 +312,11 @@
       "pha_ch15_q004",
       "pha_ch15_q011",
       "pha_ch16_q005",
+      "pha_ch17_q003_asa_irreversible_cox",
+      "pha_ch17_q021_hemophilia_celecoxib",
+      "pha_ch17_q027_acetaminophen_liver_failure",
+      "pha_ch17_q037_sulfinpyrazone_flare",
+      "pha_ch18_q008_methimazole_rash_1",
       "pha_ch01_q026",
       "pha_ch02_q024",
       "pha_ch07_q009",
@@ -316,6 +344,8 @@
       "pha_ch14_q025",
       "pha_ch15_q020",
       "pha_ch15_q024",
+      "pha_ch17_q008_piroxicam_halflife",
+      "pha_ch17_q016_celecoxib_thrombosis",
       "pha_ch01_q021",
       "pha_ch03_q016",
       "pha_ch03_q044",
@@ -332,6 +362,10 @@
       "pha_ch13_q003",
       "pha_ch14_q029",
       "pha_ch15_q041",
+      "pha_ch17_q004_asa_distinct_feature",
+      "pha_ch17_q022_acetaminophen_weak_cox",
+      "pha_ch17_q025_acetaminophen_peptic_ulcer",
+      "pha_ch18_q006_ptu_pregnancy",
       "pha_ch07_q006",
       "pha_ch07_q010",
       "pha_ch07_q014",
@@ -360,10 +394,13 @@
       "pha_ch08_q010",
       "pha_ch09_q010",
       "pha_ch10_q006",
+      "pha_ch17_q006_asa_platelet_enzyme",
+      "pha_ch17_q034_colchicine_microtubules",
       "pha_ch11_q022",
       "pha_ch15_q031",
       "pha_ch08_q011",
       "pha_ch16_q004",
+      "pha_ch17_q005_asa_longest_platelet",
       "pha_ch14_q011",
       "pha_ch16_q014",
       "pha_ch07_q026",
@@ -387,6 +424,7 @@
       "pha_ch02_q032",
       "pha_ch03_q022",
       "pha_ch15_q032",
+      "pha_ch17_q028_nac_antidote",
       "pha_ch15_q023",
       "pha_ch15_q035",
       "pha_ch07_q019",
@@ -401,6 +439,7 @@
       "pha_ch10_q027",
       "pha_ch11_q003",
       "pha_ch13_q025",
+      "pha_ch17_q009_mefenamic_dysmenorrhea",
       "pha_ch02_q005",
       "pha_ch02_q031",
       "pha_ch04_q028",
@@ -410,11 +449,14 @@
       "pha_ch04_q025",
       "pha_ch06_q019",
       "pha_ch10_q016",
+      "pha_ch17_q038_colchicine_prophylaxis",
       "pha_ch02_q019",
       "pha_ch03_q003",
       "pha_ch04_q002",
       "pha_ch06_q008",
+      "pha_ch18_q002_t4_chronic_overdose_triad",
       "pha_ch03_q035",
+      "pha_ch17_q033_indomethacin_acute_gout",
       "pha_ch03_q032",
       "pha_ch06_q024",
       "pha_ch03_q029",
@@ -422,6 +464,7 @@
       "pha_ch11_q001",
       "pha_ch03_q036",
       "pha_ch06_q018",
+      "pha_ch17_q012_reye_syndrome_asa",
       "pha_ch04_q010",
       "pha_ch05_q010",
       "pha_ch14_q005",
@@ -606,7 +649,22 @@
       "pha_ch16_q021",
       "pha_ch16_q024",
       "pha_ch16_q027",
-      "pha_ch16_q028"
+      "pha_ch16_q028",
+      "pha_ch17_q010_asa_toxicity_triad",
+      "pha_ch17_q013_nsaid_pregnancy_week20",
+      "pha_ch17_q029_infliximab_tnf",
+      "pha_ch17_q030_etanercept_tnf",
+      "pha_ch17_q032_hcq_eye_exam",
+      "pha_ch17_q035_colchicine_diarrhea",
+      "pha_ch17_q039_probenecid_methotrexate",
+      "pha_ch17_q040_febuxostat_xoi",
+      "pha_ch17_q041_allopurinol_6mp",
+      "pha_ch18_q003_elderly_low_dose_t4",
+      "pha_ch18_q004_t4_converts_to_t3",
+      "pha_ch18_q013_iodide_fastest",
+      "pha_ch18_q014_lugol_preop",
+      "pha_ch18_q016_propranolol_storm",
+      "pha_ch18_q017_amiodarone_t4_t3"
     ],
     "syllabus": [
       "pha_ch01_q001",
@@ -1212,7 +1270,65 @@
       "pha_ch16_q026",
       "pha_ch16_q027",
       "pha_ch16_q028",
-      "pha_ch16_q029"
+      "pha_ch16_q029",
+      "pha_ch17_q001_celecoxib_cox2",
+      "pha_ch17_q002_asa_irreversible_platelet",
+      "pha_ch17_q003_asa_irreversible_cox",
+      "pha_ch17_q004_asa_distinct_feature",
+      "pha_ch17_q005_asa_longest_platelet",
+      "pha_ch17_q006_asa_platelet_enzyme",
+      "pha_ch17_q007_ibuprofen_fastest_ra",
+      "pha_ch17_q008_piroxicam_halflife",
+      "pha_ch17_q009_mefenamic_dysmenorrhea",
+      "pha_ch17_q010_asa_toxicity_triad",
+      "pha_ch17_q011_asa_asthma_leukotrienes",
+      "pha_ch17_q012_reye_syndrome_asa",
+      "pha_ch17_q013_nsaid_pregnancy_week20",
+      "pha_ch17_q014_ketorolac_72h",
+      "pha_ch17_q015_celecoxib_less_ulcer",
+      "pha_ch17_q016_celecoxib_thrombosis",
+      "pha_ch17_q017_thrombosis_risk_drug",
+      "pha_ch17_q018_valdecoxib_cv",
+      "pha_ch17_q019_rofecoxib_ihd",
+      "pha_ch17_q020_piroxicam_halflife",
+      "pha_ch17_q021_hemophilia_celecoxib",
+      "pha_ch17_q022_acetaminophen_weak_cox",
+      "pha_ch17_q023_acetaminophen_actions",
+      "pha_ch17_q024_acetaminophen_no_antiinflamm",
+      "pha_ch17_q025_acetaminophen_peptic_ulcer",
+      "pha_ch17_q026_acetaminophen_asthma",
+      "pha_ch17_q027_acetaminophen_liver_failure",
+      "pha_ch17_q028_nac_antidote",
+      "pha_ch17_q029_infliximab_tnf",
+      "pha_ch17_q030_etanercept_tnf",
+      "pha_ch17_q031_methotrexate_lft",
+      "pha_ch17_q032_hcq_eye_exam",
+      "pha_ch17_q033_indomethacin_acute_gout",
+      "pha_ch17_q034_colchicine_microtubules",
+      "pha_ch17_q035_colchicine_diarrhea",
+      "pha_ch17_q036_sulfinpyrazone_uricosuric",
+      "pha_ch17_q037_sulfinpyrazone_flare",
+      "pha_ch17_q038_colchicine_prophylaxis",
+      "pha_ch17_q039_probenecid_methotrexate",
+      "pha_ch17_q040_febuxostat_xoi",
+      "pha_ch17_q041_allopurinol_6mp",
+      "pha_ch18_q001_t4_overdose_weight_loss",
+      "pha_ch18_q002_t4_chronic_overdose_triad",
+      "pha_ch18_q003_elderly_low_dose_t4",
+      "pha_ch18_q004_t4_converts_to_t3",
+      "pha_ch18_q005_ptu_mechanism",
+      "pha_ch18_q006_ptu_pregnancy",
+      "pha_ch18_q007_ptu_allowed_pregnancy",
+      "pha_ch18_q008_methimazole_rash_1",
+      "pha_ch18_q009_methimazole_rash_2",
+      "pha_ch18_q010_thioamide_agranulocytosis_1",
+      "pha_ch18_q011_methimazole_agranulocytosis_2",
+      "pha_ch18_q012_ptu_vs_mmi",
+      "pha_ch18_q013_iodide_fastest",
+      "pha_ch18_q014_lugol_preop",
+      "pha_ch18_q015_rai_permanent",
+      "pha_ch18_q016_propranolol_storm",
+      "pha_ch18_q017_amiodarone_t4_t3"
     ]
   },
   "questions": [
@@ -32230,6 +32346,2929 @@
       "learning_stage": 3,
       "explanation_schema_status": "4card",
       "phase2_flags": []
+    },
+    {
+      "q_id": "pha_ch17_q001_celecoxib_cox2",
+      "fingerprint": "ch_017_001",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 1,
+      "exam_year": 1395,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۵ قطب ۷ اصفهان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۵ قطب ۷ اصفهان"
+      ],
+      "topic_tags": [
+        "سلکوکسیب",
+        "مهارکننده COX-2",
+        "سیکلواکسیژناز"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر به‌طور انتخابی آنزیم `COX-2` را مهار می‌کند؟",
+      "options": [
+        "سلکوکسیب",
+        "ایبوپروفن",
+        "ناپروکسن",
+        "ایندومتاسین"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "سلکوکسیب نخستین مهارکننده انتخابی و برگشت‌پذیر آنزیم `COX-2` است که برای کاهش عوارض گوارشی نسبت به `NSAID`های غیرانتخابی ساخته شد. این دارو اثر حفاظتی `COX-1` در مخاط معده را کمتر مختل می‌کند، اما با افزایش نسبی خطر حوادث ترومبوتیک قلبی‌عروقی همراه است.\n\n- **گزینه ب:** ایبوپروفن هر دو ایزوفرم `COX-1` و `COX-2` را به‌صورت غیرانتخابی و برگشت‌پذیر مهار می‌کند.\n- **گزینه ج:** ناپروکسن یک مهارکننده غیرانتخابی و برگشت‌پذیر با نیمه‌عمر طولانی است.\n- **گزینه د:** ایندومتاسین مهارکننده غیرانتخابی `COX` با اثر ضدالتهابی قوی و عوارض گوارشی قابل توجه است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "سلکوکسیب نخستین مهارکننده انتخابی و برگشت‌پذیر آنزیم `COX-2` است که برای کاهش عوارض گوارشی نسبت به `NSAID`های غیرانتخابی ساخته شد. این دارو اثر حفاظتی `COX-1` در مخاط معده را کمتر مختل می‌کند، اما با افزایش نسبی خطر حوادث ترومبوتیک قلبی‌عروقی همراه است.",
+      "option_notes": [
+        "",
+        "ایبوپروفن هر دو ایزوفرم `COX-1` و `COX-2` را به‌صورت غیرانتخابی و برگشت‌پذیر مهار می‌کند.",
+        "ناپروکسن یک مهارکننده غیرانتخابی و برگشت‌پذیر با نیمه‌عمر طولانی است.",
+        "ایندومتاسین مهارکننده غیرانتخابی `COX` با اثر ضدالتهابی قوی و عوارض گوارشی قابل توجه است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Overview & COX-2 inhibitors",
+      "key_quote": "Celecoxib was the first member of a newer NSAID subgroup, the cyclooxygenase-2 (COX-2)-selective inhibitors.",
+      "reference_status": "verified",
+      "pedagogical_order": 1,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q002_asa_irreversible_platelet",
+      "fingerprint": "ch_017_002",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 2,
+      "exam_year": 1394,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۴ قطب ۹ مشهد",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۴ قطب ۹ مشهد"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "مهار برگشت‌ناپذیر",
+        "ضدپلاکت"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای `NSAID` به‌طور برگشت‌ناپذیر تجمع پلاکت‌ها را مهار می‌کند؟",
+      "options": [
+        "مفنامیک اسید",
+        "ایبوپروفن",
+        "دیکلوفناک",
+        "آسپیرین"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "تفاوت بنیادی آسپیرین با سایر داروهای `NSAID` آن است که آسپیرین با استیلاسیون، آنزیم سیکلواکسیژناز را به‌صورت برگشت‌ناپذیر مهار می‌کند. چون پلاکت هسته ندارد و نمی‌تواند آنزیم جدید بسازد، اثر ضدپلاکتی آسپیرین تا پایان عمر پلاکت باقی می‌ماند و طولانی‌تر از سایر `NSAID`ها است.\n\n- **گزینه الف:** مفنامیک اسید مهارکننده برگشت‌پذیر `COX` است و اثر ضدپلاکتی دائمی ایجاد نمی‌کند.\n- **گزینه ب:** ایبوپروفن اتصال برگشت‌پذیر با `COX` دارد و اثر آن محدود به حضور دارو در خون است.\n- **گزینه ج:** دیکلوفناک مهارکننده برگشت‌پذیر و غیرانتخابی با نیمه‌عمر کوتاه است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "تفاوت بنیادی آسپیرین با سایر داروهای `NSAID` آن است که آسپیرین با استیلاسیون، آنزیم سیکلواکسیژناز را به‌صورت برگشت‌ناپذیر مهار می‌کند. چون پلاکت هسته ندارد و نمی‌تواند آنزیم جدید بسازد، اثر ضدپلاکتی آسپیرین تا پایان عمر پلاکت باقی می‌ماند و طولانی‌تر از سایر `NSAID`ها است.",
+      "option_notes": [
+        "مفنامیک اسید مهارکننده برگشت‌پذیر `COX` است و اثر ضدپلاکتی دائمی ایجاد نمی‌کند.",
+        "ایبوپروفن اتصال برگشت‌پذیر با `COX` دارد و اثر آن محدود به حضور دارو در خون است.",
+        "دیکلوفناک مهارکننده برگشت‌پذیر و غیرانتخابی با نیمه‌عمر کوتاه است.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Mechanism of aspirin",
+      "key_quote": "Aspirin (but not its active metabolite, salicylate) acetylates and thereby irreversibly inhibits cyclooxygenase, whereas the inhibition produced by other NSAIDs is reversible.",
+      "reference_status": "verified",
+      "pedagogical_order": 2,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q003_asa_irreversible_cox",
+      "fingerprint": "ch_017_003",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 3,
+      "exam_year": 1394,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۴ قطب ۱۰ تهران",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۴ قطب ۱۰ تهران"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "COX",
+        "برگشت‌ناپذیر"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر به‌صورت غیرقابل برگشت موجب مهار آنزیم‌های `COX` می‌شوند؟",
+      "options": [
+        "سلکوکسیب",
+        "آسپیرین",
+        "ایبوپروفن",
+        "استامینوفن"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "آسپیرین تنها داروی این فهرست است که با استیلاسیون کووالان، آنزیم‌های `COX-1` و `COX-2` را به‌صورت غیرقابل برگشت مهار می‌کند. این ویژگی مبنای کاربرد آسپیرین با دوز پایین به عنوان داروی ضدپلاکت است.\n\n- **گزینه الف:** سلکوکسیب آنزیم `COX-2` را به‌صورت انتخابی و برگشت‌پذیر مهار می‌کند.\n- **گزینه ج:** ایبوپروفن مهارکننده غیرانتخابی و برگشت‌پذیر سیکلواکسیژناز است.\n- **گزینه د:** استامینوفن مهارکننده بسیار ضعیف `COX-1` و `COX-2` محیطی است و مهار برگشت‌ناپذیر ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "آسپیرین تنها داروی این فهرست است که با استیلاسیون کووالان، آنزیم‌های `COX-1` و `COX-2` را به‌صورت غیرقابل برگشت مهار می‌کند. این ویژگی مبنای کاربرد آسپیرین با دوز پایین به عنوان داروی ضدپلاکت است.",
+      "option_notes": [
+        "سلکوکسیب آنزیم `COX-2` را به‌صورت انتخابی و برگشت‌پذیر مهار می‌کند.",
+        "",
+        "ایبوپروفن مهارکننده غیرانتخابی و برگشت‌پذیر سیکلواکسیژناز است.",
+        "استامینوفن مهارکننده بسیار ضعیف `COX-1` و `COX-2` محیطی است و مهار برگشت‌ناپذیر ندارد."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Mechanism of aspirin",
+      "key_quote": "Aspirin acetylates and thereby irreversibly inhibits cyclooxygenase... basis for its use as an antiplatelet drug.",
+      "reference_status": "verified",
+      "pedagogical_order": 3,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q004_asa_distinct_feature",
+      "fingerprint": "ch_017_004",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 4,
+      "exam_year": 1393,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۳ قطب ۲ تبریز",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۳ قطب ۲ تبریز"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "مکانیسم اثر",
+        "برگشت‌ناپذیر"
+      ],
+      "difficulty": 1,
+      "stem": "به چه علت آسپیرین از سایر داروهای `NSAID` متمایز است؟",
+      "options": [
+        "به‌صورت انتخابی آنزیم `COX-3` را مهار می‌کند.",
+        "دوز متوسط آن از حملات نقرسی جلوگیری می‌کند.",
+        "احتمال وقوع کانسر کولون را کاهش می‌دهد.",
+        "مولکول هدف را به‌صورت برگشت‌ناپذیر مهار می‌کند."
+      ],
+      "correct_index": 3,
+      "explanation_fa": "ویژگی متمایزکننده آسپیرین نسبت به دیگر `NSAID`ها مهار برگشت‌ناپذیر مولکول هدف (`COX`) است. این ویژگی باعث دوام طولانی‌تر اثر ضدپلاکتی آن در برابر داروهای برگشت‌پذیر می‌شود.\n\n- **گزینه الف:** مهار احتمالی `COX-3` در مغز به استامینوفن نسبت داده می‌شود، نه آسپیرین.\n- **گزینه ب:** آسپیرین دفع کلیوی اسید اوریک را کاهش می‌دهد و در نقرس نباید استفاده شود.\n- **گزینه ج:** کاهش خطر سرطان کولون ویژگی مشترک مصرف طولانی‌مدت بسیاری از `NSAID`ها است و مختص آسپیرین نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "ویژگی متمایزکننده آسپیرین نسبت به دیگر `NSAID`ها مهار برگشت‌ناپذیر مولکول هدف (`COX`) است. این ویژگی باعث دوام طولانی‌تر اثر ضدپلاکتی آن در برابر داروهای برگشت‌پذیر می‌شود.",
+      "option_notes": [
+        "مهار احتمالی `COX-3` در مغز به استامینوفن نسبت داده می‌شود، نه آسپیرین.",
+        "آسپیرین دفع کلیوی اسید اوریک را کاهش می‌دهد و در نقرس نباید استفاده شود.",
+        "کاهش خطر سرطان کولون ویژگی مشترک مصرف طولانی‌مدت بسیاری از `NSAID`ها است و مختص آسپیرین نیست.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q1 & Mechanism",
+      "key_quote": "Among NSAIDs, aspirin is unique because it (A) Irreversibly inhibits its target enzyme.",
+      "reference_status": "verified",
+      "pedagogical_order": 4,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q005_asa_longest_platelet",
+      "fingerprint": "ch_017_005",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 5,
+      "exam_year": 1389,
+      "exam_season_num": 4,
+      "exam_type": "residency",
+      "exam_label": "دستیاری اسفند ۸۹",
+      "exam_appearances": [
+        "دستیاری اسفند ۸۹"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "عملکرد پلاکتی",
+        "مدت اثر"
+      ],
+      "difficulty": 1,
+      "stem": "اثر کدام یک از داروهای `NSAID` زیر بر عملکرد پلاکتی طولانی‌تر است؟",
+      "options": [
+        "ناپروکسن",
+        "ایندومتاسین",
+        "ایبوپروفن",
+        "آسپیرین"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "با وجود نیمه‌عمر فارماکوکینتیک کوتاه آسپیرین (حدود ۱۵ دقیقه)، اثر آن بر عملکرد پلاکت‌ها بسیار طولانی‌تر از سایر `NSAID`ها است؛ زیرا استیلاسیون `COX-1` پلاکتی برگشت‌ناپذیر است و تا تولید پلاکت‌های جدید ادامه می‌یابد.\n\n- **گزینه الف:** ناپروکسن نیمه‌عمر پلاسمایی طولانی (۱۴ ساعت) دارد اما مهار `COX` آن برگشت‌پذیر است.\n- **گزینه ب:** ایندومتاسین مهارکننده برگشت‌پذیر با نیمه‌عمر ۴ تا ۵ ساعت است.\n- **گزینه ج:** ایبوپروفن مهارکننده برگشت‌پذیر با نیمه‌عمر کوتاه حدود ۲ ساعت است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "با وجود نیمه‌عمر فارماکوکینتیک کوتاه آسپیرین (حدود ۱۵ دقیقه)، اثر آن بر عملکرد پلاکت‌ها بسیار طولانی‌تر از سایر `NSAID`ها است؛ زیرا استیلاسیون `COX-1` پلاکتی برگشت‌ناپذیر است و تا تولید پلاکت‌های جدید ادامه می‌یابد.",
+      "option_notes": [
+        "ناپروکسن نیمه‌عمر پلاسمایی طولانی (۱۴ ساعت) دارد اما مهار `COX` آن برگشت‌پذیر است.",
+        "ایندومتاسین مهارکننده برگشت‌پذیر با نیمه‌عمر ۴ تا ۵ ساعت است.",
+        "ایبوپروفن مهارکننده برگشت‌پذیر با نیمه‌عمر کوتاه حدود ۲ ساعت است.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Drug Summary Table (Aspirin)",
+      "key_quote": "Duration of activity is longer than pharmacokinetic half-life of drug due to irreversible COX inhibition.",
+      "reference_status": "verified",
+      "pedagogical_order": 5,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q006_asa_platelet_enzyme",
+      "fingerprint": "ch_017_006",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 6,
+      "exam_year": 1391,
+      "exam_season_num": 1,
+      "exam_type": "residency",
+      "exam_label": "دستیاری فروردین ۹۱",
+      "exam_appearances": [
+        "دستیاری فروردین ۹۱"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "ترومبوکسان",
+        "پلاکت"
+      ],
+      "difficulty": 2,
+      "stem": "اثر ضدپلاکتی `ASA` (استیل‌سالیسیلیک اسید) ناشی از مهار دائمی کدام آنزیم پلاکتی است؟",
+      "options": [
+        "فسفودی‌استراز",
+        "فسفولیپاز C",
+        "لیپواکسیژناز",
+        "ترومبوکسان سینتاز"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "آسپیرین با استیلاسیون برگشت‌ناپذیر سیکلواکسیژناز-۱ (`COX-1`) مسیر ساخت پروستاگلاندین و ترومبوکسان `A2` را در پلاکت‌ها برای تمام طول عمر پلاکت متوقف می‌کند. نکته دقیق علمی آن است که هدف مستقیم آسپیرین `COX-1` است و نه خود آنزیم ترومبوکسان سینتاز، اما چون `COX-1` در میان گزینه‌های این سؤال نیامده، ترومبوکسان سینتاز کلید امتحانی پذیرفته‌شده سؤال است.\n\n- **گزینه الف:** مهارکننده‌های فسفودی‌استراز مانند دی‌پیریدامول و سیلوستازول سطح `cAMP` را بالا می‌برند و هدف آسپیرین نیستند.\n- **گزینه ب:** فسفولیپاز `C` در مسیر سیگنال‌دهی اینوزیتول تری‌فسفات نقش دارد و با آسپیرین مهار نمی‌شود.\n- **گزینه ج:** لیپواکسیژناز مسیر ساخت لکوترین‌ها را پیش می‌برد و هدف داروهای مهارکننده `COX` مانند آسپیرین نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "آسپیرین با استیلاسیون برگشت‌ناپذیر سیکلواکسیژناز-۱ (`COX-1`) مسیر ساخت پروستاگلاندین و ترومبوکسان `A2` را در پلاکت‌ها برای تمام طول عمر پلاکت متوقف می‌کند. نکته دقیق علمی آن است که هدف مستقیم آسپیرین `COX-1` است و نه خود آنزیم ترومبوکسان سینتاز، اما چون `COX-1` در میان گزینه‌های این سؤال نیامده، ترومبوکسان سینتاز کلید امتحانی پذیرفته‌شده سؤال است.",
+      "option_notes": [
+        "مهارکننده‌های فسفودی‌استراز مانند دی‌پیریدامول و سیلوستازول سطح `cAMP` را بالا می‌برند و هدف آسپیرین نیستند.",
+        "فسفولیپاز `C` در مسیر سیگنال‌دهی اینوزیتول تری‌فسفات نقش دارد و با آسپیرین مهار نمی‌شود.",
+        "لیپواکسیژناز مسیر ساخت لکوترین‌ها را پیش می‌برد و هدف داروهای مهارکننده `COX` مانند آسپیرین نیست.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Mechanism of aspirin",
+      "key_quote": "Aspirin acetylates and thereby irreversibly inhibits cyclooxygenase... results in decreased thromboxane and prostaglandin synthesis.",
+      "reference_status": "verified",
+      "pedagogical_order": 6,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q007_ibuprofen_fastest_ra",
+      "fingerprint": "ch_017_007",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 7,
+      "exam_year": 1397,
+      "exam_season_num": 3,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی میاندوره آذر ۹۷",
+      "exam_appearances": [
+        "پرانترنی میاندوره آذر ۹۷"
+      ],
+      "topic_tags": [
+        "ایبوپروفن",
+        "آرتریت روماتوئید",
+        "شروع اثر"
+      ],
+      "difficulty": 2,
+      "stem": "در بیمار مبتلا به آرتریت روماتوئید که تحت درمان با داروهای زیر قرار گرفته است، اثر ضدالتهابی کدام دارو سریع‌تر بروز می‌کند؟",
+      "options": [
+        "متوترکسات",
+        "هیدروکسی‌کلروکین",
+        "پردنیزولون",
+        "ایبوپروفن"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "داروهای `NSAID` مانند ایبوپروفن اثر ضدالتهابی سریع و فوری دارند و از نظر سرعت شروع اثر سریع‌تر از کورتیکواستروئیدها و بسیار سریع‌تر از داروهای `DMARD` عمل می‌کنند. داروهای `DMARD` مثل متوترکسات و هیدروکسی‌کلروکین به ۶ هفته تا ۶ ماه زمان برای بروز اثر کامل نیاز دارند.\n\n- **گزینه الف:** متوترکسات یک `DMARD` آهسته‌اثر است که بروز فایده بالینی آن هفته‌ها تا ماه‌ها طول می‌کشد.\n- **گزینه ب:** هیدروکسی‌کلروکین در گروه `DMARD`های آهسته‌اثر قرار دارد و شروع اثر سریعی ندارد.\n- **گزینه ج:** پردنیزولون از نظر سرعت اثر در رده میانی قرار می‌گیرد؛ یعنی سریع‌تر از `DMARD`ها اما کندتر از `NSAID`ها عمل می‌کند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "داروهای `NSAID` مانند ایبوپروفن اثر ضدالتهابی سریع و فوری دارند و از نظر سرعت شروع اثر سریع‌تر از کورتیکواستروئیدها و بسیار سریع‌تر از داروهای `DMARD` عمل می‌کنند. داروهای `DMARD` مثل متوترکسات و هیدروکسی‌کلروکین به ۶ هفته تا ۶ ماه زمان برای بروز اثر کامل نیاز دارند.",
+      "option_notes": [
+        "متوترکسات یک `DMARD` آهسته‌اثر است که بروز فایده بالینی آن هفته‌ها تا ماه‌ها طول می‌کشد.",
+        "هیدروکسی‌کلروکین در گروه `DMARD`های آهسته‌اثر قرار دارد و شروع اثر سریعی ندارد.",
+        "پردنیزولون از نظر سرعت اثر در رده میانی قرار می‌گیرد؛ یعنی سریع‌تر از `DMARD`ها اما کندتر از `NSAID`ها عمل می‌کند.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, DMARDs & Corticosteroids",
+      "key_quote": "Corticosteroids can be considered anti-inflammatory drugs with an intermediate rate of action (ie, slower than NSAIDs but faster than other DMARDs).",
+      "reference_status": "verified",
+      "pedagogical_order": 7,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q008_piroxicam_halflife",
+      "fingerprint": "ch_017_008",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 8,
+      "exam_year": 1393,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۳ قطب ۹ مشهد",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۳ قطب ۹ مشهد"
+      ],
+      "topic_tags": [
+        "پیروکسیکام",
+        "نیمه‌عمر",
+        "NSAID"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای `NSAID` زیر دارای طولانی‌ترین نیمه‌عمر بوده و تجویز روزی یک بار آن کافی است؟",
+      "options": [
+        "پیروکسیکام",
+        "دیکلوفناک",
+        "ایندومتاسین",
+        "سلکوکسیب"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "بر اساس جدول فارماکوکینتیک کاتزونگ و ترور ۱۳، پیروکسیکام نیمه‌عمری حدود ۵۷ ساعت دارد که در میان گزینه‌های سؤال با فاصله زیاد طولانی‌ترین است و امکان مصرف روزی یک بار را فراهم می‌کند.\n\n- **گزینه ب:** دیکلوفناک نیمه‌عمر بسیار کوتاه حدود ۱٫۱ ساعت دارد.\n- **گزینه ج:** ایندومتاسین نیمه‌عمری حدود ۴ تا ۵ ساعت دارد.\n- **گزینه د:** سلکوکسیب نیمه‌عمری حدود ۱۱ ساعت دارد که بسیار کوتاه‌تر از پیروکسیکام است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "بر اساس جدول فارماکوکینتیک کاتزونگ و ترور ۱۳، پیروکسیکام نیمه‌عمری حدود ۵۷ ساعت دارد که در میان گزینه‌های سؤال با فاصله زیاد طولانی‌ترین است و امکان مصرف روزی یک بار را فراهم می‌کند.",
+      "option_notes": [
+        "",
+        "دیکلوفناک نیمه‌عمر بسیار کوتاه حدود ۱٫۱ ساعت دارد.",
+        "ایندومتاسین نیمه‌عمری حدود ۴ تا ۵ ساعت دارد.",
+        "سلکوکسیب نیمه‌عمری حدود ۱۱ ساعت دارد که بسیار کوتاه‌تر از پیروکسیکام است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Table 36-1",
+      "key_quote": "Piroxicam: 57 h; Celecoxib: 11 h; Indomethacin: 4-5 h; Diclofenac: 1.1 h.",
+      "reference_status": "verified",
+      "pedagogical_order": 8,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q009_mefenamic_dysmenorrhea",
+      "fingerprint": "ch_017_009",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l01",
+      "syllabus_order": 9,
+      "exam_year": 1383,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۸۳",
+      "exam_appearances": [
+        "پرانترنی اسفند ۸۳"
+      ],
+      "topic_tags": [
+        "مفنامیک اسید",
+        "دیسمنوره",
+        "NSAID"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر در درمان درد ناشی از دیسمنوره مناسب‌تر است؟",
+      "options": [
+        "کلشی‌سین",
+        "استامینوفن",
+        "آسپیرین",
+        "مفنامیک اسید"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "درد دیسمنوره ناشی از انقباضات رحمی با واسطه پروستاگلاندین‌ها است؛ بنابراین `NSAID`ها مانند مفنامیک اسید به دلیل مهار مستقیم سنتز پروستاگلاندین و اثر ضدالتهابی مناسب، درمان انتخابی مؤثرتری هستند.\n\n- **گزینه الف:** کلشی‌سین داروی نقرس و مهارکننده میکروتوبول است و نقشی در درمان دیسمنوره ندارد.\n- **گزینه ب:** استامینوفن اثر ضدالتهابی و مهار پروستاگلاندین محیطی ضعیفی دارد و از `NSAID`ها در دیسمنوره کمتر مؤثر است.\n- **گزینه ج:** آسپیرین به دلیل اثر ضدپلاکتی طولانی و خطر بیشتر خونریزی و تحریک گوارشی گزینه مناسبی برای دیسمنوره نیست.\n\n**مقایسه آسپیرین، NSAIDهای غیرانتخابی و سلکوکسیب**\n| دارو یا گروه | مکانیسم اثر روی COX | ویژگی یا کاربرد شاخص |\n|---|---|---|\n| آسپیرین (`ASA`) | مهار برگشت‌ناپذیر `COX-1` و `COX-2` با استیلاسیون | اثر ضدپلاکتی طولانی؛ دوز کم زیر ۳۰۰، متوسط ۳۰۰ تا ۲۴۰۰، بالا ۲۴۰۰ تا ۴۰۰۰ میلی‌گرم |\n| ایبوپروفن | مهار برگشت‌پذیر و غیرانتخابی `COX` | نیمه‌عمر کوتاه حدود ۲ ساعت و ایمنی نسبی خوب |\n| ناپروکسن و پیروکسیکام | مهار برگشت‌پذیر و غیرانتخابی `COX` | نیمه‌عمر طولانی (ناپروکسن ۱۴ و پیروکسیکام ۵۷ ساعت) با دفعات مصرف کمتر |\n| کتورولاک | مهار برگشت‌پذیر و غیرانتخابی `COX` | تنها `NSAID` تزریقی؛ ضددرد قوی سیستمیک برای درد پس از جراحی |\n| سلکوکسیب | مهار انتخابی و برگشت‌پذیر `COX-2` | عوارض گوارشی کمتر، اما افزایش خطر ترومبوز شریانی |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "درد دیسمنوره ناشی از انقباضات رحمی با واسطه پروستاگلاندین‌ها است؛ بنابراین `NSAID`ها مانند مفنامیک اسید به دلیل مهار مستقیم سنتز پروستاگلاندین و اثر ضدالتهابی مناسب، درمان انتخابی مؤثرتری هستند.",
+      "option_notes": [
+        "کلشی‌سین داروی نقرس و مهارکننده میکروتوبول است و نقشی در درمان دیسمنوره ندارد.",
+        "استامینوفن اثر ضدالتهابی و مهار پروستاگلاندین محیطی ضعیفی دارد و از `NSAID`ها در دیسمنوره کمتر مؤثر است.",
+        "آسپیرین به دلیل اثر ضدپلاکتی طولانی و خطر بیشتر خونریزی و تحریک گوارشی گزینه مناسبی برای دیسمنوره نیست.",
+        ""
+      ],
+      "summary_table": {
+        "title": "مقایسه آسپیرین، NSAIDهای غیرانتخابی و سلکوکسیب",
+        "headers": [
+          "دارو یا گروه",
+          "مکانیسم اثر روی COX",
+          "ویژگی یا کاربرد شاخص"
+        ],
+        "rows": [
+          [
+            "آسپیرین (`ASA`)",
+            "مهار برگشت‌ناپذیر `COX-1` و `COX-2` با استیلاسیون",
+            "اثر ضدپلاکتی طولانی؛ دوز کم زیر ۳۰۰، متوسط ۳۰۰ تا ۲۴۰۰، بالا ۲۴۰۰ تا ۴۰۰۰ میلی‌گرم"
+          ],
+          [
+            "ایبوپروفن",
+            "مهار برگشت‌پذیر و غیرانتخابی `COX`",
+            "نیمه‌عمر کوتاه حدود ۲ ساعت و ایمنی نسبی خوب"
+          ],
+          [
+            "ناپروکسن و پیروکسیکام",
+            "مهار برگشت‌پذیر و غیرانتخابی `COX`",
+            "نیمه‌عمر طولانی (ناپروکسن ۱۴ و پیروکسیکام ۵۷ ساعت) با دفعات مصرف کمتر"
+          ],
+          [
+            "کتورولاک",
+            "مهار برگشت‌پذیر و غیرانتخابی `COX`",
+            "تنها `NSAID` تزریقی؛ ضددرد قوی سیستمیک برای درد پس از جراحی"
+          ],
+          [
+            "سلکوکسیب",
+            "مهار انتخابی و برگشت‌پذیر `COX-2`",
+            "عوارض گوارشی کمتر، اما افزایش خطر ترومبوز شریانی"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Other NSAIDs",
+      "key_quote": "They are also used to treat many other conditions, including dysmenorrhea, headache, and patent ductus arteriosus in premature infants.",
+      "reference_status": "verified",
+      "pedagogical_order": 9,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q010_asa_toxicity_triad",
+      "fingerprint": "ch_017_010",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 10,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "مسمومیت آسپیرین",
+        "اسیدوز متابولیک",
+        "هیپرترمی"
+      ],
+      "difficulty": 2,
+      "stem": "یک دختر ۱۶ ساله متعاقب مسمومیت با آسپیرین به اورژانس بیمارستان آورده شده است. کدام یک از علائم زیر به نفع مسمومیت با آسپیرین است؟",
+      "options": [
+        "سرکوب مغز استخوان و آنمی آپلاستیک",
+        "هیپرترمی، اسیدوز متابولیک و کما",
+        "تب، اختلال عملکرد کبد و آنسفالوپاتی",
+        "راش پوستی، نفریت بینابینی و نارسایی حاد کلیه"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "در مسمومیت با دوزهای بالای آسپیرین ابتدا وزوز گوش، سرگیجه، هیپرونتیلاسیون و آلکالوز تنفسی دیده می‌شود. در دوزهای بسیار بالا، اسیدوز متابولیک، دهیدراتاسیون، هیپرترمی (نه هیپوترمی)، کلاپس، کما و مرگ رخ می‌دهد و آنتی‌دوت اختصاصی برای آن وجود ندارد.\n\n- **گزینه الف:** سرکوب مغز استخوان و آنمی آپلاستیک بیشتر در عوارض نادر آلوپورینول یا ایندومتاسین مطرح است، نه تابلوی حاد مسمومیت آسپیرین.\n- **گزینه ج:** اختلال حاد کبد و آنسفالوپاتی در سندرم رای (در کودکان ویروسی) یا نارسایی کبد استامینوفن مطرح می‌شود، نه مسمومیت مستقیم نوجوان با دوز بالا.\n- **گزینه د:** نفریت بینابینی و نارسایی حاد کلیه عارضه مصرف مزمن هستند و تابلوی حاد مسمومیت اورژانسی با آسپیرین را نمی‌سازند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در مسمومیت با دوزهای بالای آسپیرین ابتدا وزوز گوش، سرگیجه، هیپرونتیلاسیون و آلکالوز تنفسی دیده می‌شود. در دوزهای بسیار بالا، اسیدوز متابولیک، دهیدراتاسیون، هیپرترمی (نه هیپوترمی)، کلاپس، کما و مرگ رخ می‌دهد و آنتی‌دوت اختصاصی برای آن وجود ندارد.",
+      "option_notes": [
+        "سرکوب مغز استخوان و آنمی آپلاستیک بیشتر در عوارض نادر آلوپورینول یا ایندومتاسین مطرح است، نه تابلوی حاد مسمومیت آسپیرین.",
+        "",
+        "اختلال حاد کبد و آنسفالوپاتی در سندرم رای (در کودکان ویروسی) یا نارسایی کبد استامینوفن مطرح می‌شود، نه مسمومیت مستقیم نوجوان با دوز بالا.",
+        "نفریت بینابینی و نارسایی حاد کلیه عارضه مصرف مزمن هستند و تابلوی حاد مسمومیت اورژانسی با آسپیرین را نمی‌سازند."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q2 & Aspirin toxicity",
+      "key_quote": "At very high doses, the drug causes metabolic acidosis, dehydration, hyperthermia, collapse, coma, and death.",
+      "reference_status": "verified",
+      "pedagogical_order": 10,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q011_asa_asthma_leukotrienes",
+      "fingerprint": "ch_017_011",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 11,
+      "exam_year": 1399,
+      "exam_season_num": 3,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی میاندوره دی ۹۹",
+      "exam_appearances": [
+        "پرانترنی میاندوره دی ۹۹"
+      ],
+      "topic_tags": [
+        "آسپیرین",
+        "آسم",
+        "لکوترین‌ها"
+      ],
+      "difficulty": 1,
+      "stem": "یک مرد ۲۰ ساله بیان می‌کند که هرگاه آسپیرین برای سردرد مصرف می‌کند، دچار تنگی نفس شدید می‌شود. علت آن کدام است؟",
+      "options": [
+        "افزایش تولید پروستاگلاندین‌ها",
+        "کاهش تولید پروستاسیکلین",
+        "کاهش تولید ترومبوکسان",
+        "افزایش تولید لکوترین‌ها"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "در افراد دارای حساسیت به آسپیرین (به‌ویژه همراه با پولیپ بینی)، مهار مسیر سیکلواکسیژناز باعث انحراف متابولیسم اسید آراشیدونیک به سمت مسیر لیپواکسیژناز و افزایش تولید لکوترین‌ها می‌شود. لکوترین‌ها انقباض برونش و آسم شدید ایجاد می‌کنند و این واکنش مانع تجویز سایر `NSAID`ها نیز می‌شود.\n\n- **گزینه الف:** آسپیرین تولید پروستاگلاندین‌ها را کاهش می‌دهد، نه افزایش.\n- **گزینه ب:** علت مستقیم آسم ناشی از آسپیرین انحراف مسیر به سمت لکوترین‌های تنگ‌کننده برونش است، نه افت پروستاسیکلین.\n- **گزینه ج:** کاهش ترومبوکسان اثر ضدپلاکتی آسپیرین را توضیح می‌دهد و موجب برونکواسپاسم حاد نمی‌شود.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در افراد دارای حساسیت به آسپیرین (به‌ویژه همراه با پولیپ بینی)، مهار مسیر سیکلواکسیژناز باعث انحراف متابولیسم اسید آراشیدونیک به سمت مسیر لیپواکسیژناز و افزایش تولید لکوترین‌ها می‌شود. لکوترین‌ها انقباض برونش و آسم شدید ایجاد می‌کنند و این واکنش مانع تجویز سایر `NSAID`ها نیز می‌شود.",
+      "option_notes": [
+        "آسپیرین تولید پروستاگلاندین‌ها را کاهش می‌دهد، نه افزایش.",
+        "علت مستقیم آسم ناشی از آسپیرین انحراف مسیر به سمت لکوترین‌های تنگ‌کننده برونش است، نه افت پروستاسیکلین.",
+        "کاهش ترومبوکسان اثر ضدپلاکتی آسپیرین را توضیح می‌دهد و موجب برونکواسپاسم حاد نمی‌شود.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Aspirin hypersensitivity",
+      "key_quote": "Persons with aspirin hypersensitivity (especially associated with nasal polyps) can experience asthma from the increased synthesis of leukotrienes.",
+      "reference_status": "verified",
+      "pedagogical_order": 11,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q012_reye_syndrome_asa",
+      "fingerprint": "ch_017_012",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 12,
+      "exam_year": 1378,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۷۸",
+      "exam_appearances": [
+        "پرانترنی اسفند ۷۸"
+      ],
+      "topic_tags": [
+        "سندرم رای",
+        "آسپیرین",
+        "کودکان"
+      ],
+      "difficulty": 1,
+      "stem": "بروز سندرم رای (`Reye`) از عوارض کدام داروی زیر است؟",
+      "options": [
+        "استامینوفن",
+        "ناپروکسن",
+        "فنیل‌بوتازول",
+        "آسپیرین"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "مصرف آسپیرین در کودکانی که هم‌زمان دچار عفونت ویروسی هستند خطر بروز سندرم رای را به‌طور چشمگیری افزایش می‌دهد. این سندرم نادر ولی خطرناک با دژنرسانس سریع کبد و آنسفالوپاتی مشخص می‌شود و استامینوفن جایگزین ایمن آن است.\n\n- **گزینه الف:** استامینوفن داروی انتخابی برای تب کودکان مبتلا به عفونت ویروسی است و سندرم رای نمی‌دهد.\n- **گزینه ب:** ناپروکسن عامل کلاسیک ایجاد سندرم رای نیست.\n- **گزینه ج:** فنیل‌بوتازول در فهرست عوارض سندرم رای جایگاه کلاسیک آسپیرین را ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مصرف آسپیرین در کودکانی که هم‌زمان دچار عفونت ویروسی هستند خطر بروز سندرم رای را به‌طور چشمگیری افزایش می‌دهد. این سندرم نادر ولی خطرناک با دژنرسانس سریع کبد و آنسفالوپاتی مشخص می‌شود و استامینوفن جایگزین ایمن آن است.",
+      "option_notes": [
+        "استامینوفن داروی انتخابی برای تب کودکان مبتلا به عفونت ویروسی است و سندرم رای نمی‌دهد.",
+        "ناپروکسن عامل کلاسیک ایجاد سندرم رای نیست.",
+        "فنیل‌بوتازول در فهرست عوارض سندرم رای جایگاه کلاسیک آسپیرین را ندارد.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Aspirin toxicity",
+      "key_quote": "Children with viral infections who are treated with aspirin have an increased risk for developing Reye syndrome, a rare but serious syndrome of rapid liver degeneration and encephalopathy.",
+      "reference_status": "verified",
+      "pedagogical_order": 12,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q013_nsaid_pregnancy_week20",
+      "fingerprint": "ch_017_013",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 13,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست فارماکولوژی",
+      "exam_appearances": [
+        "پره‌تست فارماکولوژی"
+      ],
+      "topic_tags": [
+        "بارداری",
+        "مایع آمنیوتیک",
+        "NSAID"
+      ],
+      "difficulty": 2,
+      "stem": "خانم ۲۷ ساله‌ای `G1P0` در هفته ۲۴ بارداری برای درد مزمن لگن، ایبوپروفن مصرف کرده است. در سونوگرافی اخیر، اندکس مایع آمنیوتیک (`AFI`) کمتر از نرمال گزارش شده است. فشار خون نرمال بوده و گلوکز خون طبیعی است. رشد جنین مناسب است. محتمل‌ترین علت کاهش مایع آمنیوتیک در این بیمار چیست؟",
+      "options": [
+        "دهیدراتاسیون مادر",
+        "مصرف `NSAID` بعد از هفته ۲۰",
+        "نارسایی جفت",
+        "پره‌اکلامپسی خفیف"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "بر اساس هشدار افزوده‌شده در کاتزونگ و ترور ۱۳، مصرف داروهای `NSAID` از هفته ۲۰ بارداری و پس از آن می‌تواند تولید مایع آمنیوتیک را در جنین کاهش دهد و توصیه نمی‌شود. با توجه به طبیعی بودن فشار خون، قند خون و رشد جنین، مصرف ایبوپروفن در هفته ۲۴ محتمل‌ترین علت افت `AFI` است.\n\n- **گزینه الف:** دهیدراتاسیون مادر در شرح حال ذکر نشده و با سابقه مصرف ایبوپروفن در هفته ۲۴ توضیح مستقیم‌تری وجود دارد.\n- **گزینه ج:** نارسایی جفت معمولاً با محدودیت رشد جنین همراه است، در حالی که رشد جنین طبیعی گزارش شده است.\n- **گزینه د:** با فشار خون طبیعی، تشخیص پره‌اکلامپسی خفیف در این بیمار مطرح نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "بر اساس هشدار افزوده‌شده در کاتزونگ و ترور ۱۳، مصرف داروهای `NSAID` از هفته ۲۰ بارداری و پس از آن می‌تواند تولید مایع آمنیوتیک را در جنین کاهش دهد و توصیه نمی‌شود. با توجه به طبیعی بودن فشار خون، قند خون و رشد جنین، مصرف ایبوپروفن در هفته ۲۴ محتمل‌ترین علت افت `AFI` است.",
+      "option_notes": [
+        "دهیدراتاسیون مادر در شرح حال ذکر نشده و با سابقه مصرف ایبوپروفن در هفته ۲۴ توضیح مستقیم‌تری وجود دارد.",
+        "",
+        "نارسایی جفت معمولاً با محدودیت رشد جنین همراه است، در حالی که رشد جنین طبیعی گزارش شده است.",
+        "با فشار خون طبیعی، تشخیص پره‌اکلامپسی خفیف در این بیمار مطرح نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Aspirin toxicity (Pregnancy update)",
+      "key_quote": "Use of NSAIDs in pregnancy at 20 weeks or later can result in low amniotic fluid production by the fetus and is not recommended.",
+      "reference_status": "verified",
+      "pedagogical_order": 13,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q014_ketorolac_72h",
+      "fingerprint": "ch_017_014",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 14,
+      "exam_year": 1404,
+      "exam_season_num": 1,
+      "exam_type": "residency",
+      "exam_label": "دستیاری اردیبهشت ۱۴۰۴",
+      "exam_appearances": [
+        "دستیاری اردیبهشت ۱۴۰۴"
+      ],
+      "topic_tags": [
+        "کتورولاک",
+        "آسیب کلیوی",
+        "تزریقی"
+      ],
+      "difficulty": 2,
+      "stem": "مصرف فرم تزریقی کتورولاک معمولاً محدود به ۷۲ ساعت بوده و تجویز دارو در مدت زمان طولانی‌تر توصیه نمی‌شود. علت این محدودیت چیست؟",
+      "options": [
+        "بروز آلکالوز متابولیک با مقادیر بالا",
+        "آسیب کلیوی در درمان طولانی‌مدت به علت کلیرانس کلیوی دارو",
+        "افزایش خطر بروز ترومبوز شریانی ناشی از مهار پروستاسیکلین",
+        "بروز تحمل زودهنگام به اثرات دارو"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "کتورولاک تنها داروی `NSAID` تزریقی است و معمولاً برای کنترل درد کوتاه‌مدت پس از جراحی به‌کار می‌رود. از آنجا که داروهای `NSAID` از راه کلیه پاک می‌شوند و پروستاگلاندین‌های کلیوی را مهار می‌کنند، تجویز تزریقی کتورولاک به علت خطر عوارض گوارشی و آسیب کلیوی معمولاً به ۷۲ ساعت محدود می‌شود.\n\n- **گزینه الف:** آلکالوز متابولیک علت محدودیت زمانی تجویز تزریقی کتورولاک نیست.\n- **گزینه ج:** خطر اصلی ترومبوز شریانی ناشی از مهار انتخابی `COX-2` ویژگی کلاسیک کوکسیب‌ها است، نه علت محدودیت ۷۲ ساعته کتورولاک.\n- **گزینه د:** تجویز کوتاه‌مدت کتورولاک به دلیل تحمل دارویی نیست، بلکه برای پیشگیری از آسیب کلیوی و گوارشی انجام می‌شود.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "کتورولاک تنها داروی `NSAID` تزریقی است و معمولاً برای کنترل درد کوتاه‌مدت پس از جراحی به‌کار می‌رود. از آنجا که داروهای `NSAID` از راه کلیه پاک می‌شوند و پروستاگلاندین‌های کلیوی را مهار می‌کنند، تجویز تزریقی کتورولاک به علت خطر عوارض گوارشی و آسیب کلیوی معمولاً به ۷۲ ساعت محدود می‌شود.",
+      "option_notes": [
+        "آلکالوز متابولیک علت محدودیت زمانی تجویز تزریقی کتورولاک نیست.",
+        "",
+        "خطر اصلی ترومبوز شریانی ناشی از مهار انتخابی `COX-2` ویژگی کلاسیک کوکسیب‌ها است، نه علت محدودیت ۷۲ ساعته کتورولاک.",
+        "تجویز کوتاه‌مدت کتورولاک به دلیل تحمل دارویی نیست، بلکه برای پیشگیری از آسیب کلیوی و گوارشی انجام می‌شود."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Nonselective NSAIDs toxicity",
+      "key_quote": "Use of parenteral ketorolac is generally restricted to 72 h because of the risk of gastrointestinal and renal damage with longer administration.",
+      "reference_status": "verified",
+      "pedagogical_order": 14,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q015_celecoxib_less_ulcer",
+      "fingerprint": "ch_017_015",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 15,
+      "exam_year": 1397,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۷ قطب ۱۰ تهران",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۷ قطب ۱۰ تهران"
+      ],
+      "topic_tags": [
+        "سلکوکسیب",
+        "زخم معده",
+        "ایندومتاسین"
+      ],
+      "difficulty": 1,
+      "stem": "داروی سلکوکسیب چه مزیتی به ایندومتاسین دارد؟",
+      "options": [
+        "کاهش عوارض قلبی‌عروقی",
+        "کاهش عوارض کلیوی",
+        "کاهش بروز زخم معده",
+        "کاهش اثرات ضدانعقادی"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "مزیت اصلی مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب در مقایسه با `NSAID`های غیرانتخابی مانند ایندومتاسین، ایجاد عوارض گوارشی کمتر از جمله زخم معده و خونریزی گوارشی است. در مقابل، خطر آسیب کلیوی در آن‌ها مشابه داروهای غیرانتخابی و خطر ترومبوز شریانی بالاتر است.\n\n- **گزینه الف:** سلکوکسیب خطر حوادث ترومبوتیک قلبی‌عروقی را افزایش می‌دهد و مزیت ایمنی قلبی ندارد.\n- **گزینه ب:** خطر آسیب کلیوی مهارکننده‌های انتخابی `COX-2` مشابه داروهای غیرانتخابی است.\n- **گزینه د:** عوارض ضدانعقادی و پلاکتی مزیت اصلی گوارشی مطرح‌شده در مقایسه این دو دارو برای سلکوکسیب نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مزیت اصلی مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب در مقایسه با `NSAID`های غیرانتخابی مانند ایندومتاسین، ایجاد عوارض گوارشی کمتر از جمله زخم معده و خونریزی گوارشی است. در مقابل، خطر آسیب کلیوی در آن‌ها مشابه داروهای غیرانتخابی و خطر ترومبوز شریانی بالاتر است.",
+      "option_notes": [
+        "سلکوکسیب خطر حوادث ترومبوتیک قلبی‌عروقی را افزایش می‌دهد و مزیت ایمنی قلبی ندارد.",
+        "خطر آسیب کلیوی مهارکننده‌های انتخابی `COX-2` مشابه داروهای غیرانتخابی است.",
+        "",
+        "عوارض ضدانعقادی و پلاکتی مزیت اصلی گوارشی مطرح‌شده در مقایسه این دو دارو برای سلکوکسیب نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, COX-2 inhibitors toxicity",
+      "key_quote": "The COX-2-selective inhibitors... were developed in an attempt to lessen the gastrointestinal toxicity... carry the same risk of renal damage as nonselective COX inhibitors.",
+      "reference_status": "verified",
+      "pedagogical_order": 15,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q016_celecoxib_thrombosis",
+      "fingerprint": "ch_017_016",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 16,
+      "exam_year": 1393,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۳ قطب ۵ شیراز",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۳ قطب ۵ شیراز"
+      ],
+      "topic_tags": [
+        "سلکوکسیب",
+        "ترومبوز شریانی",
+        "COX-2"
+      ],
+      "difficulty": 1,
+      "stem": "مصرف سلکوکسیب با افزایش ریسک کدام یک از موارد زیر همراهی دارد؟",
+      "options": [
+        "نارسایی کبدی",
+        "اختلالات کلیوی",
+        "زخم پپتیک",
+        "ترومبوز"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب با مهار بیشتر پروستاسیکلین اندوتلیال (`PGI2`) نسبت به ترومبوکسان `A2` پلاکتی، تعادل هموستاز عروقی را به سمت انعقاد می‌برند و خطر ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی را افزایش می‌دهند.\n\n- **گزینه الف:** نارسایی کبدی عارضه شاخص سلکوکسیب نیست و بیشتر در مسمومیت با استامینوفن مطرح است.\n- **گزینه ب:** خطر آسیب کلیوی مشابه `NSAID`های غیرانتخابی است، نه عارضه افزاینده متمایز سلکوکسیب.\n- **گزینه ج:** سلکوکسیب در مقایسه با داروهای غیرانتخابی خطر زخم پپتیک کمتری ایجاد می‌کند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب با مهار بیشتر پروستاسیکلین اندوتلیال (`PGI2`) نسبت به ترومبوکسان `A2` پلاکتی، تعادل هموستاز عروقی را به سمت انعقاد می‌برند و خطر ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی را افزایش می‌دهند.",
+      "option_notes": [
+        "نارسایی کبدی عارضه شاخص سلکوکسیب نیست و بیشتر در مسمومیت با استامینوفن مطرح است.",
+        "خطر آسیب کلیوی مشابه `NSAID`های غیرانتخابی است، نه عارضه افزاینده متمایز سلکوکسیب.",
+        "سلکوکسیب در مقایسه با داروهای غیرانتخابی خطر زخم پپتیک کمتری ایجاد می‌کند.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, COX-2 inhibitors toxicity",
+      "key_quote": "COX-2 inhibitors having a greater inhibitory effect on endothelial prostacyclin (PGI2) formation than on platelet TXA2 formation... greater risk of thrombosis than nonselective NSAIDs.",
+      "reference_status": "verified",
+      "pedagogical_order": 16,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q017_thrombosis_risk_drug",
+      "fingerprint": "ch_017_017",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 17,
+      "exam_year": 1395,
+      "exam_season_num": 1,
+      "exam_type": "residency",
+      "exam_label": "دستیاری اردیبهشت ۹۵",
+      "exam_appearances": [
+        "دستیاری اردیبهشت ۹۵"
+      ],
+      "topic_tags": [
+        "سلکوکسیب",
+        "ترومبوز شریانی",
+        "ضدالتهاب"
+      ],
+      "difficulty": 1,
+      "stem": "ریسک ترومبوز شریانی با مصرف کدام یک از داروهای ضدالتهاب زیر افزایش می‌یابد؟",
+      "options": [
+        "ناپروکسن",
+        "سلکوکسیب",
+        "ایبوپروفن",
+        "پیروکسیکام"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "در میان این داروها، تنها سلکوکسیب مهارکننده انتخابی `COX-2` است که نسبت به `NSAID`های غیرانتخابی ریسک بالاتری برای ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی دارد.\n\n- **گزینه الف:** ناپروکسن مهارکننده غیرانتخابی `COX` است و مهار انتخابی پروستاسیکلین اندوتلیال را ندارد.\n- **گزینه ج:** ایبوپروفن هر دو ایزوفرم `COX` را به‌طور غیرانتخابی مهار می‌کند.\n- **گزینه د:** پیروکسیکام مهارکننده غیرانتخابی با نیمه‌عمر طولانی است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در میان این داروها، تنها سلکوکسیب مهارکننده انتخابی `COX-2` است که نسبت به `NSAID`های غیرانتخابی ریسک بالاتری برای ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی دارد.",
+      "option_notes": [
+        "ناپروکسن مهارکننده غیرانتخابی `COX` است و مهار انتخابی پروستاسیکلین اندوتلیال را ندارد.",
+        "",
+        "ایبوپروفن هر دو ایزوفرم `COX` را به‌طور غیرانتخابی مهار می‌کند.",
+        "پیروکسیکام مهارکننده غیرانتخابی با نیمه‌عمر طولانی است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Drug Summary Table (Celecoxib)",
+      "key_quote": "Celecoxib: greater risk of thrombosis than nonselective NSAIDs.",
+      "reference_status": "verified",
+      "pedagogical_order": 17,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q018_valdecoxib_cv",
+      "fingerprint": "ch_017_018",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 18,
+      "exam_year": 1397,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۷ قطب ۵ شیراز",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۷ قطب ۵ شیراز"
+      ],
+      "topic_tags": [
+        "والدکوکسیب",
+        "بیماری قلبی",
+        "مهارکننده COX-2"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از `NSAID`های زیر فاقد اثر مهار پلاکتی بوده و در بیماران قلبی توصیه نمی‌شود؟",
+      "options": [
+        "ایندومتاسین",
+        "دیکلوفناک",
+        "والدکوکسیب",
+        "ناپروکسن"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "والدکوکسیب (`Valdecoxib`) همراه با روفکوکسیب از مهارکننده‌های بسیار انتخابی `COX-2` بودند که بدون مهار پلاکت‌ها خطر انفارکتوس میوکارد و سکته مغزی را بالا بردند و به همین دلیل از بازار جمع‌آوری شدند. غلط املایی «Valdacoxib» در صورت سؤال به «Valdecoxib» اصلاح شد.\n\n- **گزینه الف:** ایندومتاسین مهارکننده غیرانتخابی `COX` است و تولید ترومبوکسان پلاکتی را نیز مهار می‌کند.\n- **گزینه ب:** دیکلوفناک هر دو ایزوفرم `COX-1` و `COX-2` را به‌طور غیرانتخابی مهار می‌کند.\n- **گزینه د:** ناپروکسن داروی غیرانتخابی است و فاقد اثر بر پلاکت‌ها نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "والدکوکسیب (`Valdecoxib`) همراه با روفکوکسیب از مهارکننده‌های بسیار انتخابی `COX-2` بودند که بدون مهار پلاکت‌ها خطر انفارکتوس میوکارد و سکته مغزی را بالا بردند و به همین دلیل از بازار جمع‌آوری شدند. غلط املایی «Valdacoxib» در صورت سؤال به «Valdecoxib» اصلاح شد.",
+      "option_notes": [
+        "ایندومتاسین مهارکننده غیرانتخابی `COX` است و تولید ترومبوکسان پلاکتی را نیز مهار می‌کند.",
+        "دیکلوفناک هر دو ایزوفرم `COX-1` و `COX-2` را به‌طور غیرانتخابی مهار می‌کند.",
+        "",
+        "ناپروکسن داروی غیرانتخابی است و فاقد اثر بر پلاکت‌ها نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, COX-2 inhibitors toxicity",
+      "key_quote": "Several COX-2 inhibitors (rofecoxib, valdecoxib) have been removed [from the market].",
+      "reference_status": "verified",
+      "pedagogical_order": 18,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q019_rofecoxib_ihd",
+      "fingerprint": "ch_017_019",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 19,
+      "exam_year": 1401,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۱۴۰۱",
+      "exam_appearances": [
+        "پرانترنی شهریور ۱۴۰۱"
+      ],
+      "topic_tags": [
+        "روفکوکسیب",
+        "بیماری ایسکمیک قلب",
+        "منع مصرف"
+      ],
+      "difficulty": 1,
+      "stem": "کدام داروی ضدالتهاب در بیمار مرد ۵۹ ساله مبتلا به آرتریت روماتوئید که مبتلا به بیماری ایسکمیک قلب است، منع مصرف دارد؟",
+      "options": [
+        "`Ketoprofen`",
+        "`Piroxicam`",
+        "`Diclofenac`",
+        "`Rofecoxib`"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "روفکوکسیب یک مهارکننده بسیار انتخابی `COX-2` است که به علت افزایش شدید خطر انفارکتوس میوکارد، ترومبوز شریانی و سکته مغزی از بازار جمع‌آوری شده است. بنابراین در بیمار دارای بیماری ایسکمیک قلب منع مصرف دارد.\n\n- **گزینه الف:** کتوپروفن مهارکننده غیرانتخابی `COX` است و از جمله کوکسیب‌های جمع‌آوری‌شده نیست.\n- **گزینه ب:** پیروکسیکام مهارکننده غیرانتخابی با نیمه‌عمر طولانی است.\n- **گزینه ج:** دیکلوفناک داروی غیرانتخابی است، نه مهارکننده بسیار انتخابی `COX-2`.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "روفکوکسیب یک مهارکننده بسیار انتخابی `COX-2` است که به علت افزایش شدید خطر انفارکتوس میوکارد، ترومبوز شریانی و سکته مغزی از بازار جمع‌آوری شده است. بنابراین در بیمار دارای بیماری ایسکمیک قلب منع مصرف دارد.",
+      "option_notes": [
+        "کتوپروفن مهارکننده غیرانتخابی `COX` است و از جمله کوکسیب‌های جمع‌آوری‌شده نیست.",
+        "پیروکسیکام مهارکننده غیرانتخابی با نیمه‌عمر طولانی است.",
+        "دیکلوفناک داروی غیرانتخابی است، نه مهارکننده بسیار انتخابی `COX-2`.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, COX-2 inhibitors & Board Review Q9",
+      "key_quote": "Several COX-2 inhibitors (rofecoxib, valdecoxib) have been removed... A history of myocardial infarction would be a compelling reason to avoid a COX-2 inhibitor.",
+      "reference_status": "verified",
+      "pedagogical_order": 19,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q020_piroxicam_halflife",
+      "fingerprint": "ch_017_020",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 20,
+      "exam_year": 1398,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۸ قطب ۶ زنجان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۸ قطب ۶ زنجان"
+      ],
+      "topic_tags": [
+        "پیروکسیکام",
+        "بیماری ایسکمیک قلب",
+        "نیمه‌عمر"
+      ],
+      "difficulty": 2,
+      "stem": "مرد ۵۵ ساله مبتلا به آرتریت روماتوئید که دارای سابقه بیماری ایسکمیک قلبی است، قرار است برای وی داروی ضدالتهاب غیراستروئیدی تجویز شود. انتخاب کدام دارو به دلیل داشتن نیمه‌عمر بیشتر و مصرف راحت‌تر، مناسب‌تر است؟",
+      "options": [
+        "ایبوپروفن",
+        "روفکوکسیب",
+        "پیروکسیکام",
+        "دیکلوفناک"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "در میان گزینه‌های سؤال، پیروکسیکام با نیمه‌عمر حدود ۵۷ ساعت بیشترین نیمه‌عمر را دارد و امکان تجویز روزی یک بار را فراهم می‌کند، در حالی که روفکوکسیب به علت افزایش خطر انفارکتوس میوکارد در بیماری ایسکمیک قلب منع مصرف دارد و از بازار خارج شده است. با این حال، در عمل بالینی باید در بیماران دارای سابقه ایسکمی قلبی همه `NSAID`ها با احتیاط تجویز شوند.\n\n- **گزینه الف:** ایبوپروفن نیمه‌عمر بسیار کوتاه حدود ۲ ساعت دارد و به دفعات مصرف بیشتری نیازمند است.\n- **گزینه ب:** روفکوکسیب به علت افزایش خطر انفارکتوس میوکارد در بیماری ایسکمیک قلب نباید مصرف شود.\n- **گزینه د:** دیکلوفناک نیمه‌عمر کوتاه حدود ۱٫۱ ساعت دارد و نیمه‌عمر طولانی پیروکسیکام را ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در میان گزینه‌های سؤال، پیروکسیکام با نیمه‌عمر حدود ۵۷ ساعت بیشترین نیمه‌عمر را دارد و امکان تجویز روزی یک بار را فراهم می‌کند، در حالی که روفکوکسیب به علت افزایش خطر انفارکتوس میوکارد در بیماری ایسکمیک قلب منع مصرف دارد و از بازار خارج شده است. با این حال، در عمل بالینی باید در بیماران دارای سابقه ایسکمی قلبی همه `NSAID`ها با احتیاط تجویز شوند.",
+      "option_notes": [
+        "ایبوپروفن نیمه‌عمر بسیار کوتاه حدود ۲ ساعت دارد و به دفعات مصرف بیشتری نیازمند است.",
+        "روفکوکسیب به علت افزایش خطر انفارکتوس میوکارد در بیماری ایسکمیک قلب نباید مصرف شود.",
+        "",
+        "دیکلوفناک نیمه‌عمر کوتاه حدود ۱٫۱ ساعت دارد و نیمه‌عمر طولانی پیروکسیکام را ندارد."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Table 36-1 & COX-2 risk",
+      "key_quote": "Piroxicam: 57 h; Ibuprofen: 2 h; Diclofenac: 1.1 h... rofecoxib, valdecoxib have been removed.",
+      "reference_status": "verified",
+      "pedagogical_order": 20,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q021_hemophilia_celecoxib",
+      "fingerprint": "ch_017_021",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l02",
+      "syllabus_order": 21,
+      "exam_year": 1394,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۴ قطب ۲ تبریز",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۴ قطب ۲ تبریز"
+      ],
+      "topic_tags": [
+        "هموفیلی",
+        "سلکوکسیب",
+        "خونریزی"
+      ],
+      "difficulty": 2,
+      "stem": "جهت کنترل درد در بیمار مبتلا به هموفیلی، کدام یک از ضددردهای زیر را انتخاب می‌کنید؟",
+      "options": [
+        "ناپروکسن",
+        "آسپیرین",
+        "سلکوکسیب",
+        "ایندومتاسین"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب بر تجمع پلاکتی اثر مهاری ندارند و زمان خونریزی را طولانی نمی‌کنند. بنابراین در بیمار مبتلا به هموفیلی که مستعد خونریزی شدید است، سلکوکسیب بر آسپیرین و `NSAID`های غیرانتخابی ترجیح دارد.\n\n- **گزینه الف:** ناپروکسن مهارکننده غیرانتخابی است و با مهار `COX-1` پلاکتی خطر خونریزی را افزایش می‌دهد.\n- **گزینه ب:** آسپیرین با مهار برگشت‌ناپذیر `COX-1` پلاکتی زمان خونریزی را به‌شدت طولانی می‌کند و در هموفیلی خطرناک است.\n- **گزینه د:** ایندومتاسین مهارکننده غیرانتخابی `COX` است و عملکرد هموستاتیک پلاکت‌ها را مختل می‌کند.\n\n**عوارض جانبی کلیدی آسپیرین و داروهای NSAID**\n| دارو یا وضعیت | عارضه شاخص | نکته امتحانی و ایمنی |\n|---|---|---|\n| آسپیرین (دوز درمانی و بالا) | تحریک گوارشی، خونریزی، آسم ناشی از لکوترین‌ها | در مسمومیت شدید: هیپرترمی، اسیدوز متابولیک، کلاپس و کما؛ بدون آنتی‌دوت اختصاصی |\n| آسپیرین در کودکان ویروسی | سندرم رای (`Reye`) | دژنرسانس سریع کبد و آنسفالوپاتی؛ جایگزین ایمن: استامینوفن |\n| داروهای `NSAID` در بارداری | کاهش مایع آمنیوتیک (الیگوهیدرامنیوس) | از هفته ۲۰ بارداری و پس از آن توصیه نمی‌شود |\n| کتورولاک تزریقی | آسیب کلیوی و عوارض گوارشی | محدودیت تجویز تزریقی معمولاً تا ۷۲ ساعت |\n| مهارکننده‌های انتخابی `COX-2` | ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی | روفکوکسیب و والدکوکسیب جمع‌آوری شده‌اند؛ عوارض کلیوی مشابه غیرانتخابی‌ها است |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مهارکننده‌های انتخابی `COX-2` مانند سلکوکسیب بر تجمع پلاکتی اثر مهاری ندارند و زمان خونریزی را طولانی نمی‌کنند. بنابراین در بیمار مبتلا به هموفیلی که مستعد خونریزی شدید است، سلکوکسیب بر آسپیرین و `NSAID`های غیرانتخابی ترجیح دارد.",
+      "option_notes": [
+        "ناپروکسن مهارکننده غیرانتخابی است و با مهار `COX-1` پلاکتی خطر خونریزی را افزایش می‌دهد.",
+        "آسپیرین با مهار برگشت‌ناپذیر `COX-1` پلاکتی زمان خونریزی را به‌شدت طولانی می‌کند و در هموفیلی خطرناک است.",
+        "",
+        "ایندومتاسین مهارکننده غیرانتخابی `COX` است و عملکرد هموستاتیک پلاکت‌ها را مختل می‌کند."
+      ],
+      "summary_table": {
+        "title": "عوارض جانبی کلیدی آسپیرین و داروهای NSAID",
+        "headers": [
+          "دارو یا وضعیت",
+          "عارضه شاخص",
+          "نکته امتحانی و ایمنی"
+        ],
+        "rows": [
+          [
+            "آسپیرین (دوز درمانی و بالا)",
+            "تحریک گوارشی، خونریزی، آسم ناشی از لکوترین‌ها",
+            "در مسمومیت شدید: هیپرترمی، اسیدوز متابولیک، کلاپس و کما؛ بدون آنتی‌دوت اختصاصی"
+          ],
+          [
+            "آسپیرین در کودکان ویروسی",
+            "سندرم رای (`Reye`)",
+            "دژنرسانس سریع کبد و آنسفالوپاتی؛ جایگزین ایمن: استامینوفن"
+          ],
+          [
+            "داروهای `NSAID` در بارداری",
+            "کاهش مایع آمنیوتیک (الیگوهیدرامنیوس)",
+            "از هفته ۲۰ بارداری و پس از آن توصیه نمی‌شود"
+          ],
+          [
+            "کتورولاک تزریقی",
+            "آسیب کلیوی و عوارض گوارشی",
+            "محدودیت تجویز تزریقی معمولاً تا ۷۲ ساعت"
+          ],
+          [
+            "مهارکننده‌های انتخابی `COX-2`",
+            "ترومبوز شریانی، انفارکتوس میوکارد و سکته مغزی",
+            "روفکوکسیب و والدکوکسیب جمع‌آوری شده‌اند؛ عوارض کلیوی مشابه غیرانتخابی‌ها است"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, COX-2 inhibitors mechanism",
+      "key_quote": "COX-2 inhibitors... endothelial prostacyclin (PGI2) formation than on platelet TXA2 formation [so they do not impair platelet aggregation].",
+      "reference_status": "verified",
+      "pedagogical_order": 21,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q022_acetaminophen_weak_cox",
+      "fingerprint": "ch_017_022",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 22,
+      "exam_year": 1393,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۳ دانشگاه آزاد اسلامی",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۳ دانشگاه آزاد اسلامی"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "سیکلواکسیژناز",
+        "ضدالتهاب"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر یک مهارکننده ضعیف آنزیم سیکلواکسیژناز `I` و `II` بوده و فاقد اثرات ضدالتهابی است؟",
+      "options": [
+        "سلکوکسیب",
+        "استامینوفن",
+        "آسپیرین",
+        "ناپروکسن"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "استامینوفن در بافت‌های محیطی مهارکننده بسیار ضعیفی برای `COX-1` و `COX-2` است و به همین دلیل اثر ضدالتهابی و ضدپلاکتی ندارد. این دارو احتمالاً با مهار آنزیم `COX-3` در دستگاه عصبی مرکزی اثر ضددرد و ضدتب قوی ایجاد می‌کند.\n\n- **گزینه الف:** سلکوکسیب مهارکننده قوی و انتخابی `COX-2` است و اثر ضدالتهابی مشخصی دارد.\n- **گزینه ج:** آسپیرین مهارکننده برگشت‌ناپذیر `COX-1` و `COX-2` با اثر ضدالتهابی قوی در دوز بالا است.\n- **گزینه د:** ناپروکسن یک `NSAID` غیرانتخابی با اثر ضدالتهابی واضح است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "استامینوفن در بافت‌های محیطی مهارکننده بسیار ضعیفی برای `COX-1` و `COX-2` است و به همین دلیل اثر ضدالتهابی و ضدپلاکتی ندارد. این دارو احتمالاً با مهار آنزیم `COX-3` در دستگاه عصبی مرکزی اثر ضددرد و ضدتب قوی ایجاد می‌کند.",
+      "option_notes": [
+        "سلکوکسیب مهارکننده قوی و انتخابی `COX-2` است و اثر ضدالتهابی مشخصی دارد.",
+        "",
+        "آسپیرین مهارکننده برگشت‌ناپذیر `COX-1` و `COX-2` با اثر ضدالتهابی قوی در دوز بالا است.",
+        "ناپروکسن یک `NSAID` غیرانتخابی با اثر ضدالتهابی واضح است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Acetaminophen mechanism",
+      "key_quote": "The drug is only a weak COX-1 and COX-2 inhibitor in peripheral tissues, which accounts for its lack of anti-inflammatory effect.",
+      "reference_status": "verified",
+      "pedagogical_order": 22,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q023_acetaminophen_actions",
+      "fingerprint": "ch_017_023",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 23,
+      "exam_year": 1400,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۱۴۰۰",
+      "exam_appearances": [
+        "پرانترنی شهریور ۱۴۰۰"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "ضدتب",
+        "ضددرد"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از عملکردهای زیر مربوط به استامینوفن است؟",
+      "options": [
+        "کاهش التهاب و تب",
+        "کاهش التهاب و درد",
+        "کاهش تب و درد",
+        "کاهش عملکرد پلاکتی"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "استامینوفن یک داروی ضددرد و ضدتب قوی است، اما برخلاف آسپیرین و داروهای `NSAID` فاقد اثر ضدالتهابی و اثر ضدپلاکتی قابل توجه است.\n\n- **گزینه الف:** استامینوفن اثر ضدالتهابی قوی ندارد و برای کاهش التهاب کاربرد ندارد.\n- **گزینه ب:** نبود اثر ضدالتهابی تفاوت اصلی استامینوفن با داروهای `NSAID` است.\n- **گزینه د:** استامینوفن بر تجمع پلاکت‌ها و زمان خونریزی اثر مهاری ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "استامینوفن یک داروی ضددرد و ضدتب قوی است، اما برخلاف آسپیرین و داروهای `NSAID` فاقد اثر ضدالتهابی و اثر ضدپلاکتی قابل توجه است.",
+      "option_notes": [
+        "استامینوفن اثر ضدالتهابی قوی ندارد و برای کاهش التهاب کاربرد ندارد.",
+        "نبود اثر ضدالتهابی تفاوت اصلی استامینوفن با داروهای `NSAID` است.",
+        "",
+        "استامینوفن بر تجمع پلاکت‌ها و زمان خونریزی اثر مهاری ندارد."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q5 & Drug Summary Table",
+      "key_quote": "Acetaminophen... Analgesia, antipyretic [lacks an anti-inflammatory action].",
+      "reference_status": "verified",
+      "pedagogical_order": 23,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q024_acetaminophen_no_antiinflamm",
+      "fingerprint": "ch_017_024",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 24,
+      "exam_year": 1397,
+      "exam_season_num": 1,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی میاندوره اردیبهشت ۹۷",
+      "exam_appearances": [
+        "پرانترنی میاندوره اردیبهشت ۹۷"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "ضدالتهاب",
+        "ضدتب"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر اثر ضددردی و ضدتب داشته ولی فاقد اثر ضدالتهابی است؟",
+      "options": [
+        "کلشی‌سین",
+        "پروبنسید",
+        "استامینوفن",
+        "سلکوکسیب"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "استامینوفن درد و تب را به‌خوبی مهار می‌کند ولی به علت مهار ناچیز سیکلواکسیژناز در بافت‌های محیطی، اثر ضدالتهابی ندارد.\n\n- **گزینه الف:** کلشی‌سین داروی ضدالتهاب در نقرس است و اثر ضدتب و ضددرد عمومی مانند استامینوفن ندارد.\n- **گزینه ب:** پروبنسید داروی اوریکوزوریک است و برای کاهش درد یا تب مصرف نمی‌شود.\n- **گزینه د:** سلکوکسیب اثر ضدالتهابی واضحی از طریق مهار `COX-2` ایجاد می‌کند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "استامینوفن درد و تب را به‌خوبی مهار می‌کند ولی به علت مهار ناچیز سیکلواکسیژناز در بافت‌های محیطی، اثر ضدالتهابی ندارد.",
+      "option_notes": [
+        "کلشی‌سین داروی ضدالتهاب در نقرس است و اثر ضدتب و ضددرد عمومی مانند استامینوفن ندارد.",
+        "پروبنسید داروی اوریکوزوریک است و برای کاهش درد یا تب مصرف نمی‌شود.",
+        "",
+        "سلکوکسیب اثر ضدالتهابی واضحی از طریق مهار `COX-2` ایجاد می‌کند."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q5",
+      "key_quote": "Which of the following is an analgesic and antipyretic drug that lacks an anti-inflammatory action? (A) Acetaminophen.",
+      "reference_status": "verified",
+      "pedagogical_order": 24,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q025_acetaminophen_peptic_ulcer",
+      "fingerprint": "ch_017_025",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 25,
+      "exam_year": 1393,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۳ قطب ۸ کرمان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۳ قطب ۸ کرمان"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "زخم معده",
+        "عدم تحمل NSAID"
+      ],
+      "difficulty": 1,
+      "stem": "اگر بیماری مبتلا به زخم معده باشد، مصرف کدام یک از داروهای زیر به عنوان ضددرد برای وی مناسب است؟",
+      "options": [
+        "آسپیرین",
+        "استامینوفن",
+        "مفنامیک اسید",
+        "ایندومتاسین"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "یکی از اصلی‌ترین کاربردهای استامینوفن، جایگزینی در بیماران دارای عدم تحمل به آسپیرین و داروهای `NSAID` است. در بیمار مبتلا به زخم معده، استامینوفن به دلیل مهار ناچیز `COX-1` مخاط معده، ضددرد ایمن و انتخابی است.\n\n- **گزینه الف:** آسپیرین با مهار `COX-1` مخاط معده را آسیب‌پذیر می‌کند و خطر خونریزی زخم را بالا می‌برد.\n- **گزینه ج:** مفنامیک اسید یک `NSAID` غیرانتخابی است و در زخم معده منع مصرف دارد.\n- **گزینه د:** ایندومتاسین عوارض گوارشی شدیدی دارد و زخم معده را تشدید می‌کند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "یکی از اصلی‌ترین کاربردهای استامینوفن، جایگزینی در بیماران دارای عدم تحمل به آسپیرین و داروهای `NSAID` است. در بیمار مبتلا به زخم معده، استامینوفن به دلیل مهار ناچیز `COX-1` مخاط معده، ضددرد ایمن و انتخابی است.",
+      "option_notes": [
+        "آسپیرین با مهار `COX-1` مخاط معده را آسیب‌پذیر می‌کند و خطر خونریزی زخم را بالا می‌برد.",
+        "",
+        "مفنامیک اسید یک `NSAID` غیرانتخابی است و در زخم معده منع مصرف دارد.",
+        "ایندومتاسین عوارض گوارشی شدیدی دارد و زخم معده را تشدید می‌کند."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Acetaminophen clinical use",
+      "key_quote": "Acetaminophen is therefore useful as an aspirin substitute, especially in children with viral infections and in those with any type of aspirin intolerance.",
+      "reference_status": "verified",
+      "pedagogical_order": 25,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q026_acetaminophen_asthma",
+      "fingerprint": "ch_017_026",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 26,
+      "exam_year": 1398,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۸ قطب ۸ کرمان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۸ قطب ۸ کرمان"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "آسم",
+        "درد عضلانی"
+      ],
+      "difficulty": 1,
+      "stem": "بیمار فردی است که به علت درد عضلانی ناشی از تروما تحت درمان قرار دارد. در سابقه بیمار ابتلا به آسم مزمن وجود دارد. تجویز کدام یک از داروهای زیر برای تسکین درد در بیمار فوق مجاز است؟",
+      "options": [
+        "استامینوفن",
+        "ایندومتاسین",
+        "کتورولاک",
+        "سلکوکسیب"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "در بیماران مبتلا به آسم مزمن که در معرض خطر حساسیت به آسپیرین و انقباض برونش با واسطه لکوترین‌ها هستند، استامینوفن گزینه ایمن برای تسکین درد است. کاتزونگ و ترور ۱۳ تصریح می‌کند که حساسیت به آسپیرین مانع تجویز تمامی `NSAID`ها از جمله مهارکننده‌های انتخابی `COX-2` می‌شود.\n\n- **گزینه ب:** ایندومتاسین یک `NSAID` غیرانتخابی است و می‌تواند با افزایش لکوترین‌ها حمله آسم ایجاد کند.\n- **گزینه ج:** کتورولاک با مهار غیرانتخابی `COX` ممکن است در بیماران آسمی برونکواسپاسم ایجاد کند.\n- **گزینه د:** در جدول خلاصه کاتزونگ ۱۳، خطر واکنش لکوترینی در مهارکننده‌های انتخابی `COX-2` نیز ذکر شده است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در بیماران مبتلا به آسم مزمن که در معرض خطر حساسیت به آسپیرین و انقباض برونش با واسطه لکوترین‌ها هستند، استامینوفن گزینه ایمن برای تسکین درد است. کاتزونگ و ترور ۱۳ تصریح می‌کند که حساسیت به آسپیرین مانع تجویز تمامی `NSAID`ها از جمله مهارکننده‌های انتخابی `COX-2` می‌شود.",
+      "option_notes": [
+        "",
+        "ایندومتاسین یک `NSAID` غیرانتخابی است و می‌تواند با افزایش لکوترین‌ها حمله آسم ایجاد کند.",
+        "کتورولاک با مهار غیرانتخابی `COX` ممکن است در بیماران آسمی برونکواسپاسم ایجاد کند.",
+        "در جدول خلاصه کاتزونگ ۱۳، خطر واکنش لکوترینی در مهارکننده‌های انتخابی `COX-2` نیز ذکر شده است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Aspirin hypersensitivity & Summary Table",
+      "key_quote": "This type of hypersensitivity to aspirin precludes treatment with any NSAID... Celecoxib: reaction due to increased leukotrienes.",
+      "reference_status": "verified",
+      "pedagogical_order": 26,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q027_acetaminophen_liver_failure",
+      "fingerprint": "ch_017_027",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 27,
+      "exam_year": 1394,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۴ قطب ۹ مشهد",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۴ قطب ۹ مشهد"
+      ],
+      "topic_tags": [
+        "استامینوفن",
+        "نارسایی کبد",
+        "مسمومیت"
+      ],
+      "difficulty": 1,
+      "stem": "بیماری ۱۸ ساله به دلیل مسمومیت با استامینوفن فوت کرده است. به نظر شما محتمل‌ترین علت مرگ وی چه بوده است؟",
+      "options": [
+        "آریتمی قلبی",
+        "ادم ریوی غیرکاردیوژنیک",
+        "نارسایی کبد",
+        "ایست تنفسی"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "استامینوفن در دوز بسیار بالا به دلیل اتمام مسیرهای کونژوگاسیون فاز دو (سولفات و گلوکورونید) و تجمع متابولیت‌های سمی اکسیداتیو سیتوکروم `P450`، یک هپاتوتوکسین مرگبار است. محتمل‌ترین علت مرگ در مسمومیت با استامینوفن نارسایی فولمینانت کبدی است.\n\n- **گزینه الف:** آریتمی قلبی علت کلاسیک مرگ در مسمومیت حاد با استامینوفن نیست.\n- **گزینه ب:** ادم ریوی غیرکاردیوژنیک بیشتر در مسمومیت شدید با سالیسیلات یا اپیوئید مطرح می‌شود.\n- **گزینه د:** ایست تنفسی علت شاخص مرگ در مسمومیت با اپیوئیدها است، نه استامینوفن.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "استامینوفن در دوز بسیار بالا به دلیل اتمام مسیرهای کونژوگاسیون فاز دو (سولفات و گلوکورونید) و تجمع متابولیت‌های سمی اکسیداتیو سیتوکروم `P450`، یک هپاتوتوکسین مرگبار است. محتمل‌ترین علت مرگ در مسمومیت با استامینوفن نارسایی فولمینانت کبدی است.",
+      "option_notes": [
+        "آریتمی قلبی علت کلاسیک مرگ در مسمومیت حاد با استامینوفن نیست.",
+        "ادم ریوی غیرکاردیوژنیک بیشتر در مسمومیت شدید با سالیسیلات یا اپیوئید مطرح می‌شود.",
+        "",
+        "ایست تنفسی علت شاخص مرگ در مسمومیت با اپیوئیدها است، نه استامینوفن."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q4 & Acetaminophen toxicity",
+      "key_quote": "Which of the following is the most likely cause of this patient's death? (C) Liver failure.",
+      "reference_status": "verified",
+      "pedagogical_order": 27,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q028_nac_antidote",
+      "fingerprint": "ch_017_028",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l03",
+      "syllabus_order": 28,
+      "exam_year": 1385,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۸۵",
+      "exam_appearances": [
+        "پرانترنی اسفند ۸۵"
+      ],
+      "topic_tags": [
+        "ان‌استیل‌سیستئین",
+        "آنتی‌دوت",
+        "استامینوفن"
+      ],
+      "difficulty": 1,
+      "stem": "ان‌استیل‌سیستئین (`NAC`) در مسمومیت با کدام داروی زیر به‌کار می‌رود؟",
+      "options": [
+        "آسپیرین",
+        "مورفین",
+        "ایبوپروفن",
+        "استامینوفن"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "تجویز سریع ان‌استیل‌سیستئین (`NAC`) به عنوان دهنده گروه سولفیدریل، درمان اختصاصی و نجات‌بخش مسمومیت با استامینوفن است و ذخایر گلوتاتیون کبد را برای خنثی‌سازی متابولیت‌های سمی بازسازی می‌کند.\n\n- **گزینه الف:** برای مسمومیت با آسپیرین هیچ آنتی‌دوت اختصاصی وجود ندارد.\n- **گزینه ب:** آنتی‌دوت اختصاصی مسمومیت با مورفین و اپیوئیدها نالوکسان است.\n- **گزینه ج:** ایبوپروفن با ان‌استیل‌سیستئین خنثی نمی‌شود.\n\n**مقایسه استامینوفن و داروهای NSAID**\n| ویژگی | استامینوفن | آسپیرین و NSAIDها |\n|---|---|---|\n| اثر ضددرد و ضدتب | قوی (مهار احتمالی `COX-3` در مغز) | قوی |\n| اثر ضدالتهابی و ضدپلاکتی | بسیار ضعیف یا فاقد اثر | قوی (به جز اثر ضدپلاکتی ناچیز مهارکننده `COX-2`) |\n| ایمنی در زخم معده، آسم و کودکان ویروسی | گزینه انتخابی و ایمن | خطر خونریزی، اسپاسم برونش و سندرم رای با آسپیرین |\n| سمیت اصلی در مصرف بیش‌ازحد | نارسایی فولمینانت کبد (به دلیل کمبود سولفات و گلوکورونید) | آنتی‌دوت اختصاصی استامینوفن: ان‌استیل‌سیستئین (`NAC`) |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "تجویز سریع ان‌استیل‌سیستئین (`NAC`) به عنوان دهنده گروه سولفیدریل، درمان اختصاصی و نجات‌بخش مسمومیت با استامینوفن است و ذخایر گلوتاتیون کبد را برای خنثی‌سازی متابولیت‌های سمی بازسازی می‌کند.",
+      "option_notes": [
+        "برای مسمومیت با آسپیرین هیچ آنتی‌دوت اختصاصی وجود ندارد.",
+        "آنتی‌دوت اختصاصی مسمومیت با مورفین و اپیوئیدها نالوکسان است.",
+        "ایبوپروفن با ان‌استیل‌سیستئین خنثی نمی‌شود.",
+        ""
+      ],
+      "summary_table": {
+        "title": "مقایسه استامینوفن و داروهای NSAID",
+        "headers": [
+          "ویژگی",
+          "استامینوفن",
+          "آسپیرین و NSAIDها"
+        ],
+        "rows": [
+          [
+            "اثر ضددرد و ضدتب",
+            "قوی (مهار احتمالی `COX-3` در مغز)",
+            "قوی"
+          ],
+          [
+            "اثر ضدالتهابی و ضدپلاکتی",
+            "بسیار ضعیف یا فاقد اثر",
+            "قوی (به جز اثر ضدپلاکتی ناچیز مهارکننده `COX-2`)"
+          ],
+          [
+            "ایمنی در زخم معده، آسم و کودکان ویروسی",
+            "گزینه انتخابی و ایمن",
+            "خطر خونریزی، اسپاسم برونش و سندرم رای با آسپیرین"
+          ],
+          [
+            "سمیت اصلی در مصرف بیش‌ازحد",
+            "نارسایی فولمینانت کبد (به دلیل کمبود سولفات و گلوکورونید)",
+            "آنتی‌دوت اختصاصی استامینوفن: ان‌استیل‌سیستئین (`NAC`)"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Acetaminophen toxicity",
+      "key_quote": "Prompt administration of acetylcysteine, a sulfhydryl donor, may be lifesaving after an overdose.",
+      "reference_status": "verified",
+      "pedagogical_order": 28,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q029_infliximab_tnf",
+      "fingerprint": "ch_017_029",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l04",
+      "syllabus_order": 29,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "اینفلیکسیماب",
+        "مهارکننده TNF-α",
+        "DMARD"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر جزء مهارکننده‌های `TNF-α` است؟",
+      "options": [
+        "`Abatacept`",
+        "`Rituximab`",
+        "`Sulfasalazine`",
+        "`Infliximab`"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "اینفلیکسیماب، اتانرسپت و آدالیموماب از داروهای بیولوژیک مهارکننده `TNF-α` هستند که به‌صورت تزریقی در درمان آرتریت روماتوئید و برخی بیماری‌های التهابی دیگر به‌کار می‌روند.\n\n- **گزینه الف:** آباتاسپت تعدیل‌کننده لنفوسیت `T` است و آنتاگونیست مستقیم `TNF-α` نیست.\n- **گزینه ب:** ریتوکسیماب آنتی‌بادی ضد لنفوسیت `B` است.\n- **گزینه ج:** سولفاسالازین یک `DMARD` سنتتیک خوراکی است و مهارکننده بیولوژیک `TNF-α` نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "اینفلیکسیماب، اتانرسپت و آدالیموماب از داروهای بیولوژیک مهارکننده `TNF-α` هستند که به‌صورت تزریقی در درمان آرتریت روماتوئید و برخی بیماری‌های التهابی دیگر به‌کار می‌روند.",
+      "option_notes": [
+        "آباتاسپت تعدیل‌کننده لنفوسیت `T` است و آنتاگونیست مستقیم `TNF-α` نیست.",
+        "ریتوکسیماب آنتی‌بادی ضد لنفوسیت `B` است.",
+        "سولفاسالازین یک `DMARD` سنتتیک خوراکی است و مهارکننده بیولوژیک `TNF-α` نیست.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Table 36-2",
+      "key_quote": "Anti-TNF-α drugs (infliximab, etanercept, adalimumab, golimumab, certolizumab).",
+      "reference_status": "verified",
+      "pedagogical_order": 29,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q030_etanercept_tnf",
+      "fingerprint": "ch_017_030",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l04",
+      "syllabus_order": 30,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "اتانرسپت",
+        "آنتاگونیست TNF",
+        "آرتریت روماتوئید"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر آنتاگونیست `TNF` است؟",
+      "options": [
+        "`Cyclosporine`",
+        "`Sulfasalazine`",
+        "`Etanercept`",
+        "`Phenylbutazone`"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "اتانرسپت یک داروی بیولوژیک تزریقی و آنتاگونیست `TNF-α` است که برای کنترل پیشرفت آرتریت روماتوئید به‌کار می‌رود. پیش از شروع آنتاگونیست‌های `TNF-α` غربالگری سل نهفته ضروری است.\n\n- **گزینه الف:** سیکلوسپورین مهارکننده ایمنی وابسته به لنفوسیت `T` است و ضد `TNF` نیست.\n- **گزینه ب:** سولفاسالازین در دسته `DMARD`های سنتتیک خوراکی قرار دارد.\n- **گزینه د:** فنیل‌بوتازول یک ضدالتهاب غیراستروئیدی است و آنتاگونیست `TNF` نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "اتانرسپت یک داروی بیولوژیک تزریقی و آنتاگونیست `TNF-α` است که برای کنترل پیشرفت آرتریت روماتوئید به‌کار می‌رود. پیش از شروع آنتاگونیست‌های `TNF-α` غربالگری سل نهفته ضروری است.",
+      "option_notes": [
+        "سیکلوسپورین مهارکننده ایمنی وابسته به لنفوسیت `T` است و ضد `TNF` نیست.",
+        "سولفاسالازین در دسته `DMARD`های سنتتیک خوراکی قرار دارد.",
+        "",
+        "فنیل‌بوتازول یک ضدالتهاب غیراستروئیدی است و آنتاگونیست `TNF` نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q3",
+      "key_quote": "Which of the following is a parenterally administered DMARD whose mechanism of anti-inflammatory action is antagonism of tumor necrosis factor? (C) Etanercept.",
+      "reference_status": "verified",
+      "pedagogical_order": 30,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q031_methotrexate_lft",
+      "fingerprint": "ch_017_031",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l04",
+      "syllabus_order": 31,
+      "exam_year": 1395,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۵ قطب ۸ کرمان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۵ قطب ۸ کرمان"
+      ],
+      "topic_tags": [
+        "متوترکسات",
+        "آنزیم کبدی",
+        "هپاتوتوکسیسیته"
+      ],
+      "difficulty": 1,
+      "stem": "خانم ۶۵ ساله‌ای به علت آرتریت روماتوئید شدید تحت درمان با متوترکسات خوراکی است. انجام کدام یک از اقدامات زیر در صورت مصرف طولانی‌مدت داروی فوق ضروری است؟",
+      "options": [
+        "اندازه‌گیری آنزیم‌های کبدی",
+        "اندازه‌گیری سریال اسید اوریک و کراتی‌نین سرم",
+        "اندازه‌گیری منظم قند خون بیمار",
+        "انجام مرتب `ECG`"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "مهم‌ترین عوارض متوترکسات شامل تهوع، زخم‌های مخاطی، سمیت خونی، تراتوژنیسیته و به‌ویژه سمیت کبدی است؛ بنابراین پایش دوره‌ای آنزیم‌های کبدی ضروری است. همچنین خطر فعال‌شدن سل نهفته و هپاتیت `B` به‌طور ویژه در داروهای بیولوژیک ضد `TNF-α` برجسته است و در کل مصرف داروهای تعدیل‌کننده ایمنی نیاز به مراقبت عفونی دارد.\n\n- **گزینه ب:** پایش سریال اسید اوریک مربوط به درمان نقرس است، نه عارضه اصلی متوترکسات در آرتریت روماتوئید.\n- **گزینه ج:** اختلال قند خون عارضه شاخص گلوکوکورتیکوئیدها است، نه متوترکسات.\n- **گزینه د:** پایش مرتب `ECG` شاخص اختصاصی متوترکسات نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مهم‌ترین عوارض متوترکسات شامل تهوع، زخم‌های مخاطی، سمیت خونی، تراتوژنیسیته و به‌ویژه سمیت کبدی است؛ بنابراین پایش دوره‌ای آنزیم‌های کبدی ضروری است. همچنین خطر فعال‌شدن سل نهفته و هپاتیت `B` به‌طور ویژه در داروهای بیولوژیک ضد `TNF-α` برجسته است و در کل مصرف داروهای تعدیل‌کننده ایمنی نیاز به مراقبت عفونی دارد.",
+      "option_notes": [
+        "",
+        "پایش سریال اسید اوریک مربوط به درمان نقرس است، نه عارضه اصلی متوترکسات در آرتریت روماتوئید.",
+        "اختلال قند خون عارضه شاخص گلوکوکورتیکوئیدها است، نه متوترکسات.",
+        "پایش مرتب `ECG` شاخص اختصاصی متوترکسات نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Table 36-2 & Summary Table",
+      "key_quote": "Methotrexate: Nausea, mucosal ulcers, hematotoxicity, hepatotoxicity, teratogenicity.",
+      "reference_status": "verified",
+      "pedagogical_order": 31,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q032_hcq_eye_exam",
+      "fingerprint": "ch_017_032",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l04",
+      "syllabus_order": 32,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "هیدروکسی‌کلروکین",
+        "سمیت چشمی",
+        "DMARD"
+      ],
+      "difficulty": 1,
+      "stem": "برای پایش عارضه جانبی کدام یک از داروهای زیر، معاینات سالانه چشمی توصیه می‌شود؟",
+      "options": [
+        "پنی‌سیلامین",
+        "هیدروکسی‌کلروکین",
+        "املاح طلا",
+        "تولمتین"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "هیدروکسی‌کلروکین و کلروکین هر دو دارای عارضه مهم سمیت چشمی (رتینوپاتی) هستند؛ به همین دلیل انجام معاینات دوره‌ای سالانه چشم‌پزشکی در مصرف‌کنندگان آن‌ها الزامی است.\n\n- **گزینه الف:** عوارض مهم پنی‌سیلامین شامل پروتئینوری، درماتیت، اختلالات گوارشی و خونی است.\n- **گزینه ج:** املاح طلا بیشتر با اسهال، درماتیت و اختلالات خونی همراه‌اند.\n- **گزینه د:** تولمتین یک `NSAID` غیرانتخابی است و نیاز به معاینه سالانه چشمی ندارد.\n\n**خلاصه DMARDهای مطرح در بانک سؤال**\n| دارو | دسته و مکانیسم | پایش و عارضه شاخص |\n|---|---|---|\n| اینفلیکسیماب، آدالیموماب و اتانرسپت | بیولوژیک ضد `TNF-α` (تزریقی) | عفونت، فعال‌شدن سل نهفته و هپاتیت `B`، خطر سمیت قلبی و پوستی |\n| متوترکسات | ضدروماتوئید سنتتیک (مهار دی‌هیدروفولات ردوکتاز) | تهوع، زخم مخاطی، سمیت خونی، سمیت کبدی (پایش آنزیم کبدی) و تراتوژنیک |\n| کلروکین و هیدروکسی‌کلروکین | داروی ضدمالاریا و تعدیل‌کننده ایمنی | سمیت چشمی؛ نیازمند معاینه دوره‌ای سالانه چشم‌پزشکی |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "هیدروکسی‌کلروکین و کلروکین هر دو دارای عارضه مهم سمیت چشمی (رتینوپاتی) هستند؛ به همین دلیل انجام معاینات دوره‌ای سالانه چشم‌پزشکی در مصرف‌کنندگان آن‌ها الزامی است.",
+      "option_notes": [
+        "عوارض مهم پنی‌سیلامین شامل پروتئینوری، درماتیت، اختلالات گوارشی و خونی است.",
+        "",
+        "املاح طلا بیشتر با اسهال، درماتیت و اختلالات خونی همراه‌اند.",
+        "تولمتین یک `NSAID` غیرانتخابی است و نیاز به معاینه سالانه چشمی ندارد."
+      ],
+      "summary_table": {
+        "title": "خلاصه DMARDهای مطرح در بانک سؤال",
+        "headers": [
+          "دارو",
+          "دسته و مکانیسم",
+          "پایش و عارضه شاخص"
+        ],
+        "rows": [
+          [
+            "اینفلیکسیماب، آدالیموماب و اتانرسپت",
+            "بیولوژیک ضد `TNF-α` (تزریقی)",
+            "عفونت، فعال‌شدن سل نهفته و هپاتیت `B`، خطر سمیت قلبی و پوستی"
+          ],
+          [
+            "متوترکسات",
+            "ضدروماتوئید سنتتیک (مهار دی‌هیدروفولات ردوکتاز)",
+            "تهوع، زخم مخاطی، سمیت خونی، سمیت کبدی (پایش آنزیم کبدی) و تراتوژنیک"
+          ],
+          [
+            "کلروکین و هیدروکسی‌کلروکین",
+            "داروی ضدمالاریا و تعدیل‌کننده ایمنی",
+            "سمیت چشمی؛ نیازمند معاینه دوره‌ای سالانه چشم‌پزشکی"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Table 36-2",
+      "key_quote": "Hydroxychloroquine, chloroquine: Rash, gastrointestinal disturbance, myopathy, neuropathy, ocular toxicity.",
+      "reference_status": "verified",
+      "pedagogical_order": 32,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q033_indomethacin_acute_gout",
+      "fingerprint": "ch_017_033",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l05",
+      "syllabus_order": 33,
+      "exam_year": 1380,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۸۰",
+      "exam_appearances": [
+        "پرانترنی شهریور ۸۰"
+      ],
+      "topic_tags": [
+        "ایندومتاسین",
+        "نقرس حاد",
+        "NSAID"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای `NSAID` زیر در حمله حاد نقرس بیشترین اثربخشی را دارد؟",
+      "options": [
+        "آسپیرین",
+        "ایبوپروفن",
+        "ایندومتاسین",
+        "فناستین"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "در درمان حمله حاد نقرس، `NSAID`ها (به‌ویژه ایندومتاسین با اثر ضدالتهابی قوی) یا گلوکوکورتیکوئیدها خط اول ترجیحی هستند. آسپیرین به علت کاهش ترشح کلیوی اسید اوریک نباید در نقرس استفاده شود.\n\n- **گزینه الف:** آسپیرین ترشح کلیوی اسید اوریک را کاهش می‌دهد و در نقرس منع مصرف دارد.\n- **گزینه ب:** ایبوپروفن اثر ضدالتهابی متوسط دارد و ایندومتاسین انتخاب کلاسیک و قوی‌تر در حمله حاد نقرس است.\n- **گزینه د:** فناستین پیش‌داروی سمی استامینوفن است و فاقد اثر ضدالتهابی مناسب برای حمله حاد نقرس است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در درمان حمله حاد نقرس، `NSAID`ها (به‌ویژه ایندومتاسین با اثر ضدالتهابی قوی) یا گلوکوکورتیکوئیدها خط اول ترجیحی هستند. آسپیرین به علت کاهش ترشح کلیوی اسید اوریک نباید در نقرس استفاده شود.",
+      "option_notes": [
+        "آسپیرین ترشح کلیوی اسید اوریک را کاهش می‌دهد و در نقرس منع مصرف دارد.",
+        "ایبوپروفن اثر ضدالتهابی متوسط دارد و ایندومتاسین انتخاب کلاسیک و قوی‌تر در حمله حاد نقرس است.",
+        "",
+        "فناستین پیش‌داروی سمی استامینوفن است و فاقد اثر ضدالتهابی مناسب برای حمله حاد نقرس است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Overview & Acute gout",
+      "key_quote": "Indomethacin has greater anti-inflammatory effectiveness... An NSAID or a glucocorticoid is preferred for the treatment of acute gouty arthritis.",
+      "reference_status": "verified",
+      "pedagogical_order": 33,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q034_colchicine_microtubules",
+      "fingerprint": "ch_017_034",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l05",
+      "syllabus_order": 34,
+      "exam_year": 1391,
+      "exam_season_num": 1,
+      "exam_type": "residency",
+      "exam_label": "دستیاری فروردین ۹۱",
+      "exam_appearances": [
+        "دستیاری فروردین ۹۱"
+      ],
+      "topic_tags": [
+        "کلشی‌سین",
+        "میکروتوبول",
+        "نقرس"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر که در درمان نقرس کاربرد دارد، از طریق اثر بر روی میکروتوبول‌های سلول‌های التهابی عمل می‌کند؟",
+      "options": [
+        "ایندومتاسین",
+        "آلوپورینول",
+        "کلشی‌سین",
+        "پروبنسید"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "کلشی‌سین مهارکننده انتخابی تجمع میکروتوبول‌ها است که مهاجرت لکوسیت‌ها و فاگوسیتوز کریستال‌های اورات را کاهش می‌دهد و همچنین ممکن است تولید لکوترین `B4` و رادیکال‌های آزاد را کم کند.\n\n- **گزینه الف:** ایندومتاسین مهارکننده `COX` است و بر میکروتوبول‌ها اثر نمی‌گذارد.\n- **گزینه ب:** آلوپورینول مهارکننده گزانتین اکسیداز و کاهنده تولید اسید اوریک است.\n- **گزینه د:** پروبنسید با رقابت در بازجذب توبولی کلیه دفع اسید اوریک را افزایش می‌دهد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "کلشی‌سین مهارکننده انتخابی تجمع میکروتوبول‌ها است که مهاجرت لکوسیت‌ها و فاگوسیتوز کریستال‌های اورات را کاهش می‌دهد و همچنین ممکن است تولید لکوترین `B4` و رادیکال‌های آزاد را کم کند.",
+      "option_notes": [
+        "ایندومتاسین مهارکننده `COX` است و بر میکروتوبول‌ها اثر نمی‌گذارد.",
+        "آلوپورینول مهارکننده گزانتین اکسیداز و کاهنده تولید اسید اوریک است.",
+        "",
+        "پروبنسید با رقابت در بازجذب توبولی کلیه دفع اسید اوریک را افزایش می‌دهد."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Colchicine mechanism",
+      "key_quote": "Colchicine, a selective inhibitor of microtubule assembly, reduces leukocyte migration and phagocytosis.",
+      "reference_status": "verified",
+      "pedagogical_order": 34,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q035_colchicine_diarrhea",
+      "fingerprint": "ch_017_035",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l05",
+      "syllabus_order": 35,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "کلشی‌سین",
+        "اسهال شدید",
+        "نقرس حاد"
+      ],
+      "difficulty": 1,
+      "stem": "مهم‌ترین عارضه جانبی کلشی‌سین با دوز بالا که پزشکان ترجیح می‌دهند از این دارو جهت درمان نقرس حاد استفاده نکنند، چیست؟",
+      "options": [
+        "راش پوستی",
+        "خونریزی گوارشی ناگهانی",
+        "اسهال شدید",
+        "افزایش فشار خون"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "دوزهای بالای کلشی‌سین که برای کنترل حمله حاد نقرس لازم است اغلب اختلالات گوارشی شدید و به‌ویژه اسهال ایجاد می‌کند؛ به همین دلیل در حمله حاد `NSAID`ها یا گلوکوکورتیکوئیدها ترجیح داده می‌شوند.\n\n- **گزینه الف:** راش پوستی علت اصلی پرهیز پزشکان از دوز بالای کلشی‌سین در حمله حاد نیست.\n- **گزینه ب:** خونریزی گوارشی ناگهانی ویژگی شاخص `NSAID`ها است، نه عارضه محدودکننده اصلی کلشی‌سین.\n- **گزینه د:** افزایش فشار خون عارضه محدودکننده کلشی‌سین در حمله حاد نقرس نیست.\n\n**درمان دارویی حمله حاد نقرس**\n| دارو | مکانیسم اثر | کاربرد و محدودیت اصلی |\n|---|---|---|\n| ایندومتاسین و سایر `NSAID`ها | کاهش سنتز پروستاگلاندین و مهار فاگوسیتوز کریستال اورات | خط اول در حمله حاد؛ آسپیرین به دلیل کاهش دفع اسید اوریک ممنوع است |\n| گلوکوکورتیکوئیدها | مهار واسطه‌های التهابی در مفصل نقرسی | گزینه ترجیحی دیگر در حمله حاد نقرس |\n| کلشی‌سین | مهار تجمع میکروتوبول، مهاجرت لکوسیت‌ها و `LTB4` | دوز بالا اسهال شدید می‌دهد؛ در پیشگیری از حملات با دوز پایین کاربرد دارد |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "دوزهای بالای کلشی‌سین که برای کنترل حمله حاد نقرس لازم است اغلب اختلالات گوارشی شدید و به‌ویژه اسهال ایجاد می‌کند؛ به همین دلیل در حمله حاد `NSAID`ها یا گلوکوکورتیکوئیدها ترجیح داده می‌شوند.",
+      "option_notes": [
+        "راش پوستی علت اصلی پرهیز پزشکان از دوز بالای کلشی‌سین در حمله حاد نیست.",
+        "خونریزی گوارشی ناگهانی ویژگی شاخص `NSAID`ها است، نه عارضه محدودکننده اصلی کلشی‌سین.",
+        "",
+        "افزایش فشار خون عارضه محدودکننده کلشی‌سین در حمله حاد نقرس نیست."
+      ],
+      "summary_table": {
+        "title": "درمان دارویی حمله حاد نقرس",
+        "headers": [
+          "دارو",
+          "مکانیسم اثر",
+          "کاربرد و محدودیت اصلی"
+        ],
+        "rows": [
+          [
+            "ایندومتاسین و سایر `NSAID`ها",
+            "کاهش سنتز پروستاگلاندین و مهار فاگوسیتوز کریستال اورات",
+            "خط اول در حمله حاد؛ آسپیرین به دلیل کاهش دفع اسید اوریک ممنوع است"
+          ],
+          [
+            "گلوکوکورتیکوئیدها",
+            "مهار واسطه‌های التهابی در مفصل نقرسی",
+            "گزینه ترجیحی دیگر در حمله حاد نقرس"
+          ],
+          [
+            "کلشی‌سین",
+            "مهار تجمع میکروتوبول، مهاجرت لکوسیت‌ها و `LTB4`",
+            "دوز بالا اسهال شدید می‌دهد؛ در پیشگیری از حملات با دوز پایین کاربرد دارد"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q7 & Colchicine",
+      "key_quote": "Many physicians prefer to treat acute gout with a corticosteroid or indomethacin because high doses of colchicine are likely to cause (D) Severe diarrhea.",
+      "reference_status": "verified",
+      "pedagogical_order": 35,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q036_sulfinpyrazone_uricosuric",
+      "fingerprint": "ch_017_036",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l06",
+      "syllabus_order": 36,
+      "exam_year": 1397,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۷ قطب ۱ گیلان و مازندران",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۷ قطب ۱ گیلان و مازندران"
+      ],
+      "topic_tags": [
+        "سولفین‌پیرازون",
+        "اوریکوزوریک",
+        "اسید اوریک"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر موجب دفع اسید اوریک (اوریکوزوریک) می‌شود؟",
+      "options": [
+        "آلوپورینول",
+        "کلشی‌سین",
+        "ایندومتاسین",
+        "سولفین‌پیرازون"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "پروبنسید و سولفین‌پیرازون داروهای اوریکوزوریک هستند که با رقابت بر سر ناقل بازجذب اسیدهای ضعیف در توبول پروگزیمال کلیه، دفع کلیوی اسید اوریک را افزایش می‌دهند.\n\n- **گزینه الف:** آلوپورینول با مهار گزانتین اکسیداز تولید اسید اوریک را کم می‌کند و اوریکوزوریک نیست.\n- **گزینه ب:** کلشی‌سین بر میکروتوبول‌های لکوسیت اثر دارد و دفع یا تولید اسید اوریک را تغییر نمی‌دهد.\n- **گزینه ج:** ایندومتاسین ضدالتهاب غیراستروئیدی برای حمله حاد است و اثر اوریکوزوریک ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "پروبنسید و سولفین‌پیرازون داروهای اوریکوزوریک هستند که با رقابت بر سر ناقل بازجذب اسیدهای ضعیف در توبول پروگزیمال کلیه، دفع کلیوی اسید اوریک را افزایش می‌دهند.",
+      "option_notes": [
+        "آلوپورینول با مهار گزانتین اکسیداز تولید اسید اوریک را کم می‌کند و اوریکوزوریک نیست.",
+        "کلشی‌سین بر میکروتوبول‌های لکوسیت اثر دارد و دفع یا تولید اسید اوریک را تغییر نمی‌دهد.",
+        "ایندومتاسین ضدالتهاب غیراستروئیدی برای حمله حاد است و اثر اوریکوزوریک ندارد.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Uricosuric agents",
+      "key_quote": "Uricosuric agents (probenecid, sulfinpyrazone) are weak acids that compete with uric acid for reabsorption... thereby increase uric acid excretion.",
+      "reference_status": "verified",
+      "pedagogical_order": 36,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q037_sulfinpyrazone_flare",
+      "fingerprint": "ch_017_037",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l06",
+      "syllabus_order": 37,
+      "exam_year": 1394,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۴ قطب ۳ کرمانشاه و همدان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۴ قطب ۳ کرمانشاه و همدان"
+      ],
+      "topic_tags": [
+        "سولفین‌پیرازون",
+        "حمله حاد نقرس",
+        "اوریکوزوریک"
+      ],
+      "difficulty": 2,
+      "stem": "کدام داروی ضد نقرس می‌تواند در مراحل اولیه درمان موجب ایجاد حمله حاد نقرس شود؟",
+      "options": [
+        "ایندومتاسین",
+        "سولفین‌پیرازون",
+        "آلوپورینول",
+        "کلشی‌سین"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "داروهای اوریکوزوریک مانند سولفین‌پیرازون و پروبنسید در ابتدای درمان می‌توانند حمله حاد نقرسی را شعله‌ور کنند و به همین دلیل باید همراه با کلشی‌سین یا ایندومتاسین شروع شوند. نکته علمی مهم آن است که کاهش سریع اسید اوریک با مهارکننده‌های گزانتین اکسیداز مانند آلوپورینول نیز در عمل بالینی می‌تواند باعث شعله‌ورشدن حمله حاد شود، ولی کلید کلاسیک این سؤال در مبحث اوریکوزوریک‌ها سولفین‌پیرازون است.\n\n- **گزینه الف:** ایندومتاسین داروی ضدالتهاب خط اول برای درمان و پیشگیری از حمله حاد نقرس است.\n- **گزینه ج:** آلوپورینول مهارکننده گزانتین اکسیداز است؛ هرچند تغییر سریع اسید اوریک با آن نیز می‌تواند حمله ایجاد کند، در طبقه‌بندی این سؤال پاسخ کلاسیک بخش اوریکوزوریک‌ها سولفین‌پیرازون است.\n- **گزینه د:** کلشی‌سین برای پیشگیری از حمله حاد نقرس در آغاز درمان داروهای کاهنده اسید اوریک مصرف می‌شود.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "داروهای اوریکوزوریک مانند سولفین‌پیرازون و پروبنسید در ابتدای درمان می‌توانند حمله حاد نقرسی را شعله‌ور کنند و به همین دلیل باید همراه با کلشی‌سین یا ایندومتاسین شروع شوند. نکته علمی مهم آن است که کاهش سریع اسید اوریک با مهارکننده‌های گزانتین اکسیداز مانند آلوپورینول نیز در عمل بالینی می‌تواند باعث شعله‌ورشدن حمله حاد شود، ولی کلید کلاسیک این سؤال در مبحث اوریکوزوریک‌ها سولفین‌پیرازون است.",
+      "option_notes": [
+        "ایندومتاسین داروی ضدالتهاب خط اول برای درمان و پیشگیری از حمله حاد نقرس است.",
+        "",
+        "آلوپورینول مهارکننده گزانتین اکسیداز است؛ هرچند تغییر سریع اسید اوریک با آن نیز می‌تواند حمله ایجاد کند، در طبقه‌بندی این سؤال پاسخ کلاسیک بخش اوریکوزوریک‌ها سولفین‌پیرازون است.",
+        "کلشی‌سین برای پیشگیری از حمله حاد نقرس در آغاز درمان داروهای کاهنده اسید اوریک مصرف می‌شود."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Uricosuric toxicity",
+      "key_quote": "Uricosuric drugs can precipitate an attack of acute gout during the early phase of their action.",
+      "reference_status": "verified",
+      "pedagogical_order": 37,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q038_colchicine_prophylaxis",
+      "fingerprint": "ch_017_038",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l06",
+      "syllabus_order": 38,
+      "exam_year": 1381,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۸۱",
+      "exam_appearances": [
+        "پرانترنی شهریور ۸۱"
+      ],
+      "topic_tags": [
+        "کلشی‌سین",
+        "پیشگیری",
+        "اوریکوزوریک"
+      ],
+      "difficulty": 1,
+      "stem": "مصرف کدام یک از داروهای زیر می‌تواند از بروز حمله حاد نقرسی که ممکن است در مراحل اولیه اثر داروهای اوریکوزوریک بروز کند، جلوگیری نماید؟",
+      "options": [
+        "پروبنسید",
+        "کلشی‌سین",
+        "آزاتیوپرین",
+        "آلوپورینول"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "برای پیشگیری از شعله‌ورشدن حمله حاد نقرس در ابتدای مصرف داروهای اوریکوزوریک (پروبنسید یا سولفین‌پیرازون)، تجویز هم‌زمان کلشی‌سین یا ایندومتاسین توصیه می‌شود.\n\n- **گزینه الف:** پروبنسید خود داروی اوریکوزوریک است و می‌تواند آغاز حمله حاد را تسهیل کند.\n- **گزینه ج:** آزاتیوپرین داروی سرکوب‌کننده ایمنی است و نقشی در پیشگیری از حمله حاد نقرس ندارد.\n- **گزینه د:** آلوپورینول کاهنده تولید اسید اوریک در نقرس مزمن است و داروی ضدالتهاب پیشگیری‌کننده نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "برای پیشگیری از شعله‌ورشدن حمله حاد نقرس در ابتدای مصرف داروهای اوریکوزوریک (پروبنسید یا سولفین‌پیرازون)، تجویز هم‌زمان کلشی‌سین یا ایندومتاسین توصیه می‌شود.",
+      "option_notes": [
+        "پروبنسید خود داروی اوریکوزوریک است و می‌تواند آغاز حمله حاد را تسهیل کند.",
+        "",
+        "آزاتیوپرین داروی سرکوب‌کننده ایمنی است و نقشی در پیشگیری از حمله حاد نقرس ندارد.",
+        "آلوپورینول کاهنده تولید اسید اوریک در نقرس مزمن است و داروی ضدالتهاب پیشگیری‌کننده نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Uricosuric toxicity",
+      "key_quote": "This can be avoided by simultaneously administering colchicine or indomethacin.",
+      "reference_status": "verified",
+      "pedagogical_order": 38,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q039_probenecid_methotrexate",
+      "fingerprint": "ch_017_039",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l06",
+      "syllabus_order": 39,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "پروبنسید",
+        "متوترکسات",
+        "تداخل دارویی"
+      ],
+      "difficulty": 2,
+      "stem": "به دنبال مصرف کدام یک از داروهای زیر، سطح سرمی متوترکسات ممکن است افزایش یابد؟",
+      "options": [
+        "آلوپورینول",
+        "پروبنسید",
+        "کلشی‌سین",
+        "هیدروکسی‌کلروکین"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "داروهای اوریکوزوریک مانند پروبنسید با مهار ترشح فعال توبولی اسیدهای ضعیف در توبول پروگزیمال کلیه، پاک‌سازی پنی‌سیلین و متوترکسات را کاهش می‌دهند و غلظت سرمی و خطر سمیت متوترکسات را بالا می‌برند.\n\n- **گزینه الف:** آلوپورینول متابولیسم مرکاپتوپورین و آزاتیوپرین را مهار می‌کند، نه ترشح کلیوی متوترکسات را.\n- **گزینه ج:** کلشی‌سین تداخل کلاسیک با ترشح توبولی متوترکسات ندارد.\n- **گزینه د:** هیدروکسی‌کلروکین مانع ترشح کلیوی اسیدهای ضعیف مانند متوترکسات نمی‌شود.\n\n**ویژگی‌ها و تداخل‌های داروهای اوریکوزوریک**\n| ویژگی | جزئیات بالینی |\n|---|---|\n| داروهای شاخص | پروبنسید و سولفین‌پیرازون (سولفونامیدها با خطر حساسیت متقاطع) |\n| مکانیسم اثر | اسیدهای ضعیف رقیب اسید اوریک در بازجذب توبولی پروگزیمال؛ دوز پایین ممکن است ترشح را مهار کند |\n| کاربرد و منع مصرف | نقرس مزمن ناشی از کاهش دفع؛ بی‌ارزش در حمله حاد و ممنوع در تولید بیش‌ازحد اسید اوریک |\n| شروع درمان و تداخل | خطر شعله‌ورشدن حمله حاد در ابتدای مصرف (پیشگیری با کلشی‌سین یا ایندومتاسین)؛ افزایش سطح سرمی متوترکسات و پنی‌سیلین |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "داروهای اوریکوزوریک مانند پروبنسید با مهار ترشح فعال توبولی اسیدهای ضعیف در توبول پروگزیمال کلیه، پاک‌سازی پنی‌سیلین و متوترکسات را کاهش می‌دهند و غلظت سرمی و خطر سمیت متوترکسات را بالا می‌برند.",
+      "option_notes": [
+        "آلوپورینول متابولیسم مرکاپتوپورین و آزاتیوپرین را مهار می‌کند، نه ترشح کلیوی متوترکسات را.",
+        "",
+        "کلشی‌سین تداخل کلاسیک با ترشح توبولی متوترکسات ندارد.",
+        "هیدروکسی‌کلروکین مانع ترشح کلیوی اسیدهای ضعیف مانند متوترکسات نمی‌شود."
+      ],
+      "summary_table": {
+        "title": "ویژگی‌ها و تداخل‌های داروهای اوریکوزوریک",
+        "headers": [
+          "ویژگی",
+          "جزئیات بالینی"
+        ],
+        "rows": [
+          [
+            "داروهای شاخص",
+            "پروبنسید و سولفین‌پیرازون (سولفونامیدها با خطر حساسیت متقاطع)"
+          ],
+          [
+            "مکانیسم اثر",
+            "اسیدهای ضعیف رقیب اسید اوریک در بازجذب توبولی پروگزیمال؛ دوز پایین ممکن است ترشح را مهار کند"
+          ],
+          [
+            "کاربرد و منع مصرف",
+            "نقرس مزمن ناشی از کاهش دفع؛ بی‌ارزش در حمله حاد و ممنوع در تولید بیش‌ازحد اسید اوریک"
+          ],
+          [
+            "شروع درمان و تداخل",
+            "خطر شعله‌ورشدن حمله حاد در ابتدای مصرف (پیشگیری با کلشی‌سین یا ایندومتاسین)؛ افزایش سطح سرمی متوترکسات و پنی‌سیلین"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Board Review Q6",
+      "key_quote": "Probenecid competes with methotrexate for binding to the proximal tubule transporter and thereby decreases the rate of clearance of methotrexate.",
+      "reference_status": "verified",
+      "pedagogical_order": 39,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch17_q040_febuxostat_xoi",
+      "fingerprint": "ch_017_040",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l07",
+      "syllabus_order": 40,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "فبوکسوستات",
+        "گزانتین اکسیداز",
+        "نقرس مزمن"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از داروهای زیر با مهار آنزیم گزانتین اکسیداز در درمان نقرس مؤثر است؟",
+      "options": [
+        "کلشی‌سین",
+        "پروبنسید",
+        "سولفین‌پیرازون",
+        "فبوکسوستات"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "فبوکسوستات و آلوپورینول مهارکننده‌های گزانتین اکسیداز هستند که تبدیل هیپوگزانتین به گزانتین و اسید اوریک را کاهش می‌دهند. فبوکسوستات غیرپورینی و انتخابی‌تر است و برخلاف آلوپورینول در نارسایی کلیه نیز قابل مصرف است، اما در کاتزونگ ۱۳ دارای هشدار افزایش خطر مرگ قلبی‌عروقی است.\n\n- **گزینه الف:** کلشی‌سین بر تجمع میکروتوبول‌ها اثر دارد و گزانتین اکسیداز را مهار نمی‌کند.\n- **گزینه ب:** پروبنسید داروی اوریکوزوریک است و بازجذب کلیوی اسید اوریک را مهار می‌کند.\n- **گزینه ج:** سولفین‌پیرازون دفع کلیوی اسید اوریک را زیاد می‌کند و اثری بر گزانتین اکسیداز ندارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "فبوکسوستات و آلوپورینول مهارکننده‌های گزانتین اکسیداز هستند که تبدیل هیپوگزانتین به گزانتین و اسید اوریک را کاهش می‌دهند. فبوکسوستات غیرپورینی و انتخابی‌تر است و برخلاف آلوپورینول در نارسایی کلیه نیز قابل مصرف است، اما در کاتزونگ ۱۳ دارای هشدار افزایش خطر مرگ قلبی‌عروقی است.",
+      "option_notes": [
+        "کلشی‌سین بر تجمع میکروتوبول‌ها اثر دارد و گزانتین اکسیداز را مهار نمی‌کند.",
+        "پروبنسید داروی اوریکوزوریک است و بازجذب کلیوی اسید اوریک را مهار می‌کند.",
+        "سولفین‌پیرازون دفع کلیوی اسید اوریک را زیاد می‌کند و اثری بر گزانتین اکسیداز ندارد.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Xanthine oxidase inhibitors & Summary Table",
+      "key_quote": "The newer drug febuxostat is a nonpurine inhibitor of xanthine oxidase... can be used in renal insufficiency, black box warning of increased risk of cardiovascular death.",
+      "reference_status": "verified",
+      "pedagogical_order": 40,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch17_q041_allopurinol_6mp",
+      "fingerprint": "ch_017_041",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_017",
+      "lesson_id": "pha_ch17_l07",
+      "syllabus_order": 41,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "آلوپورینول",
+        "مرکاپتوپورین",
+        "تداخل دارویی"
+      ],
+      "difficulty": 2,
+      "stem": "متابولیسم کدام یک از داروهای زیر به‌وسیله آلوپورینول مهار می‌شود؟",
+      "options": [
+        "تیوگوانین",
+        "مرکاپتوپورین",
+        "متوترکسات",
+        "وین‌کریستین"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "آلوپورینول متابولیسم ۶-مرکاپتوپورین (`6-MP`) و آزاتیوپرین را که برای حذف به آنزیم گزانتین اکسیداز وابسته‌اند مهار می‌کند و در صورت مصرف هم‌زمان باید دوز آن‌ها کاهش یابد تا از سمیت شدید مغز استخوان جلوگیری شود.\n\n- **گزینه الف:** تیوگوانین برای متابولیسم خود به گزانتین اکسیداز وابسته نیست و با آلوپورینول این تداخل را ندارد.\n- **گزینه ج:** دفع متوترکسات به ترشح توبولی کلیه وابسته است و با پروبنسید تداخل دارد، نه آلوپورینول.\n- **گزینه د:** وین‌کریستین از آلکالوئیدهای وینکا است و از مسیر گزانتین اکسیداز متابولیزه نمی‌شود.\n\n**مقایسه مهارکننده‌های گزانتین اکسیداز در نقرس مزمن**\n| دارو | مکانیسم و ویژگی کلیوی | عوارض و تداخل‌های کلیدی |\n|---|---|---|\n| آلوپورینول | تبدیل به آلوگزانتین (اکسی‌پورینول) و مهار برگشت‌ناپذیر گزانتین اکسیداز؛ ممنوع در نارسایی کلیه | حساسیت کشنده (`AHS`) در آلل `HLA-B*5801`؛ مهار متابولیسم ۶-مرکاپتوپورین و آزاتیوپرین |\n| فبوکسوستات | مهارکننده غیرپورینی و انتخابی‌تر گزانتین اکسیداز؛ قابل مصرف در نارسایی کلیه | هشدار افزایش خطر مرگ قلبی‌عروقی در برچسب دارویی کاتزونگ ۱۳ |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "آلوپورینول متابولیسم ۶-مرکاپتوپورین (`6-MP`) و آزاتیوپرین را که برای حذف به آنزیم گزانتین اکسیداز وابسته‌اند مهار می‌کند و در صورت مصرف هم‌زمان باید دوز آن‌ها کاهش یابد تا از سمیت شدید مغز استخوان جلوگیری شود.",
+      "option_notes": [
+        "تیوگوانین برای متابولیسم خود به گزانتین اکسیداز وابسته نیست و با آلوپورینول این تداخل را ندارد.",
+        "",
+        "دفع متوترکسات به ترشح توبولی کلیه وابسته است و با پروبنسید تداخل دارد، نه آلوپورینول.",
+        "وین‌کریستین از آلکالوئیدهای وینکا است و از مسیر گزانتین اکسیداز متابولیزه نمی‌شود."
+      ],
+      "summary_table": {
+        "title": "مقایسه مهارکننده‌های گزانتین اکسیداز در نقرس مزمن",
+        "headers": [
+          "دارو",
+          "مکانیسم و ویژگی کلیوی",
+          "عوارض و تداخل‌های کلیدی"
+        ],
+        "rows": [
+          [
+            "آلوپورینول",
+            "تبدیل به آلوگزانتین (اکسی‌پورینول) و مهار برگشت‌ناپذیر گزانتین اکسیداز؛ ممنوع در نارسایی کلیه",
+            "حساسیت کشنده (`AHS`) در آلل `HLA-B*5801`؛ مهار متابولیسم ۶-مرکاپتوپورین و آزاتیوپرین"
+          ],
+          [
+            "فبوکسوستات",
+            "مهارکننده غیرپورینی و انتخابی‌تر گزانتین اکسیداز؛ قابل مصرف در نارسایی کلیه",
+            "هشدار افزایش خطر مرگ قلبی‌عروقی در برچسب دارویی کاتزونگ ۱۳"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VI, Ch 36, Allopurinol drug interactions",
+      "key_quote": "It inhibits the metabolism of mercaptopurine and azathioprine, drugs that depend on xanthine oxidase for elimination.",
+      "reference_status": "verified",
+      "pedagogical_order": 41,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch18_q001_t4_overdose_weight_loss",
+      "fingerprint": "ch_018_001",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l01",
+      "syllabus_order": 1,
+      "exam_year": 1396,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۶ دانشگاه آزاد اسلامی",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۶ دانشگاه آزاد اسلامی"
+      ],
+      "topic_tags": [
+        "لووتیروکسین",
+        "تیروتوکسیکوز",
+        "کاهش وزن"
+      ],
+      "difficulty": 1,
+      "stem": "در مصرف بیش‌ازحد هورمون تیروئیدی (`T4`) به عنوان دارو، کدام یک از علائم زیر محتمل است؟",
+      "options": [
+        "برادی‌کاردی",
+        "خشکی پوست",
+        "بی‌حالی",
+        "کاهش وزن"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "مصرف بیش‌ازحد `T4` تابلوی تیروتوکسیکوز ایجاد می‌کند. این حالت با افزایش سوخت‌وساز، تعریق، پوست گرم و مرطوب، تاکی‌کاردی، عصبی‌بودن و کاهش وزن همراه است و در جدول ۳۸-۱ کاتزونگ و ترور ۱۳ به عنوان علامت کلاسیک پرکاری تیروئید فهرست شده است.\n\n- **گزینه الف:** برادی‌کاردی نشانه کم‌کاری تیروئید است و در تیروتوکسیکوز ضربان قلب افزایش می‌یابد.\n- **گزینه ب:** خشکی و سردی پوست ویژگی هیپوتیروئیدی است، نه مصرف بیش‌ازحد هورمون تیروئید.\n- **گزینه ج:** بی‌حالی و لتارژی مربوط به کم‌کاری تیروئید است؛ در پرکاری بی‌قراری و هیپرکینزی دیده می‌شود.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مصرف بیش‌ازحد `T4` تابلوی تیروتوکسیکوز ایجاد می‌کند. این حالت با افزایش سوخت‌وساز، تعریق، پوست گرم و مرطوب، تاکی‌کاردی، عصبی‌بودن و کاهش وزن همراه است و در جدول ۳۸-۱ کاتزونگ و ترور ۱۳ به عنوان علامت کلاسیک پرکاری تیروئید فهرست شده است.",
+      "option_notes": [
+        "برادی‌کاردی نشانه کم‌کاری تیروئید است و در تیروتوکسیکوز ضربان قلب افزایش می‌یابد.",
+        "خشکی و سردی پوست ویژگی هیپوتیروئیدی است، نه مصرف بیش‌ازحد هورمون تیروئید.",
+        "بی‌حالی و لتارژی مربوط به کم‌کاری تیروئید است؛ در پرکاری بی‌قراری و هیپرکینزی دیده می‌شود.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Table 38-1 & Board Review Q6",
+      "key_quote": "Which of the following is a sign or symptom that would be expected to occur in the event of chronic overdose with exogenous T4? (E) Weight loss.",
+      "reference_status": "verified",
+      "pedagogical_order": 1,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q002_t4_chronic_overdose_triad",
+      "fingerprint": "ch_018_002",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l01",
+      "syllabus_order": 2,
+      "exam_year": 1380,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۸۰",
+      "exam_appearances": [
+        "پرانترنی اسفند ۸۰"
+      ],
+      "topic_tags": [
+        "تیروکسین",
+        "تیروتوکسیکوز",
+        "عوارض"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از مجموعه علائم زیر نشانه مصرف طولانی‌مدت و بیش‌ازاندازه قرص تیروکسین است؟",
+      "options": [
+        "خشکی دهان، احتباس ادرار، میدریاز",
+        "شب‌ادراری، کرامپ‌های شکمی، یبوست",
+        "سرکوب تنفسی، هیپوتانسیون، کاهش ضربان قلب",
+        "پوست گرم و مرطوب، افزایش ضربان قلب، عصبی‌بودن"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "سمیت مزمن تیروکسین همان تظاهرات بالینی تیروتوکسیکوز است. مجموعه پوست گرم و مرطوب، تاکی‌کاردی، افزایش حجم ضربه‌ای و برون‌ده قلب، عصبی‌بودن، لرزش و کاهش وزن نشان‌دهنده مصرف بیش‌ازاندازه `T4` است.\n\n- **گزینه الف:** خشکی دهان، احتباس ادرار و میدریاز تابلوی آنتی‌کولینرژیک است و ارتباطی با پرکاری تیروئید ندارد.\n- **گزینه ب:** یبوست در کم‌کاری تیروئید دیده می‌شود، نه مصرف بیش‌ازحد لووتیروکسین.\n- **گزینه ج:** سرکوب تنفسی، افت فشار خون و برادی‌کاردی نشانه مصرف بیش‌ازحد `T4` نیستند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "سمیت مزمن تیروکسین همان تظاهرات بالینی تیروتوکسیکوز است. مجموعه پوست گرم و مرطوب، تاکی‌کاردی، افزایش حجم ضربه‌ای و برون‌ده قلب، عصبی‌بودن، لرزش و کاهش وزن نشان‌دهنده مصرف بیش‌ازاندازه `T4` است.",
+      "option_notes": [
+        "خشکی دهان، احتباس ادرار و میدریاز تابلوی آنتی‌کولینرژیک است و ارتباطی با پرکاری تیروئید ندارد.",
+        "یبوست در کم‌کاری تیروئید دیده می‌شود، نه مصرف بیش‌ازحد لووتیروکسین.",
+        "سرکوب تنفسی، افت فشار خون و برادی‌کاردی نشانه مصرف بیش‌ازحد `T4` نیستند.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Table 38-1",
+      "key_quote": "Thyrotoxicosis: Warm, moist skin; Tachycardia; Nervousness, hyperkinesia, tremor.",
+      "reference_status": "verified",
+      "pedagogical_order": 2,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q003_elderly_low_dose_t4",
+      "fingerprint": "ch_018_003",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l01",
+      "syllabus_order": 3,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "سالمند",
+        "لووتیروکسین",
+        "تحریک قلب"
+      ],
+      "difficulty": 1,
+      "stem": "در بیمار سالخورده‌ای که به مدت طولانی هیپوتیروئید بوده، برای جلوگیری از کدام عارضه باید لووتیروکسین (`T4`) با دوز پایین شروع شود؟",
+      "options": [
+        "شعله‌وری اگزوفتالمی",
+        "تحریک قلب",
+        "تشنج",
+        "نارسایی حاد کلیه"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "بیماران سالمند، افراد دارای بیماری قلبی‌عروقی و مبتلایان به میکزدم طولانی‌مدت نسبت به اثر تحریکی `T4` بر قلب بسیار حساس‌اند. تجویز دوز معمولی اولیه می‌تواند سبب تحریک بیش‌ازحد قلب و کلاپس قلبی شود؛ بنابراین درمان با دوز پایین آغاز می‌شود.\n\n- **گزینه الف:** اگزوفتالمی در بیماری گریوز رخ می‌دهد و عارضه شروع دوز بالای `T4` در سالمند کم‌کار نیست.\n- **گزینه ج:** علت اصلی شروع دوز پایین `T4` در سالمند کم‌کار پیشگیری از عارضه قلبی است، نه تشنج.\n- **گزینه د:** نارسایی حاد کلیه خطر کلاسیک شروع دوز بالای لووتیروکسین در سالمندان نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "بیماران سالمند، افراد دارای بیماری قلبی‌عروقی و مبتلایان به میکزدم طولانی‌مدت نسبت به اثر تحریکی `T4` بر قلب بسیار حساس‌اند. تجویز دوز معمولی اولیه می‌تواند سبب تحریک بیش‌ازحد قلب و کلاپس قلبی شود؛ بنابراین درمان با دوز پایین آغاز می‌شود.",
+      "option_notes": [
+        "اگزوفتالمی در بیماری گریوز رخ می‌دهد و عارضه شروع دوز بالای `T4` در سالمند کم‌کار نیست.",
+        "",
+        "علت اصلی شروع دوز پایین `T4` در سالمند کم‌کار پیشگیری از عارضه قلبی است، نه تشنج.",
+        "نارسایی حاد کلیه خطر کلاسیک شروع دوز بالای لووتیروکسین در سالمندان نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q7",
+      "key_quote": "Administration of regular doses can cause overstimulation of the heart and cardiac collapse. The answer is D.",
+      "reference_status": "verified",
+      "pedagogical_order": 3,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q004_t4_converts_to_t3",
+      "fingerprint": "ch_018_004",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l01",
+      "syllabus_order": 4,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "لووتیروکسین",
+        "تبدیل محیطی",
+        "T3"
+      ],
+      "difficulty": 1,
+      "stem": "یک خانم ۲۷ ساله تحت تیروئیدکتومی `Near-total` قرار گرفته است. برای بیمار لووتیروکسین آغاز شده است. کدام هورمون هنگامی که لووتیروکسین تجویز می‌شود، در بافت محیطی تولید می‌شود؟",
+      "options": [
+        "متی‌مازول",
+        "`T3`",
+        "`T4`",
+        "`TSH`"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "لووتیروکسین همان `T4` مصنوعی است که در کبد، کلیه و بافت‌های هدف به `T3` تبدیل می‌شود. از آنجا که `T3` ده برابر قوی‌تر از `T4` است، بیشتر اثرات فیزیولوژیک لووتیروکسین از راه تولید `T3` در بافت محیطی اعمال می‌شود.\n\n- **گزینه الف:** متی‌مازول داروی ضدتیروئید است و در بافت‌های محیطی از `T4` ساخته نمی‌شود.\n- **گزینه ج:** خود `T4` داروی تجویزشده است که در بافت‌های محیطی به فرم فعال‌تر `T3` تبدیل می‌شود.\n- **گزینه د:** هورمون `TSH` از هیپوفیز قدامی ترشح می‌شود و با مصرف `T4` از راه بازخورد منفی کاهش می‌یابد.\n\n**مقایسه علائم کم‌کاری و پرکاری تیروئید و اصول مصرف لووتیروکسین**\n| وضعیت یا دارو | تظاهرات یا مکانیسم کلیدی | نکته بالینی و ایمنی |\n|---|---|---|\n| هیپوتیروئیدی (کم‌کاری) | پوست سرد و خشک، برادی‌کاردی، عدم تحمل سرما، لتارژی، کاهش رفلکس، افزایش وزن و افتادگی پلک | درمان انتخابی معمولاً لووتیروکسین (`T4`) است |\n| تیروتوکسیکوز (پرکاری یا مصرف زیاد `T4`) | پوست گرم و مرطوب، تاکی‌کاردی، عدم تحمل گرما، تعریق، عصبی‌بودن، افزایش رفلکس و کاهش وزن | اگزوفتالمی و رترکسیون پلک در گریوز دیده می‌شود |\n| لووتیروکسین (`T4` مصنوعی) | در کبد، کلیه و بافت‌های هدف به `T3` تبدیل می‌شود؛ `T3` ده برابر قوی‌تر از `T4` است | در سالمندان، بیماران قلبی‌عروقی و میکزدم طولانی‌مدت با دوز پایین شروع می‌شود |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "لووتیروکسین همان `T4` مصنوعی است که در کبد، کلیه و بافت‌های هدف به `T3` تبدیل می‌شود. از آنجا که `T3` ده برابر قوی‌تر از `T4` است، بیشتر اثرات فیزیولوژیک لووتیروکسین از راه تولید `T3` در بافت محیطی اعمال می‌شود.",
+      "option_notes": [
+        "متی‌مازول داروی ضدتیروئید است و در بافت‌های محیطی از `T4` ساخته نمی‌شود.",
+        "",
+        "خود `T4` داروی تجویزشده است که در بافت‌های محیطی به فرم فعال‌تر `T3` تبدیل می‌شود.",
+        "هورمون `TSH` از هیپوفیز قدامی ترشح می‌شود و با مصرف `T4` از راه بازخورد منفی کاهش می‌یابد."
+      ],
+      "summary_table": {
+        "title": "مقایسه علائم کم‌کاری و پرکاری تیروئید و اصول مصرف لووتیروکسین",
+        "headers": [
+          "وضعیت یا دارو",
+          "تظاهرات یا مکانیسم کلیدی",
+          "نکته بالینی و ایمنی"
+        ],
+        "rows": [
+          [
+            "هیپوتیروئیدی (کم‌کاری)",
+            "پوست سرد و خشک، برادی‌کاردی، عدم تحمل سرما، لتارژی، کاهش رفلکس، افزایش وزن و افتادگی پلک",
+            "درمان انتخابی معمولاً لووتیروکسین (`T4`) است"
+          ],
+          [
+            "تیروتوکسیکوز (پرکاری یا مصرف زیاد `T4`)",
+            "پوست گرم و مرطوب، تاکی‌کاردی، عدم تحمل گرما، تعریق، عصبی‌بودن، افزایش رفلکس و کاهش وزن",
+            "اگزوفتالمی و رترکسیون پلک در گریوز دیده می‌شود"
+          ],
+          [
+            "لووتیروکسین (`T4` مصنوعی)",
+            "در کبد، کلیه و بافت‌های هدف به `T3` تبدیل می‌شود؛ `T3` ده برابر قوی‌تر از `T4` است",
+            "در سالمندان، بیماران قلبی‌عروقی و میکزدم طولانی‌مدت با دوز پایین شروع می‌شود"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q8",
+      "key_quote": "Levothyroxine (T4) is converted into T3 in the periphery. The answer is B.",
+      "reference_status": "verified",
+      "pedagogical_order": 4,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q005_ptu_mechanism",
+      "fingerprint": "ch_018_005",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 5,
+      "exam_year": 1394,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۴ قطب ۳ کرمانشاه و همدان",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۴ قطب ۳ کرمانشاه و همدان"
+      ],
+      "topic_tags": [
+        "پروپیل‌تیواوراسیل",
+        "مکانیسم اثر",
+        "آلی‌شدن ید"
+      ],
+      "difficulty": 2,
+      "stem": "کدام گزینه بهترین تعریف برای عملکرد پروپیل‌تیواوراسیل در کاهش تولید هورمون تیروئید است؟",
+      "options": [
+        "کاهش رهاشدن هورمون آزادکننده تیروتروپین",
+        "مهار آلی‌شدن ید (`Iodination of tyrosine`) و جفت‌شدن مونویدوتیروزین و دی‌یدوتیروزین",
+        "کاهش آزادشدن هورمون تیروئید از تیروگلوبولین",
+        "کاهش برداشت ید به‌وسیله غده تیروئید"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "تیوآمیدها شامل پروپیل‌تیواوراسیل (`PTU`) و متی‌مازول با بلوک واکنش‌های پراکسیداز، آلی‌شدن ید روی تیروزین‌های تیروگلوبولین و جفت‌شدن `MIT` و `DIT` را مهار می‌کنند. همچنین `PTU` تبدیل محیطی `T4` به `T3` را کم می‌کند. به دلیل نداشتن اثر بر ترشح هورمون ذخیره‌ای، اثر آن‌ها پس از ۳ تا ۴ هفته کامل می‌شود.\n\n- **گزینه الف:** تیوآمیدها بر هیپوتالاموس و ترشح `TRH` اثر مهاری ندارند.\n- **گزینه ج:** مهار آزادسازی هورمون‌های از پیش ساخته‌شده ویژگی نمک‌های یدید است، نه تیوآمیدها.\n- **گزینه د:** مهار رقابتی برداشت ید در غده تیروئید مکانیسم آنیون‌هایی مانند تیوسیانات و پرکلرات است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "تیوآمیدها شامل پروپیل‌تیواوراسیل (`PTU`) و متی‌مازول با بلوک واکنش‌های پراکسیداز، آلی‌شدن ید روی تیروزین‌های تیروگلوبولین و جفت‌شدن `MIT` و `DIT` را مهار می‌کنند. همچنین `PTU` تبدیل محیطی `T4` به `T3` را کم می‌کند. به دلیل نداشتن اثر بر ترشح هورمون ذخیره‌ای، اثر آن‌ها پس از ۳ تا ۴ هفته کامل می‌شود.",
+      "option_notes": [
+        "تیوآمیدها بر هیپوتالاموس و ترشح `TRH` اثر مهاری ندارند.",
+        "",
+        "مهار آزادسازی هورمون‌های از پیش ساخته‌شده ویژگی نمک‌های یدید است، نه تیوآمیدها.",
+        "مهار رقابتی برداشت ید در غده تیروئید مکانیسم آنیون‌هایی مانند تیوسیانات و پرکلرات است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides & Board Review Q9",
+      "key_quote": "Thioamides... inhibit thyroid hormone synthesis by blocking peroxidase-catalyzed reactions, iodination of the tyrosine residues of thyroglobulin, and coupling of DIT and MIT.",
+      "reference_status": "verified",
+      "pedagogical_order": 5,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch18_q006_ptu_pregnancy",
+      "fingerprint": "ch_018_006",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 6,
+      "exam_year": 1393,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۳ قطب ۸ کرمان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۳ قطب ۸ کرمان"
+      ],
+      "topic_tags": [
+        "بارداری",
+        "پروپیل‌تیواوراسیل",
+        "پرکاری تیروئید"
+      ],
+      "difficulty": 1,
+      "stem": "خانم ۳۲ ساله‌ای به پرکاری تیروئید مبتلا بوده و در ماه دوم حاملگی است. با توجه به موارد فوق مصرف کدام یک از داروهای زیر برای درمان پرکاری تیروئید در بیمار فوق مناسب‌تر است؟",
+      "options": [
+        "پروپرانولول",
+        "متی‌مازول",
+        "پروپیل‌تیواوراسیل",
+        "ید رادیواکتیو"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "در کاتزونگ و ترور ۱۳، پروپیل‌تیواوراسیل (`PTU`) به علت عبور کمتر از جفت و ورود کمتر به شیر مادر نسبت به متی‌مازول، داروی انتخابی پرکاری تیروئید در دوران بارداری و شیردهی معرفی شده است. در جدول خلاصه رفرنس، هشدار هپاتیت نیز برای `PTU` قید شده است.\n\n- **گزینه الف:** پروپرانولول تنها داروی کمکی برای کنترل علائم قلبی و آدرنرژیک است و تولید هورمون را قطع نمی‌کند.\n- **گزینه ب:** متی‌مازول بیشتر از `PTU` از جفت عبور می‌کند و در بارداری نسبت به `PTU` ارجحیت ندارد.\n- **گزینه د:** ید رادیواکتیو در دوران بارداری و شیردهی مطلقاً ممنوع است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در کاتزونگ و ترور ۱۳، پروپیل‌تیواوراسیل (`PTU`) به علت عبور کمتر از جفت و ورود کمتر به شیر مادر نسبت به متی‌مازول، داروی انتخابی پرکاری تیروئید در دوران بارداری و شیردهی معرفی شده است. در جدول خلاصه رفرنس، هشدار هپاتیت نیز برای `PTU` قید شده است.",
+      "option_notes": [
+        "پروپرانولول تنها داروی کمکی برای کنترل علائم قلبی و آدرنرژیک است و تولید هورمون را قطع نمی‌کند.",
+        "متی‌مازول بیشتر از `PTU` از جفت عبور می‌کند و در بارداری نسبت به `PTU` ارجحیت ندارد.",
+        "",
+        "ید رادیواکتیو در دوران بارداری و شیردهی مطلقاً ممنوع است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides & Summary Table",
+      "key_quote": "PTU is preferred in pregnancy and lactation because it is less likely than methimazole to cross the placenta and to enter breast milk... hepatitis (PTU-warning).",
+      "reference_status": "verified",
+      "pedagogical_order": 6,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q007_ptu_allowed_pregnancy",
+      "fingerprint": "ch_018_007",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 7,
+      "exam_year": 1395,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۵ قطب ۴ اهواز",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۵ قطب ۴ اهواز"
+      ],
+      "topic_tags": [
+        "بارداری",
+        "پروپیل‌تیواوراسیل",
+        "ضدتیروئید"
+      ],
+      "difficulty": 1,
+      "stem": "مصرف کدام یک از داروهای ضدتیروئید زیر در دوران بارداری مجاز است؟",
+      "options": [
+        "متی‌مازول",
+        "ید رادیواکتیو",
+        "یدید",
+        "پروپیل‌تیواوراسیل"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "پروپیل‌تیواوراسیل (`PTU`) به دلیل عبور کمتر از جفت نسبت به متی‌مازول و نداشتن خطر تخریب رادیواکتیو تیروئید جنین، داروی ضدتیروئید ترجیحی در دوران بارداری است.\n\n- **گزینه الف:** متی‌مازول نسبت به `PTU` عبور جفتی بیشتری دارد و انتخاب اول در بارداری نیست.\n- **گزینه ب:** ید رادیواکتیو در بارداری و شیردهی مطلقاً ممنوع است و تیروئید جنین را تخریب می‌کند.\n- **گزینه ج:** نمک‌های یدید اثر موقتی دارند و درمان انتخابی نگه‌دارنده پرکاری تیروئید در بارداری نیستند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "پروپیل‌تیواوراسیل (`PTU`) به دلیل عبور کمتر از جفت نسبت به متی‌مازول و نداشتن خطر تخریب رادیواکتیو تیروئید جنین، داروی ضدتیروئید ترجیحی در دوران بارداری است.",
+      "option_notes": [
+        "متی‌مازول نسبت به `PTU` عبور جفتی بیشتری دارد و انتخاب اول در بارداری نیست.",
+        "ید رادیواکتیو در بارداری و شیردهی مطلقاً ممنوع است و تیروئید جنین را تخریب می‌کند.",
+        "نمک‌های یدید اثر موقتی دارند و درمان انتخابی نگه‌دارنده پرکاری تیروئید در بارداری نیستند.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides",
+      "key_quote": "PTU is preferred in pregnancy and lactation because it is less likely than methimazole to cross the placenta.",
+      "reference_status": "verified",
+      "pedagogical_order": 7,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q008_methimazole_rash_1",
+      "fingerprint": "ch_018_008",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 8,
+      "exam_year": 1394,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۴ قطب ۸ کرمان",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۴ قطب ۸ کرمان"
+      ],
+      "topic_tags": [
+        "متی‌مازول",
+        "راش پوستی",
+        "عوارض جانبی"
+      ],
+      "difficulty": 1,
+      "stem": "بیمار ۲۲ ساله‌ای به علت تیروتوکسیکوز (پرکاری تیروئید) تحت درمان با متی‌مازول قرار دارد. کدام یک از موارد زیر جزء شایع‌ترین عوارض تجویز داروی فوق است؟",
+      "options": [
+        "کاهش جریان خون کلیوی",
+        "تاکی‌کاردی و آریتمی قلبی",
+        "راش‌های پوستی ماکولوپاپولر",
+        "افزایش آنزیم‌های کبدی"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "شایع‌ترین عارضه جانبی تیوآمیدها از جمله متی‌مازول، راش‌های پوستی ماکولوپاپولر است. واکنش‌های شدیدتر مانند آگرانولوسیتوز، واسکولیت، هیپوپروترومبینمی و نارسایی کبد نادر هستند.\n\n- **گزینه الف:** کاهش جریان خون کلیوی از عوارض شایع متی‌مازول نیست.\n- **گزینه ب:** تاکی‌کاردی و آریتمی نشانه خود پرکاری تیروئید است، نه عارضه شایع متی‌مازول.\n- **گزینه د:** آسیب کبدی عارضه‌ای نادرتر است و بیشتر با هشدار هپاتیت `PTU` همراهی دارد.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "شایع‌ترین عارضه جانبی تیوآمیدها از جمله متی‌مازول، راش‌های پوستی ماکولوپاپولر است. واکنش‌های شدیدتر مانند آگرانولوسیتوز، واسکولیت، هیپوپروترومبینمی و نارسایی کبد نادر هستند.",
+      "option_notes": [
+        "کاهش جریان خون کلیوی از عوارض شایع متی‌مازول نیست.",
+        "تاکی‌کاردی و آریتمی نشانه خود پرکاری تیروئید است، نه عارضه شایع متی‌مازول.",
+        "",
+        "آسیب کبدی عارضه‌ای نادرتر است و بیشتر با هشدار هپاتیت `PTU` همراهی دارد."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides toxicity",
+      "key_quote": "Toxic effects include skin rash (common) and severe [agranulocytosis, vasculitis, hypoprothrombinemia, liver failure (rare)].",
+      "reference_status": "verified",
+      "pedagogical_order": 8,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q009_methimazole_rash_2",
+      "fingerprint": "ch_018_009",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 9,
+      "exam_year": 1395,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۵ قطب ۶ زنجان",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۵ قطب ۶ زنجان"
+      ],
+      "topic_tags": [
+        "متی‌مازول",
+        "راش پوستی",
+        "تیوآمید"
+      ],
+      "difficulty": 1,
+      "stem": "شایع‌ترین عارضه ناشی از مصرف متی‌مازول کدام است؟",
+      "options": [
+        "راش پوستی",
+        "آگرانولوسیتوز",
+        "اختلال کبدی",
+        "هیپوپروترومبینمی"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "راش پوستی شایع‌ترین عارضه داروهای ضدتیروئیدی تیوآمیدی شامل متی‌مازول است. سایر موارد فهرست‌شده در گروه عوارض نادر ولی خطرناک قرار دارند.\n\n- **گزینه ب:** آگرانولوسیتوز نادرترین ولی خطرناک‌ترین عارضه تیوآمیدها است، نه شایع‌ترین.\n- **گزینه ج:** اختلال کبدی جزء عوارض نادر تیوآمیدها است.\n- **گزینه د:** هیپوپروترومبینمی عارضه نادر و خطرناک تیوآمیدها است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "راش پوستی شایع‌ترین عارضه داروهای ضدتیروئیدی تیوآمیدی شامل متی‌مازول است. سایر موارد فهرست‌شده در گروه عوارض نادر ولی خطرناک قرار دارند.",
+      "option_notes": [
+        "",
+        "آگرانولوسیتوز نادرترین ولی خطرناک‌ترین عارضه تیوآمیدها است، نه شایع‌ترین.",
+        "اختلال کبدی جزء عوارض نادر تیوآمیدها است.",
+        "هیپوپروترومبینمی عارضه نادر و خطرناک تیوآمیدها است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides toxicity",
+      "key_quote": "Toxic effects include skin rash (common).",
+      "reference_status": "verified",
+      "pedagogical_order": 9,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q010_thioamide_agranulocytosis_1",
+      "fingerprint": "ch_018_010",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 10,
+      "exam_year": 1397,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۹۷ دانشگاه آزاد اسلامی",
+      "exam_appearances": [
+        "پرانترنی شهریور ۹۷ دانشگاه آزاد اسلامی"
+      ],
+      "topic_tags": [
+        "تیوآمید",
+        "آگرانولوسیتوز",
+        "عارضه خطرناک"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از گزینه‌های زیر عارضه‌ای نادر اما خطرناک تیوآمیدها در کنترل و درمان هیپرتیروئیدی است؟",
+      "options": [
+        "سندرم شبه‌لوپوس",
+        "میوپاتی",
+        "آگرانولوسیتوز",
+        "آریتمی"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "مهم‌ترین و خطرناک‌ترین عارضه نادر تیوآمیدها (متی‌مازول و `PTU`) آگرانولوسیتوز است که به‌طور کلاسیک در آزمون‌ها پرسیده می‌شود. واسکولیت، نارسایی کبد و هیپوپروترومبینمی دیگر عوارض خطرناک این گروه هستند.\n\n- **گزینه الف:** سندرم شبه‌لوپوس عارضه شاخص داروهایی مانند هیدرالازین و پروکائین‌آمید است.\n- **گزینه ب:** میوپاتی از عوارض کلاسیک استاتین‌ها یا کورتیکواستروئیدها است.\n- **گزینه د:** آریتمی از عوارض خطرناک تیوآمیدها نیست، بلکه نشانه تیروتوکسیکوز درمان‌نشده است.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "مهم‌ترین و خطرناک‌ترین عارضه نادر تیوآمیدها (متی‌مازول و `PTU`) آگرانولوسیتوز است که به‌طور کلاسیک در آزمون‌ها پرسیده می‌شود. واسکولیت، نارسایی کبد و هیپوپروترومبینمی دیگر عوارض خطرناک این گروه هستند.",
+      "option_notes": [
+        "سندرم شبه‌لوپوس عارضه شاخص داروهایی مانند هیدرالازین و پروکائین‌آمید است.",
+        "میوپاتی از عوارض کلاسیک استاتین‌ها یا کورتیکواستروئیدها است.",
+        "",
+        "آریتمی از عوارض خطرناک تیوآمیدها نیست، بلکه نشانه تیروتوکسیکوز درمان‌نشده است."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q2",
+      "key_quote": "Though rare, a serious toxicity associated with the thioamides is which of the following? (A) Agranulocytosis.",
+      "reference_status": "verified",
+      "pedagogical_order": 10,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q011_methimazole_agranulocytosis_2",
+      "fingerprint": "ch_018_011",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 11,
+      "exam_year": 1394,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۴ قطب ۵ شیراز",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۴ قطب ۵ شیراز"
+      ],
+      "topic_tags": [
+        "متی‌مازول",
+        "آگرانولوسیتوز",
+        "عوارض جانبی"
+      ],
+      "difficulty": 1,
+      "stem": "خطرناک‌ترین عارضه ناشی از مصرف متی‌مازول کدام یک از موارد زیر است؟",
+      "options": [
+        "سندرم شبه‌لوپوس",
+        "آگرانولوسیتوز",
+        "آریتمی `Torsade de pointes`",
+        "میوپاتی"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "آگرانولوسیتوز خطرناک‌ترین عارضه تیوآمیدها از جمله متی‌مازول است. هرچند بروز آن نادر است، نیازمند توجه فوری به تب و گلودرد در بیمار تحت درمان است.\n\n- **گزینه الف:** سندرم شبه‌لوپوس عارضه خطرناک تیوآمیدها نیست.\n- **گزینه ج:** آریتمی تورساد بیشتر با داروهای طولانی‌کننده `QT` دیده می‌شود.\n- **گزینه د:** میوپاتی ویژگی سمیت متی‌مازول نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "آگرانولوسیتوز خطرناک‌ترین عارضه تیوآمیدها از جمله متی‌مازول است. هرچند بروز آن نادر است، نیازمند توجه فوری به تب و گلودرد در بیمار تحت درمان است.",
+      "option_notes": [
+        "سندرم شبه‌لوپوس عارضه خطرناک تیوآمیدها نیست.",
+        "",
+        "آریتمی تورساد بیشتر با داروهای طولانی‌کننده `QT` دیده می‌شود.",
+        "میوپاتی ویژگی سمیت متی‌مازول نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q2 & Summary Table",
+      "key_quote": "Thioamides: agranulocytosis... (serious rare toxicity).",
+      "reference_status": "verified",
+      "pedagogical_order": 11,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q012_ptu_vs_mmi",
+      "fingerprint": "ch_018_012",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 12,
+      "exam_year": 1397,
+      "exam_season_num": 4,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی اسفند ۹۷ قطب ۳ همدان و کرمانشاه",
+      "exam_appearances": [
+        "پرانترنی اسفند ۹۷ قطب ۳ همدان و کرمانشاه"
+      ],
+      "topic_tags": [
+        "پروپیل‌تیواوراسیل",
+        "متی‌مازول",
+        "مقایسه"
+      ],
+      "difficulty": 2,
+      "stem": "کدام گزینه در مورد مقایسه دو داروی پروپیل‌تیواوراسیل (`PTU`) و متی‌مازول صحیح است؟",
+      "options": [
+        "نیمه‌عمر متی‌مازول کمتر از `PTU` است.",
+        "`PTU` نسبت به متی‌مازول به میزان کمتری از جفت عبور می‌کند.",
+        "متی‌مازول به میزان بیشتری تبدیل محیطی `T4` به `T3` را مهار می‌کند.",
+        "`PTU` برخلاف متی‌مازول باعث مهار آزادسازی هورمون‌های تیروئیدی می‌شود."
+      ],
+      "correct_index": 1,
+      "explanation_fa": "احتمال عبور پروپیل‌تیواوراسیل (`PTU`) از جفت و ورود آن به شیر مادر کمتر از متی‌مازول است؛ بنابراین داروی انتخابی پرکاری تیروئید در بارداری و شیردهی است. متی‌مازول نیمه‌عمر طولانی‌تری دارد (روزی یک بار) و `PTU` مهارکننده اصلی تبدیل محیطی `T4` به `T3` در میان این دو دارو است.\n\n- **گزینه الف:** متی‌مازول نیمه‌عمر طولانی‌تری دارد و به همین دلیل فقط روزی یک بار تجویز می‌شود.\n- **گزینه ج:** برعکس است؛ `PTU` و در حد بسیار کمتر متی‌مازول تبدیل محیطی `T4` به `T3` را کاهش می‌دهند.\n- **گزینه د:** هیچ‌یک از تیوآمیدها آزادسازی هورمون‌های از پیش ساخته‌شده را مهار نمی‌کنند.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "احتمال عبور پروپیل‌تیواوراسیل (`PTU`) از جفت و ورود آن به شیر مادر کمتر از متی‌مازول است؛ بنابراین داروی انتخابی پرکاری تیروئید در بارداری و شیردهی است. متی‌مازول نیمه‌عمر طولانی‌تری دارد (روزی یک بار) و `PTU` مهارکننده اصلی تبدیل محیطی `T4` به `T3` در میان این دو دارو است.",
+      "option_notes": [
+        "متی‌مازول نیمه‌عمر طولانی‌تری دارد و به همین دلیل فقط روزی یک بار تجویز می‌شود.",
+        "",
+        "برعکس است؛ `PTU` و در حد بسیار کمتر متی‌مازول تبدیل محیطی `T4` به `T3` را کاهش می‌دهند.",
+        "هیچ‌یک از تیوآمیدها آزادسازی هورمون‌های از پیش ساخته‌شده را مهار نمی‌کنند."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Thioamides",
+      "key_quote": "Methimazole is generally preferred because it can be administered once per day. However, PTU is preferred in pregnancy and lactation because it is less likely than methimazole to cross the placenta.",
+      "reference_status": "verified",
+      "pedagogical_order": 12,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch18_q013_iodide_fastest",
+      "fingerprint": "ch_018_013",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 13,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "نمک‌های یدید",
+        "شروع اثر",
+        "پدیده فرار"
+      ],
+      "difficulty": 2,
+      "stem": "کدام یک از داروهای زیر اثر ضدتیروئیدی سریع‌تری دارند؟",
+      "options": [
+        "متی‌مازول",
+        "نمک‌های یدید",
+        "پروپیل‌تیواوراسیل",
+        "آمیودارون"
+      ],
+      "correct_index": 1,
+      "explanation_fa": "نمک‌های یدید (محلول لوگول و یدید پتاسیم اشباع) علاوه بر مهار سنتز هورمون، آزادسازی هورمون‌های ذخیره‌شده را نیز سرکوب می‌کنند. ازاین‌رو سریع‌ترین شروع اثر (۲ تا ۷ روز) را دارند؛ اما این اثر به دلیل پدیده فرار غده تیروئید موقتی است و پس از چند هفته کاهش می‌یابد.\n\n- **گزینه الف:** متی‌مازول آزادسازی هورمون ذخیره‌ای را مهار نمی‌کند و اثر کامل آن ۳ تا ۴ هفته طول می‌کشد.\n- **گزینه ج:** پروپیل‌تیواوراسیل نیز مانند متی‌مازول شروع اثر آهسته ۳ تا ۴ هفته‌ای دارد.\n- **گزینه د:** آمیودارون داروی ضدآریتمی حاوی ید است و داروی استاندارد سریع‌الاثر ضدتیروئید نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "نمک‌های یدید (محلول لوگول و یدید پتاسیم اشباع) علاوه بر مهار سنتز هورمون، آزادسازی هورمون‌های ذخیره‌شده را نیز سرکوب می‌کنند. ازاین‌رو سریع‌ترین شروع اثر (۲ تا ۷ روز) را دارند؛ اما این اثر به دلیل پدیده فرار غده تیروئید موقتی است و پس از چند هفته کاهش می‌یابد.",
+      "option_notes": [
+        "متی‌مازول آزادسازی هورمون ذخیره‌ای را مهار نمی‌کند و اثر کامل آن ۳ تا ۴ هفته طول می‌کشد.",
+        "",
+        "پروپیل‌تیواوراسیل نیز مانند متی‌مازول شروع اثر آهسته ۳ تا ۴ هفته‌ای دارد.",
+        "آمیودارون داروی ضدآریتمی حاوی ید است و داروی استاندارد سریع‌الاثر ضدتیروئید نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Iodide salts",
+      "key_quote": "Because iodides inhibit release as well as synthesis of the hormones, their onset of action occurs rapidly, within 2-7 d. However, the effects are transient; the thyroid gland 'escapes' from the iodide block after several weeks.",
+      "reference_status": "verified",
+      "pedagogical_order": 13,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
+    },
+    {
+      "q_id": "pha_ch18_q014_lugol_preop",
+      "fingerprint": "ch_018_014",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 14,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "katzung_pretest",
+      "exam_label": "پره‌تست کاتزونگ و ترور",
+      "exam_appearances": [
+        "پره‌تست کاتزونگ و ترور"
+      ],
+      "topic_tags": [
+        "محلول لوگول",
+        "تیروئیدکتومی",
+        "واسکولاریته"
+      ],
+      "difficulty": 1,
+      "stem": "مرد ۶۵ ساله‌ای به علت گواتر مولتی‌ندولر تیروئید کاندید تیروئیدکتومی `Near-total` است. کدام یک از داروهای زیر جهت کاهش واسکولاریته غده تیروئید، ۱۰ تا ۱۴ روز قبل از عمل جراحی تجویز می‌شود؟",
+      "options": [
+        "لوتیروکسین",
+        "لیوتیرونین",
+        "محلول لوگول",
+        "پردنیزون"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "محلول لوگول (ید و یدید پتاسیم) اندازه و پرخونی (واسکولاریته) غده تیروئید بیش‌فعال را کاهش می‌دهد و به همین دلیل طی ۱۰ تا ۱۴ روز پیش از عمل تیروئیدکتومی برای آماده‌سازی بیمار تجویز می‌شود.\n\n- **گزینه الف:** لوتیروکسین هورمون جایگزین تیروئید در کم‌کاری است و واسکولاریته غده را کم نمی‌کند.\n- **گزینه ب:** لیوتیرونین فرم سریع‌الاثر `T3` است و نقشی در آماده‌سازی پیش از جراحی تیروئید ندارد.\n- **گزینه د:** پردنیزون داروی استاندارد کاهش واسکولاریته تیروئید پیش از عمل جراحی نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "محلول لوگول (ید و یدید پتاسیم) اندازه و پرخونی (واسکولاریته) غده تیروئید بیش‌فعال را کاهش می‌دهد و به همین دلیل طی ۱۰ تا ۱۴ روز پیش از عمل تیروئیدکتومی برای آماده‌سازی بیمار تجویز می‌شود.",
+      "option_notes": [
+        "لوتیروکسین هورمون جایگزین تیروئید در کم‌کاری است و واسکولاریته غده را کم نمی‌کند.",
+        "لیوتیرونین فرم سریع‌الاثر `T3` است و نقشی در آماده‌سازی پیش از جراحی تیروئید ندارد.",
+        "",
+        "پردنیزون داروی استاندارد کاهش واسکولاریته تیروئید پیش از عمل جراحی نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q4",
+      "key_quote": "Which of the following drugs will be administered for 10-14 d before surgery to reduce the vascularity of his thyroid gland? (C) Lugol solution.",
+      "reference_status": "verified",
+      "pedagogical_order": 14,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q015_rai_permanent",
+      "fingerprint": "ch_018_015",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 15,
+      "exam_year": 1403,
+      "exam_season_num": 2,
+      "exam_type": "pre_intern",
+      "exam_label": "پرانترنی شهریور ۱۴۰۳",
+      "exam_appearances": [
+        "پرانترنی شهریور ۱۴۰۳"
+      ],
+      "topic_tags": [
+        "ید رادیواکتیو",
+        "درمان دائمی",
+        "تیروتوکسیکوز"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک از ترکیبات ضدتیروئید به عنوان درمان دائم بدون جراحی تیروتوکسیکوز به‌کار می‌رود؟",
+      "options": [
+        "متی‌مازول",
+        "تیوسیانات",
+        "محلول لوگول",
+        "ایزوتوپ ید ۱۳۱"
+      ],
+      "correct_index": 3,
+      "explanation_fa": "ید رادیواکتیو (`131I`) به‌طور اختصاصی در غده تیروئید برداشت و تغلیظ می‌شود و بدون آسیب جدی به سایر بافت‌ها، غده را تخریب می‌کند. این دارو تنها درمان دارویی قطعی و دائمی تیروتوکسیکوز بدون جراحی است و در بارداری و شیردهی منع مصرف دارد.\n\n- **گزینه الف:** متی‌مازول فقط سنتز هورمون را به‌طور برگشت‌پذیر مهار می‌کند و اثر دائمی ندارد.\n- **گزینه ب:** تیوسیانات مهارکننده رقابتی برداشت یدید است و درمان دائمی و رایج بالینی نیست.\n- **گزینه ج:** محلول لوگول اثر موقتی دارد و پس از چند هفته دچار پدیده فرار می‌شود.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "ید رادیواکتیو (`131I`) به‌طور اختصاصی در غده تیروئید برداشت و تغلیظ می‌شود و بدون آسیب جدی به سایر بافت‌ها، غده را تخریب می‌کند. این دارو تنها درمان دارویی قطعی و دائمی تیروتوکسیکوز بدون جراحی است و در بارداری و شیردهی منع مصرف دارد.",
+      "option_notes": [
+        "متی‌مازول فقط سنتز هورمون را به‌طور برگشت‌پذیر مهار می‌کند و اثر دائمی ندارد.",
+        "تیوسیانات مهارکننده رقابتی برداشت یدید است و درمان دائمی و رایج بالینی نیست.",
+        "محلول لوگول اثر موقتی دارد و پس از چند هفته دچار پدیده فرار می‌شود.",
+        ""
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q10 & Radioactive iodine",
+      "key_quote": "Radioactive iodine is the only medical therapy that produces a permanent reduction of thyroid activity... should not be used in pregnant or lactating women.",
+      "reference_status": "verified",
+      "pedagogical_order": 15,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q016_propranolol_storm",
+      "fingerprint": "ch_018_016",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 16,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "پروپرانولول",
+        "طوفان تیروئیدی",
+        "بتابلوکر"
+      ],
+      "difficulty": 1,
+      "stem": "کدام یک در درمان طوفان تیروئیدی مصرف دارد؟",
+      "options": [
+        "آمیودارون",
+        "اپی‌نفرین",
+        "پروپرانولول",
+        "ید رادیواکتیو"
+      ],
+      "correct_index": 2,
+      "explanation_fa": "در طوفان تیروئیدی، بتابلوکرها به‌ویژه پروپرانولول داروی کمکی کلیدی برای کنترل تاکی‌کاردی، فشار خون بالا و آریتمی‌های قلبی هستند. افزون بر این، پروپرانولول در دوزهای بالاتر از ۱۶۰ میلی‌گرم در روز تبدیل محیطی `T4` به `T3` را نیز مهار می‌کند.\n\n- **گزینه الف:** آمیودارون در طوفان تیروئیدی درمان انتخابی نیست و حتی ممکن است با بار ید پرکاری را تشدید کند.\n- **گزینه ب:** اپی‌نفرین تحریک آدرنرژیک را شدت می‌بخشد و در طوفان تیروئیدی خطرناک است.\n- **گزینه د:** ید رادیواکتیو برای درمان دائمی مزمن به‌کار می‌رود و داروی کنترل حاد طوفان تیروئیدی نیست.",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "در طوفان تیروئیدی، بتابلوکرها به‌ویژه پروپرانولول داروی کمکی کلیدی برای کنترل تاکی‌کاردی، فشار خون بالا و آریتمی‌های قلبی هستند. افزون بر این، پروپرانولول در دوزهای بالاتر از ۱۶۰ میلی‌گرم در روز تبدیل محیطی `T4` به `T3` را نیز مهار می‌کند.",
+      "option_notes": [
+        "آمیودارون در طوفان تیروئیدی درمان انتخابی نیست و حتی ممکن است با بار ید پرکاری را تشدید کند.",
+        "اپی‌نفرین تحریک آدرنرژیک را شدت می‌بخشد و در طوفان تیروئیدی خطرناک است.",
+        "",
+        "ید رادیواکتیو برای درمان دائمی مزمن به‌کار می‌رود و داروی کنترل حاد طوفان تیروئیدی نیست."
+      ],
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q3 & Beta blockers",
+      "key_quote": "In thyroid storm, beta blockers such as propranolol are useful in controlling the tachycardia and other cardiac abnormalities, and propranolol also inhibits peripheral conversion of T4 to T3 [at doses >160 mg/d].",
+      "reference_status": "verified",
+      "pedagogical_order": 16,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 1
+    },
+    {
+      "q_id": "pha_ch18_q017_amiodarone_t4_t3",
+      "fingerprint": "ch_018_017",
+      "course_id": "pharmacology",
+      "chapter_id": "ch_018",
+      "lesson_id": "pha_ch18_l02",
+      "syllabus_order": 17,
+      "exam_year": 0,
+      "exam_season_num": 0,
+      "exam_type": "phd_pharma",
+      "exam_label": "دکتری تخصصی فارماکولوژی",
+      "exam_appearances": [
+        "دکتری تخصصی فارماکولوژی"
+      ],
+      "topic_tags": [
+        "آمیودارون",
+        "تبدیل محیطی",
+        "T4 به T3"
+      ],
+      "difficulty": 2,
+      "stem": "کدام داروی زیر تبدیل محیطی `T4` به `T3` را مهار می‌کند؟",
+      "options": [
+        "آمیودارون",
+        "مگزیلیتین",
+        "کینیدین",
+        "فلکائینید"
+      ],
+      "correct_index": 0,
+      "explanation_fa": "داروهایی که تبدیل محیطی `T4` به `T3` را مهار می‌کنند شامل آمیودارون، بتابلوکرها (به‌ویژه پروپرانولول)، کورتیکواستروئیدها و مواد حاجب رادیوگرافی هستند. آمیودارون حاوی ید است و می‌تواند هم کم‌کاری تیروئید (درمان با لووتیروکسین) و هم پرکاری تیروئید ناشی از ید (تیوآمیدها) یا التهابی (کورتیکواستروئیدها) ایجاد کند.\n\n- **گزینه ب:** مگزیلیتین یک ضدآریتمی گروه `1B` است و اثری بر تبدیل محیطی `T4` به `T3` ندارد.\n- **گزینه ج:** کینیدین داروی ضدآریتمی گروه `1A` است و در فهرست مهارکننده‌های تبدیل `T4` قرار ندارد.\n- **گزینه د:** فلکائینید ضدآریتمی گروه `1C` است و بر متابولیسم محیطی هورمون تیروئید اثر نمی‌گذارد.\n\n**مقایسه داروهای ضدتیروئیدی و مهارکننده‌های تبدیل محیطی**\n| دارو یا گروه | مکانیسم و شروع اثر | کاربرد، عارضه و منع مصرف |\n|---|---|---|\n| متی‌مازول | مهار پراکسیداز، آلی‌شدن ید و جفت‌شدن `MIT`/`DIT`؛ شروع ۳ تا ۴ هفته | انتخاب اول پرکاری تیروئید (روزی یک بار)؛ راش شایع، آگرانولوسیتوز خطرناک |\n| پروپیل‌تیواوراسیل (`PTU`) | همان مکانیسم به‌علاوه مهار تبدیل محیطی `T4` به `T3` | ترجیح در بارداری و شیردهی (عبور کمتر از جفت و شیر)؛ هشدار هپاتیت و آگرانولوسیتوز |\n| نمک‌های یدید (محلول لوگول) | مهار آلی‌شدن ید و ترشح هورمون؛ کاهش اندازه و عروق غده؛ شروع سریع ۲ تا ۷ روز | آماده‌سازی ۱۰ تا ۱۴ روز قبل از جراحی و طوفان تیروئیدی؛ اثر گذرا (پدیده فرار) |\n| ید رادیواکتیو (`131I`) | تغلیظ در غده تیروئید و تخریب انتخابی بافت آن | تنها درمان دارویی دائمی بدون جراحی؛ در بارداری و شیردهی ممنوع است |\n| پروپرانولول و آمیودارون | پروپرانولول در دوز بالای ۱۶۰ میلی‌گرم و آمیودارون تبدیل `T4` به `T3` را مهار می‌کنند | پروپرانولول در طوفان تیروئیدی؛ آمیودارون هم کم‌کاری و هم پرکاری تیروئید می‌دهد |",
+      "reference_verified": true,
+      "corrected_from_source": false,
+      "explanation_core": "داروهایی که تبدیل محیطی `T4` به `T3` را مهار می‌کنند شامل آمیودارون، بتابلوکرها (به‌ویژه پروپرانولول)، کورتیکواستروئیدها و مواد حاجب رادیوگرافی هستند. آمیودارون حاوی ید است و می‌تواند هم کم‌کاری تیروئید (درمان با لووتیروکسین) و هم پرکاری تیروئید ناشی از ید (تیوآمیدها) یا التهابی (کورتیکواستروئیدها) ایجاد کند.",
+      "option_notes": [
+        "",
+        "مگزیلیتین یک ضدآریتمی گروه `1B` است و اثری بر تبدیل محیطی `T4` به `T3` ندارد.",
+        "کینیدین داروی ضدآریتمی گروه `1A` است و در فهرست مهارکننده‌های تبدیل `T4` قرار ندارد.",
+        "فلکائینید ضدآریتمی گروه `1C` است و بر متابولیسم محیطی هورمون تیروئید اثر نمی‌گذارد."
+      ],
+      "summary_table": {
+        "title": "مقایسه داروهای ضدتیروئیدی و مهارکننده‌های تبدیل محیطی",
+        "headers": [
+          "دارو یا گروه",
+          "مکانیسم و شروع اثر",
+          "کاربرد، عارضه و منع مصرف"
+        ],
+        "rows": [
+          [
+            "متی‌مازول",
+            "مهار پراکسیداز، آلی‌شدن ید و جفت‌شدن `MIT`/`DIT`؛ شروع ۳ تا ۴ هفته",
+            "انتخاب اول پرکاری تیروئید (روزی یک بار)؛ راش شایع، آگرانولوسیتوز خطرناک"
+          ],
+          [
+            "پروپیل‌تیواوراسیل (`PTU`)",
+            "همان مکانیسم به‌علاوه مهار تبدیل محیطی `T4` به `T3`",
+            "ترجیح در بارداری و شیردهی (عبور کمتر از جفت و شیر)؛ هشدار هپاتیت و آگرانولوسیتوز"
+          ],
+          [
+            "نمک‌های یدید (محلول لوگول)",
+            "مهار آلی‌شدن ید و ترشح هورمون؛ کاهش اندازه و عروق غده؛ شروع سریع ۲ تا ۷ روز",
+            "آماده‌سازی ۱۰ تا ۱۴ روز قبل از جراحی و طوفان تیروئیدی؛ اثر گذرا (پدیده فرار)"
+          ],
+          [
+            "ید رادیواکتیو (`131I`)",
+            "تغلیظ در غده تیروئید و تخریب انتخابی بافت آن",
+            "تنها درمان دارویی دائمی بدون جراحی؛ در بارداری و شیردهی ممنوع است"
+          ],
+          [
+            "پروپرانولول و آمیودارون",
+            "پروپرانولول در دوز بالای ۱۶۰ میلی‌گرم و آمیودارون تبدیل `T4` به `T3` را مهار می‌کنند",
+            "پروپرانولول در طوفان تیروئیدی؛ آمیودارون هم کم‌کاری و هم پرکاری تیروئید می‌دهد"
+          ]
+        ]
+      },
+      "key_verified_against": "Katzung & Trevor 13th, Part VII, Ch 38, Board Review Q5 & Amiodarone",
+      "key_quote": "One of its actions is to inhibit peripheral conversion of T4 to T3... Amiodarone-associated hypothyroidism is treated with thyroid hormone. Iodine-associated hyperthyroidism... thioamides, whereas the inflammatory version... corticosteroids.",
+      "reference_status": "verified",
+      "pedagogical_order": 17,
+      "explanation_schema_status": "4card",
+      "reference_mismatch": false,
+      "learning_stage": 2
     }
   ]
 }

@@ -2,9 +2,9 @@
   "course_id": "pharmacology",
   "title_fa": "فارماکولوژی",
   "title_en": "Pharmacology",
-  "version": "1.17.0",
-  "total_chapters": 16,
-  "total_questions": 604,
+  "version": "1.19.0",
+  "total_chapters": 18,
+  "total_questions": 662,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -117,6 +117,20 @@
       "title_fa": "دارودرمانی دیس‌لیپیدمی",
       "lesson_count": 6,
       "question_count": 29
+    },
+    {
+      "unit_id": "ch_017",
+      "number": 17,
+      "title_fa": "داروهای NSAID، استامینوفن و دارودرمانی آرتریت روماتوئید و نقرس",
+      "lesson_count": 7,
+      "question_count": 41
+    },
+    {
+      "unit_id": "ch_018",
+      "number": 18,
+      "title_fa": "تیروئید و داروهای ضدتیروئید",
+      "lesson_count": 2,
+      "question_count": 17
     }
   ]
 }

@@ -2,7 +2,7 @@ import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { clientsClaim } from "workbox-core";
 import { ExpirationPlugin } from "workbox-expiration";
 import { registerRoute } from "workbox-routing";
-import { CacheFirst, NetworkFirst, NetworkOnly, StaleWhileRevalidate } from "workbox-strategies";
+import { CacheFirst, NetworkFirst, NetworkOnly } from "workbox-strategies";
 
 const CACHE_NAME = __SW_CACHE_NAME__;
 const STATIC_CACHE_NAME = "mcgee-static-v1";
@@ -103,7 +103,7 @@ self.addEventListener("install", (event) => {
           })
         )
       )
-      .then(() => Promise.allSettled([populateCache(STATIC_CACHE_NAME, STATIC_ASSETS), populateCache(CACHE_NAME, BUILT_LAZY_ASSETS)]))
+      .then(() => populateCache(STATIC_CACHE_NAME, STATIC_ASSETS))
   );
 });
 
@@ -248,7 +248,45 @@ registerRoute(
   })
 );
 
-// 6) Derived search/course/chart/exam/quiz slices: StaleWhileRevalidate + safe JSON 503 fallback
+// Helper: return instant response from CACHE_NAME, then OFFLINE_CACHE_NAME, and only hit network on a true miss.
+// Never floods slow mobile/VPN links with background SWR revalidations.
+async function cacheFirstWithOffline(request, isJson, preferOfflineFirst = false) {
+  const appCache = await caches.open(CACHE_NAME);
+  const offCache = await caches.open(OFFLINE_CACHE_NAME);
+
+  if (preferOfflineFirst) {
+    const offHit = await offCache.match(request);
+    if (offHit) return offHit;
+    const appHit = await appCache.match(request);
+    if (appHit) return appHit;
+  } else {
+    const appHit = await appCache.match(request);
+    if (appHit) return appHit;
+    const offHit = await offCache.match(request);
+    if (offHit) return offHit;
+  }
+
+  try {
+    const resp = await fetch(request);
+    if (resp && resp.status === 200) {
+      const ct = (resp.headers.get("content-type") || "").toLowerCase();
+      const p = new URL(request.url).pathname;
+      if (!((p.endsWith(".js") || p.endsWith(".css") || p.endsWith(".json")) && ct.includes("text/html"))) {
+        await appCache.put(request, resp.clone());
+      }
+    }
+    return resp;
+  } catch {
+    return isJson
+      ? new Response('{"error":"offline"}', {
+          status: 503,
+          headers: { "Content-Type": "application/json; charset=utf-8" }
+        })
+      : new Response("", { status: 503, statusText: "Offline" });
+  }
+}
+
+// 6) Derived search/course/chart/exam/quiz slices: strict CacheFirst + offline pack (zero SWR network storm, zero premature eviction)
 registerRoute(
   ({ url, request }) =>
     request.method === "GET" &&
@@ -258,44 +296,11 @@ registerRoute(
       url.pathname.endsWith("/chart_index.json") ||
       url.pathname.endsWith("/exam_index.json") ||
       (url.pathname.includes("/data/courses/") && url.pathname.includes("/q/"))),
-  new StaleWhileRevalidate({
-    cacheName: CACHE_NAME,
-    plugins: [
-      nonHtmlCachePlugin,
-      new ExpirationPlugin({ maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 30 }),
-      offlineFallbackPlugin(true)
-    ]
-  })
+  ({ request }) => cacheFirstWithOffline(request, true, false)
 );
 
-// 7) Other same-origin content (chapters, images): check offline pack first, then app cache, then network
+// 7) Other same-origin content (chapters, images, full questions.json): check offline pack first, then app cache, then network
 registerRoute(
   ({ url, request }) => request.method === "GET" && url.origin === self.location.origin,
-  async ({ request }) => {
-    const offCache = await caches.open(OFFLINE_CACHE_NAME);
-    const offHit = await offCache.match(request);
-    if (offHit) return offHit;
-    const appCache = await caches.open(CACHE_NAME);
-    const appHit = await appCache.match(request);
-    if (appHit) return appHit;
-    try {
-      const resp = await fetch(request);
-      if (resp && resp.status === 200) {
-        const ct = (resp.headers.get("content-type") || "").toLowerCase();
-        const p = new URL(request.url).pathname;
-        if (!(p.endsWith(".json") && ct.includes("text/html"))) {
-          await appCache.put(request, resp.clone());
-        }
-      }
-      return resp;
-    } catch {
-      const isJson = new URL(request.url).pathname.endsWith(".json");
-      return isJson
-        ? new Response('{"error":"offline"}', {
-            status: 503,
-            headers: { "Content-Type": "application/json; charset=utf-8" }
-          })
-        : new Response("", { status: 503, statusText: "Offline" });
-    }
-  }
+  ({ request }) => cacheFirstWithOffline(request, new URL(request.url).pathname.endsWith(".json"), true)
 );
