@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "../core/constants";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, getActiveBookIndex } from "../core/loader";
-import { hooks, state } from "../core/store";
+import { hooks, state, syncMeta } from "../core/store";
 import { getSyncStatusSummary } from "../core/sync";
+import { toFaDigits } from "../core/quizLogic";
 import {
   dateKey,
   dateKeyFromOffset,
@@ -195,95 +196,129 @@ export default function ProfileView() {
         </div>
       </div>
 
-      <section className="card" style={{ padding: 18, marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 14,
-              background: "var(--accent)",
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 22,
-              fontWeight: 700
-            }}
-          >
-            {initial}
+      <section className="card profile-hero-card">
+        <div className="profile-hero-head">
+          <div className="profile-avatar-ring" aria-hidden="true">
+            <span className="profile-avatar-inner">{initial}</span>
           </div>
-          <div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-bright)" }}>
-              {displayName}
-            </div>
-            <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-              {toJalaliParts().fullLabel} · {getSyncStatusSummary()}
+          <div className="profile-identity">
+            <div className="profile-display-name"><bdi dir="auto">{displayName}</bdi></div>
+            <div className="profile-meta-line">
+              <span className="profile-meta-item">
+                <Icon name="calendar" className="ico-slot-xs" />
+                <span>{toFaDigits(toJalaliParts().fullLabel)}</span>
+              </span>
+              <span className="profile-meta-item">
+                <span className={`sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}`} aria-hidden="true" />
+                <span>{getSyncStatusSummary()}</span>
+              </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10 }}>
-          <div style={{ padding: 10, borderRadius: 10, background: "var(--bg-elev)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>امتیاز امروز</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>
-              <bdi dir="ltr">{todayScore}</bdi>
+        <div className="profile-kpi-grid">
+          <div className="profile-kpi-tile is-score">
+            <span className="profile-kpi-ico is-art" aria-hidden="true">
+              <img src="icons/sections/score_diamond.svg?v=41" alt="" width="24" height="24" />
+            </span>
+            <div className="profile-kpi-copy">
+              <span className="profile-kpi-label">امتیاز امروز</span>
+              <strong className="profile-kpi-val">
+                <bdi dir="ltr">{todayScore}</bdi>
+              </strong>
             </div>
           </div>
-          <div style={{ padding: 10, borderRadius: 10, background: "var(--bg-elev)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>امتیاز کل</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>
-              <bdi dir="ltr">{totalScore}</bdi>
+
+          <div className="profile-kpi-tile is-total-score">
+            <span className="profile-kpi-ico is-crystal" aria-hidden="true">
+              <Icon name="crystal" className="ico-slot-sm" />
+            </span>
+            <div className="profile-kpi-copy">
+              <span className="profile-kpi-label">امتیاز کل</span>
+              <strong className="profile-kpi-val">
+                <bdi dir="ltr">{totalScore}</bdi>
+              </strong>
             </div>
           </div>
-          <div style={{ padding: 10, borderRadius: 10, background: "var(--bg-elev)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>مطالعه امروز</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>
-              <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
+
+          <div className="profile-kpi-tile is-time">
+            <span className="profile-kpi-ico is-accent" aria-hidden="true">
+              <Icon name="timer" className="ico-slot-sm" />
+            </span>
+            <div className="profile-kpi-copy">
+              <span className="profile-kpi-label">مطالعه امروز</span>
+              <strong className="profile-kpi-val">
+                <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
+              </strong>
             </div>
           </div>
-          <div style={{ padding: 10, borderRadius: 10, background: "var(--bg-elev)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>مطالعه کل</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>
-              <bdi dir="ltr">{formatStudyDuration(totalMins)}</bdi>
+
+          <div className="profile-kpi-tile is-total-time">
+            <span className="profile-kpi-ico is-teal" aria-hidden="true">
+              <Icon name="pulseDoc" className="ico-slot-sm" />
+            </span>
+            <div className="profile-kpi-copy">
+              <span className="profile-kpi-label">مطالعه کل</span>
+              <strong className="profile-kpi-val">
+                <bdi dir="ltr">{formatStudyDuration(totalMins)}</bdi>
+              </strong>
             </div>
           </div>
-          <div style={{ padding: 10, borderRadius: 10, background: "var(--bg-elev)" }}>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>روز پیوسته</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>
+
+          <div className={`profile-streak-banner ${streak > 0 ? "is-active" : ""}`}>
+            <div className="profile-streak-start">
+              <span className="profile-streak-ico" aria-hidden="true">
+                <img src="icons/sections/streak_pulse.svg?v=40" alt="" width="28" height="28" />
+              </span>
+              <div className="profile-streak-copy">
+                <span className="profile-streak-title">روزهای پیوسته مطالعه</span>
+                <span className="profile-streak-sub">
+                  {streak > 0 ? "پیوستگی مطالعه فعال است" : "امروز برای شروع پیوستگی مطالعه کنید"}
+                </span>
+              </div>
+            </div>
+            <div className="profile-streak-count">
               <bdi dir="ltr">{streak}</bdi>
+              <span className="profile-streak-unit">روز</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="card" style={{ padding: 18, marginBottom: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>چارت پیشرفت</h2>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <div className="segmented-ctrl" role="group" aria-label="معیار نمودار">
+      <section className="card profile-chart-card">
+        <div className="profile-chart-head">
+          <h2 className="profile-sec-title">
+            <span className="profile-sec-ico" aria-hidden="true">
+              <Icon name="yieldChart" className="ico-slot-sm" />
+            </span>
+            <span>چارت پیشرفت</span>
+          </h2>
+          <div className="profile-chart-controls">
+            <div className="segmented-ctrl profile-seg-metric" role="group" aria-label="معیار نمودار">
               <button
                 type="button"
-                className={`seg-btn ${metric === "score" ? "active" : ""}`}
+                className={`seg-btn profile-seg-btn ${metric === "score" ? "active" : ""}`}
                 onClick={() => {
                   state.profileChartMetric = "score";
                   forceTick((n) => n + 1);
                 }}
               >
-                امتیاز
+                <Icon name="diamondLine" className="ico-slot-xs" />
+                <span>امتیاز</span>
               </button>
               <button
                 type="button"
-                className={`seg-btn ${metric === "minutes" ? "active" : ""}`}
+                className={`seg-btn profile-seg-btn ${metric === "minutes" ? "active" : ""}`}
                 onClick={() => {
                   state.profileChartMetric = "minutes";
                   forceTick((n) => n + 1);
                 }}
               >
-                زمان
+                <Icon name="timer" className="ico-slot-xs" />
+                <span>زمان</span>
               </button>
             </div>
-            <div className="segmented-ctrl" role="group" aria-label="بازه زمانی">
+            <div className="segmented-ctrl profile-seg-range" role="group" aria-label="بازه زمانی">
               {(
                 [
                   { k: "daily", l: "روزانه" },
@@ -294,7 +329,7 @@ export default function ProfileView() {
                 <button
                   key={r.k}
                   type="button"
-                  className={`seg-btn ${state.profileChartRange === r.k ? "active" : ""}`}
+                  className={`seg-btn profile-seg-btn ${state.profileChartRange === r.k ? "active" : ""}`}
                   onClick={() => {
                     state.profileChartRange = r.k;
                     state.profileSelectedDay = null;
@@ -308,7 +343,7 @@ export default function ProfileView() {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 150, padding: "8px 0" }}>
+        <div className="profile-bars-stage">
           {buckets.map((b) => {
             const val = metric === "minutes" ? b.minutes : b.puzzles;
             const pct = maxVal > 0 ? Math.min(100, Math.round((val / maxVal) * 100)) : 0;
@@ -317,60 +352,60 @@ export default function ProfileView() {
               <button
                 key={b.key}
                 type="button"
+                className={`profile-bar-col ${isSel ? "is-selected" : ""} ${b.isCurrent ? "is-today" : ""} ${val > 0 ? "has-val" : ""}`}
                 title={`${b.title}: ${metric === "minutes" ? formatStudyDuration(val) : val}`}
                 onClick={() => {
                   state.profileSelectedDay = b.key;
                   forceTick((n) => n + 1);
                 }}
-                style={{
-                  flex: 1,
-                  minWidth: 16,
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 4,
-                  height: "100%",
-                  justifyContent: "flex-end"
-                }}
               >
-                <span
-                  style={{
-                    width: "100%",
-                    maxWidth: 26,
-                    height: `${val > 0 ? Math.max(6, pct) : 2}%`,
-                    background: isSel || b.isCurrent ? "var(--accent)" : "var(--accent-soft)",
-                    borderRadius: "6px 6px 2px 2px",
-                    border: isSel ? "1px solid var(--accent)" : "1px solid transparent"
-                  }}
-                />
-                <span style={{ fontSize: 10.5, color: isSel ? "var(--text-bright)" : "var(--text-muted)" }}>
-                  {b.tick}
-                </span>
+                <span className="profile-bar-fill" style={{ height: `${val > 0 ? Math.max(8, pct) : 4}%` }} />
+                <span className="profile-bar-tick">{toFaDigits(b.tick)}</span>
               </button>
             );
           })}
         </div>
 
         {selected && (
-          <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, fontSize: 13 }}>
-            <span style={{ fontWeight: 600 }}>{selected.title}</span>
-            <span>
-              امتیاز: <bdi dir="ltr">{selected.puzzles}</bdi> · مطالعه:{" "}
-              <bdi dir="ltr">{formatStudyDuration(selected.minutes)}</bdi> · تست:{" "}
-              <bdi dir="ltr">{selected.questions}</bdi> · درس:{" "}
-              <bdi dir="ltr">{selected.lessons}</bdi>
-            </span>
+          <div className="profile-day-panel">
+            <div className="profile-day-date">
+              <Icon name="calendar" className="ico-slot-xs" />
+              <span>{toFaDigits(selected.title)}</span>
+            </div>
+            <div className="profile-day-stats">
+              <span className="profile-day-chip">
+                <img src="icons/sections/score_diamond.svg?v=41" alt="" width="15" height="15" />
+                <span className="profile-day-chip-lbl">امتیاز</span>
+                <bdi dir="ltr">{selected.puzzles}</bdi>
+              </span>
+              <span className="profile-day-chip">
+                <Icon name="timer" className="ico-slot-xs" />
+                <span className="profile-day-chip-lbl">مطالعه</span>
+                <bdi dir="ltr">{formatStudyDuration(selected.minutes)}</bdi>
+              </span>
+              <span className="profile-day-chip">
+                <Icon name="quiz" className="ico-slot-xs" />
+                <span className="profile-day-chip-lbl">تست</span>
+                <bdi dir="ltr">{selected.questions}</bdi>
+              </span>
+              <span className="profile-day-chip">
+                <Icon name="learning" className="ico-slot-xs" />
+                <span className="profile-day-chip-lbl">درس</span>
+                <bdi dir="ltr">{selected.lessons}</bdi>
+              </span>
+            </div>
           </div>
         )}
       </section>
 
-      <section className="card" style={{ padding: 18 }}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 700 }}>پیشرفت منابع</h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <section className="card profile-res-card">
+        <h2 className="profile-sec-title" style={{ marginBottom: 12 }}>
+          <span className="profile-sec-ico" aria-hidden="true">
+            <Icon name="compass" className="ico-slot-sm" />
+          </span>
+          <span>پیشرفت منابع</span>
+        </h2>
+        <div className="profile-res-list">
           {AVAILABLE_COURSES.map((c) => {
             const idx = state.courseIndexCache.get(c.id);
             const chCount = idx?.chapters?.length || 0;
@@ -391,21 +426,29 @@ export default function ProfileView() {
                   hooks.render(true, true);
                 }}
               >
-                <img src={c.art} alt="" width="34" height="34" loading="lazy" />
-                <div style={{ flex: 1, textAlign: "start" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 600 }}>{c.titleFa}</span>
-                    <span style={{ color: "var(--text-muted)" }}>
-                      <bdi dir="ltr">{pct}%</bdi>
+                <img src={c.art} alt="" width="36" height="36" loading="lazy" decoding="async" />
+                <div className="profile-res-body">
+                  <div className="profile-res-row">
+                    <span className="profile-res-name">{c.titleFa}</span>
+                    <span className="profile-res-pct">{toFaDigits(pct)}٪</span>
+                  </div>
+                  <div className="profile-res-track">
+                    <div
+                      className="profile-res-fill"
+                      style={{ width: `${pct}%`, background: c.accent }}
+                    />
+                  </div>
+                  <div className="profile-res-meta">
+                    <span>{toFaDigits(chCount)} فصل</span>
+                    <span>·</span>
+                    <span>
+                      <bdi dir="ltr">{answeredQ}/{totalQ}</bdi> تست
                     </span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: `${pct}%`, background: "var(--accent)", borderRadius: 99 }} />
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 3 }}>
-                    <bdi dir="ltr">{chCount}</bdi> فصل · <bdi dir="ltr">{answeredQ}/{totalQ}</bdi> تست
-                  </div>
                 </div>
+                <span className="profile-res-chev" aria-hidden="true">
+                  <Icon name="chevronLeft" className="ico-slot-xs" />
+                </span>
               </button>
             );
           })}
@@ -432,23 +475,27 @@ export default function ProfileView() {
                   hooks.render(true, true);
                 }}
               >
-                <img src={b.art} alt="" width="34" height="34" loading="lazy" />
-                <div style={{ flex: 1, textAlign: "start" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 600 }} dir="ltr">
+                <img src={b.art} alt="" width="36" height="36" loading="lazy" decoding="async" />
+                <div className="profile-res-body">
+                  <div className="profile-res-row">
+                    <span className="profile-res-name" dir="ltr">
                       {b.titleFa}
                     </span>
-                    <span style={{ color: "var(--text-muted)" }}>
-                      <bdi dir="ltr">{pct}%</bdi>
-                    </span>
+                    <span className="profile-res-pct">{toFaDigits(pct)}٪</span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: `${pct}%`, background: "var(--ok)", borderRadius: 99 }} />
+                  <div className="profile-res-track">
+                    <div
+                      className="profile-res-fill"
+                      style={{ width: `${pct}%`, background: "var(--ok)" }}
+                    />
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 3 }}>
+                  <div className="profile-res-meta">
                     <bdi dir="ltr">{done}/{total}</bdi> مبحث
                   </div>
                 </div>
+                <span className="profile-res-chev" aria-hidden="true">
+                  <Icon name="chevronLeft" className="ico-slot-xs" />
+                </span>
               </button>
             );
           })}
