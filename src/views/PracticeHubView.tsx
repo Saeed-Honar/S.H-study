@@ -43,7 +43,7 @@ export function PracticeHubView() {
         </div>
       </div>
 
-      <div className="subjects-grid" style={{ maxWidth: 680 }}>
+      <div className="subject-grid">
         {PRACTICE_RESOURCES.map((book) => {
           const idx = book.id === "mcgee" ? state.index : state.bookIndexCache.get(book.id);
           const allMicros = (idx?.parts || []).flatMap((p) =>
@@ -61,14 +61,14 @@ export function PracticeHubView() {
               className="subject-card"
               onClick={() => void openBook(book.id)}
             >
-              <span className="subject-card-art">
-                <img src={book.art} alt="" width="72" height="72" loading="lazy" decoding="async" />
+              <span className="subject-art">
+                <img src={book.art} alt="" width="88" height="88" loading="lazy" decoding="async" />
               </span>
-              <span className="subject-card-title" dir="ltr">
+              <span className="subject-name" dir="ltr">
                 {book.titleFa}
               </span>
               {chCount > 0 && (
-                <span className="subject-card-badge">
+                <span className="subject-count-pill">
                   <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${pct}%` : ""}
                 </span>
               )}

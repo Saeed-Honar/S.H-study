@@ -330,7 +330,7 @@ export default function QuizView() {
             </h1>
           </div>
         </div>
-        <div className="subjects-grid">
+        <div className="subject-grid">
           {AVAILABLE_COURSES.map((c) => {
             const idx = state.courseIndexCache.get(c.id);
             const qTotal =
@@ -354,12 +354,12 @@ export default function QuizView() {
                   hooks.render(true, true);
                 }}
               >
-                <span className="subject-card-art">
-                  <img src={c.art} alt="" width="68" height="68" loading="lazy" decoding="async" />
+                <span className="subject-art">
+                  <img src={c.art} alt="" width="88" height="88" loading="lazy" decoding="async" />
                 </span>
-                <span className="subject-card-title">{c.titleFa}</span>
+                <span className="subject-name">{c.titleFa}</span>
                 {qTotal > 0 && (
-                  <span className="subject-card-badge">
+                  <span className="subject-count-pill">
                     <bdi dir="ltr">{qTotal}</bdi> تست
                   </span>
                 )}
@@ -427,10 +427,10 @@ export default function QuizView() {
           </button>
         </div>
 
-        <div className="subjects-grid" style={{ maxWidth: 720 }}>
+        <div className="quiz-modes-grid">
           <button
             type="button"
-            className="subject-card"
+            className="quiz-mode-card"
             onClick={() => {
               state.quizMode = "chapter";
               state.quizChapterId = null;
@@ -439,14 +439,16 @@ export default function QuizView() {
               hooks.render(true, true);
             }}
           >
-            <Icon name="listOrdered" className="ico-slot" />
-            <span className="subject-card-title">فصل به فصل</span>
-            <span className="subject-card-badge">آموزشی از صفر به صد</span>
+            <span className="quiz-mode-ico" aria-hidden="true">
+              <Icon name="listOrdered" className="ico-slot" />
+            </span>
+            <h2 className="quiz-mode-title">فصل به فصل</h2>
+            <p className="quiz-mode-sub">آموزشی از صفر به صد</p>
           </button>
 
           <button
             type="button"
-            className="subject-card"
+            className="quiz-mode-card"
             onClick={() => {
               state.quizMode = "exam_desc";
               state.quizExamGroup = null;
@@ -455,14 +457,16 @@ export default function QuizView() {
               hooks.render(true, true);
             }}
           >
-            <Icon name="calendar" className="ico-slot" />
-            <span className="subject-card-title">طبق آزمون</span>
-            <span className="subject-card-badge">پیش‌کارورزی و دستیاری</span>
+            <span className="quiz-mode-ico mode-exam" aria-hidden="true">
+              <Icon name="calendar" className="ico-slot" />
+            </span>
+            <h2 className="quiz-mode-title">طبق آزمون</h2>
+            <p className="quiz-mode-sub">پیش‌کارورزی و دستیاری</p>
           </button>
 
           <button
             type="button"
-            className="subject-card"
+            className="quiz-mode-card"
             onClick={() => {
               state.quizMode = "mixed";
               state.quizMixedIds = [];
@@ -471,9 +475,11 @@ export default function QuizView() {
               hooks.render(true, true);
             }}
           >
-            <Icon name="shuffle" className="ico-slot" />
-            <span className="subject-card-title">ترکیبی</span>
-            <span className="subject-card-badge">مرور تصادفی</span>
+            <span className="quiz-mode-ico mode-mixed" aria-hidden="true">
+              <Icon name="shuffle" className="ico-slot" />
+            </span>
+            <h2 className="quiz-mode-title">ترکیبی</h2>
+            <p className="quiz-mode-sub">مرور تصادفی</p>
           </button>
         </div>
       </>
@@ -567,7 +573,7 @@ export default function QuizView() {
                 </span>
                 <span className="chapter-acc-title">{cleanTitle(ch.title_fa || ch.title)}</span>
                 <span className="chapter-acc-meta-end">
-                  <span className="pill-sm">
+                  <span className="chapter-acc-pill">
                     <bdi dir="ltr">
                       {st.answered}/{st.total}
                     </bdi>
@@ -636,18 +642,22 @@ export default function QuizView() {
           </div>
         </div>
 
-        <div className="subjects-grid" style={{ maxWidth: 640 }}>
-          <button type="button" className="subject-card" onClick={() => openGroup("pre_internship")}>
-            <Icon name="calendar" className="ico-slot" />
-            <span className="subject-card-title">پیش‌کارورزی</span>
-            <span className="subject-card-badge">
+        <div className="quiz-exam-split-grid">
+          <button type="button" className="quiz-mode-card quiz-exam-card" onClick={() => openGroup("pre_internship")}>
+            <span className="quiz-mode-ico" aria-hidden="true">
+              <Icon name="calendar" className="ico-slot" />
+            </span>
+            <h2 className="quiz-mode-title">پیش‌کارورزی</h2>
+            <span className="subject-count-pill">
               <bdi dir="ltr">{preCount}</bdi> تست
             </span>
           </button>
-          <button type="button" className="subject-card" onClick={() => openGroup("residency")}>
-            <Icon name="calendar" className="ico-slot" />
-            <span className="subject-card-title">دستیاری</span>
-            <span className="subject-card-badge">
+          <button type="button" className="quiz-mode-card quiz-exam-card" onClick={() => openGroup("residency")}>
+            <span className="quiz-mode-ico mode-exam" aria-hidden="true">
+              <Icon name="stethoscope" className="ico-slot" />
+            </span>
+            <h2 className="quiz-mode-title">دستیاری</h2>
+            <span className="subject-count-pill">
               <bdi dir="ltr">{resCount}</bdi> تست · شامل بورد
             </span>
           </button>

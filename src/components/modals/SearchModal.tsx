@@ -182,23 +182,25 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
 
   return (
     <div className="srch-results-shell">
-      <div className="srch-tabs-row" role="tablist">
+      <div className="srch-filter-row" role="tablist">
         {SEARCH_TABS.map((t) => (
           <button
             key={t.key}
             type="button"
             role="tab"
             aria-selected={activeTab === t.key}
-            className={`srch-tab-btn ${activeTab === t.key ? "active" : ""}`}
+            className={`srch-ftab ${activeTab === t.key ? "active" : ""}`}
             onClick={() => setActiveTab(t.key)}
           >
-            <bdi dir="ltr">{result.counts[t.key]}</bdi>{" "}
             <span dir="ltr">{t.label}</span>
+            <span className="srch-ftab-cnt">
+              <bdi dir="ltr">{result.counts[t.key]}</bdi>
+            </span>
           </button>
         ))}
       </div>
 
-      <div className="srch-tree">
+      <div className="srch-tree-wrap">
         {groups.length === 0 ? (
           <div className="srch-empty-guide">
             <div className="srch-empty-title">در این تب موردی نیست</div>
@@ -217,16 +219,16 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                 : courseById.get(group.id)?.art;
 
             return (
-              <div key={gk} className={`srch-acc-group ${isOpen ? "is-open" : ""}`}>
+              <div key={gk} className={`srch-acc-course ${isOpen ? "is-open" : ""}`}>
                 <button
                   type="button"
-                  className="srch-acc-head"
+                  className="srch-acc-course-head"
                   aria-expanded={isOpen}
                   onClick={() => void toggleGroup(activeTab, group)}
                 >
-                  <span className="srch-acc-head-start">
-                    {art && <img src={art} alt="" width="24" height="24" />}
-                    <span>{title}</span>
+                  <span className="srch-acc-course-start">
+                    {art && <img src={art} alt="" width="24" height="24" style={{ borderRadius: 6, objectFit: "cover" }} />}
+                    <span className="srch-acc-course-title">{title}</span>
                   </span>
                   <span className="srch-acc-end">
                     <span className="srch-acc-count">
@@ -331,7 +333,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                         <span className="srch-leaf-copy">
                                           <span className="srch-leaf-title">{item.stem}</span>
                                           {item.examLabel && (
-                                            <span className="srch-leaf-sub">{item.examLabel}</span>
+                                            <span className="srch-leaf-meta">{item.examLabel}</span>
                                           )}
                                         </span>
                                       </button>

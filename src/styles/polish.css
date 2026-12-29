@@ -325,3 +325,152 @@ body.theme-dark .react-screen-loader {
   border-color: rgba(45, 122, 85, 0.35);
   background: var(--ok-soft);
 }
+
+/* Chapter accordion list & card base styles (restores missing legacy rules) */
+.chapters-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-acc-card,
+.chapter-acc-card.chapter-acc-head {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.chapter-acc-card.chapter-acc-head:hover {
+  background: var(--card-hover);
+}
+
+.chapter-acc-num {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in oklch, var(--accent) 26%, transparent);
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-acc-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-bright);
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+.chapter-acc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Search results wrapper & Vault quiz exam pill */
+.srch-results-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.hub-search-panel .srch-results-shell {
+  max-height: min(58dvh, 480px);
+}
+
+/* Push roadmap chapter completion pill cleanly to far edge */
+.lesson-row-btn > .chapter-acc-pill {
+  margin-inline-start: auto;
+}
+
+.quiz-exam-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 3px 10px;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Balanced responsive subject grid for phone / tablet / laptop */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .subject-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .subject-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Ensure login gate fills exact viewport height without phantom scrollbar */
+.login-main {
+  width: 100%;
+  flex: 1;
+}
+
+/* Ensure QuizView active question card header & progress wrap cleanly on phones */
+@media (max-width: 640px) {
+  .chapter-acc-head {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .chapter-acc-title {
+    font-size: 13.5px;
+  }
+
+  .chapter-acc-num {
+    min-width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .view-title {
+    font-size: 18px;
+  }
+
+  .quiz-palette-bar > .segmented-ctrl {
+    order: 3;
+    width: 100%;
+    display: flex;
+  }
+
+  .quiz-palette-bar > .segmented-ctrl > .seg-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}

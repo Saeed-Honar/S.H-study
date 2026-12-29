@@ -85,7 +85,7 @@ export default function LibraryView({ mode }: LibraryViewProps) {
           </div>
         </div>
 
-        <div className="subjects-grid">
+        <div className="subject-grid">
           {AVAILABLE_COURSES.map((course) => {
             const idx = state.courseIndexCache.get(course.id);
             const chCount = idx?.chapters?.length || 0;
@@ -110,12 +110,12 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                   hooks.render(true, true);
                 }}
               >
-                <span className="subject-card-art">
-                  <img src={course.art} alt="" width="68" height="68" loading="lazy" decoding="async" />
+                <span className="subject-art">
+                  <img src={course.art} alt="" width="88" height="88" loading="lazy" decoding="async" />
                 </span>
-                <span className="subject-card-title">{course.titleFa}</span>
+                <span className="subject-name">{course.titleFa}</span>
                 {chCount > 0 && (
-                  <span className="subject-card-badge">
+                  <span className="subject-count-pill">
                     <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${pct}%` : ""}
                   </span>
                 )}
@@ -295,7 +295,7 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                   <bdi dir="ltr">{ch.number || idx + 1}</bdi>
                 </span>
                 <span className="chapter-acc-title">{cleanTitle(ch.title_fa || ch.title)}</span>
-                <span className="chapter-acc-meta">
+                <span className="chapter-acc-meta-end">
                   {count > 0 && (
                     <span className="chapter-acc-pill">
                       <bdi dir="ltr">{doneCount > 0 ? `${doneCount}/${count}` : count}</bdi>
@@ -345,7 +345,7 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                       در حال دریافت...
                     </div>
                   ) : (
-                    <div className="chapter-lessons-list">
+                    <div className="lesson-rows-grid">
                       {lessons.map((lesson, lIdx) => {
                         const pfx = mode === "micro" ? "micro" : "comp";
                         const done = Boolean(state.profile?.completed?.[`${lesson.lesson_id}__${pfx}`]);
@@ -353,12 +353,12 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                           <button
                             key={lesson.lesson_id}
                             type="button"
-                            className={`lesson-row-btn ${done ? "is-done" : ""}`}
+                            className={`lesson-row-btn ${done ? "done" : ""}`}
                             onClick={() =>
                               void openCourseUnit(selectedCourse.id, ch.unit_id, mode, lIdx, 0, true)
                             }
                           >
-                            <span className="lesson-row-idx">
+                            <span className="lesson-row-num">
                               {done ? <Icon name="check" className="ico-slot-xs" /> : <bdi dir="ltr">{lIdx + 1}</bdi>}
                             </span>
                             <span className="lesson-row-title">{cleanTitle(lesson.title)}</span>

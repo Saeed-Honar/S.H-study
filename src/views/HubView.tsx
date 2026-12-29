@@ -125,7 +125,7 @@ export function HubView() {
 
   return (
     <>
-      <div className="landing-top-row" id="landingTopRow">
+      <div className={`landing-top-row ${searchOpen ? "is-searching" : ""}`} id="landingTopRow">
         <h1 className="landing-title" dir="ltr">
           Scrub
         </h1>
@@ -145,8 +145,8 @@ export function HubView() {
               )}
             </button>
           )}
-          <div ref={searchShellRef} className={`hub-search-shell ${searchOpen ? "is-open" : ""}`}>
-            <div className={`hub-search-bar ${searchOpen ? "is-open" : ""}`}>
+          <div ref={searchShellRef} className={`hub-search-shell ${searchOpen ? "is-expanded" : ""}`}>
+            <div className="hub-search-bar">
               <button
                 type="button"
                 className="hub-search-char"

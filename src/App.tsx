@@ -632,7 +632,13 @@ export default function App() {
         )}
 
         <main
-          className={state.view === "reader" ? "container reader-container" : "container"}
+          className={
+            !showChrome || state.view === "login"
+              ? "login-main"
+              : state.view === "reader"
+                ? "container reader-container"
+                : "container"
+          }
           id="appRoot"
         >
           <ErrorBoundary>

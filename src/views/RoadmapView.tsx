@@ -159,7 +159,7 @@ export default function RoadmapView() {
                   <img src={partIcon} alt="" width="30" height="30" loading="lazy" />
                 </span>
                 <span className="chapter-acc-title">{cleanTitle(part.title_fa || part.title)}</span>
-                <span className="chapter-acc-meta">
+                <span className="chapter-acc-meta-end">
                   <span className="chapter-acc-pill">
                     <bdi dir="ltr">{filteredChapters.length}</bdi> فصل
                   </span>
@@ -169,7 +169,7 @@ export default function RoadmapView() {
 
               {isOpen && (
                 <div className="chapter-acc-body" style={{ display: "block" }}>
-                  <div className="chapter-lessons-list">
+                  <div className="lesson-rows-grid">
                     {filteredChapters.map((ch) => {
                       const total = ch.micro_titles?.length || 0;
                       const done = (ch.micro_titles || []).filter((m) => state.profile?.completed?.[m.id]).length;
@@ -178,10 +178,10 @@ export default function RoadmapView() {
                         <button
                           key={ch.id}
                           type="button"
-                          className={`lesson-row-btn ${fullDone ? "is-done" : ""}`}
+                          className={`lesson-row-btn ${fullDone ? "done" : ""}`}
                           onClick={() => void openBookChapter(bookId, ch.id, 0, 0, true)}
                         >
-                          <span className="lesson-row-idx">
+                          <span className="lesson-row-num">
                             <bdi dir="ltr">{ch.number}</bdi>
                           </span>
                           <span className="lesson-row-title">{cleanTitle(ch.title_fa || ch.title)}</span>
