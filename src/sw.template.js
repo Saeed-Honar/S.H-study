@@ -240,7 +240,9 @@ function isSafeToCache(request, resp) {
             }
             return resp;
           }).catch(() =>
-            caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request))
+            caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)).then((offHit) =>
+              offHit || new Response("", { status: 503, statusText: "Offline" })
+            )
           );
         })
       )
@@ -258,7 +260,14 @@ function isSafeToCache(request, resp) {
               appCache.put(event.request, resp.clone());
             }
             return resp;
-          }).catch(() => caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
+          }).catch(() =>
+            caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)).then((offHit) =>
+              offHit || new Response('{"error":"offline"}', {
+                status: 503,
+                headers: { "Content-Type": "application/json; charset=utf-8" }
+              })
+            )
+          );
         })
       )
     );
@@ -277,7 +286,7 @@ function isSafeToCache(request, resp) {
                 appCache.put(event.request, resp.clone());
               }
               return resp;
-            }).catch(() => cached);
+            }).catch(() => cached || new Response("", { status: 503, statusText: "Offline" }));
           })
         );
       })

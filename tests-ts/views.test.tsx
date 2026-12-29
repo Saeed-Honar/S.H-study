@@ -11,6 +11,7 @@ import LibraryView from "../src/views/LibraryView";
 import ProfileView from "../src/views/ProfileView";
 import SettingsView from "../src/views/SettingsView";
 import VaultView from "../src/views/VaultView";
+import { HubView } from "../src/views/HubView";
 
 const ROOT = process.cwd();
 
@@ -160,5 +161,113 @@ describe("Full real-data React view integration", () => {
     state.savedSearch = "";
     render(<VaultView />);
     expect(screen.getByText("هنوز نکته‌ای ذخیره نکرده‌اید.")).toBeInTheDocument();
+  });
+
+  it("renders structured HubView resume button when lastPosition exists", () => {
+    state.profile = {
+      ...defaultProfile("qa_local"),
+      lastPosition: {
+        sourceType: "course",
+        courseId: "psychiatry",
+        unitId: "ch_001",
+        lessonMode: "comprehensive",
+        microIndex: 0,
+        slideIdx: 0
+      }
+    };
+    const { container } = render(<HubView />);
+    const resumeBtn = container.querySelector(".btn-resume-compact");
+    expect(resumeBtn).toBeInTheDocument();
+    expect(resumeBtn?.textContent).toContain("ادامه مطالعه قبلی");
+    expect(resumeBtn?.textContent).toContain("Deep");
+    expect(resumeBtn?.textContent).toContain("روانپزشکی");
+    expect(resumeBtn?.textContent).toContain("مغز، ذهن و رفتار");
+  });
+
+  it("never flashes empty state while QuizView loads uncached chapter questions", async () => {
+    state.courseChapterQuestionsCache.clear();
+    state.courseQuestionsCache.clear();
+    state.view = "quiz";
+    state.selectedQuizCourseId = "psychiatry";
+    state.quizMode = "chapter";
+    state.quizChapterId = "ch_001";
+    state.quizLessonId = null;
+    state.quizIndex = 0;
+
+    const { container } = render(<QuizView />);
+    expect(screen.queryByText("هنوز تستی برای این بخش ثبت نشده است.")).not.toBeInTheDocument();
+    expect(screen.getByText("در حال دریافت تست‌ها...")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
+    });
+  });
+
+  it("shows retryable error state when QuizView fetch fails and recovers on retry", async () => {
+    state.courseChapterQuestionsCache.clear();
+    state.courseQuestionsCache.clear();
+    state.view = "quiz";
+    state.selectedQuizCourseId = "psychiatry";
+    state.quizMode = "chapter";
+    state.quizChapterId = "ch_002";
+    state.quizLessonId = null;
+    state.quizIndex = 0;
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) }))
+    );
+
+    const { container } = render(<QuizView />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "تلاش مجدد" })).toBeInTheDocument();
+      expect(screen.queryByText("هنوز تستی برای این بخش ثبت نشده است.")).not.toBeInTheDocument();
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const clean = String(url).replace(/^\.\//, "").split("?")[0];
+        const abs = path.join(ROOT, clean);
+        if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+          return {
+            ok: true,
+            status: 200,
+            headers: { get: () => "application/json; charset=utf-8" },
+            json: async () => JSON.parse(fs.readFileSync(abs, "utf8"))
+          };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      })
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "تلاش مجدد" }));
+    await waitFor(() => {
+      expect(container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
+    });
+  });
+
+  it("loads QuizView exam_desc pre_internship and mixed modes cleanly", async () => {
+    state.courseExamPageCache.clear();
+    state.courseExamQuestionCache.clear();
+    state.view = "quiz";
+    state.selectedQuizCourseId = "psychiatry";
+    state.quizMode = "exam_desc";
+    state.quizExamGroup = "pre_internship";
+    state.quizExamPeriod = "all";
+    state.quizIndex = 0;
+
+    const { container, unmount } = render(<QuizView />);
+    await waitFor(() => {
+      expect(container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
+    });
+    unmount();
+
+    state.quizMode = "mixed";
+    state.quizMixedIds = [];
+    state.quizIndex = 0;
+    const res = render(<QuizView />);
+    await waitFor(() => {
+      expect(res.container.querySelectorAll(".quiz-opt-btn").length).toBe(4);
+    });
   });
 });

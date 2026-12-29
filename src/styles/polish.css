@@ -845,3 +845,163 @@ body.theme-dark .react-screen-loader {
   border-color: color-mix(in oklch, var(--accent) 56%, transparent);
 }
 
+/* Upgraded Resume Study control on Hub (desktop pill + clean mobile full-width strip) */
+.landing-top-row .btn-resume-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 360px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklch, var(--accent) 26%, var(--border));
+  background: color-mix(in oklch, var(--accent-soft) 85%, var(--card));
+  color: var(--text-bright);
+  text-align: right;
+  white-space: normal;
+  box-shadow: var(--shadow-sm);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, transform 200ms var(--ease-out), opacity 180ms ease;
+}
+
+.landing-top-row .btn-resume-compact:hover {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklch, var(--accent) 44%, transparent);
+}
+
+.resume-ico-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--card);
+  color: var(--accent-text);
+  border: 1px solid color-mix(in oklch, var(--accent) 20%, transparent);
+}
+
+.resume-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.resume-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.resume-mode-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 99px;
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  color: var(--accent-text);
+}
+
+.resume-target-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resume-course {
+  flex-shrink: 0;
+}
+
+.resume-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.resume-chapter {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.resume-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+  opacity: 0.78;
+  flex-shrink: 0;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.landing-top-row .btn-resume-compact:hover .resume-chevron {
+  transform: translateX(-2px);
+}
+
+@media (max-width: 680px) {
+  .landing-top-row.has-resume:not(.is-searching) {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    align-items: center;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .landing-top-actions {
+    display: contents;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .hub-search-shell {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .btn-resume-compact {
+    order: 3;
+    width: 100%;
+    max-width: none;
+    min-height: 52px;
+    padding: 8px 12px;
+    border-radius: 13px;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .resume-ico-chip {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .resume-eyebrow {
+    font-size: 11px;
+  }
+
+  .landing-top-row.has-resume:not(.is-searching) .resume-target-line {
+    font-size: 13px;
+  }
+
+  .landing-top-row.is-searching .btn-resume-compact {
+    display: none;
+  }
+}
+

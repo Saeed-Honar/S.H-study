@@ -55,18 +55,35 @@ export function HubView() {
   const hasHistory = Boolean(state.profile?.lastPosition);
   const syncLabel = getSyncStatusSummary();
 
-  const resumeLabel = (() => {
+  const resumeInfo = (() => {
     const lp = state.profile?.lastPosition;
-    if (!lp) return "";
+    if (!lp) return null;
     if (lp.sourceType === "course" && lp.courseId) {
       const c = AVAILABLE_COURSES.find((x) => x.id === lp.courseId);
       const ch = state.courseIndexCache.get(lp.courseId)?.chapters?.find((x) => x.unit_id === lp.unitId);
       const modeTag = lp.lessonMode === "micro" ? "Flash" : "Deep";
-      if (ch) return `${c?.titleFa || ""} · ${cleanTitle(ch.title_fa || ch.title)}`;
-      return c ? `${modeTag} · ${c.titleFa}` : modeTag;
+      const courseName = c?.titleFa || "";
+      const chapterName = ch ? cleanTitle(ch.title_fa || ch.title) : "";
+      const fullTitle = [courseName, chapterName].filter(Boolean).join("، ") || modeTag;
+      return {
+        modeTag,
+        courseName,
+        chapterName,
+        isCourse: true,
+        isMicro: lp.lessonMode === "micro",
+        fullTitle
+      };
     }
     const b = PRACTICE_RESOURCES.find((x) => x.id === (lp.bookId || "mcgee"));
-    return b?.titleFa || "McGee";
+    const title = b?.titleFa || "McGee";
+    return {
+      modeTag: "M.D",
+      courseName: title,
+      chapterName: "",
+      isCourse: false,
+      isMicro: false,
+      fullTitle: title
+    };
   })();
 
   const openSection = async (key: (typeof TILES)[number]["key"]) => {
@@ -125,24 +142,41 @@ export function HubView() {
 
   return (
     <>
-      <div className={`landing-top-row ${searchOpen ? "is-searching" : ""}`} id="landingTopRow">
+      <div className={`landing-top-row ${searchOpen ? "is-searching" : ""} ${hasHistory ? "has-resume" : ""}`} id="landingTopRow">
         <h1 className="landing-title" dir="ltr">
           Scrub
         </h1>
         <div className="landing-top-actions">
-          {hasHistory && (
+          {hasHistory && resumeInfo && (
             <button
               type="button"
               className="btn-resume-compact"
-              title={resumeLabel ? `بازگشت به: ${resumeLabel}` : "ادامه مطالعه قبلی"}
+              title={`بازگشت به: ${resumeInfo.fullTitle}`}
               onClick={handleResume}
             >
-              <span>ادامه مطالعه قبلی</span>
-              {resumeLabel && (
-                <span style={{ fontSize: 11, opacity: 0.78, marginInlineStart: 6 }}>
-                  · {resumeLabel}
+              <span className="resume-ico-chip" aria-hidden="true">
+                <Icon name={resumeInfo.isMicro ? "micro" : resumeInfo.isCourse ? "comprehensive" : "practice"} className="ico-slot-xs" />
+              </span>
+              <span className="resume-text-col">
+                <span className="resume-eyebrow">
+                  <span>ادامه مطالعه قبلی</span>
+                  <span className="resume-mode-tag" dir="ltr">
+                    {resumeInfo.modeTag}
+                  </span>
                 </span>
-              )}
+                <span className="resume-target-line">
+                  <span className="resume-course">{resumeInfo.courseName}</span>
+                  {resumeInfo.chapterName && (
+                    <>
+                      <span className="resume-sep" aria-hidden="true" />
+                      <span className="resume-chapter">{resumeInfo.chapterName}</span>
+                    </>
+                  )}
+                </span>
+              </span>
+              <span className="resume-chevron" aria-hidden="true">
+                <Icon name="chevronLeft" className="ico-slot-xs" />
+              </span>
             </button>
           )}
           <div ref={searchShellRef} className={`hub-search-shell ${searchOpen ? "is-expanded" : ""}`}>

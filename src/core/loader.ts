@@ -216,6 +216,32 @@ function cacheExamPageQuestions(
   }
 }
 
+function isValidQuestionsPack(data: unknown): data is QuestionsPack {
+  return Boolean(data && typeof data === "object" && Array.isArray((data as QuestionsPack).questions));
+}
+
+function isHtmlResponse(resp: Response): boolean {
+  const ct = (resp.headers?.get?.("content-type") || "").toLowerCase();
+  return ct.includes("text/html");
+}
+
+function filterFallbackByExamGroup(questions: NonNullable<QuestionsPack["questions"]>, group: QuizExamGroup) {
+  return questions.filter((q) => {
+    const et = String(q?.exam_type || "").toLowerCase();
+    const lbl = String(q?.exam_label || "");
+    const tags = Array.isArray(q?.topic_tags) ? q.topic_tags : [];
+    const isBoard =
+      et.includes("board") || et.includes("بورد") || lbl.includes("بورد") || tags.some((t) => String(t).includes("بورد"));
+    const isRes =
+      isBoard ||
+      et === "residency" ||
+      et.includes("دستیاری") ||
+      lbl.includes("دستیاری") ||
+      tags.some((t) => String(t).includes("آزمون دستیاری") || String(t).trim() === "دستیاری");
+    return group === "residency" ? isRes : !isRes;
+  });
+}
+
 export async function fetchCourseExamPage(
   courseId: string,
   group: QuizExamGroup,
@@ -224,7 +250,7 @@ export async function fetchCourseExamPage(
   const safePage = Math.max(0, Number(pageIdx) || 0);
   const key = `${courseId}:${group}:${safePage}`;
   const cached = state.courseExamPageCache.get(key);
-  if (cached) return cached;
+  if (cached && Array.isArray(cached.questions) && cached.questions.length > 0) return cached;
 
   const prefix = group === "residency" ? "res" : "pre";
   const full = state.courseQuestionsCache.get(courseId);
@@ -239,19 +265,25 @@ export async function fetchCourseExamPage(
         .map((r) => byId.get(r[0]))
         .filter((q): q is NonNullable<typeof q> => Boolean(q));
       const data: QuestionsPack = { course_id: courseId, group, page: safePage, questions: slice };
-      cacheExamPageQuestions(courseId, group, safePage, data);
+      if (slice.length > 0) cacheExamPageQuestions(courseId, group, safePage, data);
       return data;
     }
+    const filtered = filterFallbackByExamGroup(full.questions, group);
+    const data: QuestionsPack = { course_id: courseId, group, page: safePage, questions: filtered };
+    if (filtered.length > 0) cacheExamPageQuestions(courseId, group, safePage, data);
+    return data;
   }
 
   return dedupFetch(`cexpg:${key}`, async () => {
     if (typeof navigator === "undefined" || navigator.onLine !== false) {
       try {
         const resp = await fetch(`data/courses/${courseId}/q/${prefix}_${safePage}.json`);
-        if (resp.ok) {
-          const data = (await resp.json()) as QuestionsPack;
-          cacheExamPageQuestions(courseId, group, safePage, data);
-          return data;
+        if (resp.ok && !isHtmlResponse(resp)) {
+          const data = (await resp.json()) as unknown;
+          if (isValidQuestionsPack(data) && data.questions.length > 0) {
+            cacheExamPageQuestions(courseId, group, safePage, data);
+            return data;
+          }
         }
       } catch {
         // fallback below
@@ -259,10 +291,22 @@ export async function fetchCourseExamPage(
     }
     const fallback = await fetchCourseQuestions(courseId);
     if (!fallback || !Array.isArray(fallback.questions)) return null;
-    for (const q of fallback.questions) {
-      if (q && q.q_id) state.courseExamQuestionCache.set(`${courseId}:${q.q_id}`, q);
+    const examIdx = state.courseExamIndexCache.get(courseId);
+    const groupRows = examIdx ? (group === "residency" ? examIdx.res?.rows : examIdx.pre?.rows) : null;
+    const pageSize = examIdx?.pageSize || 40;
+    let slice: QuestionsPack["questions"];
+    if (Array.isArray(groupRows) && groupRows.length > 0) {
+      const byId = new Map(fallback.questions.map((q) => [q.q_id, q]));
+      slice = groupRows
+        .slice(safePage * pageSize, (safePage + 1) * pageSize)
+        .map((r) => byId.get(r[0]))
+        .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    } else {
+      slice = filterFallbackByExamGroup(fallback.questions, group);
     }
-    return fallback;
+    const pack: QuestionsPack = { course_id: courseId, group, page: safePage, questions: slice };
+    if (slice.length > 0) cacheExamPageQuestions(courseId, group, safePage, pack);
+    return pack;
   });
 }
 
@@ -299,7 +343,7 @@ export async function fetchCourseChapterQuestions(
 ): Promise<QuestionsPack | null> {
   const key = `${courseId}:${unitId}`;
   const cached = state.courseChapterQuestionsCache.get(key);
-  if (cached) return cached;
+  if (cached && Array.isArray(cached.questions) && cached.questions.length > 0) return cached;
   const full = state.courseQuestionsCache.get(courseId);
   if (full && Array.isArray(full.questions)) {
     const slice: QuestionsPack = {
@@ -307,17 +351,19 @@ export async function fetchCourseChapterQuestions(
       chapter_id: unitId,
       questions: full.questions.filter((q) => q.chapter_id === unitId)
     };
-    state.courseChapterQuestionsCache.set(key, slice);
+    if (slice.questions.length > 0) state.courseChapterQuestionsCache.set(key, slice);
     return slice;
   }
   return dedupFetch(`cqch:${key}`, async () => {
     if (typeof navigator === "undefined" || navigator.onLine !== false) {
       try {
         const resp = await fetch(`data/courses/${courseId}/q/${unitId}.json`);
-        if (resp.ok) {
-          const data = (await resp.json()) as QuestionsPack;
-          state.courseChapterQuestionsCache.set(key, data);
-          return data;
+        if (resp.ok && !isHtmlResponse(resp)) {
+          const data = (await resp.json()) as unknown;
+          if (isValidQuestionsPack(data) && data.questions.length > 0) {
+            state.courseChapterQuestionsCache.set(key, data);
+            return data;
+          }
         }
       } catch {
         // fallback below
@@ -330,21 +376,22 @@ export async function fetchCourseChapterQuestions(
       chapter_id: unitId,
       questions: fallback.questions.filter((q) => q.chapter_id === unitId)
     };
-    state.courseChapterQuestionsCache.set(key, slice);
+    if (slice.questions.length > 0) state.courseChapterQuestionsCache.set(key, slice);
     return slice;
   });
 }
 
 export async function fetchCourseQuestions(courseId: string): Promise<QuestionsPack | null> {
   const cached = state.courseQuestionsCache.get(courseId);
-  if (cached) return cached;
+  if (cached && Array.isArray(cached.questions) && cached.questions.length > 0) return cached;
   const meta = AVAILABLE_COURSES.find((c) => c.id === courseId);
   if (!meta) return null;
   return dedupFetch(`cq:${courseId}`, async () => {
     try {
       const resp = await fetch(meta.questionsUrl);
-      if (!resp.ok) return null;
-      const data = (await resp.json()) as QuestionsPack;
+      if (!resp.ok || isHtmlResponse(resp)) return null;
+      const data = (await resp.json()) as unknown;
+      if (!isValidQuestionsPack(data) || !data.questions.length) return null;
       state.courseQuestionsCache.set(courseId, data);
       return data;
     } catch {

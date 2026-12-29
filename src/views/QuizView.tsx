@@ -62,14 +62,19 @@ function extractExtraImages(q: Question): string[] {
 
 export default function QuizView() {
   const [, forceTick] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [activeList, setActiveList] = useState<Question[]>([]);
+  const [listState, setListState] = useState<{ key: string; items: Question[]; error: boolean }>({
+    key: "",
+    items: [],
+    error: false
+  });
+  const [retryTick, setRetryTick] = useState(0);
   const [gotoInput, setGotoInput] = useState("");
   const [sessionPick, setSessionPick] = useState<{ qId: string; optIdx: number } | null>(null);
   const [chapterFilter, setChapterFilter] = useState<"all" | "unanswered" | "wrong">("all");
   const [failedImgs, setFailedImgs] = useState<Set<string>>(new Set());
   const [showChapterSummary, setShowChapterSummary] = useState(false);
   const periodCacheRef = useRef<Map<string, Question[]>>(new Map());
+  const chapterJumpDoneRef = useRef<string>("");
   const answersCount = Object.keys(state.profile?.quizAnswers || {}).length;
 
   useEffect(() => {
@@ -83,6 +88,20 @@ export default function QuizView() {
   const examGroup = state.quizExamGroup;
   const examPeriod = state.quizExamPeriod || "all";
   const pageBucket = Math.floor(state.quizIndex / 40);
+  const mixedIdxKey = mode === "mixed" ? state.quizIndex : -1;
+  const queryKey =
+    courseId && mode
+      ? `${courseId}|${mode}|${chapterId || ""}|${state.quizLessonId || ""}|${examGroup || ""}|${examPeriod}|${pageBucket}|${chapterFilter}|${mixedIdxKey}|${retryTick}`
+      : "";
+  const isWaitingForList = Boolean(
+    courseId &&
+      mode &&
+      ((mode === "chapter" && chapterId) || (mode === "exam_desc" && examGroup) || mode === "mixed") &&
+      listState.key !== queryKey
+  );
+  const loading = isWaitingForList;
+  const loadError = listState.key === queryKey && listState.error;
+  const activeList = listState.key === queryKey ? listState.items : [];
 
   // Prefetch next chapter questions when nearing end of current chapter
   useEffect(() => {
@@ -151,152 +170,154 @@ export default function QuizView() {
 
   useEffect(() => {
     if (!courseId || !mode) {
-      setActiveList([]);
+      setListState({ key: "", items: [], error: false });
       return;
     }
+    const reqKey = queryKey;
     let alive = true;
     const run = async () => {
-      if (mode === "chapter") {
-        if (!chapterId) {
-          setLoading(true);
-          await fetchCourseChartIndex(courseId);
-          if (alive) {
-            setActiveList([]);
-            setLoading(false);
+      try {
+        if (mode === "chapter") {
+          if (!chapterId) {
+            await fetchCourseChartIndex(courseId);
+            if (alive) setListState({ key: reqKey, items: [], error: false });
+            return;
           }
+          const pack = await fetchCourseChapterQuestions(courseId, chapterId);
+          if (!pack || !Array.isArray(pack.questions)) {
+            if (alive) setListState({ key: reqKey, items: [], error: true });
+            return;
+          }
+          const courseIdx = state.courseIndexCache.get(courseId);
+          const chartIdx = state.courseChartIndexCache.get(courseId) || (await fetchCourseChartIndex(courseId));
+          const chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chapterId);
+          const chartLessons = chartIdx?.lessons?.[chapterId];
+          const lessonOrder = Array.isArray(chartLessons) && chartLessons.length
+            ? chartLessons.map((row) => row[0])
+            : (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map((l) => l.lesson_id);
+          let qs = orderChapterQuestionsGuided(pack.questions, lessonOrder, 3);
+          if (state.quizLessonId) qs = qs.filter((q) => q.lesson_id === state.quizLessonId);
+          if (chapterFilter === "unanswered") {
+            qs = qs.filter((q) => typeof state.profile?.quizAnswers?.[q.q_id]?.selectedIndex !== "number");
+          } else if (chapterFilter === "wrong") {
+            qs = qs.filter((q) => {
+              const ans = state.profile?.quizAnswers?.[q.q_id];
+              return typeof ans?.selectedIndex === "number" && ans.selectedIndex !== q.correct_index;
+            });
+          }
+          const chJumpKey = `${courseId}:${chapterId}:${state.quizLessonId || ""}`;
+          if (chapterJumpDoneRef.current === `pending:${chJumpKey}`) {
+            chapterJumpDoneRef.current = chJumpKey;
+            const scope = getQuizScopeKey();
+            state.quizIndex = getNextUnansweredIndex(qs, scope);
+            state.quizPalettePage = Math.floor(state.quizIndex / PALETTE_PAGE_SIZE);
+          }
+          if (alive) setListState({ key: reqKey, items: qs, error: false });
           return;
         }
-        setLoading(true);
-        const pack = await fetchCourseChapterQuestions(courseId, chapterId);
-        const courseIdx = state.courseIndexCache.get(courseId);
-        const chartIdx = state.courseChartIndexCache.get(courseId) || (await fetchCourseChartIndex(courseId));
-        const chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chapterId);
-        const chartLessons = chartIdx?.lessons?.[chapterId];
-        const lessonOrder = Array.isArray(chartLessons) && chartLessons.length
-          ? chartLessons.map((row) => row[0])
-          : (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map((l) => l.lesson_id);
-        let qs = orderChapterQuestionsGuided(pack?.questions || [], lessonOrder, 3);
-        if (state.quizLessonId) qs = qs.filter((q) => q.lesson_id === state.quizLessonId);
-        if (chapterFilter === "unanswered") {
-          qs = qs.filter((q) => typeof state.profile?.quizAnswers?.[q.q_id]?.selectedIndex !== "number");
-        } else if (chapterFilter === "wrong") {
-          qs = qs.filter((q) => {
-            const ans = state.profile?.quizAnswers?.[q.q_id];
-            return typeof ans?.selectedIndex === "number" && ans.selectedIndex !== q.correct_index;
-          });
-        }
-        if (alive) {
-          setActiveList(qs);
-          setLoading(false);
-        }
-        return;
-      }
 
-      if (mode === "exam_desc") {
-        setLoading(true);
-        const ei = await fetchCourseExamIndex(courseId);
-        if (!examGroup) {
-          if (alive) {
-            setActiveList([]);
-            setLoading(false);
+        if (mode === "exam_desc") {
+          const ei = await fetchCourseExamIndex(courseId);
+          if (!examGroup) {
+            if (alive) setListState({ key: reqKey, items: [], error: false });
+            return;
           }
-          return;
-        }
-        const gIdx = examGroup === "residency" ? ei?.res : ei?.pre;
-        const rows = Array.isArray(gIdx?.rows) ? gIdx!.rows : [];
-        const pageSize = ei?.pageSize || 40;
-        const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-        const targetPage = Math.max(0, Math.min(totalPages - 1, Math.floor(state.quizIndex / pageSize)));
-        const pack = await fetchCourseExamPage(courseId, examGroup, targetPage);
-        if (targetPage + 1 < totalPages) prefetchCourseExamPage(courseId, examGroup, targetPage + 1);
+          const gIdx = examGroup === "residency" ? ei?.res : ei?.pre;
+          const rows = Array.isArray(gIdx?.rows) ? gIdx!.rows : [];
+          const pageSize = ei?.pageSize || 40;
+          const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+          const targetPage = Math.max(0, Math.min(totalPages - 1, Math.floor(state.quizIndex / pageSize)));
+          const pack = await fetchCourseExamPage(courseId, examGroup, targetPage);
+          if (targetPage + 1 < totalPages) prefetchCourseExamPage(courseId, examGroup, targetPage + 1);
 
-        let list: Question[] = pack?.questions || [];
-        if (examPeriod !== "all") {
-          const pKey = `${courseId}:${examGroup}:${examPeriod}`;
-          const cachedFiltered = periodCacheRef.current.get(pKey);
-          if (cachedFiltered) {
-            list = cachedFiltered;
-          } else {
-            const allPages = await Promise.all(
-              Array.from({ length: totalPages }, (_, pi) => fetchCourseExamPage(courseId, examGroup, pi))
-            );
+          if (!pack && !ei) {
+            if (alive) setListState({ key: reqKey, items: [], error: true });
+            return;
+          }
+
+          let list: Question[] = pack?.questions || [];
+          if (examPeriod !== "all") {
+            const pKey = `${courseId}:${examGroup}:${examPeriod}`;
+            const cachedFiltered = periodCacheRef.current.get(pKey);
+            if (cachedFiltered) {
+              list = cachedFiltered;
+            } else {
+              const allPages = await Promise.all(
+                Array.from({ length: totalPages }, (_, pi) => fetchCourseExamPage(courseId, examGroup, pi))
+              );
+              const byId = new Map<string, Question>();
+              for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
+              list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
+              periodCacheRef.current.set(pKey, list);
+            }
+          } else if (rows.length > 0 && list.length < rows.length) {
             const byId = new Map<string, Question>();
-            for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
-            list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
-            periodCacheRef.current.set(pKey, list);
+            for (const q of list) byId.set(q.q_id, q);
+            for (const [k, q] of state.courseExamQuestionCache.entries()) {
+              if (k.startsWith(`${courseId}:`)) byId.set(q.q_id, q);
+            }
+            list = rows.map(
+              (r) => byId.get(r[0]) || ({ q_id: r[0], stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
+            );
           }
-        } else if (rows.length > 0 && list.length < rows.length) {
-          const byId = new Map<string, Question>();
-          for (const q of list) byId.set(q.q_id, q);
-          for (const [k, q] of state.courseExamQuestionCache.entries()) {
-            if (k.startsWith(`${courseId}:`)) byId.set(q.q_id, q);
-          }
-          list = rows.map(
-            (r) => byId.get(r[0]) || ({ q_id: r[0], stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
-          );
-        }
-        if (alive) {
-          setActiveList(list);
-          setLoading(false);
-        }
-        return;
-      }
-
-      if (mode === "mixed") {
-        setLoading(true);
-        const ei = await fetchCourseExamIndex(courseId);
-        const pageSize = ei?.pageSize || 40;
-        const resRows = Array.isArray(ei?.res?.rows) ? ei!.res!.rows! : [];
-        const preRows = Array.isArray(ei?.pre?.rows) ? ei!.pre!.rows! : [];
-        const mixedEntries: Array<{ id: string; group: QuizExamGroup; page: number }> = [];
-        for (let i = 0; i < resRows.length; i += 1) {
-          mixedEntries.push({ id: resRows[i][0], group: "residency", page: Math.floor(i / pageSize) });
-        }
-        for (let i = 0; i < preRows.length; i += 1) {
-          mixedEntries.push({ id: preRows[i][0], group: "pre_internship", page: Math.floor(i / pageSize) });
-        }
-
-        if (!mixedEntries.length) {
-          const pRes = await fetchCourseExamPage(courseId, "residency", 0);
-          const pPre = await fetchCourseExamPage(courseId, "pre_internship", 0);
-          const byId = new Map<string, Question>();
-          for (const q of [...(pRes?.questions || []), ...(pPre?.questions || [])]) byId.set(q.q_id, q);
-          if (!state.quizMixedIds.length && byId.size > 0) state.quizMixedIds = shuffleArray([...byId.keys()]);
-          const fallbackList = state.quizMixedIds.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
-          if (alive) {
-            setActiveList(fallbackList.length ? fallbackList : [...byId.values()]);
-            setLoading(false);
-          }
+          if (alive) setListState({ key: reqKey, items: list, error: !pack && rows.length === 0 });
           return;
         }
 
-        const entryById = new Map(mixedEntries.map((e) => [e.id, e]));
-        if (!state.quizMixedIds.length || state.quizMixedIds.some((id) => !entryById.has(id))) {
-          state.quizMixedIds = shuffleArray(mixedEntries.map((e) => e.id));
-        }
+        if (mode === "mixed") {
+          const ei = await fetchCourseExamIndex(courseId);
+          const pageSize = ei?.pageSize || 40;
+          const resRows = Array.isArray(ei?.res?.rows) ? ei!.res!.rows! : [];
+          const preRows = Array.isArray(ei?.pre?.rows) ? ei!.pre!.rows! : [];
+          const mixedEntries: Array<{ id: string; group: QuizExamGroup; page: number }> = [];
+          for (let i = 0; i < resRows.length; i += 1) {
+            mixedEntries.push({ id: resRows[i][0], group: "residency", page: Math.floor(i / pageSize) });
+          }
+          for (let i = 0; i < preRows.length; i += 1) {
+            mixedEntries.push({ id: preRows[i][0], group: "pre_internship", page: Math.floor(i / pageSize) });
+          }
 
-        const safeI = Math.max(0, Math.min(state.quizMixedIds.length - 1, state.quizIndex));
-        const curEntry = entryById.get(state.quizMixedIds[safeI]);
-        if (curEntry) await fetchCourseExamPage(courseId, curEntry.group, curEntry.page);
-        const nextEntry = safeI + 1 < state.quizMixedIds.length ? entryById.get(state.quizMixedIds[safeI + 1]) : null;
-        if (nextEntry) prefetchCourseExamPage(courseId, nextEntry.group, nextEntry.page);
+          if (!mixedEntries.length) {
+            const [pRes, pPre] = await Promise.all([
+              fetchCourseExamPage(courseId, "residency", 0),
+              fetchCourseExamPage(courseId, "pre_internship", 0)
+            ]);
+            const byId = new Map<string, Question>();
+            for (const q of [...(pRes?.questions || []), ...(pPre?.questions || [])]) byId.set(q.q_id, q);
+            if (!state.quizMixedIds.length && byId.size > 0) state.quizMixedIds = shuffleArray([...byId.keys()]);
+            const fallbackList = state.quizMixedIds.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
+            const finalItems = fallbackList.length ? fallbackList : [...byId.values()];
+            if (alive) setListState({ key: reqKey, items: finalItems, error: !finalItems.length && !pRes && !pPre });
+            return;
+          }
 
-        const list = state.quizMixedIds.map(
-          (id) =>
-            state.courseExamQuestionCache.get(`${courseId}:${id}`) ||
-            ({ q_id: id, stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
-        );
-        if (alive) {
-          setActiveList(list);
-          setLoading(false);
+          const entryById = new Map(mixedEntries.map((e) => [e.id, e]));
+          if (!state.quizMixedIds.length || state.quizMixedIds.some((id) => !entryById.has(id))) {
+            state.quizMixedIds = shuffleArray(mixedEntries.map((e) => e.id));
+          }
+
+          const safeI = Math.max(0, Math.min(state.quizMixedIds.length - 1, state.quizIndex));
+          const curEntry = entryById.get(state.quizMixedIds[safeI]);
+          if (curEntry) await fetchCourseExamPage(courseId, curEntry.group, curEntry.page);
+          const nextEntry = safeI + 1 < state.quizMixedIds.length ? entryById.get(state.quizMixedIds[safeI + 1]) : null;
+          if (nextEntry) prefetchCourseExamPage(courseId, nextEntry.group, nextEntry.page);
+
+          const list = state.quizMixedIds.map(
+            (id) =>
+              state.courseExamQuestionCache.get(`${courseId}:${id}`) ||
+              ({ q_id: id, stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
+          );
+          if (alive) setListState({ key: reqKey, items: list, error: false });
         }
+      } catch {
+        if (alive) setListState({ key: reqKey, items: [], error: true });
       }
     };
     void run();
     return () => {
       alive = false;
     };
-  }, [courseId, mode, chapterId, state.quizLessonId, examGroup, examPeriod, pageBucket, chapterFilter, mode === "mixed" ? state.quizIndex : -1]);
+  }, [queryKey, courseId, mode, chapterId, examGroup, examPeriod, pageBucket, chapterFilter]);
 
   const periodOptions = useMemo(() => {
     if (mode !== "exam_desc" || !examGroup || !courseId) return [];
@@ -640,14 +661,12 @@ export default function QuizView() {
                   state.quizChapterId = ch.unit_id;
                   state.quizLessonId = null;
                   state.quizIndex = 0;
+                  state.quizPalettePage = 0;
                   setSessionPick(null);
+                  setChapterFilter("all");
                   state.quizPaletteOpen = false;
-                  void fetchCourseChapterQuestions(courseMeta.id, ch.unit_id).then((pack) => {
-                    const scope = getQuizScopeKey();
-                    state.quizIndex = getNextUnansweredIndex(pack?.questions || [], scope);
-                    state.quizPalettePage = Math.floor(state.quizIndex / PALETTE_PAGE_SIZE);
-                    hooks.render(true, true);
-                  });
+                  chapterJumpDoneRef.current = `pending:${courseMeta.id}:${ch.unit_id}:`;
+                  hooks.render(true, true);
                 }}
               >
                 <div className="unified-chapter-start">
@@ -772,6 +791,36 @@ export default function QuizView() {
     return (
       <div className="card empty-state" style={{ padding: "36px 16px" }}>
         در حال دریافت تست‌ها...
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="card empty-state" style={{ padding: "36px 16px" }}>
+        <div style={{ marginBottom: 12 }}>
+          دریافت تست‌ها انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.
+        </div>
+        <div style={{ display: "inline-flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => setRetryTick((t) => t + 1)}
+          >
+            تلاش مجدد
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              state.quizChapterId = null;
+              state.quizExamGroup = null;
+              hooks.render(true, true);
+            }}
+          >
+            بازگشت
+          </button>
+        </div>
       </div>
     );
   }
