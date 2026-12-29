@@ -203,20 +203,29 @@ function isSafeToCache(request, resp) {
     const isHtmlNav = event.request.mode === "navigate" || url.pathname.endsWith(".html");
     if (isHtmlNav) {
       event.respondWith(
-        caches.open(CACHE_NAME).then((appCache) =>
-          fetch(event.request, { cache: "no-cache" })
+        caches.open(CACHE_NAME).then((appCache) => {
+          const cachedPromise = appCache.match(event.request)
+            .then((hit) => hit || appCache.match("./index.html"))
+            .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
+
+          const networkPromise = fetch(event.request, { cache: "no-cache" })
             .then((resp) => {
               if (resp && resp.status === 200) {
                 appCache.put(event.request, resp.clone());
+                return resp;
               }
-              return resp;
+              return null;
             })
-            .catch(() =>
-              appCache.match(event.request)
-                .then((hit) => hit || appCache.match("./index.html"))
-                .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)))
-            )
-        )
+            .catch(() => null);
+
+          // Avoid hanging 10-30s on slow/VPN mobile links: fall back to cached shell after 2.5s
+          const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(null), 2500));
+
+          return Promise.race([networkPromise, timeoutPromise]).then((resp) => {
+            if (resp) return resp;
+            return cachedPromise.then((hit) => hit || networkPromise);
+          });
+        })
       );
       return;
     }

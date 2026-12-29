@@ -4289,8 +4289,8 @@ body.theme-dark .seg-glide-pill {
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* Highlight tap feedback inside reader & quiz explanation */
-.info-chunk:active {
+/* Highlight tap feedback inside reader only (avoid flickering on quiz explanations) */
+.book-body .info-chunk:active {
   background: color-mix(in oklch, var(--hl-bg) 70%, transparent);
 }
 

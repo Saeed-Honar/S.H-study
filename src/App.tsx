@@ -258,7 +258,8 @@ export default function App() {
         state.profile = await loadLocalProfile(state.userCode);
         const bootHash = (location.hash || "#hub").replace(/^#/, "");
         const fastViews = ["", "hub", "learning", "profile", "settings"];
-        if (fastViews.includes(bootHash) && hydrateBootSnapshot()) {
+        if (fastViews.includes(bootHash)) {
+          hydrateBootSnapshot();
           state.view = (bootHash || "hub") as AppView;
           notify();
           ensureAllCourseIndexes()

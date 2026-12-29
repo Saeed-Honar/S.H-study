@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { type MouseEvent, type TouchEvent, useRef } from "react";
 import { modalState, notify } from "../core/store";
 
 interface MarkdownHtmlProps {
@@ -8,6 +8,23 @@ interface MarkdownHtmlProps {
 }
 
 export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: MarkdownHtmlProps) {
+  const touchDownRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lastTapRef = useRef<{ cid: string; x: number; y: number; t: number } | null>(null);
+  const lastToggleAtRef = useRef(0);
+
+  const triggerChunkToggle = (chunk: HTMLElement) => {
+    if (!onChunkDoubleClick) return;
+    const now = Date.now();
+    // Prevent double-firing when mobile browsers emit both touch double-tap and dblclick
+    if (now - lastToggleAtRef.current < 420) return;
+    const cid = chunk.dataset.chunkId || "";
+    const text = chunk.dataset.chunkText || chunk.textContent || "";
+    if (cid && text.trim()) {
+      lastToggleAtRef.current = now;
+      onChunkDoubleClick(cid, text.trim(), chunk);
+    }
+  };
+
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
@@ -27,9 +44,49 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
     const target = e.target as HTMLElement | null;
     const chunk = target?.closest(".info-chunk[data-chunk-id]") as HTMLElement | null;
     if (!chunk) return;
+    triggerChunkToggle(chunk);
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (!onChunkDoubleClick || e.touches.length !== 1) {
+      touchDownRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchDownRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (!onChunkDoubleClick || !touchDownRef.current || e.changedTouches.length !== 1) return;
+    const down = touchDownRef.current;
+    touchDownRef.current = null;
+    const touch = e.changedTouches[0];
+    const now = Date.now();
+    // Ignore scrolls, swipes, and long presses
+    if (now - down.t > 280 || Math.hypot(touch.clientX - down.x, touch.clientY - down.y) > 14) {
+      lastTapRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("[data-zoom], a, button")) return;
+    const chunk = target?.closest(".info-chunk[data-chunk-id]") as HTMLElement | null;
+    if (!chunk) {
+      lastTapRef.current = null;
+      return;
+    }
     const cid = chunk.dataset.chunkId || "";
-    const text = chunk.dataset.chunkText || chunk.textContent || "";
-    if (cid && text.trim()) onChunkDoubleClick(cid, text.trim(), chunk);
+    const prev = lastTapRef.current;
+    if (
+      prev &&
+      prev.cid === cid &&
+      now - prev.t <= 360 &&
+      Math.hypot(touch.clientX - prev.x, touch.clientY - prev.y) <= 28
+    ) {
+      lastTapRef.current = null;
+      triggerChunkToggle(chunk);
+    } else {
+      lastTapRef.current = { cid, x: touch.clientX, y: touch.clientY, t: now };
+    }
   };
 
   return (
@@ -37,6 +94,8 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
       className={className}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

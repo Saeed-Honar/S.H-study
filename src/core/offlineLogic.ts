@@ -425,8 +425,11 @@ export async function downloadOfflineCategory(
   const total = queue.length;
 
   try {
-    // Prefer fast .scrubpack bundles when available
-    const bundles = (manifest.bundles || []).filter((b) => Array.isArray(b.cats) && b.cats.includes(categoryId));
+    // Prefer fast .scrubpack bundles for fresh/large downloads; skip multi-MB bundles for tiny deltas
+    const useBundles = queue.length >= 25 || existingKeys.size === 0;
+    const bundles = useBundles
+      ? (manifest.bundles || []).filter((b) => Array.isArray(b.cats) && b.cats.includes(categoryId))
+      : [];
     const Decomp = (globalThis as unknown as { DecompressionStream?: unknown }).DecompressionStream;
     for (const bundle of bundles) {
       if (ctrl.signal.aborted) break;

@@ -103,8 +103,11 @@ export function QChartModal() {
           total += 1;
         }
         const chMeta = courseIdx?.chapters?.find((c) => c.unit_id === target.chapterId);
-        const lessonTitles = new Map(
-          (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map((l) => [l.lesson_id, l.title])
+        const chartLessons = chartIdx?.lessons?.[target.chapterId];
+        const lessonTitles = new Map<string, string>(
+          Array.isArray(chartLessons) && chartLessons.length
+            ? chartLessons.map((row) => [row[0], row[2]])
+            : (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map((l) => [l.lesson_id, l.title])
         );
         computed = [...byLesson.entries()].map(([lid, st], idx) => ({
           id: lid,

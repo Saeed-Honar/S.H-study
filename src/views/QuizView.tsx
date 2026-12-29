@@ -167,10 +167,12 @@ export default function QuizView() {
         setLoading(true);
         const pack = await fetchCourseChapterQuestions(courseId, chapterId);
         const courseIdx = state.courseIndexCache.get(courseId);
+        const chartIdx = state.courseChartIndexCache.get(courseId) || (await fetchCourseChartIndex(courseId));
         const chMeta = courseIdx?.chapters?.find((c) => c.unit_id === chapterId);
-        const lessonOrder = (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map(
-          (l) => l.lesson_id
-        );
+        const chartLessons = chartIdx?.lessons?.[chapterId];
+        const lessonOrder = Array.isArray(chartLessons) && chartLessons.length
+          ? chartLessons.map((row) => row[0])
+          : (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).map((l) => l.lesson_id);
         let qs = orderChapterQuestionsGuided(pack?.questions || [], lessonOrder, 3);
         if (state.quizLessonId) qs = qs.filter((q) => q.lesson_id === state.quizLessonId);
         if (chapterFilter === "unanswered") {
@@ -240,18 +242,50 @@ export default function QuizView() {
 
       if (mode === "mixed") {
         setLoading(true);
-        const pRes = await fetchCourseExamPage(courseId, "residency", 0);
-        const pPre = await fetchCourseExamPage(courseId, "pre_internship", 0);
-        const byId = new Map<string, Question>();
-        for (const q of [...(pRes?.questions || []), ...(pPre?.questions || [])]) byId.set(q.q_id, q);
-        if (!state.quizMixedIds.length && byId.size > 0) {
-          state.quizMixedIds = shuffleArray([...byId.keys()]);
+        const ei = await fetchCourseExamIndex(courseId);
+        const pageSize = ei?.pageSize || 40;
+        const resRows = Array.isArray(ei?.res?.rows) ? ei!.res!.rows! : [];
+        const preRows = Array.isArray(ei?.pre?.rows) ? ei!.pre!.rows! : [];
+        const mixedEntries: Array<{ id: string; group: QuizExamGroup; page: number }> = [];
+        for (let i = 0; i < resRows.length; i += 1) {
+          mixedEntries.push({ id: resRows[i][0], group: "residency", page: Math.floor(i / pageSize) });
         }
-        const list = state.quizMixedIds
-          .map((id) => byId.get(id))
-          .filter((q): q is Question => Boolean(q));
+        for (let i = 0; i < preRows.length; i += 1) {
+          mixedEntries.push({ id: preRows[i][0], group: "pre_internship", page: Math.floor(i / pageSize) });
+        }
+
+        if (!mixedEntries.length) {
+          const pRes = await fetchCourseExamPage(courseId, "residency", 0);
+          const pPre = await fetchCourseExamPage(courseId, "pre_internship", 0);
+          const byId = new Map<string, Question>();
+          for (const q of [...(pRes?.questions || []), ...(pPre?.questions || [])]) byId.set(q.q_id, q);
+          if (!state.quizMixedIds.length && byId.size > 0) state.quizMixedIds = shuffleArray([...byId.keys()]);
+          const fallbackList = state.quizMixedIds.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
+          if (alive) {
+            setActiveList(fallbackList.length ? fallbackList : [...byId.values()]);
+            setLoading(false);
+          }
+          return;
+        }
+
+        const entryById = new Map(mixedEntries.map((e) => [e.id, e]));
+        if (!state.quizMixedIds.length || state.quizMixedIds.some((id) => !entryById.has(id))) {
+          state.quizMixedIds = shuffleArray(mixedEntries.map((e) => e.id));
+        }
+
+        const safeI = Math.max(0, Math.min(state.quizMixedIds.length - 1, state.quizIndex));
+        const curEntry = entryById.get(state.quizMixedIds[safeI]);
+        if (curEntry) await fetchCourseExamPage(courseId, curEntry.group, curEntry.page);
+        const nextEntry = safeI + 1 < state.quizMixedIds.length ? entryById.get(state.quizMixedIds[safeI + 1]) : null;
+        if (nextEntry) prefetchCourseExamPage(courseId, nextEntry.group, nextEntry.page);
+
+        const list = state.quizMixedIds.map(
+          (id) =>
+            state.courseExamQuestionCache.get(`${courseId}:${id}`) ||
+            ({ q_id: id, stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
+        );
         if (alive) {
-          setActiveList(list.length ? list : [...byId.values()]);
+          setActiveList(list);
           setLoading(false);
         }
       }
@@ -260,7 +294,7 @@ export default function QuizView() {
     return () => {
       alive = false;
     };
-  }, [courseId, mode, chapterId, state.quizLessonId, examGroup, examPeriod, pageBucket, chapterFilter]);
+  }, [courseId, mode, chapterId, state.quizLessonId, examGroup, examPeriod, pageBucket, chapterFilter, mode === "mixed" ? state.quizIndex : -1]);
 
   const periodOptions = useMemo(() => {
     if (mode !== "exam_desc" || !examGroup || !courseId) return [];
@@ -268,6 +302,12 @@ export default function QuizView() {
     const ei = state.courseExamIndexCache.get(courseId);
     const gIdx = examGroup === "residency" ? ei?.res : ei?.pre;
     if (Array.isArray(gIdx?.periods) && gIdx!.periods.length > 0) {
+      const countsByPeriodIdx = new Map<number, number>();
+      const rowsArr = Array.isArray(gIdx?.rows) ? gIdx!.rows : [];
+      for (let i = 0; i < rowsArr.length; i += 1) {
+        const pIdx = Number(rowsArr[i][1]);
+        if (Number.isFinite(pIdx)) countsByPeriodIdx.set(pIdx, (countsByPeriodIdx.get(pIdx) || 0) + 1);
+      }
       const answeredByPeriod = new Map<string, number>();
       let totalAnswered = 0;
       for (const [k, q] of state.courseExamQuestionCache.entries()) {
@@ -281,7 +321,14 @@ export default function QuizView() {
       }
       return [
         { key: "all", label: "همه دوره‌ها", count: getExamGroupCount(ei, examGroup), answered: totalAnswered, sortVal: Infinity },
-        ...gIdx!.periods.map((p) => ({ key: p.key, label: p.label, count: p.count, answered: answeredByPeriod.get(p.key) || 0, sortVal: 0 }))
+        ...gIdx!.periods.map((p, idx) => {
+          const isTuple = Array.isArray(p);
+          const key = isTuple ? String(p[0] || "") : String(p.key || "");
+          const label = isTuple ? String(p[1] || key) : String(p.label || key);
+          const sortVal = isTuple ? Number(p[2] || 0) : Number(p.sortVal || 0);
+          const count = isTuple ? (countsByPeriodIdx.get(idx) || 0) : Number(p.count ?? countsByPeriodIdx.get(idx) ?? 0);
+          return { key, label, count, answered: answeredByPeriod.get(key) || 0, sortVal };
+        })
       ];
     }
     const loadedQs: Partial<Question>[] = [];

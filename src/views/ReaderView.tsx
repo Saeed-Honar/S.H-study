@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AVAILABLE_COURSES, PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from "../core/constants";
 import {
-  fetchCourseQuestions,
+  fetchCourseChapterQuestions,
   findNextChapterId,
   getActiveBookMeta,
   hideScreenLoader,
@@ -54,15 +54,25 @@ export default function ReaderView() {
       setShowBackTop(false);
       return;
     }
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       const y = window.scrollY || 0;
       const docH = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 100);
-      setShowBackTop(y > 420);
+      const nextPct = docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 100;
+      const nextTop = y > 420;
+      setScrollPct((prev) => (prev === nextPct ? prev : nextPct));
+      setShowBackTop((prev) => (prev === nextTop ? prev : nextTop));
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [state.showFullMicro, state.activeMicroIndex, state.activeChapter?.id]);
 
   // Image load error fallback + retry inside rendered markdown body
@@ -205,6 +215,20 @@ export default function ReaderView() {
     }
   }, [ch?.id, state.activeMicroIndex, sIdx, state.showFullMicro]);
 
+  const isCourse = state.activeSourceType === "course";
+  const contentToRender = !ch || !micro
+    ? ""
+    : state.showFullMicro
+      ? (isCourse
+          ? micro.markdown || ""
+          : stripDecorativeChapterBanner(micro.markdown || "", state.activeMicroIndex === 0))
+      : slides[sIdx];
+  const chunkPrefix = micro ? (state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`) : "";
+  const html = useMemo(
+    () => (contentToRender ? renderMarkdown(contentToRender, chunkPrefix, true) : ""),
+    [contentToRender, chunkPrefix, state.profile?.savedChunks]
+  );
+
   if (!ch || !micro) {
     return (
       <div className="card empty-state" style={{ padding: 32 }}>
@@ -227,17 +251,11 @@ export default function ReaderView() {
   const chDone = ch.micro_lessons.filter((m) => Boolean(p?.completed?.[m.id])).length;
   const isDone = Boolean(p?.completed?.[micro.id]);
   const hasNote = Boolean((p?.notes?.[micro.id] || "").trim());
-  const isCourse = state.activeSourceType === "course";
   const activeBookMeta = !isCourse ? getActiveBookMeta(ch.bookId || state.activeBookId || "mcgee") : null;
   const activeCourseMeta = isCourse ? AVAILABLE_COURSES.find((c) => c.id === ch.courseId) || null : null;
 
   const isLastSlide = sIdx >= slides.length - 1;
-  const cleanFullMd = isCourse
-    ? micro.markdown || ""
-    : stripDecorativeChapterBanner(micro.markdown || "", state.activeMicroIndex === 0);
-  const contentToRender = state.showFullMicro ? cleanFullMd : slides[sIdx];
   const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
-  const chunkPrefix = state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`;
   const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
   const isLastMicro = state.activeMicroIndex === ch.micro_lessons.length - 1;
   const isChapterEnd = isCourse && isLastMicro && (state.showFullMicro || isLastSlide);
@@ -252,8 +270,6 @@ export default function ReaderView() {
   const slideProgressPct = state.showFullMicro
     ? scrollPct
     : Math.round(((sIdx + 1) / Math.max(1, slides.length)) * 100);
-
-  const html = renderMarkdown(contentToRender, chunkPrefix, true);
 
   const toggleChunkHighlight = (cid: string, cText: string, el: HTMLElement) => {
     if (!state.profile) return;
@@ -348,9 +364,10 @@ export default function ReaderView() {
     if (!ch.courseId || !ch.unit_id) return;
     markMicroCompleteIfNeeded();
     await saveAndSync(state.profile);
-    const cached = state.courseQuestionsCache.get(ch.courseId);
+    const cacheKey = `${ch.courseId}:${ch.unit_id}`;
+    const cached = state.courseChapterQuestionsCache.get(cacheKey) || state.courseQuestionsCache.get(ch.courseId);
     if (!cached) showScreenLoader("در حال آماده‌سازی تست‌های فصل...");
-    const qBundle = cached || (await fetchCourseQuestions(ch.courseId));
+    const qBundle = cached || (await fetchCourseChapterQuestions(ch.courseId, ch.unit_id));
     hideScreenLoader();
     if (!qBundle) {
       showToast("خطا در بارگذاری تست‌ها");

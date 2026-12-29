@@ -276,6 +276,7 @@ export interface CourseChapterMeta {
   title_fa: string;
   comprehensive_count?: number;
   micro_count?: number;
+  lesson_count?: number;
   question_count?: number;
   questions_count?: number;
   comprehensive_lessons?: Array<{ lesson_id: string; title: string; word_count?: number }>;
@@ -350,18 +351,20 @@ export interface ChartIndex {
     years?: Record<string, number>;
     lessons?: Array<{ lesson_id: string; title: string; count: number; years?: Record<string, number> }>;
   }>;
+  lessons?: Record<string, Array<[string, number, string]>>;
   rows?: unknown[];
   questions?: unknown[];
   [k: string]: unknown;
 }
 
-export type ExamRowTuple = [string, string, number, number, ...unknown[]];
+export type ExamRowTuple = [string, number, ...unknown[]];
+export type ExamPeriodTuple = [string, string, number?];
 
 export interface ExamGroupIndex {
   total?: number;
   count?: number;
   rows?: ExamRowTuple[];
-  periods?: Array<{ key: string; label: string; count: number; isOther?: boolean }>;
+  periods?: Array<ExamPeriodTuple | { key: string; label: string; count?: number; sortVal?: number; isOther?: boolean }>;
   [k: string]: unknown;
 }
 

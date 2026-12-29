@@ -22,7 +22,13 @@ function walk(dir, filterFn, acc = []) {
   return acc;
 }
 
-const dataFiles = walk(path.join(ROOT, "data"), (p) => p.endsWith(".json"))
+const dataFiles = walk(path.join(ROOT, "data"), (p) => {
+  if (!p.endsWith(".json")) return false;
+  const rel = path.relative(ROOT, p).split(path.sep).join("/");
+  // Exclude derived per-chapter/exam q/*.json slices (never cached in offline packs; cuts manifest & reported bytes in half)
+  if (rel.startsWith("data/courses/") && rel.includes("/q/")) return false;
+  return true;
+})
   .sort((a, b) => a.url.localeCompare(b.url));
 const imageFiles = walk(path.join(ROOT, "images"), (p) => /\.(webp|png|jpe?g|svg|gif)$/i.test(p))
   .sort((a, b) => a.url.localeCompare(b.url));

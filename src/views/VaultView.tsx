@@ -324,7 +324,7 @@ export default function VaultView() {
                 {revealed && (
                   <MarkdownHtml
                     className="quiz-exp-content"
-                    html={renderRichExplanation(q.explanation_fa || "", q)}
+                    html={renderRichExplanation(q.explanation_fa || q.explanation_core || "", q)}
                   />
                 )}
               </div>

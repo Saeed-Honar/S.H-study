@@ -257,6 +257,37 @@ function deltaEncode(sortedIds) {
   return out;
 }
 
+const STRIPPED_SLICE_FIELDS = new Set([
+  "fingerprint",
+  "audit_note",
+  "merged_from",
+  "corrected_from_source",
+  "source_trust",
+  "external_source_id",
+  "source_appendix_q_num",
+  "exam_appearances",
+  "syllabus_order",
+  "learning_stage",
+  "explanation_schema_status",
+  "reference_status"
+]);
+
+function compactQuestionForSlice(q) {
+  if (!q || typeof q !== "object") return q;
+  const hasFourCards =
+    typeof q.explanation_core === "string" &&
+    q.explanation_core.trim().length > 0 &&
+    Array.isArray(q.option_notes) &&
+    q.option_notes.length === 4;
+  const out = {};
+  for (const [k, v] of Object.entries(q)) {
+    if (STRIPPED_SLICE_FIELDS.has(k)) continue;
+    if (k === "explanation_fa" && hasFourCards) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 function writeJsonCompact(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const text = JSON.stringify(data);
@@ -410,7 +441,7 @@ for (const courseId of courseIds) {
       chapter_id: unitId,
       order_mode: isPedagogical ? "pedagogical_path" : "guided_path",
       core_per_lesson: GUIDED_PER_LESSON,
-      questions: guidedQs
+      questions: guidedQs.map(compactQuestionForSlice)
     });
     totalQSliceGz += sl.gzBytes;
     totalQSliceCount += 1;
@@ -438,7 +469,7 @@ for (const courseId of courseIds) {
         course_id: courseId,
         group: groupKey,
         page: pageIdx,
-        questions: groupQs.slice(off, off + EXAM_PAGE_SIZE)
+        questions: groupQs.slice(off, off + EXAM_PAGE_SIZE).map(compactQuestionForSlice)
       });
       totalExamPagesGz += pg.gzBytes;
       totalExamPagesCount += 1;

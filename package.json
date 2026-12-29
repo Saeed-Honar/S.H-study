@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sync-assets": "node scripts/build-perf-indexes.mjs && node scripts/build-offline-bundles.mjs && node scripts/build-offline-manifest.mjs",
+    "sync-assets": "node scripts/build-perf-indexes.mjs && node scripts/build-offline-manifest.mjs && node scripts/build-offline-bundles.mjs",
     "verify": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

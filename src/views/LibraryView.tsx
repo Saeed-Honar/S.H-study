@@ -90,13 +90,18 @@ export default function LibraryView({ mode }: LibraryViewProps) {
             const idx = state.courseIndexCache.get(course.id);
             const chCount = idx?.chapters?.length || 0;
             const pfx = mode === "micro" ? "micro" : "comp";
-            const allLessons = (idx?.chapters || []).flatMap((ch) =>
-              mode === "micro" ? ch.micro_lessons || [] : ch.comprehensive_lessons || []
-            );
-            const doneLessons = allLessons.filter((l) =>
-              Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`])
-            ).length;
-            const pct = allLessons.length > 0 ? Math.round((doneLessons / allLessons.length) * 100) : 0;
+            const cachedLessonsCount = (idx?.chapters || []).reduce((sum, ch) => {
+              const list = mode === "micro" ? ch.micro_lessons : ch.comprehensive_lessons;
+              if (Array.isArray(list) && list.length) return sum + list.length;
+              return sum + Number(mode === "micro" ? ch.micro_count || ch.lesson_count || 0 : ch.comprehensive_count || ch.lesson_count || 0);
+            }, 0);
+            const doneLessons = (idx?.chapters || []).reduce((sum, ch) => {
+              const unitData = state.courseChapterCache.get(`${course.id}:${ch.unit_id}`);
+              const list = mode === "micro" ? unitData?.micro_lessons || ch.micro_lessons : unitData?.comprehensive_lessons || ch.comprehensive_lessons;
+              if (!Array.isArray(list) || !list.length) return sum;
+              return sum + list.filter((l) => Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`])).length;
+            }, 0);
+            const pct = cachedLessonsCount > 0 ? Math.round((doneLessons / cachedLessonsCount) * 100) : 0;
             return (
               <button
                 key={course.id}
@@ -119,7 +124,7 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                     <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${pct}%` : ""}
                   </span>
                 )}
-                {allLessons.length > 0 && (
+                {cachedLessonsCount > 0 && (
                   <span style={{ width: "80%", height: 4, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden", marginTop: 4 }}>
                     <span style={{ display: "block", height: "100%", width: `${pct}%`, background: "var(--accent)", borderRadius: 99 }} />
                   </span>
@@ -269,8 +274,8 @@ export default function LibraryView({ mode }: LibraryViewProps) {
               : unitData?.comprehensive_lessons || ch.comprehensive_lessons || [];
           const count =
             mode === "micro"
-              ? ch.micro_count || lessons.length
-              : ch.comprehensive_count || lessons.length;
+              ? ch.micro_count || lessons.length || ch.lesson_count || 0
+              : ch.comprehensive_count || lessons.length || ch.lesson_count || 0;
           const pfx = mode === "micro" ? "micro" : "comp";
           const doneCount = lessons.filter((l) =>
             Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`])
