@@ -104,9 +104,9 @@ function scrubStaticAssetsPlugin(): Plugin {
           [/\.\/assets\/favicon-32-[^"]+\.png/g, "./icons/favicon-32.png"],
           [/\.\/assets\/apple-touch-icon-[^"]+\.png/g, "./icons/apple-touch-icon.png"],
           [/\.\/assets\/icon-512-[^"]+\.png/g, "./icons/icon-512.png"],
-          [/\.\/assets\/IRANSansX-Regular-[^"]+\.ttf/g, "./fonts/IRANSansX-Regular.ttf"],
-          [/\.\/assets\/IRANSansX-Medium-[^"]+\.ttf/g, "./fonts/IRANSansX-Medium.ttf"],
-          [/\.\/assets\/IRANSansX-Bold-[^"]+\.ttf/g, "./fonts/IRANSansX-Bold.ttf"]
+          [/\.\/assets\/IRANSansX-Regular-[^"]+\.(woff2|ttf)/g, "./fonts/IRANSansX-Regular.$1"],
+          [/\.\/assets\/IRANSansX-Medium-[^"]+\.(woff2|ttf)/g, "./fonts/IRANSansX-Medium.$1"],
+          [/\.\/assets\/IRANSansX-Bold-[^"]+\.(woff2|ttf)/g, "./fonts/IRANSansX-Bold.$1"]
         ];
         for (const [re, target] of replacements) html = html.replace(re, target);
         fs.writeFileSync(distIndexPath, html, "utf8");
@@ -114,7 +114,7 @@ function scrubStaticAssetsPlugin(): Plugin {
         const assetsDir = path.join(distDir, "assets");
         if (fs.existsSync(assetsDir)) {
           for (const f of fs.readdirSync(assetsDir)) {
-            if (/^(manifest|favicon-32|apple-touch-icon|icon-512|IRANSansX-).*\.(json|png|ttf)$/.test(f)) {
+            if (/^(manifest|favicon-32|apple-touch-icon|icon-512|IRANSansX-).*\.(json|png|ttf|woff2)$/.test(f)) {
               fs.unlinkSync(path.join(assetsDir, f));
             }
           }

@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Question, QuizExamGroup } from "../types";
 import { AVAILABLE_COURSES, OPT_KEYS_FA, PUZZLES_COMPLETE, SECTION_ART } from "../core/constants";
 import {
@@ -64,6 +64,11 @@ export default function QuizView() {
   const [activeList, setActiveList] = useState<Question[]>([]);
   const [gotoInput, setGotoInput] = useState("");
   const [sessionPick, setSessionPick] = useState<{ qId: string; optIdx: number } | null>(null);
+  const [chapterFilter, setChapterFilter] = useState<"all" | "unanswered" | "wrong">("all");
+  const [failedImgs, setFailedImgs] = useState<Set<string>>(new Set());
+  const [showChapterSummary, setShowChapterSummary] = useState(false);
+  const periodCacheRef = useRef<Map<string, Question[]>>(new Map());
+  const answersCount = Object.keys(state.profile?.quizAnswers || {}).length;
 
   useEffect(() => {
     void ensureAllCourseIndexes().then(() => forceTick((n) => n + 1));
@@ -76,6 +81,71 @@ export default function QuizView() {
   const examGroup = state.quizExamGroup;
   const examPeriod = state.quizExamPeriod || "all";
   const pageBucket = Math.floor(state.quizIndex / 40);
+
+  // Prefetch next chapter questions when nearing end of current chapter
+  useEffect(() => {
+    if (mode !== "chapter" || !courseId || !chapterId || !activeList.length) return;
+    if (state.quizIndex >= activeList.length - 2) {
+      const nextCh = getNextQuizChapterMeta(courseId, chapterId);
+      if (nextCh?.unit_id) prefetchCourseChapterQuestions(courseId, nextCh.unit_id);
+    }
+  }, [mode, courseId, chapterId, activeList.length, state.quizIndex]);
+
+  // Desktop keyboard shortcuts: 1-4 pick option, ArrowLeft/Enter next (RTL), ArrowRight prev, B bookmark
+  useEffect(() => {
+    if (!courseId || !mode || !activeList.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        modalState.searchOpen ||
+        modalState.noteTarget ||
+        modalState.qchartTarget ||
+        modalState.offlineOpen ||
+        modalState.lightboxSrc
+      ) {
+        return;
+      }
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+
+      const curIdx = Math.max(0, Math.min(activeList.length - 1, state.quizIndex));
+      const curQ = activeList[curIdx];
+      if (!curQ) return;
+
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const optIdx = Number(e.key) - 1;
+        if (curQ.options?.[optIdx] !== undefined) {
+          const btn = document.querySelectorAll<HTMLButtonElement>(".quiz-options .quiz-opt-btn")[optIdx];
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            btn.click();
+          }
+        }
+      } else if (e.key === "ArrowLeft" || (e.key === "Enter" && document.querySelector(".quiz-explanation-box"))) {
+        if (curIdx < activeList.length - 1) {
+          e.preventDefault();
+          const nextBtn = document.querySelector<HTMLButtonElement>(".quiz-nav-strip .btn-next-green");
+          nextBtn?.click();
+        }
+      } else if (e.key === "ArrowRight") {
+        if (curIdx > 0) {
+          e.preventDefault();
+          const prevBtn = document.querySelector<HTMLButtonElement>(".quiz-nav-strip .btn-prev-red");
+          prevBtn?.click();
+        }
+      } else if (e.key.toLowerCase() === "b") {
+        const bmBtn = document.querySelector<HTMLButtonElement>(".quiz-head-tools .icon-btn");
+        if (bmBtn) {
+          e.preventDefault();
+          bmBtn.click();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [courseId, mode, activeList]);
 
   useEffect(() => {
     if (!courseId || !mode) {
@@ -103,6 +173,14 @@ export default function QuizView() {
         );
         let qs = orderChapterQuestionsGuided(pack?.questions || [], lessonOrder, 3);
         if (state.quizLessonId) qs = qs.filter((q) => q.lesson_id === state.quizLessonId);
+        if (chapterFilter === "unanswered") {
+          qs = qs.filter((q) => typeof state.profile?.quizAnswers?.[q.q_id]?.selectedIndex !== "number");
+        } else if (chapterFilter === "wrong") {
+          qs = qs.filter((q) => {
+            const ans = state.profile?.quizAnswers?.[q.q_id];
+            return typeof ans?.selectedIndex === "number" && ans.selectedIndex !== q.correct_index;
+          });
+        }
         if (alive) {
           setActiveList(qs);
           setLoading(false);
@@ -130,12 +208,19 @@ export default function QuizView() {
 
         let list: Question[] = pack?.questions || [];
         if (examPeriod !== "all") {
-          const allPages = await Promise.all(
-            Array.from({ length: totalPages }, (_, pi) => fetchCourseExamPage(courseId, examGroup, pi))
-          );
-          const byId = new Map<string, Question>();
-          for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
-          list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
+          const pKey = `${courseId}:${examGroup}:${examPeriod}`;
+          const cachedFiltered = periodCacheRef.current.get(pKey);
+          if (cachedFiltered) {
+            list = cachedFiltered;
+          } else {
+            const allPages = await Promise.all(
+              Array.from({ length: totalPages }, (_, pi) => fetchCourseExamPage(courseId, examGroup, pi))
+            );
+            const byId = new Map<string, Question>();
+            for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
+            list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
+            periodCacheRef.current.set(pKey, list);
+          }
         } else if (rows.length > 0 && list.length < rows.length) {
           const byId = new Map<string, Question>();
           for (const q of list) byId.set(q.q_id, q);
@@ -143,7 +228,7 @@ export default function QuizView() {
             if (k.startsWith(`${courseId}:`)) byId.set(q.q_id, q);
           }
           list = rows.map(
-            (r) => byId.get(r[0]) || ({ q_id: r[0], stem: "", options: [], correct_index: 0 } as Question)
+            (r) => byId.get(r[0]) || ({ q_id: r[0], stem: "", options: [], correct_index: 0, __placeholder: true } as Question)
           );
         }
         if (alive) {
@@ -175,7 +260,7 @@ export default function QuizView() {
     return () => {
       alive = false;
     };
-  }, [courseId, mode, chapterId, state.quizLessonId, examGroup, examPeriod, pageBucket]);
+  }, [courseId, mode, chapterId, state.quizLessonId, examGroup, examPeriod, pageBucket, chapterFilter]);
 
   const periodOptions = useMemo(() => {
     if (mode !== "exam_desc" || !examGroup || !courseId) return [];
@@ -183,9 +268,20 @@ export default function QuizView() {
     const ei = state.courseExamIndexCache.get(courseId);
     const gIdx = examGroup === "residency" ? ei?.res : ei?.pre;
     if (Array.isArray(gIdx?.periods) && gIdx!.periods.length > 0) {
+      const answeredByPeriod = new Map<string, number>();
+      let totalAnswered = 0;
+      for (const [k, q] of state.courseExamQuestionCache.entries()) {
+        if (!k.startsWith(`${courseId}:`)) continue;
+        if (typeof answers[q.q_id]?.selectedIndex !== "number") continue;
+        const inRes = isResidencyQuestion(q);
+        if ((examGroup === "residency" && !inRes) || (examGroup === "pre_internship" && inRes)) continue;
+        const pk = getQuestionExamPeriod(q, examGroup).key;
+        answeredByPeriod.set(pk, (answeredByPeriod.get(pk) || 0) + 1);
+        totalAnswered += 1;
+      }
       return [
-        { key: "all", label: "همه دوره‌ها", count: getExamGroupCount(ei, examGroup), answered: 0, sortVal: Infinity },
-        ...gIdx!.periods.map((p) => ({ key: p.key, label: p.label, count: p.count, answered: 0, sortVal: 0 }))
+        { key: "all", label: "همه دوره‌ها", count: getExamGroupCount(ei, examGroup), answered: totalAnswered, sortVal: Infinity },
+        ...gIdx!.periods.map((p) => ({ key: p.key, label: p.label, count: p.count, answered: answeredByPeriod.get(p.key) || 0, sortVal: 0 }))
       ];
     }
     const loadedQs: Partial<Question>[] = [];
@@ -197,7 +293,7 @@ export default function QuizView() {
       }
     }
     return buildExamPeriodOptions(loadedQs, examGroup, answers);
-  }, [mode, examGroup, courseId, activeList.length]);
+  }, [mode, examGroup, courseId, activeList.length, answersCount]);
 
   const goHub = () => {
     state.selectedQuizCourseId = null;
@@ -572,17 +668,26 @@ export default function QuizView() {
   if (!activeList.length) {
     return (
       <div className="card empty-state" style={{ padding: "36px 16px" }}>
-        <div style={{ marginBottom: 10 }}>هنوز تستی برای این بخش ثبت نشده است.</div>
+        <div style={{ marginBottom: 10 }}>
+          {chapterFilter !== "all"
+            ? "در این فیلتر سؤالی پیدا نشد."
+            : "هنوز تستی برای این بخش ثبت نشده است."}
+        </div>
         <button
           type="button"
           className="btn btn-sm btn-primary"
           onClick={() => {
+            if (chapterFilter !== "all") {
+              setChapterFilter("all");
+              state.quizIndex = 0;
+              return;
+            }
             state.quizChapterId = null;
             state.quizExamGroup = null;
             hooks.render(true, true);
           }}
         >
-          بازگشت
+          {chapterFilter !== "all" ? "نمایش همه سؤالات" : "بازگشت"}
         </button>
       </div>
     );
@@ -590,6 +695,13 @@ export default function QuizView() {
 
   const safeIdx = Math.max(0, Math.min(state.quizIndex, activeList.length - 1));
   const q = activeList[safeIdx];
+  if (q && (q as { __placeholder?: boolean }).__placeholder) {
+    return (
+      <div className="card empty-state" style={{ padding: "36px 16px" }}>
+        در حال دریافت سؤال...
+      </div>
+    );
+  }
   const isAnswered = Boolean(sessionPick && sessionPick.qId === q.q_id);
   const selectedOpt = isAnswered ? sessionPick!.optIdx : -1;
   const isCorrectAns = isAnswered && selectedOpt === q.correct_index;
@@ -847,7 +959,32 @@ export default function QuizView() {
             </button>
           )}
         </div>
-        <span className="pill-sm">
+          {mode === "chapter" && (
+            <div className="segmented-ctrl" role="group" aria-label="فیلتر سؤالات فصل">
+              {(
+                [
+                  { k: "all", l: "همه" },
+                  { k: "unanswered", l: "جواب‌نداده" },
+                  { k: "wrong", l: "غلط‌ها" }
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.k}
+                  type="button"
+                  className={`seg-btn ${chapterFilter === f.k ? "active" : ""}`}
+                  onClick={() => {
+                    setChapterFilter(f.k);
+                    state.quizIndex = 0;
+                    setSessionPick(null);
+                    setShowChapterSummary(false);
+                  }}
+                >
+                  {f.l}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="pill-sm">
           <bdi dir="ltr">
             {safeIdx + 1} / {activeList.length}
           </bdi>
@@ -1057,24 +1194,42 @@ export default function QuizView() {
 
         {extraImgs.length > 0 && (
           <div className={`quiz-stem-figures ${extraImgs.length > 1 ? "is-multi" : ""}`}>
-            {extraImgs.map((u) => (
-              <figure key={u} className="figure-frame">
-                <img
-                  src={u}
-                  alt={q.stem_image_alt || "تصویر سؤال"}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  data-zoom={u}
+            {extraImgs.map((u) =>
+              failedImgs.has(u) ? (
+                <button
+                  key={u}
+                  type="button"
+                  className="btn btn-sm img-retry-btn"
                   onClick={() => {
-                    modalState.lightboxSrc = u;
-                    modalState.lightboxAlt = q.stem_image_alt || "تصویر سؤال";
-                    notify();
+                    setFailedImgs((prev) => {
+                      const next = new Set(prev);
+                      next.delete(u);
+                      return next;
+                    });
                   }}
-                />
-                <div className="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div>
-              </figure>
-            ))}
+                >
+                  تصویر سؤال بارگذاری نشد · تلاش مجدد
+                </button>
+              ) : (
+                <figure key={u} className="figure-frame">
+                  <img
+                    src={u}
+                    alt={q.stem_image_alt || "تصویر سؤال"}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    data-zoom={u}
+                    onError={() => setFailedImgs((prev) => new Set(prev).add(u))}
+                    onClick={() => {
+                      modalState.lightboxSrc = u;
+                      modalState.lightboxAlt = q.stem_image_alt || "تصویر سؤال";
+                      notify();
+                    }}
+                  />
+                  <div className="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div>
+                </figure>
+              )
+            )}
           </div>
         )}
 
@@ -1174,6 +1329,15 @@ export default function QuizView() {
             </button>
           ) : (
             <div className="quiz-nav-end-actions">
+              {mode === "chapter" && (
+                <button
+                  type="button"
+                  className="btn nav-action-btn btn-nav-compact"
+                  onClick={() => setShowChapterSummary((v) => !v)}
+                >
+                  خلاصه
+                </button>
+              )}
               {mode === "chapter" && nextChapter && (
                 <button
                   type="button"
@@ -1200,6 +1364,43 @@ export default function QuizView() {
             </div>
           )}
         </div>
+        {mode === "chapter" && isLastQ && showChapterSummary && (() => {
+          let okCount = 0;
+          let errCount = 0;
+          for (const item of activeList) {
+            const ans = state.profile?.quizAnswers?.[item.q_id];
+            if (typeof ans?.selectedIndex !== "number") continue;
+            if (ans.selectedIndex === item.correct_index) okCount += 1;
+            else errCount += 1;
+          }
+          const answeredTotal = okCount + errCount;
+          const acc = answeredTotal > 0 ? Math.round((okCount / answeredTotal) * 100) : 0;
+          return (
+            <div className="chapter-summary-card">
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>خلاصه عملکرد این فصل</div>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 13.5, marginBottom: 10 }}>
+                <span>درصد صحت: <bdi dir="ltr">{acc}%</bdi></span>
+                <span style={{ color: "var(--ok-text)" }}>صحیح: <bdi dir="ltr">{okCount}</bdi></span>
+                <span style={{ color: "var(--err-text)" }}>غلط: <bdi dir="ltr">{errCount}</bdi></span>
+                <span>کل: <bdi dir="ltr">{activeList.length}</bdi></span>
+              </div>
+              {errCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setChapterFilter("wrong");
+                    state.quizIndex = 0;
+                    setSessionPick(null);
+                    setShowChapterSummary(false);
+                  }}
+                >
+                  مرور فقط غلط‌ها (<bdi dir="ltr">{errCount}</bdi>)
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </article>
     </>
   );

@@ -1,6 +1,6 @@
 @font-face {
   font-family: "IRANSansX";
-  src: local("IRANSansX"), url("../fonts/IRANSansX-Regular.ttf") format("truetype");
+  src: local("IRANSansX"), url("../fonts/IRANSansX-Regular.woff2") format("woff2"), url("../fonts/IRANSansX-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "IRANSansX";
-  src: local("IRANSansX Medium"), url("../fonts/IRANSansX-Medium.ttf") format("truetype");
+  src: local("IRANSansX Medium"), url("../fonts/IRANSansX-Medium.woff2") format("woff2"), url("../fonts/IRANSansX-Medium.ttf") format("truetype");
   font-weight: 500 600;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: "IRANSansX";
-  src: local("IRANSansX Bold"), url("../fonts/IRANSansX-Bold.ttf") format("truetype");
+  src: local("IRANSansX Bold"), url("../fonts/IRANSansX-Bold.woff2") format("woff2"), url("../fonts/IRANSansX-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: "Lato";
-  src: local("Lato Regular"), local("Lato"), url("../fonts/Lato-Regular.ttf") format("truetype");
+  src: local("Lato Regular"), local("Lato"), url("../fonts/Lato-Regular.woff2") format("woff2"), url("../fonts/Lato-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -32,7 +32,7 @@
 
 @font-face {
   font-family: "Lato";
-  src: local("Lato Italic"), url("../fonts/Lato-Italic.ttf") format("truetype");
+  src: local("Lato Italic"), url("../fonts/Lato-Italic.woff2") format("woff2"), url("../fonts/Lato-Italic.ttf") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -40,7 +40,7 @@
 
 @font-face {
   font-family: "Lato";
-  src: local("Lato Bold"), url("../fonts/Lato-Bold.ttf") format("truetype");
+  src: local("Lato Bold"), url("../fonts/Lato-Bold.woff2") format("woff2"), url("../fonts/Lato-Bold.ttf") format("truetype");
   font-weight: 600 700;
   font-style: normal;
   font-display: swap;

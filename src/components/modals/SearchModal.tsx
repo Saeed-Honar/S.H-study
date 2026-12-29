@@ -38,6 +38,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
   const [activeTab, setActiveTab] = useState<SearchTabKey>("comp");
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
+  const [chapterLimits, setChapterLimits] = useState<Record<string, number>>({});
   const [lessonCache, setLessonCache] = useState<Record<string, SearchLessonChapterGroup[]>>({});
   const [quizCache, setQuizCache] = useState<Record<string, { chapters: SearchQuizChapterGroup[]; shown: number; total: number }>>({});
   const [bookCache, setBookCache] = useState<Record<string, SearchBookChapterGroup[]>>({});
@@ -59,6 +60,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
         setLoading(false);
         setOpenGroups(new Set());
         setOpenChapters(new Set());
+        setChapterLimits({});
         setLessonCache({});
         setQuizCache({});
         setBookCache({});
@@ -261,7 +263,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                               </button>
                               {chOpen && (
                                 <div className="srch-acc-inner">
-                                  {ch.items.slice(0, 40).map((it) => (
+                                  {ch.items.slice(0, chapterLimits[ck] || 40).map((it) => (
                                     <button
                                       key={it.lessonId}
                                       type="button"
@@ -276,6 +278,16 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                       </span>
                                     </button>
                                   ))}
+                                  {ch.items.length > (chapterLimits[ck] || 40) && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm"
+                                      style={{ width: "100%", marginTop: 6 }}
+                                      onClick={() => setChapterLimits((prev) => ({ ...prev, [ck]: (prev[ck] || 40) + 40 }))}
+                                    >
+                                      نمایش بیشتر ({ch.items.length - (chapterLimits[ck] || 40)} مورد دیگر)
+                                    </button>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -304,25 +316,39 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                   <Icon name={chOpen ? "chevronUp" : "chevronDown"} className="ico-slot-xs" />
                                 </span>
                               </button>
-                              {chOpen && (
-                                <div className="srch-acc-inner">
-                                  {ch.subtopics.flatMap((sub) => sub.items).slice(0, 40).map((item) => (
-                                    <button
-                                      key={item.qId}
-                                      type="button"
-                                      className="srch-leaf-btn"
-                                      onClick={() => void openQuizLeaf(group.id, ch.unitId, item.qId)}
-                                    >
-                                      <span className="srch-leaf-copy">
-                                        <span className="srch-leaf-title">{item.stem}</span>
-                                        {item.examLabel && (
-                                          <span className="srch-leaf-sub">{item.examLabel}</span>
-                                        )}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
+                              {chOpen && (() => {
+                                const flatItems = ch.subtopics.flatMap((sub) => sub.items);
+                                const lim = chapterLimits[ck] || 40;
+                                return (
+                                  <div className="srch-acc-inner">
+                                    {flatItems.slice(0, lim).map((item) => (
+                                      <button
+                                        key={item.qId}
+                                        type="button"
+                                        className="srch-leaf-btn"
+                                        onClick={() => void openQuizLeaf(group.id, ch.unitId, item.qId)}
+                                      >
+                                        <span className="srch-leaf-copy">
+                                          <span className="srch-leaf-title">{item.stem}</span>
+                                          {item.examLabel && (
+                                            <span className="srch-leaf-sub">{item.examLabel}</span>
+                                          )}
+                                        </span>
+                                      </button>
+                                    ))}
+                                    {flatItems.length > lim && (
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm"
+                                        style={{ width: "100%", marginTop: 6 }}
+                                        onClick={() => setChapterLimits((prev) => ({ ...prev, [ck]: lim + 40 }))}
+                                      >
+                                        نمایش بیشتر ({flatItems.length - lim} سؤال دیگر)
+                                      </button>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                           );
                         })}
@@ -426,6 +452,15 @@ export function SearchModal() {
             enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                const first = document.querySelector<HTMLButtonElement>("#searchModal .srch-leaf-btn");
+                if (first) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }
+            }}
           />
           {query && (
             <button
@@ -437,7 +472,18 @@ export function SearchModal() {
             </button>
           )}
         </div>
-        <div className="search-results-list">
+        <div
+          className="search-results-list"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            const btns = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(".srch-leaf-btn"));
+            const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            const next = e.key === "ArrowDown" ? Math.min(btns.length - 1, idx + 1) : Math.max(0, idx - 1);
+            btns[next]?.focus();
+          }}
+        >
           <SearchResultsPanel
             query={query}
             onSelectSuggestion={(term) => setQuery(term)}

@@ -45,6 +45,7 @@ export function defaultProfile(code: string): Profile {
     puzzles: 0,
     completed: {},
     bookmarks: {},
+    deletedBookmarks: {},
     notes: {},
     savedChunks: {},
     deletedChunks: {},
@@ -75,6 +76,7 @@ export function normalizeProfile(raw: Partial<Profile> | null | undefined, code:
   if (!p.slideProgress) p.slideProgress = {};
   if (!p.completed) p.completed = {};
   if (!p.bookmarks) p.bookmarks = {};
+  if (!p.deletedBookmarks) p.deletedBookmarks = {};
   if (!p.notes) p.notes = {};
   if (!p.streak) p.streak = { count: 0, lastDate: null };
   if (typeof p.resetEpoch !== "number") p.resetEpoch = 0;

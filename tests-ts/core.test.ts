@@ -192,4 +192,14 @@ describe("search, offline & updater", () => {
     expect(isRemoteVersionNewer("v70", "v70")).toBe(false);
     expect(isRemoteVersionNewer("v69", "v70")).toBe(false);
   });
+
+  it("maps ASCII and Persian usernames deterministically to unique Auth emails", () => {
+    expect(sync.usernameToAuthEmail("Saeed")).toBe("saeed@scrub.local");
+    expect(sync.usernameToAuthEmail("  saEED ")).toBe("saeed@scrub.local");
+    const fa1 = sync.usernameToAuthEmail("سعید");
+    const fa2 = sync.usernameToAuthEmail("علی");
+    expect(fa1.endsWith("@scrub.local")).toBe(true);
+    expect(fa2.endsWith("@scrub.local")).toBe(true);
+    expect(fa1).not.toBe(fa2);
+  });
 });

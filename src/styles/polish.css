@@ -1,4 +1,5 @@
-/* UI/UX Pro Max RTL Polish Layer: WCAG focus rings, touch target discipline & calm clinical motion */
+/* UI/UX Pro Max RTL Polish Layer: preserves original warm Scrub aesthetic
+   while upgrading contrast, tabular rhythm, scrollbars, GPU perf & motion */
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -11,7 +12,95 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Guarantee comfortable 44px minimum touch targets on mobile without bloating desktop density */
+/* Tabular numerals for crisp non-jittering counters, timers & progress badges */
+bdi,
+.tabular,
+.quiz-progress-nums,
+.pill-sm,
+.stat-chip,
+.slide-count-lbl,
+.chapter-acc-pill,
+.quiz-period-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined thin scrollbars matching light/dark warm paper surfaces */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 32, 38, 0.20) transparent;
+}
+
+body.theme-dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(28, 32, 38, 0.20);
+  border-radius: 99px;
+}
+
+body.theme-dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 32, 38, 0.34);
+}
+
+body.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+/* Subtle hover lift strictly on pointer devices (zero sticky hover on mobile) */
+@media (hover: hover) {
+  .hub-sq-tile,
+  .subject-card,
+  .chapter-acc-card {
+    transition: transform 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+
+  .hub-sq-tile:hover,
+  .subject-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .hub-sq-tile:active,
+  .subject-card:active {
+    transform: translateY(0) scale(0.985);
+  }
+}
+
+/* Off-screen rendering speedup for long chapter/saved lists */
+.chapters-acc-list .chapter-acc-card,
+.saved-q-card,
+.saved-chunk-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 64px;
+}
+
+/* Responsive horizontal scroll for markdown tables on narrow phones */
+.book-body table,
+.quiz-exp-content table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Guarantee comfortable minimum touch targets on mobile without bloating desktop density */
 @media (max-width: 768px) {
   .btn,
   .icon-btn,
@@ -60,12 +149,17 @@ body,
 
 .exp-opt-row.is-correct {
   background: var(--ok-soft);
-  border-color: rgba(45, 122, 85, 0.28);
+  border-color: rgba(45, 122, 85, 0.34);
 }
 
 .exp-opt-row.is-wrong {
   background: var(--bg-elev);
-  border-color: var(--border);
+  border-color: var(--border-strong);
+}
+
+/* Crisp reading measure for quiz stem */
+.quiz-stem {
+  line-height: 1.85;
 }
 
 /* Respect user motion preference everywhere */
@@ -100,4 +194,124 @@ body,
 
 body.theme-dark .react-screen-loader {
   background: rgba(21, 21, 20, 0.86);
+}
+
+/* Login password toggle & inline field errors */
+.pass-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pass-input-wrap .search-input {
+  width: 100%;
+  padding-inline-end: 64px;
+}
+
+.pass-toggle-btn {
+  position: absolute;
+  inset-inline-end: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.pass-toggle-btn:hover {
+  color: var(--text-bright);
+  border-color: var(--border-strong);
+}
+
+.field-error-msg {
+  font-size: 12px;
+  color: var(--err-text);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* Reader slim progress bar, double-tap hint, back-to-top & image retry */
+.reader-progress-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: var(--bg-elev);
+  border-radius: 99px 99px 0 0;
+  overflow: hidden;
+}
+
+.reader-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 180ms var(--ease-out);
+}
+
+.reader-hint-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin: 8px 12px 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--text-bright);
+  font-size: 12.5px;
+}
+
+.reader-back-top {
+  position: fixed;
+  bottom: 20px;
+  inset-inline-start: 20px;
+  z-index: 45;
+  box-shadow: var(--shadow-float);
+}
+
+.img-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+/* Chapter end summary card inside QuizView */
+.chapter-summary-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+}
+
+/* Clickable resource progress row inside ProfileView */
+.profile-res-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.profile-res-btn:hover {
+  background: var(--bg-elev);
+  border-color: var(--border);
+}
+
+/* Offline per-course complete indicator */
+.offline-course-done {
+  border-color: rgba(45, 122, 85, 0.35);
+  background: var(--ok-soft);
 }

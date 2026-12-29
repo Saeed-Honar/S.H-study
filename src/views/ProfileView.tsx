@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "../core/constants";
 import { ensureAllBookIndexes, ensureAllCourseIndexes, getActiveBookIndex } from "../core/loader";
 import { hooks, state } from "../core/store";
@@ -128,6 +128,22 @@ export default function ProfileView() {
   }, []);
 
   const p = state.profile;
+  const answeredByCourse = useMemo(() => {
+    const out: Record<string, number> = {};
+    const qa = p?.quizAnswers || {};
+    for (const c of AVAILABLE_COURSES) out[c.id] = 0;
+    for (const [qid, ans] of Object.entries(qa)) {
+      if (typeof ans?.selectedIndex !== "number") continue;
+      for (const c of AVAILABLE_COURSES) {
+        if (qid.startsWith(c.qPrefix)) {
+          out[c.id] += 1;
+          break;
+        }
+      }
+    }
+    return out;
+  }, [p?.quizAnswers, Object.keys(p?.quizAnswers || {}).length]);
+
   if (!p) return null;
 
   const displayName = p.displayName || p.code;
@@ -361,14 +377,22 @@ export default function ProfileView() {
             const totalQ =
               idx?.total_questions ||
               (idx?.chapters || []).reduce((s, ch) => s + Number(ch.question_count || ch.questions_count || 0), 0);
-            const answeredQ = Object.keys(p.quizAnswers || {}).filter(
-              (qid) => qid.startsWith(c.qPrefix) && typeof p.quizAnswers[qid]?.selectedIndex === "number"
-            ).length;
+            const answeredQ = answeredByCourse[c.id] || 0;
             const pct = totalQ > 0 ? Math.round((answeredQ / totalQ) * 100) : 0;
             return (
-              <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <button
+                key={c.id}
+                type="button"
+                className="profile-res-btn"
+                onClick={() => {
+                  state.selectedCourseId = c.id;
+                  state.expandedUnitId = null;
+                  state.view = "comprehensive";
+                  hooks.render(true, true);
+                }}
+              >
                 <img src={c.art} alt="" width="34" height="34" loading="lazy" />
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, textAlign: "start" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 4 }}>
                     <span style={{ fontWeight: 600 }}>{c.titleFa}</span>
                     <span style={{ color: "var(--text-muted)" }}>
@@ -382,7 +406,7 @@ export default function ProfileView() {
                     <bdi dir="ltr">{chCount}</bdi> فصل · <bdi dir="ltr">{answeredQ}/{totalQ}</bdi> تست
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
 
@@ -395,9 +419,21 @@ export default function ProfileView() {
             const total = allMicros.length;
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
             return (
-              <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <button
+                key={b.id}
+                type="button"
+                className="profile-res-btn"
+                onClick={() => {
+                  state.activeBookId = b.id;
+                  state.openParts.clear();
+                  state.openPartsInitialized = false;
+                  state.roadmapFilter = "all";
+                  state.view = "roadmap";
+                  hooks.render(true, true);
+                }}
+              >
                 <img src={b.art} alt="" width="34" height="34" loading="lazy" />
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, textAlign: "start" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 4 }}>
                     <span style={{ fontWeight: 600 }} dir="ltr">
                       {b.titleFa}
@@ -413,7 +449,7 @@ export default function ProfileView() {
                     <bdi dir="ltr">{done}/{total}</bdi> مبحث
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

@@ -63,10 +63,15 @@ function saveBootSnapshot(): void {
     for (const [k, v] of state.courseIndexCache.entries()) {
       if (v && Array.isArray(v.chapters)) courseIndexes[k] = v;
     }
-    if (Object.keys(courseIndexes).length) {
+    const bookIndexes: Record<string, unknown> = {};
+    if (state.index && Array.isArray(state.index.parts)) bookIndexes.mcgee = state.index;
+    for (const [k, v] of state.bookIndexCache.entries()) {
+      if (v && Array.isArray(v.parts)) bookIndexes[k] = v;
+    }
+    if (Object.keys(courseIndexes).length || Object.keys(bookIndexes).length) {
       localStorage.setItem(
         BOOT_SNAPSHOT_KEY,
-        JSON.stringify({ version: APP_VERSION, ts: Date.now(), courseIndexes })
+        JSON.stringify({ version: APP_VERSION, ts: Date.now(), courseIndexes, bookIndexes })
       );
     }
   } catch {
@@ -79,13 +84,24 @@ function hydrateBootSnapshot(): boolean {
     localStorage.removeItem("elitemd_boot_snapshot_v1");
     const raw = localStorage.getItem(BOOT_SNAPSHOT_KEY);
     if (!raw) return false;
-    const snap = JSON.parse(raw) as { version?: string; courseIndexes?: Record<string, { chapters?: unknown[] }> };
+    const snap = JSON.parse(raw) as {
+      version?: string;
+      courseIndexes?: Record<string, { chapters?: unknown[] }>;
+      bookIndexes?: Record<string, { parts?: unknown[] }>;
+    };
     if (!snap || snap.version !== APP_VERSION || !snap.courseIndexes) return false;
     let loaded = false;
     for (const [k, v] of Object.entries(snap.courseIndexes)) {
       if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {
         state.courseIndexCache.set(k, v as never);
         loaded = true;
+      }
+    }
+    if (snap.bookIndexes) {
+      for (const [k, v] of Object.entries(snap.bookIndexes)) {
+        if (!v || !Array.isArray(v.parts)) continue;
+        if (k === "mcgee" && !state.index) state.index = v as never;
+        else if (k !== "mcgee" && !state.bookIndexCache.has(k)) state.bookIndexCache.set(k, v as never);
       }
     }
     return loaded;
@@ -187,11 +203,12 @@ export default function App() {
         return;
       }
       if (
-        e.key === "/" &&
-        state.isAuthenticated &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") ||
+        (e.key === "/" &&
+          !(e.target instanceof HTMLInputElement) &&
+          !(e.target instanceof HTMLTextAreaElement))
       ) {
+        if (!state.isAuthenticated) return;
         e.preventDefault();
         modalState.searchOpen = true;
         notify();
@@ -296,6 +313,7 @@ export default function App() {
       state.expandedUnitId = null;
     } else if (dest === "roadmap") {
       state.openParts.clear();
+      state.openPartsInitialized = false;
     }
     state.view = dest;
     hooks.render(true, true);
@@ -431,6 +449,7 @@ export default function App() {
               className={`rail-icon-btn ${["learning", "comprehensive", "micro"].includes(state.view) ? "active" : ""}`}
               title="Learning"
               aria-label="Learning"
+              onMouseEnter={() => { void import("./views/LibraryView"); }}
               onClick={() => void navigateRail("learning")}
             >
               <Icon name="learning" className="ico-slot" />
@@ -444,6 +463,7 @@ export default function App() {
               className={`rail-icon-btn ${state.view === "quiz" ? "active" : ""}`}
               title="Quiz"
               aria-label="Quiz"
+              onMouseEnter={() => { void import("./views/QuizView"); }}
               onClick={() => void navigateRail("quiz")}
             >
               <Icon name="quiz" className="ico-slot" />
@@ -472,6 +492,7 @@ export default function App() {
               className={`rail-icon-btn ${state.view === "profile" ? "active" : ""}`}
               title="پنل کاربری"
               aria-label="پنل کاربری"
+              onMouseEnter={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
               <Icon name="profile" className="ico-slot" />
@@ -487,6 +508,7 @@ export default function App() {
               className={`rail-icon-btn ${state.view === "settings" ? "active" : ""}`}
               title="تنظیمات"
               aria-label="تنظیمات"
+              onMouseEnter={() => { void import("./views/SettingsView"); }}
               onClick={() => void navigateRail("settings")}
             >
               <Icon name="settings" className="ico-slot" />
@@ -631,6 +653,7 @@ export default function App() {
             <button
               type="button"
               className={`mnav-btn ${["learning", "comprehensive", "micro"].includes(state.view) ? "active" : ""}`}
+              onTouchStart={() => { void import("./views/LibraryView"); }}
               onClick={() => void navigateRail("learning")}
             >
               <Icon name="learning" className="ico-slot" />
@@ -639,6 +662,7 @@ export default function App() {
             <button
               type="button"
               className={`mnav-btn ${state.view === "quiz" ? "active" : ""}`}
+              onTouchStart={() => { void import("./views/QuizView"); }}
               onClick={() => void navigateRail("quiz")}
             >
               <Icon name="quiz" className="ico-slot" />
@@ -647,14 +671,21 @@ export default function App() {
             <button
               type="button"
               className={`mnav-btn ${state.view === "profile" ? "active" : ""}`}
+              style={{ position: "relative" }}
+              onTouchStart={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
               <Icon name="profile" className="ico-slot" />
               <span>پروفایل</span>
+              <span
+                className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
+                aria-hidden="true"
+              />
             </button>
             <button
               type="button"
               className={`mnav-btn ${state.view === "settings" ? "active" : ""}`}
+              onTouchStart={() => { void import("./views/SettingsView"); }}
               onClick={() => void navigateRail("settings")}
             >
               <Icon name="settings" className="ico-slot" />

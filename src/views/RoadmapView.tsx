@@ -8,11 +8,12 @@ import {
   openBookChapter
 } from "../core/loader";
 import { hooks, state } from "../core/store";
-import { cleanTitle } from "../core/utils";
+import { cleanTitle, normalizeForMatch } from "../core/utils";
 import { Icon } from "../components/Icon";
 
 export default function RoadmapView() {
   const [, forceTick] = useState(0);
+  const [chapterQuery, setChapterQuery] = useState("");
   const bookId = state.activeBookId || "mcgee";
   const meta = getActiveBookMeta(bookId);
   const bookIdx = getActiveBookIndex(bookId);
@@ -28,9 +29,17 @@ export default function RoadmapView() {
   }
 
   const filter = state.roadmapFilter || "all";
+  const qNorm = normalizeForMatch(chapterQuery);
   const parts = bookIdx.parts || [];
 
+  // Initialize first part open ONCE so closing it never snaps back open
+  if (!state.openPartsInitialized && parts.length > 0) {
+    state.openParts.add(parts[0].id);
+    state.openPartsInitialized = true;
+  }
+
   const togglePart = (partId: string) => {
+    state.openPartsInitialized = true;
     if (state.openParts.has(partId)) state.openParts.delete(partId);
     else state.openParts.add(partId);
     forceTick((n) => n + 1);
@@ -107,19 +116,32 @@ export default function RoadmapView() {
         </div>
       </div>
 
+      <div style={{ marginBottom: 12 }}>
+        <input
+          className="search-input"
+          placeholder={`جستجوی فصل در ${meta.titleFa}...`}
+          value={chapterQuery}
+          onChange={(e) => setChapterQuery(e.target.value)}
+        />
+      </div>
+
       <div className="roadmap-parts-list" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {parts.map((part, pIdx) => {
-          const isOpen = state.openParts.has(part.id) || (state.openParts.size === 0 && pIdx === 0);
-          const partIcon = bookId === "mcgee" ? PART_WEB_ICONS[part.id] || meta.art : meta.art;
-          const accent = getPartAccent(part.id);
+        {parts.map((part) => {
           const filteredChapters = (part.chapters || []).filter((ch) => {
+            if (qNorm) {
+              const hay = normalizeForMatch(`${ch.number} ${ch.title_fa || ""} ${ch.title || ""}`);
+              if (!hay.includes(qNorm)) return false;
+            }
             const total = ch.micro_titles?.length || 0;
             const done = (ch.micro_titles || []).filter((m) => state.profile?.completed?.[m.id]).length;
             if (filter === "done") return total > 0 && done >= total;
             if (filter === "todo") return done < total;
             return true;
           });
-          if (!filteredChapters.length && filter !== "all") return null;
+          if (!filteredChapters.length && (filter !== "all" || qNorm)) return null;
+          const isOpen = qNorm ? true : state.openParts.has(part.id);
+          const partIcon = bookId === "mcgee" ? PART_WEB_ICONS[part.id] || meta.art : meta.art;
+          const accent = getPartAccent(part.id);
 
           return (
             <section

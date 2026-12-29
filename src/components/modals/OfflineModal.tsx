@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import type { OfflineCategoryKey } from "../../types";
+import { AVAILABLE_COURSES } from "../../core/constants";
 import {
   cancelOfflineDownload,
   clearOfflinePack,
   downloadOfflineCategory,
+  downloadOfflineCourse,
   formatMB,
+  getStorageEstimate,
+  inspectCourseOfflineCounts,
   inspectOfflineStatus,
   type OfflineCategoryStatus
 } from "../../core/offlineLogic";
@@ -15,18 +19,26 @@ export function OfflineModal() {
   const [supported, setSupported] = useState(true);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<OfflineCategoryStatus[]>([]);
+  const [courseStats, setCourseStats] = useState<Record<string, { cached: number; total: number; bytes: number }>>({});
+  const [storageUsage, setStorageUsage] = useState<{ usageBytes: number; quotaBytes: number } | null>(null);
   const [hasAnyCached, setHasAnyCached] = useState(false);
   const [error, setError] = useState(false);
-  const [busyCat, setBusyCat] = useState<OfflineCategoryKey | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
   const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
 
   const refresh = async () => {
     setLoading(true);
     setError(false);
     try {
-      const res = await inspectOfflineStatus();
+      const [res, cs, est] = await Promise.all([
+        inspectOfflineStatus(),
+        inspectCourseOfflineCounts(AVAILABLE_COURSES.map((c) => c.id)),
+        getStorageEstimate()
+      ]);
       setSupported(res.supported);
       setCategories(res.categories);
+      setCourseStats(cs);
+      setStorageUsage(est);
       setHasAnyCached(res.hasAnyCached);
       if (res.supported && !res.manifest) setError(true);
     } catch {
@@ -48,14 +60,27 @@ export function OfflineModal() {
   };
 
   const handleDownload = async (cat: OfflineCategoryKey) => {
-    setBusyCat(cat);
+    setBusyKey(cat);
     setProgress({ done: 0, total: 1, label: "در حال آماده‌سازی..." });
     try {
       await downloadOfflineCategory(cat, (done, total, label) => {
         setProgress({ done, total, label });
       });
     } finally {
-      setBusyCat(null);
+      setBusyKey(null);
+      await refresh();
+    }
+  };
+
+  const handleDownloadCourse = async (courseId: string, titleFa: string) => {
+    setBusyKey(`course:${courseId}`);
+    setProgress({ done: 0, total: 1, label: `آماده‌سازی ${titleFa}...` });
+    try {
+      await downloadOfflineCourse(courseId, titleFa, (done, total, label) => {
+        setProgress({ done, total, label });
+      });
+    } finally {
+      setBusyKey(null);
       await refresh();
     }
   };
@@ -90,10 +115,15 @@ export function OfflineModal() {
         </div>
 
         <div className="modal-subtitle">
-          بخش موردنظرتان را برای استفاده بدون اینترنت انتخاب کنید
+          بخش یا درس موردنظرتان را برای استفاده بدون اینترنت انتخاب کنید
+          {storageUsage && storageUsage.usageBytes > 0 && (
+            <span style={{ marginInlineStart: 8, opacity: 0.85 }}>
+              · حافظه مصرفی: <bdi dir="ltr">{formatMB(storageUsage.usageBytes)}</bdi>
+            </span>
+          )}
         </div>
 
-        {busyCat && (
+        {busyKey && (
           <div className="offline-progress-wrap">
             <div className="offline-progress-track">
               <div
@@ -121,7 +151,7 @@ export function OfflineModal() {
             </div>
           )}
 
-          {supported && loading && !busyCat && (
+          {supported && loading && !busyKey && (
             <div className="empty-state" style={{ padding: 16 }}>
               در حال بررسی وضعیت کش...
             </div>
@@ -160,8 +190,8 @@ export function OfflineModal() {
                 <button
                   key={cat.meta.id}
                   type="button"
-                  className={`offline-cat-card ${cat.meta.accent} ${cat.isComplete && !cat.isOutdated ? "is-complete" : ""} ${busyCat === cat.meta.id ? "is-downloading" : ""}`}
-                  disabled={Boolean(busyCat)}
+                  className={`offline-cat-card ${cat.meta.accent} ${cat.isComplete && !cat.isOutdated ? "is-complete" : ""} ${busyKey === cat.meta.id ? "is-downloading" : ""}`}
+                  disabled={Boolean(busyKey)}
                   onClick={() => void handleDownload(cat.meta.id)}
                 >
                   <span className="offline-cat-ico" aria-hidden="true">
@@ -184,6 +214,35 @@ export function OfflineModal() {
                 </button>
               );
             })}
+
+          {supported && !loading && !error && (
+            <div style={{ marginTop: 10 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-muted)", marginBottom: 8 }}>
+                دانلود تک‌درس (درسنامه و تست)
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 }}>
+                {AVAILABLE_COURSES.map((c) => {
+                  const st = courseStats[c.id];
+                  const complete = Boolean(st && st.total > 0 && st.cached >= st.total);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`btn btn-sm ${complete ? "offline-course-done" : ""}`}
+                      style={{ justifyContent: "space-between", gap: 6 }}
+                      disabled={Boolean(busyKey)}
+                      onClick={() => void handleDownloadCourse(c.id, c.titleFa)}
+                    >
+                      <span>{c.titleFa}</span>
+                      <span style={{ fontSize: 11, color: complete ? "var(--ok-text)" : "var(--text-muted)" }}>
+                        <bdi dir="ltr">{st ? (complete ? "✓" : formatMB(st.bytes)) : "..."}</bdi>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="offline-modal-foot">
@@ -191,7 +250,7 @@ export function OfflineModal() {
             <button
               type="button"
               className="btn btn-sm btn-danger-ghost"
-              disabled={Boolean(busyCat)}
+              disabled={Boolean(busyKey)}
               onClick={() => void handleClear()}
             >
               پاک‌کردن کل کش آفلاین

@@ -34,6 +34,7 @@ export const SECTION_ART = {
   endocrinology: "icons/sections/endocrinology.svg?v=66",
   pharmacology: "icons/sections/pharmacology.svg?v=66",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
+  searchLens: "icons/sections/search_lens.svg?v=60",
   mcgee: "icons/sections/mcgee.svg?v=60",
   bates: "icons/sections/bates.svg?v=60"
 } as const;

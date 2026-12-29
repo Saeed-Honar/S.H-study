@@ -63,11 +63,11 @@ const STATIC_ASSETS = [
   "./icons/systems/neuro.svg",
   "./icons/systems/icu.svg",
   "./icons/systems/appendix.svg",
-  "./fonts/IRANSansX-Regular.ttf",
-  "./fonts/IRANSansX-Medium.ttf",
-  "./fonts/IRANSansX-Bold.ttf",
-  "./fonts/Lato-Regular.ttf",
-  "./fonts/Lato-Bold.ttf"
+  "./fonts/IRANSansX-Regular.woff2",
+  "./fonts/IRANSansX-Medium.woff2",
+  "./fonts/IRANSansX-Bold.woff2",
+  "./fonts/Lato-Regular.woff2",
+  "./fonts/Lato-Bold.woff2"
 ];
 
 async function populateStaticCache() {
@@ -101,12 +101,11 @@ async function warmLazyAssets() {
 self.addEventListener("install", (event) => {
   const fetchMode = self.registration && self.registration.active ? "no-cache" : "default";
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: fetchMode })))
-    )
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: fetchMode }))))
+      .then(() => Promise.allSettled([populateStaticCache(), warmLazyAssets()]))
   );
-  populateStaticCache().catch(() => {});
-  warmLazyAssets().catch(() => {});
 });
 
 self.addEventListener("message", (event) => {
@@ -183,6 +182,16 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/exam_index.json") ||
     (url.pathname.includes("/data/courses/") && url.pathname.includes("/q/"));
 
+function isSafeToCache(request, resp) {
+  if (!resp || resp.status !== 200) return false;
+  const ct = (resp.headers.get("content-type") || "").toLowerCase();
+  const path = new URL(request.url).pathname;
+  if (path.endsWith(".js") || path.endsWith(".css") || path.endsWith(".json")) {
+    if (ct.includes("text/html")) return false;
+  }
+  return true;
+}
+
   const isShell =
     event.request.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
@@ -191,19 +200,38 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("manifest.json");
 
   if (isShell) {
+    const isHtmlNav = event.request.mode === "navigate" || url.pathname.endsWith(".html");
+    if (isHtmlNav) {
+      event.respondWith(
+        caches.open(CACHE_NAME).then((appCache) =>
+          fetch(event.request, { cache: "no-cache" })
+            .then((resp) => {
+              if (resp && resp.status === 200) {
+                appCache.put(event.request, resp.clone());
+              }
+              return resp;
+            })
+            .catch(() =>
+              appCache.match(event.request)
+                .then((hit) => hit || appCache.match("./index.html"))
+                .then((hit) => hit || caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)))
+            )
+        )
+      );
+      return;
+    }
+
     event.respondWith(
       caches.open(CACHE_NAME).then((appCache) =>
         appCache.match(event.request).then((hit) => {
           if (hit) return hit;
           return fetch(event.request).then((resp) => {
-            if (resp && resp.status === 200) {
-              const copy = resp.clone();
-              appCache.put(event.request, copy);
+            if (isSafeToCache(event.request, resp)) {
+              appCache.put(event.request, resp.clone());
             }
             return resp;
           }).catch(() =>
             caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request))
-              .then((offHit) => offHit || (event.request.mode === "navigate" ? appCache.match("./index.html") : undefined))
           );
         })
       )
@@ -217,9 +245,8 @@ self.addEventListener("fetch", (event) => {
         appCache.match(event.request).then((hit) => {
           if (hit) return hit;
           return fetch(event.request).then((resp) => {
-            if (resp && resp.status === 200) {
-              const copy = resp.clone();
-              appCache.put(event.request, copy);
+            if (isSafeToCache(event.request, resp)) {
+              appCache.put(event.request, resp.clone());
             }
             return resp;
           }).catch(() => caches.open(OFFLINE_CACHE_NAME).then((c) => c.match(event.request)));
@@ -237,9 +264,8 @@ self.addEventListener("fetch", (event) => {
           appCache.match(event.request).then((cached) => {
             if (cached) return cached;
             return fetch(event.request).then((resp) => {
-              if (resp && resp.status === 200) {
-                const copy = resp.clone();
-                appCache.put(event.request, copy);
+              if (isSafeToCache(event.request, resp)) {
+                appCache.put(event.request, resp.clone());
               }
               return resp;
             }).catch(() => cached);

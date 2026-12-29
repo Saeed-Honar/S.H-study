@@ -27,13 +27,118 @@ import { MarkdownHtml } from "../components/MarkdownHtml";
 
 export default function ReaderView() {
   const [, forceTick] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth > 1024 : true
+  );
+  const [scrollPct, setScrollPct] = useState(0);
+  const [showBackTop, setShowBackTop] = useState(false);
+  const [showTapHint, setShowTapHint] = useState(() => {
+    try {
+      return typeof localStorage !== "undefined" && !localStorage.getItem("elitemd_tip_doubletap_v1");
+    } catch {
+      return false;
+    }
+  });
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth > 1024);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    if (!state.showFullMicro) {
+      setScrollPct(0);
+      setShowBackTop(false);
+      return;
+    }
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 100);
+      setShowBackTop(y > 420);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [state.showFullMicro, state.activeMicroIndex, state.activeChapter?.id]);
+
+  // Image load error fallback + retry inside rendered markdown body
+  useEffect(() => {
+    const container = bodyRef.current;
+    if (!container) return;
+    const onErr = (e: Event) => {
+      const img = e.target as HTMLImageElement | null;
+      if (!img || img.tagName !== "IMG" || img.dataset.retryAdded === "1") return;
+      img.dataset.retryAdded = "1";
+      const origSrc = img.currentSrc || img.getAttribute("src") || "";
+      const wrap = document.createElement("button");
+      wrap.type = "button";
+      wrap.className = "btn btn-sm img-retry-btn";
+      wrap.textContent = "تصویر بارگذاری نشد · تلاش مجدد";
+      wrap.onclick = () => {
+        img.dataset.retryAdded = "";
+        wrap.replaceWith(img);
+        img.src = `${origSrc}${origSrc.includes("?") ? "&" : "?"}r=${Date.now()}`;
+      };
+      img.replaceWith(wrap);
+    };
+    container.addEventListener("error", onErr, true);
+    return () => container.removeEventListener("error", onErr, true);
+  }, [state.activeChapter?.id, state.activeMicroIndex, state.activeSlideIndex, state.showFullMicro]);
 
   const ch = state.activeChapter;
   const micro = ch?.micro_lessons?.[state.activeMicroIndex] || ch?.micro_lessons?.[0];
   const slides = micro ? (state.activeSlides.length ? state.activeSlides : [micro.markdown || ""]) : [""];
   const sIdx = Math.max(0, Math.min(state.activeSlideIndex, slides.length - 1));
+
+  // Keyboard shortcuts: ArrowLeft next (RTL), ArrowRight prev, F toggle full scroll, N note
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        modalState.searchOpen ||
+        modalState.noteTarget ||
+        modalState.refsOpen ||
+        modalState.lightboxSrc
+      ) {
+        return;
+      }
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+
+      if (e.key === "ArrowLeft") {
+        const nextBtn = document.querySelector<HTMLButtonElement>(".paged-nav-row .btn-next-green");
+        if (nextBtn && !nextBtn.disabled) {
+          e.preventDefault();
+          nextBtn.click();
+        }
+      } else if (e.key === "ArrowRight") {
+        const prevBtn = document.querySelector<HTMLButtonElement>(".paged-nav-row .btn-prev-red");
+        if (prevBtn && !prevBtn.disabled) {
+          e.preventDefault();
+          prevBtn.click();
+        }
+      } else if (e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        state.lastSlideDir = "";
+        state.showFullMicro = !state.showFullMicro;
+        hooks.render(false, false);
+      } else if (e.key.toLowerCase() === "n") {
+        const noteBtn = document.querySelector<HTMLButtonElement>('.reader-thumb-tools button[aria-label="یادداشت شخصی"]');
+        if (noteBtn) {
+          e.preventDefault();
+          noteBtn.click();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Scroll & pulse-highlight exact searched phrase or quiz concept inside rendered body
   useEffect(() => {
@@ -144,7 +249,9 @@ export default function ReaderView() {
     : 0;
   const showChapterQuizCta = isChapterEnd && chapterQCount > 0;
   const hasRefs = Boolean(ch.references_md || (Array.isArray(ch.references) && ch.references.length > 0));
-  const isDesktop = typeof window !== "undefined" ? window.innerWidth > 1024 : true;
+  const slideProgressPct = state.showFullMicro
+    ? scrollPct
+    : Math.round(((sIdx + 1) / Math.max(1, slides.length)) * 100);
 
   const html = renderMarkdown(contentToRender, chunkPrefix, true);
 
@@ -385,6 +492,28 @@ export default function ReaderView() {
         </aside>
 
         <article className={`card lesson-card ${state.showFullMicro ? "full-scroll-mode reader-full-scroll" : ""}`}>
+          <div className="reader-progress-track" aria-hidden="true">
+            <div className="reader-progress-fill" style={{ width: `${slideProgressPct}%` }} />
+          </div>
+          {showTapHint && (
+            <div className="reader-hint-bar" role="note">
+              <span>برای ذخیره هر پاراگراف در Bank، روی آن دو بار بزنید.</span>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  setShowTapHint(false);
+                  try {
+                    localStorage.setItem("elitemd_tip_doubletap_v1", "1");
+                  } catch {
+                    // ignore
+                  }
+                }}
+              >
+                متوجه شدم
+              </button>
+            </div>
+          )}
           <div className={`lesson-header-row ${isPersianContent ? "rtl-head" : ""}`}>
             <div style={{ minWidth: 0, width: "100%" }}>
               <div className="lesson-kicker">
@@ -578,6 +707,16 @@ export default function ReaderView() {
           </div>
         </article>
       </div>
+      {state.showFullMicro && showBackTop && (
+        <button
+          type="button"
+          className="btn btn-primary btn-sm reader-back-top"
+          aria-label="بازگشت به بالا"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          بالا ↑
+        </button>
+      )}
     </>
   );
 }

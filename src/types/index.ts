@@ -132,6 +132,7 @@ export interface Profile {
   puzzles: number;
   completed: Record<string, boolean | number>;
   bookmarks: Record<string, boolean>;
+  deletedBookmarks?: Record<string, number>;
   notes: Record<string, string>;
   savedChunks: Record<string, SavedChunk>;
   deletedChunks: Record<string, number>;

@@ -502,3 +502,126 @@ export async function downloadOfflineCategory(
     if (activeController === ctrl) activeController = null;
   }
 }
+
+export async function getStorageEstimate(): Promise<{ usageBytes: number; quotaBytes: number } | null> {
+  if (typeof navigator === "undefined" || !navigator.storage?.estimate) return null;
+  try {
+    const est = await navigator.storage.estimate();
+    return {
+      usageBytes: Number(est.usage) || 0,
+      quotaBytes: Number(est.quota) || 0
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function buildCourseOfflineItems(
+  manifest: OfflineManifest | null | undefined,
+  courseId: string
+): OfflineManifestItem[] {
+  if (!manifest || !courseId) return [];
+  const prefix = `./data/courses/${courseId}/`;
+  const imgPrefix = `./images/courses/${courseId}/`;
+  const data = (Array.isArray(manifest.data) ? manifest.data : []).filter(
+    (f) => f.url.startsWith(prefix) && !f.url.includes("/q/")
+  );
+  const imgs = (Array.isArray(manifest.images) ? manifest.images : []).filter((f) =>
+    f.url.startsWith(imgPrefix)
+  );
+  const seen = new Set<string>();
+  const out: OfflineManifestItem[] = [];
+  for (const item of [...data, ...imgs]) {
+    if (!item?.url || seen.has(item.url)) continue;
+    seen.add(item.url);
+    out.push(item);
+  }
+  return out;
+}
+
+export async function inspectCourseOfflineCounts(courseIds: readonly string[]): Promise<Record<string, { cached: number; total: number; bytes: number }>> {
+  const out: Record<string, { cached: number; total: number; bytes: number }> = {};
+  if (typeof caches === "undefined") return out;
+  const manifest = await loadOfflineManifest(false);
+  if (!manifest) return out;
+  const cache = await caches.open(OFFLINE_CACHE_NAME);
+  const keys = new Set((await cache.keys()).map((r) => r.url));
+  for (const cid of courseIds) {
+    const items = buildCourseOfflineItems(manifest, cid);
+    let cached = 0;
+    for (const it of items) {
+      if (keys.has(toAbsoluteUrl(it.url))) cached += 1;
+    }
+    out[cid] = { cached, total: items.length, bytes: sumBytes(items) };
+  }
+  return out;
+}
+
+export async function downloadOfflineCourse(
+  courseId: string,
+  courseTitle: string,
+  onProgress: (done: number, total: number, label: string) => void
+): Promise<{ ok: boolean; cancelled?: boolean; failed: number }> {
+  if (typeof caches === "undefined") {
+    showToast("مرورگر از ذخیره آفلاین پشتیبانی نمی‌کند");
+    return { ok: false, failed: 0 };
+  }
+  const manifest = await loadOfflineManifest(true);
+  if (!manifest) {
+    showToast("دریافت فهرست فایل‌های آفلاین انجام نشد");
+    return { ok: false, failed: 0 };
+  }
+  const ctrl = new AbortController();
+  activeController = ctrl;
+  const cache = await caches.open(OFFLINE_CACHE_NAME);
+  const existingKeys = new Set((await cache.keys()).map((r) => r.url));
+  const prevMeta = readMeta() || {};
+  const savedHashes: Record<string, string> = { ...(prevMeta.hashes || {}) };
+  const versionChanged = Boolean(prevMeta.version && prevMeta.version !== manifest.version);
+  const targets = buildCourseOfflineItems(manifest, courseId);
+  const queue = selectOfflineQueue(targets, existingKeys, savedHashes, versionChanged, toAbsoluteUrl);
+
+  if (!queue.length) {
+    activeController = null;
+    showToast(`${courseTitle} آماده آفلاین است`);
+    return { ok: true, failed: 0 };
+  }
+
+  let done = 0;
+  let failed = 0;
+  const total = queue.length;
+  try {
+    for (let i = 0; i < queue.length; i += BATCH_SIZE) {
+      if (ctrl.signal.aborted) break;
+      const batch = queue.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        batch.map(async (item) => {
+          try {
+            const abs = toAbsoluteUrl(item.url);
+            const resp = await fetchWithTimeout(abs, { headers: { "X-Scrub-Offline": "1" } }, FILE_TIMEOUT_MS, ctrl.signal);
+            if (!resp.ok) {
+              failed += 1;
+              return;
+            }
+            await cache.put(abs, resp);
+            if (item.hash) savedHashes[item.url] = item.hash;
+            done += 1;
+          } catch {
+            if (!ctrl.signal.aborted) failed += 1;
+          }
+        })
+      );
+      onProgress(done, total, `${courseTitle} · ${done} از ${total} فایل`);
+    }
+    writeMeta({ version: prevMeta.version, updatedAt: new Date().toISOString(), hashes: savedHashes });
+    if (ctrl.signal.aborted) {
+      showToast("دانلود متوقف شد");
+      return { ok: false, cancelled: true, failed };
+    }
+    if (failed === 0) showToast(`${courseTitle} برای مطالعه آفلاین آماده شد`);
+    else showToast(`${failed} فایل از ${courseTitle} دریافت نشد`);
+    return { ok: failed === 0, failed };
+  } finally {
+    if (activeController === ctrl) activeController = null;
+  }
+}

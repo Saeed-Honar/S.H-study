@@ -13,6 +13,7 @@ export function PracticeHubView() {
     await fetchBookIndex(bookId);
     state.activeBookId = bookId;
     state.openParts.clear();
+    state.openPartsInitialized = false;
     state.roadmapFilter = "all";
     state.view = "roadmap";
     hooks.render(true, true);
@@ -45,9 +46,14 @@ export function PracticeHubView() {
       <div className="subjects-grid" style={{ maxWidth: 680 }}>
         {PRACTICE_RESOURCES.map((book) => {
           const idx = book.id === "mcgee" ? state.index : state.bookIndexCache.get(book.id);
+          const allMicros = (idx?.parts || []).flatMap((p) =>
+            (p.chapters || []).flatMap((ch) => ch.micro_titles || [])
+          );
           const chCount = idx
             ? (idx.parts || []).reduce((acc, p) => acc + (p.chapters?.length || 0), 0)
             : 0;
+          const done = allMicros.filter((m) => Boolean(state.profile?.completed?.[m.id])).length;
+          const pct = allMicros.length > 0 ? Math.round((done / allMicros.length) * 100) : 0;
           return (
             <button
               key={book.id}
@@ -63,7 +69,12 @@ export function PracticeHubView() {
               </span>
               {chCount > 0 && (
                 <span className="subject-card-badge">
-                  <bdi dir="ltr">{chCount}</bdi> فصل
+                  <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${pct}%` : ""}
+                </span>
+              )}
+              {allMicros.length > 0 && (
+                <span style={{ width: "80%", height: 4, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden", marginTop: 4 }}>
+                  <span style={{ display: "block", height: "100%", width: `${pct}%`, background: "var(--ok)", borderRadius: 99 }} />
                 </span>
               )}
             </button>

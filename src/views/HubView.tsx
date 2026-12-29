@@ -1,5 +1,5 @@
-import { Suspense, lazy, useRef, useState } from "react";
-import { SECTION_ART } from "../core/constants";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { AVAILABLE_COURSES, PRACTICE_RESOURCES, SECTION_ART } from "../core/constants";
 import {
   ensureAllBookIndexes,
   ensureAllCourseIndexes,
@@ -10,6 +10,7 @@ import {
 } from "../core/loader";
 import { hooks, state, syncMeta } from "../core/store";
 import { getSyncStatusSummary, pullAndMerge } from "../core/sync";
+import { cleanTitle } from "../core/utils";
 import { Icon } from "../components/Icon";
 
 const SearchResultsPanel = lazy(() =>
@@ -28,9 +29,45 @@ export function HubView() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const searchShellRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setQuery("");
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (searchShellRef.current && !searchShellRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [searchOpen]);
 
   const hasHistory = Boolean(state.profile?.lastPosition);
   const syncLabel = getSyncStatusSummary();
+
+  const resumeLabel = (() => {
+    const lp = state.profile?.lastPosition;
+    if (!lp) return "";
+    if (lp.sourceType === "course" && lp.courseId) {
+      const c = AVAILABLE_COURSES.find((x) => x.id === lp.courseId);
+      const ch = state.courseIndexCache.get(lp.courseId)?.chapters?.find((x) => x.unit_id === lp.unitId);
+      const modeTag = lp.lessonMode === "micro" ? "Flash" : "Deep";
+      if (ch) return `${c?.titleFa || ""} · ${cleanTitle(ch.title_fa || ch.title)}`;
+      return c ? `${modeTag} · ${c.titleFa}` : modeTag;
+    }
+    const b = PRACTICE_RESOURCES.find((x) => x.id === (lp.bookId || "mcgee"));
+    return b?.titleFa || "McGee";
+  })();
 
   const openSection = async (key: (typeof TILES)[number]["key"]) => {
     if (key === "comprehensive" || key === "micro") {
@@ -94,11 +131,21 @@ export function HubView() {
         </h1>
         <div className="landing-top-actions">
           {hasHistory && (
-            <button type="button" className="btn-resume-compact" onClick={handleResume}>
-              ادامه مطالعه قبلی
+            <button
+              type="button"
+              className="btn-resume-compact"
+              title={resumeLabel ? `بازگشت به: ${resumeLabel}` : "ادامه مطالعه قبلی"}
+              onClick={handleResume}
+            >
+              <span>ادامه مطالعه قبلی</span>
+              {resumeLabel && (
+                <span style={{ fontSize: 11, opacity: 0.78, marginInlineStart: 6 }}>
+                  · {resumeLabel}
+                </span>
+              )}
             </button>
           )}
-          <div className={`hub-search-shell ${searchOpen ? "is-open" : ""}`}>
+          <div ref={searchShellRef} className={`hub-search-shell ${searchOpen ? "is-open" : ""}`}>
             <div className={`hub-search-bar ${searchOpen ? "is-open" : ""}`}>
               <button
                 type="button"
@@ -107,7 +154,7 @@ export function HubView() {
                 aria-expanded={searchOpen}
                 onClick={toggleSearch}
               >
-                <img src="icons/sections/search_lens.svg?v=60" alt="" width="30" height="30" />
+                <img src={SECTION_ART.searchLens} alt="" width="30" height="30" />
               </button>
               <label className="sr-only" htmlFor="hubSearchInput">
                 جستجو
@@ -161,21 +208,31 @@ export function HubView() {
       </div>
 
       <section className="hub-square-grid" aria-label="بخش‌های اصلی">
-        {TILES.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className="hub-sq-tile"
-            onClick={() => void openSection(t.key)}
-          >
-            <span className="hub-sq-art">
-              <img src={t.art} alt="" width="112" height="112" fetchPriority="high" />
-            </span>
-            <span className="hub-sq-title" dir="ltr">
-              {t.title}
-            </span>
-          </button>
-        ))}
+        {TILES.map((t) => {
+          const prefetchTile = () => {
+            if (t.key === "comprehensive" || t.key === "micro") void import("./LibraryView");
+            else if (t.key === "quiz") void import("./QuizView");
+            else if (t.key === "saved") void import("./VaultView");
+            else if (t.key === "practice") void import("./RoadmapView");
+          };
+          return (
+            <button
+              key={t.key}
+              type="button"
+              className="hub-sq-tile"
+              onMouseEnter={prefetchTile}
+              onFocus={prefetchTile}
+              onClick={() => void openSection(t.key)}
+            >
+              <span className="hub-sq-art">
+                <img src={t.art} alt="" width="112" height="112" fetchPriority="high" />
+              </span>
+              <span className="hub-sq-title" dir="ltr">
+                {t.title}
+              </span>
+            </button>
+          );
+        })}
       </section>
 
       <div className="hub-foot-meta">

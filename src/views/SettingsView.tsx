@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import {
   ACTIVE_USER_KEY,
   APP_VERSION,
@@ -10,9 +10,10 @@ import {
   THEME_KEY
 } from "../core/constants";
 import { transitionThemeCircular } from "../core/motion";
+import { formatMB, getStorageEstimate } from "../core/offlineLogic";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
-import { saveAndSync } from "../core/storage";
-import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow } from "../core/sync";
+import { normalizeProfile, saveAndSync } from "../core/storage";
+import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow, supabaseAuthSignOut } from "../core/sync";
 import { checkForAppUpdate } from "../core/updater";
 import { formatStudyDuration, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
@@ -20,7 +21,19 @@ import { Icon } from "../components/Icon";
 export default function SettingsView() {
   const p = state.profile;
   const [nameInput, setNameInput] = useState(p?.displayName || p?.code || "");
+  const [usageBytes, setUsageBytes] = useState<number | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const isDark = ui.theme === "dark";
+
+  useEffect(() => {
+    setNameInput(p?.displayName || p?.code || "");
+  }, [p?.displayName, p?.code]);
+
+  useEffect(() => {
+    void getStorageEstimate().then((est) => {
+      if (est && est.usageBytes > 0) setUsageBytes(est.usageBytes);
+    });
+  }, []);
   const fontLabel =
     state.bookSize === "14.5px" ? "کوچک" : state.bookSize === "19px" ? "درشت" : "عادی";
 
@@ -45,7 +58,8 @@ export default function SettingsView() {
     notify();
   };
 
-  const saveDisplayName = () => {
+  const saveDisplayName = (e?: FormEvent) => {
+    if (e) e.preventDefault();
     if (!state.profile) return;
     const clean = nameInput.trim();
     if (!clean) return;
@@ -55,7 +69,46 @@ export default function SettingsView() {
     notify();
   };
 
+  const exportBackup = () => {
+    if (!state.profile) return;
+    const blob = new Blob([JSON.stringify(state.profile, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `scrub-backup-${state.profile.code}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("فایل پشتیبان ذخیره شد");
+  };
+
+  const importBackup = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !state.profile) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+      const restored = normalizeProfile(
+        {
+          ...parsed,
+          code: state.profile.code,
+          pwHash: state.profile.pwHash,
+          pwSalt: state.profile.pwSalt
+        },
+        state.profile.code
+      );
+      state.profile = restored;
+      await saveAndSync(state.profile, true);
+      showToast("پشتیبان با موفقیت بازیابی شد");
+      notify();
+    } catch {
+      showToast("فایل پشتیبان نامعتبر است");
+    }
+  };
+
   const logout = () => {
+    void supabaseAuthSignOut();
     localStorage.removeItem(ACTIVE_USER_KEY);
     cancelAutoRetry();
     syncMeta.lastKnownRemoteUpdatedAt = "";
@@ -257,7 +310,14 @@ export default function SettingsView() {
                 <span className="settings-row-ico">
                   <Icon name="download" />
                 </span>
-                <span className="settings-row-title">دانلود نسخه آفلاین</span>
+                <div className="settings-row-title-row">
+                  <span className="settings-row-title">دانلود نسخه آفلاین</span>
+                  {usageBytes !== null && (
+                    <span className="settings-val-pill">
+                      <bdi dir="ltr">{formatMB(usageBytes)}</bdi>
+                    </span>
+                  )}
+                </div>
               </div>
               <button
                 type="button"
@@ -320,7 +380,7 @@ export default function SettingsView() {
             حساب کاربری
           </h2>
           <div className="settings-list">
-            <div className="settings-row settings-row-stack">
+            <form className="settings-row settings-row-stack" onSubmit={saveDisplayName}>
               <label className="settings-row-title" htmlFor="settingsDisplayName">
                 نام نمایشی
               </label>
@@ -331,9 +391,33 @@ export default function SettingsView() {
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                 />
-                <button type="button" className="btn btn-primary btn-sm" onClick={saveDisplayName}>
+                <button type="submit" className="btn btn-primary btn-sm">
                   ذخیره
                 </button>
+              </div>
+            </form>
+
+            <div className="settings-row">
+              <div className="settings-row-info">
+                <span className="settings-row-ico">
+                  <Icon name="download" />
+                </span>
+                <span className="settings-row-title">پشتیبان محلی (JSON)</span>
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button type="button" className="btn btn-sm" onClick={exportBackup}>
+                  دریافت
+                </button>
+                <button type="button" className="btn btn-sm" onClick={() => fileRef.current?.click()}>
+                  بازیابی
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="application/json"
+                  style={{ display: "none" }}
+                  onChange={(e) => void importBackup(e)}
+                />
               </div>
             </div>
 

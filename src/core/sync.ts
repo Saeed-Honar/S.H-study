@@ -20,9 +20,179 @@ export function getSupabaseConfig(): SupabaseConfig {
   return { url, anonKey, enabled: Boolean(url && anonKey) };
 }
 
-function supabaseHeaders(anonKey: string, extra: Record<string, string> = {}): Record<string, string> {
+const SB_SESSION_KEY = "elitemd_sb_session_v1";
+
+export interface SupabaseAuthSession {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  user_id: string;
+  email: string;
+}
+
+export function usernameToAuthEmail(username: string): string {
+  const clean = username.trim().toLowerCase();
+  if (/^[a-z0-9._-]{2,}$/.test(clean)) return `${clean}@scrub.local`;
+  let h = 2166136261;
+  for (let i = 0; i < clean.length; i += 1) {
+    h ^= clean.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const safe = clean.replace(/[^a-z0-9]+/g, "").slice(0, 12) || "u";
+  return `${safe}-${(h >>> 0).toString(36)}@scrub.local`;
+}
+
+export function readSupabaseSession(): SupabaseAuthSession | null {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    const raw = localStorage.getItem(SB_SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as SupabaseAuthSession;
+    return s && s.access_token && s.user_id ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSupabaseSession(data: {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+  user?: { id?: string; email?: string };
+}): SupabaseAuthSession | null {
+  if (!data?.access_token || !data?.user?.id) return null;
+  const session: SupabaseAuthSession = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || "",
+    expires_at: Date.now() + Math.max(60, Number(data.expires_in) || 3600) * 1000,
+    user_id: data.user.id,
+    email: data.user.email || ""
+  };
+  try {
+    localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage errors
+  }
+  return session;
+}
+
+export function clearSupabaseSession(): void {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.removeItem(SB_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function supabaseAuthSignUp(
+  username: string,
+  password: string
+): Promise<{ ok: boolean; session?: SupabaseAuthSession; alreadyExists?: boolean; error?: string }> {
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return { ok: false, error: "disabled" };
+  const email = usernameToAuthEmail(username);
+  const resp = await fetch(`${cfg.url}/auth/v1/signup`, {
+    method: "POST",
+    headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, data: { username: username.trim() } })
+  });
+  const body = (await resp.json().catch(() => ({}))) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    user?: { id?: string; email?: string };
+    msg?: string;
+    error_description?: string;
+    error_code?: string;
+  };
+  if (!resp.ok) {
+    const code = (body.error_code || body.msg || body.error_description || "").toLowerCase();
+    if (code.includes("already") || resp.status === 422) {
+      return { ok: false, alreadyExists: true, error: body.msg || body.error_description };
+    }
+    return { ok: false, error: body.msg || body.error_description || `Auth signup ${resp.status}` };
+  }
+  const session = saveSupabaseSession(body);
+  if (!session) return { ok: false, error: "confirm_email_enabled" };
+  return { ok: true, session };
+}
+
+export async function supabaseAuthSignIn(
+  username: string,
+  password: string
+): Promise<{ ok: boolean; session?: SupabaseAuthSession; invalidCreds?: boolean; error?: string }> {
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return { ok: false, error: "disabled" };
+  const email = usernameToAuthEmail(username);
+  const resp = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+  const body = (await resp.json().catch(() => ({}))) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    user?: { id?: string; email?: string };
+    msg?: string;
+    error_description?: string;
+    error_code?: string;
+  };
+  if (!resp.ok) {
+    const code = (body.error_code || body.msg || body.error_description || "").toLowerCase();
+    const invalidCreds = resp.status === 400 && (code.includes("invalid") || code.includes("credential"));
+    return { ok: false, invalidCreds, error: body.msg || body.error_description || `Auth signin ${resp.status}` };
+  }
+  const session = saveSupabaseSession(body);
+  if (!session) return { ok: false, error: "missing_session" };
+  return { ok: true, session };
+}
+
+export async function supabaseAuthSignOut(): Promise<void> {
+  const cfg = getSupabaseConfig();
+  const s = readSupabaseSession();
+  clearSupabaseSession();
+  if (!cfg.enabled || !s?.access_token) return;
+  try {
+    await fetch(`${cfg.url}/auth/v1/logout`, {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${s.access_token}` }
+    });
+  } catch {
+    // ignore offline logout errors
+  }
+}
+
+async function getValidAccessToken(): Promise<string | null> {
+  const s = readSupabaseSession();
+  if (!s) return null;
+  if (s.expires_at > Date.now() + 60000) return s.access_token;
+  if (!s.refresh_token) return s.access_token;
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled || isDeviceOffline()) return s.access_token;
+  try {
+    const resp = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const next = saveSupabaseSession(data);
+    return next?.access_token || null;
+  } catch {
+    return s.access_token;
+  }
+}
+
+function supabaseHeaders(
+  anonKey: string,
+  extra: Record<string, string> = {},
+  accessToken?: string | null
+): Record<string, string> {
   const h: Record<string, string> = { apikey: anonKey, ...extra };
-  if (!anonKey.startsWith("sb_publishable_")) h.Authorization = `Bearer ${anonKey}`;
+  if (accessToken) h.Authorization = `Bearer ${accessToken}`;
+  else if (!anonKey.startsWith("sb_publishable_")) h.Authorization = `Bearer ${anonKey}`;
   return h;
 }
 
@@ -134,8 +304,9 @@ export async function retrySyncNow(quiet = false): Promise<boolean> {
 export async function supabaseFetchProfile(code: string): Promise<SupabaseProfileRow | null> {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
+  const token = await getValidAccessToken();
   const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=*`;
-  const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey), cache: "no-store" });
+  const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey, {}, token), cache: "no-store" });
   if (!resp.ok) throw new Error(`Supabase GET ${resp.status}`);
   const rows = (await resp.json()) as SupabaseProfileRow[];
   return rows && rows.length ? rows[0] : null;
@@ -144,8 +315,9 @@ export async function supabaseFetchProfile(code: string): Promise<SupabaseProfil
 async function supabaseFetchUpdatedAt(code: string): Promise<string | null> {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
+  const token = await getValidAccessToken();
   const endpoint = `${cfg.url}/rest/v1/study_profiles?code=eq.${encodeURIComponent(code)}&select=updated_at`;
-  const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey), cache: "no-store" });
+  const resp = await fetch(endpoint, { headers: supabaseHeaders(cfg.anonKey, {}, token), cache: "no-store" });
   if (!resp.ok) return null;
   const rows = (await resp.json()) as Array<{ updated_at?: string }>;
   return rows && rows.length ? rows[0].updated_at || null : null;
@@ -154,27 +326,38 @@ async function supabaseFetchUpdatedAt(code: string): Promise<string | null> {
 export async function supabaseUpsertProfile(profile: Profile, useKeepalive = false): Promise<boolean> {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return false;
+  const session = readSupabaseSession();
+  const token = await getValidAccessToken();
   const endpoint = `${cfg.url}/rest/v1/study_profiles?on_conflict=code`;
-  const body = {
+  // Strip local-only password hashes from remote JSON once Supabase Auth user_id is linked
+  const remoteData: Partial<Profile> = session?.user_id
+    ? { ...profile, pwHash: "", pwSalt: "" }
+    : profile;
+  const body: Record<string, unknown> = {
     code: profile.code,
     display_name: profile.displayName || profile.code,
     puzzles: profile.puzzles || 0,
-    data: profile,
+    data: remoteData,
     updated_at: profile.updatedAt || new Date().toISOString()
   };
+  if (session?.user_id) body.user_id = session.user_id;
   const payloadStr = JSON.stringify(body);
   const opts: RequestInit = {
     method: "POST",
-    headers: supabaseHeaders(cfg.anonKey, {
-      "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=minimal"
-    }),
+    headers: supabaseHeaders(
+      cfg.anonKey,
+      {
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      },
+      token
+    ),
     body: payloadStr
   };
   if (useKeepalive || payloadStr.length < 60000) opts.keepalive = true;
   const resp = await fetch(endpoint, opts);
   if (!resp.ok) throw new Error(`Supabase UPSERT ${resp.status}`);
-  syncMeta.lastKnownRemoteUpdatedAt = body.updated_at;
+  syncMeta.lastKnownRemoteUpdatedAt = String(body.updated_at);
   return true;
 }
 
@@ -274,6 +457,18 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
   const correctQuizCount = Object.values(mergedQuizAns).filter((a) => a && a.correctEver).length;
   const minPuzzles = (Object.keys(mergedCompleted).length + correctQuizCount) * PUZZLES_COMPLETE;
 
+  const mergedDelBm = { ...(localP.deletedBookmarks || {}), ...(remoteP.deletedBookmarks || {}) };
+  const rawBookmarks = { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) };
+  const mergedBookmarks: Profile["bookmarks"] = {};
+  for (const [bid, val] of Object.entries(rawBookmarks)) {
+    if (!val) continue;
+    const delAt = mergedDelBm[bid] || 0;
+    const keepTime = newer === remoteP ? remoteTime : localTime;
+    if (delAt === 0 || (remoteP.bookmarks?.[bid] && remoteTime > delAt) || (localP.bookmarks?.[bid] && localTime > delAt) || keepTime > delAt) {
+      mergedBookmarks[bid] = true;
+    }
+  }
+
   return {
     ...newer,
     code: localP.code,
@@ -292,7 +487,8 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
     quizProgress: mergedQuizProgress,
     dailyLog: mergedDailyLog,
     notes: mergedNotes,
-    bookmarks: { ...(localP.bookmarks || {}), ...(remoteP.bookmarks || {}) },
+    bookmarks: mergedBookmarks,
+    deletedBookmarks: mergedDelBm,
     slideProgress: mergedSlideProg,
     totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
     streak: (remoteP.streak?.count || 0) >= (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
@@ -331,15 +527,17 @@ export async function pullAndMerge(forceFull = false, quiet = true): Promise<boo
     if (row && row.data) {
       const snap = (p: Profile) =>
         JSON.stringify({
-          c: Object.keys(p.completed || {}).length,
-          s: Object.keys(p.savedChunks || {}).length,
-          sq: Object.keys(p.savedQuestions || {}).length,
-          qa: Object.keys(p.quizAnswers || {}).length,
-          qp: Object.keys(p.quizProgress || {}).length,
+          dn: p.displayName,
+          c: p.completed || {},
+          s: Object.entries(p.savedChunks || {}).map(([k, v]) => [k, v.savedAt || 0, v.text?.length || 0]),
+          sq: Object.entries(p.savedQuestions || {}).map(([k, v]) => [k, v.savedAt || 0]),
+          qa: Object.entries(p.quizAnswers || {}).map(([k, v]) => [k, v.selectedIndex ?? -1, v.answeredAt || 0]),
+          qp: p.quizProgress || {},
+          bm: p.bookmarks || {},
           dl: p.dailyLog || {},
           p: p.puzzles,
           m: p.totalMinutes,
-          n: p.notes
+          n: p.notes || {}
         });
       const beforeStr = snap(state.profile);
       state.profile = mergeProfiles(state.profile, row.data);

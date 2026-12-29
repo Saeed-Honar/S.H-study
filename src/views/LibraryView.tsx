@@ -17,6 +17,8 @@ interface LibraryViewProps {
 
 export default function LibraryView({ mode }: LibraryViewProps) {
   const [, forceTick] = useState(0);
+  const [unitError, setUnitError] = useState<string | null>(null);
+  const [chapterFilter, setChapterFilter] = useState<"all" | "todo" | "done">("all");
   const modeLabel = mode === "micro" ? "Flash" : "Deep";
 
   useEffect(() => {
@@ -87,6 +89,14 @@ export default function LibraryView({ mode }: LibraryViewProps) {
           {AVAILABLE_COURSES.map((course) => {
             const idx = state.courseIndexCache.get(course.id);
             const chCount = idx?.chapters?.length || 0;
+            const pfx = mode === "micro" ? "micro" : "comp";
+            const allLessons = (idx?.chapters || []).flatMap((ch) =>
+              mode === "micro" ? ch.micro_lessons || [] : ch.comprehensive_lessons || []
+            );
+            const doneLessons = allLessons.filter((l) =>
+              Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`])
+            ).length;
+            const pct = allLessons.length > 0 ? Math.round((doneLessons / allLessons.length) * 100) : 0;
             return (
               <button
                 key={course.id}
@@ -95,6 +105,8 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                 onClick={() => {
                   state.selectedCourseId = course.id;
                   state.expandedUnitId = null;
+                  setUnitError(null);
+                  setChapterFilter("all");
                   hooks.render(true, true);
                 }}
               >
@@ -104,7 +116,12 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                 <span className="subject-card-title">{course.titleFa}</span>
                 {chCount > 0 && (
                   <span className="subject-card-badge">
-                    <bdi dir="ltr">{chCount}</bdi> فصل
+                    <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${pct}%` : ""}
+                  </span>
+                )}
+                {allLessons.length > 0 && (
+                  <span style={{ width: "80%", height: 4, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden", marginTop: 4 }}>
+                    <span style={{ display: "block", height: "100%", width: `${pct}%`, background: "var(--accent)", borderRadius: 99 }} />
                   </span>
                 )}
               </button>
@@ -118,17 +135,25 @@ export default function LibraryView({ mode }: LibraryViewProps) {
   const courseIdx = state.courseIndexCache.get(selectedCourse.id);
   const chapters = courseIdx?.chapters || [];
 
+  const loadUnit = async (unitId: string) => {
+    setUnitError(null);
+    const data = await fetchCourseChapter(selectedCourse.id, unitId);
+    if (!data) setUnitError(unitId);
+    forceTick((n) => n + 1);
+  };
+
   const toggleUnit = async (unitId: string) => {
     if (state.expandedUnitId === unitId) {
       state.expandedUnitId = null;
+      setUnitError(null);
       notify();
       return;
     }
     state.expandedUnitId = unitId;
+    setUnitError(null);
     notify();
     if (!state.courseChapterCache.has(`${selectedCourse.id}:${unitId}`)) {
-      await fetchCourseChapter(selectedCourse.id, unitId);
-      forceTick((n) => n + 1);
+      await loadUnit(unitId);
     }
   };
 
@@ -213,6 +238,27 @@ export default function LibraryView({ mode }: LibraryViewProps) {
         </div>
       </div>
 
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+        <div className="segmented-ctrl" role="group" aria-label="فیلتر فصل‌ها">
+          {(
+            [
+              { k: "all", l: "همه" },
+              { k: "todo", l: "نیمه‌تمام" },
+              { k: "done", l: "تکمیل‌شده" }
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.k}
+              type="button"
+              className={`seg-btn ${chapterFilter === f.k ? "active" : ""}`}
+              onClick={() => setChapterFilter(f.k)}
+            >
+              {f.l}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="chapters-acc-list">
         {chapters.map((ch, idx) => {
           const isOpen = state.expandedUnitId === ch.unit_id;
@@ -225,10 +271,13 @@ export default function LibraryView({ mode }: LibraryViewProps) {
             mode === "micro"
               ? ch.micro_count || lessons.length
               : ch.comprehensive_count || lessons.length;
-          const doneCount = lessons.filter((l) => {
-            const pfx = mode === "micro" ? "micro" : "comp";
-            return Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`]);
-          }).length;
+          const pfx = mode === "micro" ? "micro" : "comp";
+          const doneCount = lessons.filter((l) =>
+            Boolean(state.profile?.completed?.[`${l.lesson_id}__${pfx}`])
+          ).length;
+          const isFullDone = count > 0 && doneCount >= count;
+          if (chapterFilter === "done" && !isFullDone) return null;
+          if (chapterFilter === "todo" && isFullDone) return null;
 
           return (
             <div
@@ -284,7 +333,14 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                     </button>
                   </div>
 
-                  {lessons.length === 0 ? (
+                  {unitError === ch.unit_id ? (
+                    <div className="empty-state" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
+                      <span>دریافت محتوای فصل انجام نشد (اتصال اینترنت یا نسخه آفلاین را بررسی کنید).</span>
+                      <button type="button" className="btn btn-sm btn-primary" onClick={() => void loadUnit(ch.unit_id)}>
+                        تلاش مجدد
+                      </button>
+                    </div>
+                  ) : lessons.length === 0 ? (
                     <div className="empty-state" style={{ padding: 14 }}>
                       در حال دریافت...
                     </div>

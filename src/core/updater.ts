@@ -5,7 +5,6 @@ import { pushProfileNow } from "./sync";
 import { showToast } from "./utils";
 
 const CHECK_THROTTLE_MS = 60 * 1000;
-const PERIODIC_CHECK_MS = 15 * 60 * 1000;
 const VERSION_URL = "version.json";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
 
@@ -190,7 +189,6 @@ export function initAppUpdater(): void {
     })
     .catch(() => {});
 
-  window.setInterval(() => {
-    void checkForAppUpdate(false);
-  }, PERIODIC_CHECK_MS);
+  // Check once on every site entry (no periodic polling interval per user preference)
+  void checkForAppUpdate(false);
 }

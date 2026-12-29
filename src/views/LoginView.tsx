@@ -7,6 +7,8 @@ import { loadLocalProfile, saveLocalOnly } from "../core/storage";
 import {
   getSupabaseConfig,
   mergeProfiles,
+  supabaseAuthSignIn,
+  supabaseAuthSignUp,
   supabaseFetchProfile,
   supabaseUpsertProfile
 } from "../core/sync";
@@ -16,6 +18,8 @@ export function LoginView() {
   const [username, setUsername] = useState(state.authDraftUser || "");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ user?: string; pass?: string; confirm?: string }>({});
   const [submitting, setSubmitting] = useState(false);
 
   const isReg = state.authMode === "register";
@@ -24,6 +28,7 @@ export function LoginView() {
     state.authDraftUser = username;
     state.authMode = mode;
     state.authError = "";
+    setFieldErrors({});
     hooks.render(false, false);
   };
 
@@ -31,19 +36,17 @@ export function LoginView() {
     e.preventDefault();
     const code = username.trim();
     state.authDraftUser = code;
+    const errs: { user?: string; pass?: string; confirm?: string } = {};
 
-    if (!code || code.length < 2) {
-      state.authError = "نام کاربری حداقل باید ۲ کاراکتر باشد.";
-      hooks.render(false, false);
-      return;
+    if (!code || code.length < 2) errs.user = "نام کاربری حداقل باید ۲ کاراکتر باشد.";
+    if (!password || password.length < (isReg ? 6 : 4)) {
+      errs.pass = isReg ? "رمز عبور حداقل باید ۶ کاراکتر باشد." : "رمز عبور حداقل باید ۴ کاراکتر باشد.";
     }
-    if (!password || password.length < 4) {
-      state.authError = "رمز عبور حداقل باید ۴ کاراکتر باشد.";
-      hooks.render(false, false);
-      return;
-    }
-    if (isReg && password !== confirm) {
-      state.authError = "تکرار رمز عبور یکسان نیست.";
+    if (isReg && password !== confirm) errs.confirm = "تکرار رمز عبور یکسان نیست.";
+
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      state.authError = "";
       hooks.render(false, false);
       return;
     }
@@ -54,48 +57,91 @@ export function LoginView() {
     try {
       let remoteRow = null;
       const cfg = getSupabaseConfig();
-      if (cfg.enabled && navigator.onLine !== false) {
-        remoteRow = await supabaseFetchProfile(code);
-      }
+      const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
       const localP = await loadLocalProfile(code);
-      const existing = remoteRow?.data ? mergeProfiles(localP, remoteRow.data) : localP;
-      const hasRemote = Boolean(remoteRow?.data);
+      let existing = localP;
 
       if (isReg) {
-        if (hasRemote && existing.pwHash) {
-          state.authError = "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید.";
-          hooks.render(false, false);
-          return;
+        if (cfg.enabled && isOnline) {
+          const regRes = await supabaseAuthSignUp(code, password);
+          if (!regRes.ok) {
+            state.authError = regRes.alreadyExists
+              ? "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید."
+              : regRes.error === "confirm_email_enabled"
+                ? "در تنظیمات Supabase گزینه Confirm email باید خاموش باشد."
+                : "ساخت حساب انجام نشد. دوباره تلاش کنید.";
+            hooks.render(false, false);
+            return;
+          }
+          remoteRow = await supabaseFetchProfile(code);
+          if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
         }
         const salt = randomSaltHex();
         existing.pwSalt = salt;
         existing.pwHash = await hashPassword(password, salt);
         existing.updatedAt = new Date().toISOString();
         await saveLocalOnly(existing);
-        if (cfg.enabled && navigator.onLine !== false) {
+        if (cfg.enabled && isOnline) {
           await supabaseUpsertProfile(existing, false);
         }
       } else {
-        if (existing.pwHash && existing.pwSalt) {
-          const candidate = await hashPassword(password, existing.pwSalt);
-          if (candidate !== existing.pwHash) {
-            state.authError = "نام کاربری یا رمز عبور نادرست است.";
+        if (cfg.enabled && isOnline) {
+          const signInRes = await supabaseAuthSignIn(code, password);
+          if (signInRes.ok) {
+            remoteRow = await supabaseFetchProfile(code);
+            if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
+            // Keep local hash refreshed for offline login later
+            const salt = randomSaltHex();
+            existing.pwSalt = salt;
+            existing.pwHash = await hashPassword(password, salt);
+            await saveLocalOnly(existing);
+            // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
+            await supabaseUpsertProfile(existing, false);
+          } else {
+            // Seamless one-time migration for pre-Auth legacy accounts verified by existing pwHash
+            remoteRow = await supabaseFetchProfile(code).catch(() => null);
+            const candidateBase = remoteRow?.data ? mergeProfiles(localP, remoteRow.data) : localP;
+            if (candidateBase.pwHash && candidateBase.pwSalt) {
+              const cand = await hashPassword(password, candidateBase.pwSalt);
+              if (cand !== candidateBase.pwHash) {
+                state.authError = "نام کاربری یا رمز عبور نادرست است.";
+                hooks.render(false, false);
+                return;
+              }
+              if (password.length < 6) {
+                state.authError = "برای ارتقای امنیتی حساب، رمز عبور باید حداقل ۶ کاراکتر باشد.";
+                hooks.render(false, false);
+                return;
+              }
+              const migRes = await supabaseAuthSignUp(code, password);
+              if (!migRes.ok && !migRes.alreadyExists) {
+                state.authError = "انتقال حساب به سیستم جدید انجام نشد. دوباره تلاش کنید.";
+                hooks.render(false, false);
+                return;
+              }
+              existing = candidateBase;
+              existing.updatedAt = new Date().toISOString();
+              await saveLocalOnly(existing);
+              if (migRes.ok) await supabaseUpsertProfile(existing, false);
+            } else {
+              state.authError = "نام کاربری یا رمز عبور نادرست است.";
+              hooks.render(false, false);
+              return;
+            }
+          }
+        } else {
+          // Offline login verified against local profile hash
+          if (localP.pwHash && localP.pwSalt) {
+            const candidate = await hashPassword(password, localP.pwSalt);
+            if (candidate !== localP.pwHash) {
+              state.authError = "نام کاربری یا رمز عبور نادرست است.";
+              hooks.render(false, false);
+              return;
+            }
+          } else {
+            state.authError = "آفلاین هستید و این حساب روی این دستگاه ذخیره نشده است.";
             hooks.render(false, false);
             return;
-          }
-        } else if (!hasRemote && !localP.pwHash) {
-          state.authError = "حساب کاربری پیدا نشد. ابتدا از تب «ساخت حساب» ثبت‌نام کنید.";
-          hooks.render(false, false);
-          return;
-        } else {
-          // Legacy account without password hash: set password smoothly on first login
-          const salt = randomSaltHex();
-          existing.pwSalt = salt;
-          existing.pwHash = await hashPassword(password, salt);
-          existing.updatedAt = new Date().toISOString();
-          await saveLocalOnly(existing);
-          if (cfg.enabled && navigator.onLine !== false) {
-            await supabaseUpsertProfile(existing, false);
           }
         }
       }
@@ -107,12 +153,16 @@ export function LoginView() {
       state.isAuthenticated = true;
       state.authError = "";
       state.authDraftUser = "";
+      setFieldErrors({});
       await ensureAllCourseIndexes();
       state.view = "hub";
       hooks.render(true, true);
       showToast(isReg ? "حساب کاربری ساخته شد" : "خوش آمدید");
     } catch {
-      state.authError = "خطا در ارتباط با سرور. اتصال اینترنت را بررسی کنید.";
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      state.authError = offline
+        ? "آفلاین هستید؛ ورود بدون اینترنت فقط برای حساب‌هایی که قبلاً روی این دستگاه وارد شده‌اند ممکن است."
+        : "خطا در ارتباط با سرور. اتصال اینترنت را بررسی کنید.";
       hooks.render(false, false);
     } finally {
       setSubmitting(false);
@@ -161,31 +211,53 @@ export function LoginView() {
               className="search-input code-mono"
               id="loginCodeInput"
               autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               dir="ltr"
               maxLength={40}
               placeholder="your_username"
+              aria-invalid={Boolean(fieldErrors.user)}
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (fieldErrors.user) setFieldErrors((prev) => ({ ...prev, user: undefined }));
+              }}
               required
             />
+            {fieldErrors.user && <div className="field-error-msg">{fieldErrors.user}</div>}
           </div>
 
           <div className="form-field">
             <label className="form-label" htmlFor="loginPassInput">
               رمز عبور
             </label>
-            <input
-              className="search-input"
-              id="loginPassInput"
-              type="password"
-              autoComplete={isReg ? "new-password" : "current-password"}
-              dir="ltr"
-              maxLength={128}
-              placeholder="حداقل ۴ کاراکتر"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="pass-input-wrap">
+              <input
+                className="search-input"
+                id="loginPassInput"
+                type={showPass ? "text" : "password"}
+                autoComplete={isReg ? "new-password" : "current-password"}
+                dir="ltr"
+                maxLength={128}
+                placeholder="حداقل ۴ کاراکتر"
+                aria-invalid={Boolean(fieldErrors.pass)}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.pass) setFieldErrors((prev) => ({ ...prev, pass: undefined }));
+                }}
+                required
+              />
+              <button
+                type="button"
+                className="pass-toggle-btn"
+                aria-label={showPass ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
+                onClick={() => setShowPass((v) => !v)}
+              >
+                {showPass ? "مخفی" : "نمایش"}
+              </button>
+            </div>
+            {fieldErrors.pass && <div className="field-error-msg">{fieldErrors.pass}</div>}
           </div>
 
           {isReg && (
@@ -196,15 +268,20 @@ export function LoginView() {
               <input
                 className="search-input"
                 id="loginPassConfirmInput"
-                type="password"
+                type={showPass ? "text" : "password"}
                 autoComplete="new-password"
                 dir="ltr"
                 maxLength={128}
                 placeholder="تکرار رمز عبور"
+                aria-invalid={Boolean(fieldErrors.confirm)}
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  if (fieldErrors.confirm) setFieldErrors((prev) => ({ ...prev, confirm: undefined }));
+                }}
                 required
               />
+              {fieldErrors.confirm && <div className="field-error-msg">{fieldErrors.confirm}</div>}
             </div>
           )}
 

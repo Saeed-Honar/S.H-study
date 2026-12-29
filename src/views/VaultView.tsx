@@ -1,27 +1,75 @@
-import { useState } from "react";
-import { OPT_KEYS_FA } from "../core/constants";
-import { openBookMicroById, openCourseUnit, openMicroById } from "../core/loader";
+import { useMemo, useState } from "react";
+import { AVAILABLE_COURSES, OPT_KEYS_FA } from "../core/constants";
+import { openBookMicroById, openCourseLessonById, openCourseUnit, openMicroById } from "../core/loader";
 import { renderRichExplanation } from "../core/markdown";
 import { hooks, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
-import { showUndoToast } from "../core/utils";
+import { buildQuestionJumpHint, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml } from "../components/MarkdownHtml";
 
 export default function VaultView() {
   const [, forceTick] = useState(0);
+  const [courseFilter, setCourseFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "course">("newest");
   const tab = state.savedTab;
-  const search = state.savedSearch.trim().toLowerCase();
+  const searchNorm = normalizeForMatch(state.savedSearch);
 
-  const savedChunks = Object.entries(state.profile?.savedChunks || {})
-    .map(([id, item]) => ({ ...item, id }))
-    .filter((c) => !search || `${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""}`.toLowerCase().includes(search))
-    .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  const savedChunks = useMemo(() => {
+    const list = Object.entries(state.profile?.savedChunks || {})
+      .map(([id, item]) => ({ ...item, id }))
+      .filter((c) => {
+        if (courseFilter !== "all" && c.courseId !== courseFilter) return false;
+        if (!searchNorm) return true;
+        return normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""}`).includes(searchNorm);
+      });
+    if (sortBy === "oldest") list.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
+    else if (sortBy === "course") list.sort((a, b) => (a.chapterTitle || "").localeCompare(b.chapterTitle || "", "fa"));
+    else list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    return list;
+  }, [state.profile?.savedChunks, courseFilter, sortBy, searchNorm]);
 
-  const savedQs = Object.entries(state.profile?.savedQuestions || {})
-    .map(([id, item]) => ({ ...item, q_id: id }))
-    .filter((q) => !search || `${q.stem} ${q.courseTitle || ""} ${q.exam_label || ""}`.toLowerCase().includes(search))
-    .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  const savedQs = useMemo(() => {
+    const list = Object.entries(state.profile?.savedQuestions || {})
+      .map(([id, item]) => ({ ...item, q_id: id }))
+      .filter((q) => {
+        if (courseFilter !== "all" && q.courseId !== courseFilter) return false;
+        if (!searchNorm) return true;
+        return normalizeForMatch(`${q.stem} ${q.courseTitle || ""} ${q.exam_label || ""}`).includes(searchNorm);
+      });
+    if (sortBy === "oldest") list.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
+    else if (sortBy === "course") list.sort((a, b) => (a.courseTitle || "").localeCompare(b.courseTitle || "", "fa"));
+    else list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    return list;
+  }, [state.profile?.savedQuestions, courseFilter, sortBy, searchNorm]);
+
+  const exportMarkdown = () => {
+    const lines: string[] = ["# ذخیره‌های Bank در Scrub", ""];
+    if (savedChunks.length) {
+      lines.push("## نکات", "");
+      for (const c of savedChunks) {
+        lines.push(`- **${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${c.text}`);
+      }
+      lines.push("");
+    }
+    if (savedQs.length) {
+      lines.push("## تست‌ها", "");
+      for (const q of savedQs) {
+        lines.push(`### ${q.courseTitle || q.courseId} ${q.exam_label ? `(${q.exam_label})` : ""}`);
+        lines.push(q.stem);
+        (q.options || []).forEach((o, i) => lines.push(`- ${OPT_KEYS_FA[i] || i + 1}) ${o}${i === q.correct_index ? " ✓" : ""}`));
+        lines.push("");
+      }
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "scrub-bank-export.md";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("فایل خروجی Markdown ذخیره شد");
+  };
 
   const deleteChunk = (id: string) => {
     if (!state.profile) return;
@@ -93,33 +141,41 @@ export default function VaultView() {
             Bank
           </h1>
         </div>
-        <div className="segmented-ctrl" role="tablist">
-          <button
-            type="button"
-            className={`seg-btn ${tab === "chunks" ? "active" : ""}`}
-            onClick={() => {
-              state.savedTab = "chunks";
-              forceTick((n) => n + 1);
-            }}
-          >
-            نکات
-          </button>
-          <button
-            type="button"
-            className={`seg-btn ${tab === "questions" ? "active" : ""}`}
-            onClick={() => {
-              state.savedTab = "questions";
-              forceTick((n) => n + 1);
-            }}
-          >
-            تست‌ها
-          </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          {(savedChunks.length > 0 || savedQs.length > 0) && (
+            <button type="button" className="btn btn-sm" onClick={exportMarkdown}>
+              خروجی MD
+            </button>
+          )}
+          <div className="segmented-ctrl" role="tablist">
+            <button
+              type="button"
+              className={`seg-btn ${tab === "chunks" ? "active" : ""}`}
+              onClick={() => {
+                state.savedTab = "chunks";
+                forceTick((n) => n + 1);
+              }}
+            >
+              نکات
+            </button>
+            <button
+              type="button"
+              className={`seg-btn ${tab === "questions" ? "active" : ""}`}
+              onClick={() => {
+                state.savedTab = "questions";
+                forceTick((n) => n + 1);
+              }}
+            >
+              تست‌ها
+            </button>
+          </div>
         </div>
       </div>
 
-      <div style={{ marginBottom: 12 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <input
           className="search-input"
+          style={{ flex: "1 1 200px" }}
           placeholder="جستجو در ذخیره‌ها..."
           value={state.savedSearch}
           onChange={(e) => {
@@ -127,6 +183,31 @@ export default function VaultView() {
             forceTick((n) => n + 1);
           }}
         />
+        <select
+          className="search-input"
+          aria-label="فیلتر درس"
+          style={{ width: "auto", minWidth: 120 }}
+          value={courseFilter}
+          onChange={(e) => setCourseFilter(e.target.value)}
+        >
+          <option value="all">همه دروس</option>
+          {AVAILABLE_COURSES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.titleFa}
+            </option>
+          ))}
+        </select>
+        <select
+          className="search-input"
+          aria-label="مرتب‌سازی"
+          style={{ width: "auto", minWidth: 110 }}
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "course")}
+        >
+          <option value="newest">جدیدترین</option>
+          <option value="oldest">قدیمی‌ترین</option>
+          <option value="course">بر اساس درس</option>
+        </select>
       </div>
 
       {tab === "chunks" ? (
@@ -181,6 +262,7 @@ export default function VaultView() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {savedQs.map((q) => {
             const revealed = state.revealedSavedQs.has(q.q_id);
+            const chId = q.chapterId || q.chapter_id || "";
             return (
               <div key={q.q_id} className="card saved-q-card" style={{ padding: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
@@ -214,17 +296,31 @@ export default function VaultView() {
                     </div>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => {
-                    if (revealed) state.revealedSavedQs.delete(q.q_id);
-                    else state.revealedSavedQs.add(q.q_id);
-                    forceTick((n) => n + 1);
-                  }}
-                >
-                  {revealed ? "پنهان کردن پاسخنامه" : "نمایش پاسخنامه"}
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      if (revealed) state.revealedSavedQs.delete(q.q_id);
+                      else state.revealedSavedQs.add(q.q_id);
+                      forceTick((n) => n + 1);
+                    }}
+                  >
+                    {revealed ? "پنهان کردن پاسخنامه" : "نمایش پاسخنامه"}
+                  </button>
+                  {q.courseId && chId && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => {
+                        const hint = buildQuestionJumpHint(q);
+                        void openCourseLessonById(q.courseId, chId, q.lessonId || q.lesson_id || "", "comprehensive", 0, hint);
+                      }}
+                    >
+                      مشاهده در درسنامه
+                    </button>
+                  )}
+                </div>
                 {revealed && (
                   <MarkdownHtml
                     className="quiz-exp-body"

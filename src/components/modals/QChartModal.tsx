@@ -258,6 +258,11 @@ export function QChartModal() {
                       </span>
                       <span style={{ fontSize: 12.5, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                         <bdi dir="ltr">{row.answered}/{row.count}</bdi>
+                        {totalQ > 0 && row.count > 0 && (
+                          <span style={{ marginInlineStart: 6, opacity: 0.8 }}>
+                            (<bdi dir="ltr">{Math.round((row.count / totalQ) * 100)}%</bdi>)
+                          </span>
+                        )}
                       </span>
                     </div>
                     <div style={{ height: 8, borderRadius: 99, background: "var(--bg-elev)", overflow: "hidden" }}>
