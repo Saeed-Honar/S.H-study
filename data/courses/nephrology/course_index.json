@@ -2,9 +2,9 @@
   "course_id": "nephrology",
   "title_fa": "کلیه، آب و الکترولیت",
   "title_en": "Nephrology",
-  "version": "0.5.0",
-  "total_chapters": 5,
-  "total_questions": 268,
+  "version": "0.7.0",
+  "total_chapters": 7,
+  "total_questions": 460,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -40,6 +40,20 @@
       "title_fa": "اسیدوز و آلکالوز",
       "lesson_count": 7,
       "question_count": 80
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "بیماری‌های گلومرولی",
+      "lesson_count": 8,
+      "question_count": 92
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "بیماری‌های غیرگلومرولی",
+      "lesson_count": 9,
+      "question_count": 100
     }
   ]
 }
