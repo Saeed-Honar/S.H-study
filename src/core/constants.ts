@@ -56,7 +56,7 @@ export const AVAILABLE_COURSES: CourseCatalogItem[] = [
   {
     id: "dermatology",
     qPrefix: "der_",
-    titleFa: "بیماری‌های پوست",
+    titleFa: "پوست",
     titleEn: "Dermatology",
     art: SECTION_ART.dermatology,
     indexUrl: "data/courses/dermatology/course_index.json",
@@ -68,7 +68,7 @@ export const AVAILABLE_COURSES: CourseCatalogItem[] = [
   {
     id: "cardiology",
     qPrefix: "car_",
-    titleFa: "قلب و عروق",
+    titleFa: "قلب",
     titleEn: "Cardiology",
     art: SECTION_ART.cardiology,
     indexUrl: "data/courses/cardiology/course_index.json",
@@ -140,7 +140,7 @@ export const AVAILABLE_COURSES: CourseCatalogItem[] = [
   {
     id: "nephrology",
     qPrefix: "nep_",
-    titleFa: "کلیه، آب و الکترولیت",
+    titleFa: "کلیه",
     titleEn: "Nephrology",
     art: SECTION_ART.nephrology,
     indexUrl: "data/courses/nephrology/course_index.json",
