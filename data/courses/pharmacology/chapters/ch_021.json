@@ -2,7 +2,7 @@
   "unit_id": "ch_021",
   "number": 21,
   "title_fa": "هورمون‌های پانکراس و داروهای ضددیابت",
-  "version": "1.22.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch21_l01",
@@ -133,5 +133,5 @@
       "word_count": 19
     }
   ],
-  "question_count": 59
+  "question_count": 64
 }

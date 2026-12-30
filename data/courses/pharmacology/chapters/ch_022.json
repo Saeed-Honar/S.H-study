@@ -2,7 +2,7 @@
   "unit_id": "ch_022",
   "number": 22,
   "title_fa": "آنتی‌بیوتیک‌های بتالاکتام و مؤثر بر دیواره و غشای سلولی",
-  "version": "1.22.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch22_l01",
@@ -119,5 +119,5 @@
       "word_count": 20
     }
   ],
-  "question_count": 41
+  "question_count": 48
 }

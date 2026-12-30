@@ -2,7 +2,7 @@
   "unit_id": "ch_002",
   "number": 2,
   "title_fa": "روش برخورد با بیمار کلیوی",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "nep_ch02_l01",
@@ -77,5 +77,5 @@
       "word_count": 42
     }
   ],
-  "question_count": 19
+  "question_count": 34
 }

@@ -2,7 +2,7 @@
   "unit_id": "ch_017",
   "number": 17,
   "title_fa": "داروهای NSAID، استامینوفن و دارودرمانی آرتریت روماتوئید و نقرس",
-  "version": "1.18.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch17_l01",
@@ -105,5 +105,5 @@
       "word_count": 52
     }
   ],
-  "question_count": 45
+  "question_count": 53
 }

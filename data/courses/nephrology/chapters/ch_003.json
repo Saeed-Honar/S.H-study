@@ -2,7 +2,7 @@
   "unit_id": "ch_003",
   "number": 3,
   "title_fa": "هیپوناترمی و هیپرناترمی",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "nep_ch03_l01",
@@ -91,5 +91,5 @@
       "word_count": 96
     }
   ],
-  "question_count": 67
+  "question_count": 94
 }

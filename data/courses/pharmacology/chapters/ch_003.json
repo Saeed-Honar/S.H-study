@@ -2,7 +2,7 @@
   "unit_id": "ch_003",
   "number": 3,
   "title_fa": "دارودرمانی فشارخون",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch03_l01",
@@ -119,5 +119,5 @@
       "word_count": 30
     }
   ],
-  "question_count": 66
+  "question_count": 84
 }

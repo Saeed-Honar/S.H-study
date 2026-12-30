@@ -2,7 +2,7 @@
   "unit_id": "ch_002",
   "number": 2,
   "title_fa": "آلفا و بتا بلوکرها",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch02_l01",
@@ -91,5 +91,5 @@
       "word_count": 36
     }
   ],
-  "question_count": 34
+  "question_count": 39
 }

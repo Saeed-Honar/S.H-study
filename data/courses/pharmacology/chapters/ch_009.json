@@ -2,7 +2,7 @@
   "unit_id": "ch_009",
   "number": 9,
   "title_fa": "داروهای آرام‌بخش–خواب‌آور",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch09_l01",
@@ -77,5 +77,5 @@
       "word_count": 44
     }
   ],
-  "question_count": 39
+  "question_count": 45
 }

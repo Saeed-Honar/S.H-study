@@ -2,7 +2,7 @@
   "unit_id": "ch_013",
   "number": 13,
   "title_fa": "داروهای ضدافسردگی",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch13_l01",
@@ -91,5 +91,5 @@
       "word_count": 74
     }
   ],
-  "question_count": 41
+  "question_count": 46
 }

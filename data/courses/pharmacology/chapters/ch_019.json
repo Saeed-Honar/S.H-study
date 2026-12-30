@@ -2,7 +2,7 @@
   "unit_id": "ch_019",
   "number": 19,
   "title_fa": "آدرنوکورتیکواستروئیدها و آنتاگونیست‌های آدرنوکورتیکال",
-  "version": "1.20.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch19_l01",
@@ -35,5 +35,5 @@
       "word_count": 42
     }
   ],
-  "question_count": 24
+  "question_count": 33
 }

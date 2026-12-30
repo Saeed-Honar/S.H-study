@@ -2,58 +2,93 @@
   "course_id": "nephrology",
   "title_fa": "کلیه، آب و الکترولیت",
   "title_en": "Nephrology",
-  "version": "0.7.0",
-  "total_chapters": 7,
-  "total_questions": 460,
+  "version": "0.15.0",
+  "total_chapters": 12,
+  "total_questions": 889,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "ساختار و عملکرد کلیه",
       "lesson_count": 2,
-      "question_count": 6
+      "question_count": 7
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "روش برخورد با بیمار کلیوی",
       "lesson_count": 5,
-      "question_count": 19
+      "question_count": 34
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "هیپوناترمی و هیپرناترمی",
       "lesson_count": 6,
-      "question_count": 67
+      "question_count": 94
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "هیپوکالمی و هیپرکالمی",
       "lesson_count": 7,
-      "question_count": 96
+      "question_count": 110
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "اسیدوز و آلکالوز",
       "lesson_count": 7,
-      "question_count": 80
+      "question_count": 104
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "بیماری‌های گلومرولی",
       "lesson_count": 8,
-      "question_count": 92
+      "question_count": 110
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "بیماری‌های غیرگلومرولی",
       "lesson_count": 9,
-      "question_count": 100
+      "question_count": 127
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "بیماری‌های عروقی کلیه",
+      "lesson_count": 8,
+      "question_count": 48
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "آسیب حاد کلیه (AKI)",
+      "lesson_count": 8,
+      "question_count": 107
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "بیماری مزمن کلیه (CKD)",
+      "lesson_count": 9,
+      "question_count": 105
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "هیپرکلسمی و هیپوکلسمی",
+      "lesson_count": 8,
+      "question_count": 37
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "ضمیمه (آزمون پرانترنی مهر ۱۴۰۵)",
+      "lesson_count": 2,
+      "question_count": 6
     }
   ]
 }

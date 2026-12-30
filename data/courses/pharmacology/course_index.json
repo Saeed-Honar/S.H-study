@@ -2,107 +2,107 @@
   "course_id": "pharmacology",
   "title_fa": "فارماکولوژی",
   "title_en": "Pharmacology",
-  "version": "1.23.0",
-  "total_chapters": 24,
-  "total_questions": 901,
+  "version": "1.27.0",
+  "total_chapters": 31,
+  "total_questions": 1199,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "داروهای آنتی‌کولینرژیک و احیاکننده‌های کولین‌استراز",
       "lesson_count": 5,
-      "question_count": 36
+      "question_count": 44
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "آلفا و بتا بلوکرها",
       "lesson_count": 6,
-      "question_count": 34
+      "question_count": 39
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "دارودرمانی فشارخون",
       "lesson_count": 8,
-      "question_count": 66
+      "question_count": 84
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "داروهای آنژین صدری",
       "lesson_count": 4,
-      "question_count": 31
+      "question_count": 33
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "درمان نارسایی قلب",
       "lesson_count": 5,
-      "question_count": 29
+      "question_count": 30
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "دیورتیک‌ها",
       "lesson_count": 6,
-      "question_count": 44
+      "question_count": 46
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "هیستامین، سروتونین، داروهای چاقی، ارگوت و داروهای میگرن",
       "lesson_count": 5,
-      "question_count": 43
+      "question_count": 44
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "دارودرمانی آسم و COPD",
       "lesson_count": 6,
-      "question_count": 50
+      "question_count": 57
     },
     {
       "unit_id": "ch_009",
       "number": 9,
       "title_fa": "داروهای آرام‌بخش–خواب‌آور",
       "lesson_count": 5,
-      "question_count": 39
+      "question_count": 45
     },
     {
       "unit_id": "ch_010",
       "number": 10,
       "title_fa": "داروهای ضدتشنج",
       "lesson_count": 5,
-      "question_count": 38
+      "question_count": 42
     },
     {
       "unit_id": "ch_011",
       "number": 11,
       "title_fa": "دارودرمانی پارکینسون و اختلالات حرکتی",
       "lesson_count": 5,
-      "question_count": 26
+      "question_count": 27
     },
     {
       "unit_id": "ch_012",
       "number": 12,
       "title_fa": "داروهای آنتی‌سایکوتیک و درمان اختلالات دوقطبی",
       "lesson_count": 5,
-      "question_count": 33
+      "question_count": 38
     },
     {
       "unit_id": "ch_013",
       "number": 13,
       "title_fa": "داروهای ضدافسردگی",
       "lesson_count": 6,
-      "question_count": 41
+      "question_count": 46
     },
     {
       "unit_id": "ch_014",
       "number": 14,
       "title_fa": "مسکن‌های اپیوئیدی و آنتاگونیست‌های اپیوئیدی",
       "lesson_count": 8,
-      "question_count": 39
+      "question_count": 46
     },
     {
       "unit_id": "ch_015",
@@ -116,49 +116,49 @@
       "number": 16,
       "title_fa": "دارودرمانی دیس‌لیپیدمی",
       "lesson_count": 6,
-      "question_count": 29
+      "question_count": 30
     },
     {
       "unit_id": "ch_017",
       "number": 17,
       "title_fa": "داروهای NSAID، استامینوفن و دارودرمانی آرتریت روماتوئید و نقرس",
       "lesson_count": 7,
-      "question_count": 45
+      "question_count": 53
     },
     {
       "unit_id": "ch_018",
       "number": 18,
       "title_fa": "تیروئید و داروهای ضدتیروئید",
       "lesson_count": 2,
-      "question_count": 17
+      "question_count": 18
     },
     {
       "unit_id": "ch_019",
       "number": 19,
       "title_fa": "آدرنوکورتیکواستروئیدها و آنتاگونیست‌های آدرنوکورتیکال",
       "lesson_count": 2,
-      "question_count": 24
+      "question_count": 33
     },
     {
       "unit_id": "ch_020",
       "number": 20,
       "title_fa": "هورمون‌های غدد جنسی و مهارکننده‌های آن",
       "lesson_count": 9,
-      "question_count": 32
+      "question_count": 39
     },
     {
       "unit_id": "ch_021",
       "number": 21,
       "title_fa": "هورمون‌های پانکراس و داروهای ضددیابت",
       "lesson_count": 9,
-      "question_count": 59
+      "question_count": 64
     },
     {
       "unit_id": "ch_022",
       "number": 22,
       "title_fa": "آنتی‌بیوتیک‌های بتالاکتام و مؤثر بر دیواره و غشای سلولی",
       "lesson_count": 8,
-      "question_count": 41
+      "question_count": 48
     },
     {
       "unit_id": "ch_023",
@@ -173,6 +173,55 @@
       "title_fa": "آمینوگلیکوزیدها و اسپکتینومایسین",
       "lesson_count": 4,
       "question_count": 20
+    },
+    {
+      "unit_id": "ch_025",
+      "number": 25,
+      "title_fa": "سولفونامیدها، تری‌متوپریم و فلوروکینولون‌ها",
+      "lesson_count": 8,
+      "question_count": 46
+    },
+    {
+      "unit_id": "ch_026",
+      "number": 26,
+      "title_fa": "داروهای ضدمایکوباکتریال",
+      "lesson_count": 6,
+      "question_count": 25
+    },
+    {
+      "unit_id": "ch_027",
+      "number": 27,
+      "title_fa": "داروهای ضدویروس",
+      "lesson_count": 7,
+      "question_count": 12
+    },
+    {
+      "unit_id": "ch_028",
+      "number": 28,
+      "title_fa": "کاربردهای بالینی داروهای ضدمیکروبی",
+      "lesson_count": 8,
+      "question_count": 20
+    },
+    {
+      "unit_id": "ch_029",
+      "number": 29,
+      "title_fa": "درمان بیمار مسموم",
+      "lesson_count": 5,
+      "question_count": 14
+    },
+    {
+      "unit_id": "ch_030",
+      "number": 30,
+      "title_fa": "داروهای گوارشی",
+      "lesson_count": 7,
+      "question_count": 57
+    },
+    {
+      "unit_id": "ch_031",
+      "number": 31,
+      "title_fa": "مکمل‌ها و داروهای گیاهی",
+      "lesson_count": 8,
+      "question_count": 14
     }
   ]
 }

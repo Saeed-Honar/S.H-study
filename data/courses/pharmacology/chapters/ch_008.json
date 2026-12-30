@@ -2,7 +2,7 @@
   "unit_id": "ch_008",
   "number": 8,
   "title_fa": "دارودرمانی آسم و COPD",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch08_l01",
@@ -91,5 +91,5 @@
       "word_count": 70
     }
   ],
-  "question_count": 50
+  "question_count": 57
 }

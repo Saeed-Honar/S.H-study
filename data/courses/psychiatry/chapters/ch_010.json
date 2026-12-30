@@ -2,7 +2,7 @@
   "unit_id": "ch_010",
   "number": 13,
   "title_fa": "اختلالات انطباقی",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "psy_ch10_m01",
@@ -49,5 +49,5 @@
       "word_count": 164
     }
   ],
-  "question_count": 8
+  "question_count": 10
 }

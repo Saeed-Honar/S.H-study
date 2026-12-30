@@ -2,7 +2,7 @@
   "unit_id": "ch_005",
   "number": 5,
   "title_fa": "درمان نارسایی قلب",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch05_l01",
@@ -77,5 +77,5 @@
       "word_count": 64
     }
   ],
-  "question_count": 29
+  "question_count": 30
 }

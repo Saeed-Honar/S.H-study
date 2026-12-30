@@ -2,7 +2,7 @@
   "unit_id": "ch_018",
   "number": 18,
   "title_fa": "تیروئید و داروهای ضدتیروئید",
-  "version": "1.19.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch18_l01",
@@ -35,5 +35,5 @@
       "word_count": 105
     }
   ],
-  "question_count": 17
+  "question_count": 18
 }

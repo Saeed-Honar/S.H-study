@@ -2,7 +2,7 @@
   "unit_id": "ch_001",
   "number": 1,
   "title_fa": "داروهای آنتی‌کولینرژیک و احیاکننده‌های کولین‌استراز",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch01_l01",
@@ -77,5 +77,5 @@
       "word_count": 34
     }
   ],
-  "question_count": 36
+  "question_count": 44
 }

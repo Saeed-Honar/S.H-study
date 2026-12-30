@@ -2,7 +2,7 @@
   "unit_id": "ch_014",
   "number": 14,
   "title_fa": "مسکن‌های اپیوئیدی و آنتاگونیست‌های اپیوئیدی",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch14_l01",
@@ -119,5 +119,5 @@
       "word_count": 49
     }
   ],
-  "question_count": 39
+  "question_count": 46
 }

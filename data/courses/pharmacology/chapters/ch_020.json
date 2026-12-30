@@ -2,7 +2,7 @@
   "unit_id": "ch_020",
   "number": 20,
   "title_fa": "هورمون‌های غدد جنسی و مهارکننده‌های آن",
-  "version": "1.21.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch20_l01",
@@ -133,5 +133,5 @@
       "word_count": 24
     }
   ],
-  "question_count": 32
+  "question_count": 39
 }

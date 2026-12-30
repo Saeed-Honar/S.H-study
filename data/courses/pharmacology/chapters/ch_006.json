@@ -2,7 +2,7 @@
   "unit_id": "ch_006",
   "number": 6,
   "title_fa": "دیورتیک‌ها",
-  "version": "1.0.0",
+  "version": "1.27.0",
   "comprehensive_lessons": [
     {
       "lesson_id": "pha_ch06_l01",
@@ -91,5 +91,5 @@
       "word_count": 33
     }
   ],
-  "question_count": 44
+  "question_count": 46
 }
