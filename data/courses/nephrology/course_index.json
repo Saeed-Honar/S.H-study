@@ -1,0 +1,45 @@
+{
+  "course_id": "nephrology",
+  "title_fa": "کلیه، آب و الکترولیت",
+  "title_en": "Nephrology",
+  "version": "0.5.0",
+  "total_chapters": 5,
+  "total_questions": 268,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "ساختار و عملکرد کلیه",
+      "lesson_count": 2,
+      "question_count": 6
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "روش برخورد با بیمار کلیوی",
+      "lesson_count": 5,
+      "question_count": 19
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "هیپوناترمی و هیپرناترمی",
+      "lesson_count": 6,
+      "question_count": 67
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "هیپوکالمی و هیپرکالمی",
+      "lesson_count": 7,
+      "question_count": 96
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "اسیدوز و آلکالوز",
+      "lesson_count": 7,
+      "question_count": 80
+    }
+  ]
+}

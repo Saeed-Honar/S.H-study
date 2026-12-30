@@ -2,9 +2,9 @@
   "course_id": "cardiology",
   "title_fa": "قلب و عروق",
   "title_en": "Cardiology",
-  "version": "1.44.0",
+  "version": "1.46.0",
   "total_chapters": 34,
-  "total_questions": 1679,
+  "total_questions": 1685,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -102,14 +102,14 @@
       "number": 14,
       "title_fa": "سندرم حاد کرونری بدون صعود قطعه ST",
       "lesson_count": 10,
-      "question_count": 73
+      "question_count": 74
     },
     {
       "unit_id": "ch_015",
       "number": 15,
       "title_fa": "سندرم حاد کرونری با صعود قطعه ST",
       "lesson_count": 10,
-      "question_count": 182
+      "question_count": 184
     },
     {
       "unit_id": "ch_016",
@@ -130,7 +130,7 @@
       "number": 18,
       "title_fa": "هیپرتانسیون",
       "lesson_count": 10,
-      "question_count": 167
+      "question_count": 168
     },
     {
       "unit_id": "ch_019",
@@ -151,7 +151,7 @@
       "number": 21,
       "title_fa": "نارسایی قلب",
       "lesson_count": 8,
-      "question_count": 106
+      "question_count": 107
     },
     {
       "unit_id": "ch_022",
@@ -165,7 +165,7 @@
       "number": 23,
       "title_fa": "بیماری‌های میوکارد",
       "lesson_count": 6,
-      "question_count": 46
+      "question_count": 47
     },
     {
       "unit_id": "ch_024",

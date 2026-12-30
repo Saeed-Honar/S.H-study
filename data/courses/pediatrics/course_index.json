@@ -2,16 +2,16 @@
   "course_id": "pediatrics",
   "title_fa": "اطفال",
   "title_en": "Pediatrics",
-  "version": "1.35.1",
+  "version": "1.37.0",
   "total_chapters": 26,
-  "total_questions": 3703,
+  "total_questions": 3723,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "رشد و نمو کودکان",
       "lesson_count": 6,
-      "question_count": 125
+      "question_count": 126
     },
     {
       "unit_id": "ch_002",
@@ -53,14 +53,14 @@
       "number": 7,
       "title_fa": "بیماری‌ها و صدمات حاد کودکان",
       "lesson_count": 5,
-      "question_count": 81
+      "question_count": 82
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "بیماری‌های ژنتیک",
       "lesson_count": 6,
-      "question_count": 93
+      "question_count": 94
     },
     {
       "unit_id": "ch_009",
@@ -74,7 +74,7 @@
       "number": 10,
       "title_fa": "بیماری‌های نوزادان",
       "lesson_count": 12,
-      "question_count": 397
+      "question_count": 400
     },
     {
       "unit_id": "ch_012",
@@ -95,7 +95,7 @@
       "number": 13,
       "title_fa": "بیماری‌های آلرژیک",
       "lesson_count": 10,
-      "question_count": 176
+      "question_count": 178
     },
     {
       "unit_id": "ch_015",
@@ -109,35 +109,35 @@
       "number": 15,
       "title_fa": "بیماری‌های عفونی",
       "lesson_count": 13,
-      "question_count": 474
+      "question_count": 478
     },
     {
       "unit_id": "ch_017",
       "number": 16,
       "title_fa": "بیماری‌های ریه و تنفس",
       "lesson_count": 10,
-      "question_count": 148
+      "question_count": 150
     },
     {
       "unit_id": "ch_019",
       "number": 17,
       "title_fa": "بیماری‌های گوارش و کبد",
       "lesson_count": 12,
-      "question_count": 266
+      "question_count": 268
     },
     {
       "unit_id": "ch_020",
       "number": 18,
       "title_fa": "بیماری‌های قلب و عروق",
       "lesson_count": 10,
-      "question_count": 121
+      "question_count": 122
     },
     {
       "unit_id": "ch_021",
       "number": 19,
       "title_fa": "بیماری‌های خون",
       "lesson_count": 10,
-      "question_count": 160
+      "question_count": 161
     },
     {
       "unit_id": "ch_022",
@@ -158,14 +158,14 @@
       "number": 22,
       "title_fa": "غدد و متابولیسم",
       "lesson_count": 11,
-      "question_count": 175
+      "question_count": 176
     },
     {
       "unit_id": "ch_025",
       "number": 23,
       "title_fa": "نورولوژی",
       "lesson_count": 12,
-      "question_count": 215
+      "question_count": 216
     },
     {
       "unit_id": "ch_026",

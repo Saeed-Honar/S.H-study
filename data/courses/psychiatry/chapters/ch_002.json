@@ -1,6 +1,6 @@
 {
   "unit_id": "ch_002",
-  "number": 2,
+  "number": 4,
   "title_fa": "علائم و نشانه‌های روانپزشکی",
   "version": "1.1.0",
   "comprehensive_lessons": [
@@ -101,8 +101,8 @@
       "lesson_id": "psy_ch02_m06",
       "index": 4,
       "title": "اختلالات زبان و کلام",
-      "markdown": "- کمیت و سرعت: `Pressure of Speech` / `Logorrhea` (تند و پرحجم؛ مانیا، اسکیزوفرنی، شناختی)، `Poverty of Speech` / `Laconic` (کم‌حجم)، `Non-spontaneous` (شروع نکردن)، `Mutism` (بی‌کلامی با هوشیاری سالم)، `Poverty of Content` (حجم کافی، محتوای پوچ).\n- تکرار: `Echolalia` (تکرار حرف پزشک بی‌درک معنا)، `Verbigeration` / `Cataphasia` (تکرار بی‌معنی یک واژه ثابت توسط بیمار)، `Coprolalia` (فحش غیرارادی)، `Glossolalia` (واژه‌های ساختگی آهنگین).\n- تلفظ و گفتار: `Dysprosody` (افت لحن)، `Dysarthria` (نقص عصبی-عضلانی تلفظ)، `Dyslalia` (نقص ساختاری)، `Dysphonia` (مشکل صدا/حنجره)، `Stuttering` (گیر کردن هجا)، `Cluttering` (تند و نامنظم با حذف هجا).\n- جایگزینی و خواندن: `Metonymy` (عبارت مرتبط غیرمعمول)، `Paraphasia` (جایگزینی هم‌آوا/هم‌ساختار)، `Dyslexia` (سختی نسبی خواندن) در برابر `Alexia` (ناتوانی کامل اکتسابی)، `Aculalia` (کلام پرحجم بی‌معنی).\n- آفازی‌ها: `Broca` (کند، درک سالم)، `Wernicke` (روان، درک خراب)، `Global` (هر دو خراب)، `Anomic` (مشکل اسم بردن)، `Syntactic` (اختلال دستور)، `Jargon` (روان و نامفهوم).\n\n---",
-      "word_count": 140
+      "markdown": "- کمیت و سرعت: `Pressure of Speech` / `Logorrhea` (تند و پرحجم؛ مانیا، اسکیزوفرنی، شناختی)، `Poverty of Speech` / `Laconic` (کم‌حجم)، `Non-spontaneous` (شروع نکردن)، `Mutism` (بی‌کلامی با هوشیاری سالم)، `Poverty of Content` (حجم کافی، محتوای پوچ).\n- تکرار: `Echolalia` (تکرار حرف پزشک بی‌درک معنا)، `Verbigeration` / `Cataphasia` (تکرار بی‌معنی یک واژه ثابت از سوی بیمار)، `Coprolalia` (فحش غیرارادی)، `Glossolalia` (واژه‌های ساختگی آهنگین).\n- تلفظ و گفتار: `Dysprosody` (افت لحن)، `Dysarthria` (نقص عصبی-عضلانی تلفظ)، `Dyslalia` (نقص ساختاری)، `Dysphonia` (مشکل صدا/حنجره)، `Stuttering` (گیر کردن هجا)، `Cluttering` (تند و نامنظم با حذف هجا).\n- جایگزینی و خواندن: `Metonymy` (عبارت مرتبط غیرمعمول)، `Paraphasia` (جایگزینی هم‌آوا/هم‌ساختار)، `Dyslexia` (سختی نسبی خواندن) در برابر `Alexia` (ناتوانی کامل اکتسابی)، `Aculalia` (کلام پرحجم بی‌معنی).\n- آفازی‌ها: `Broca` (کند، درک سالم)، `Wernicke` (روان، درک خراب)، `Global` (هر دو خراب)، `Anomic` (مشکل اسم بردن)، `Syntactic` (اختلال دستور)، `Jargon` (روان و نامفهوم).\n\n---",
+      "word_count": 141
     },
     {
       "lesson_id": "psy_ch02_m07",
