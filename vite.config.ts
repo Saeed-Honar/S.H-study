@@ -13,6 +13,7 @@ const STATIC_FILES = [
   "manifest.json",
   "supabase-config.js",
   "404.html",
+  "_headers",
   ".nojekyll"
 ];
 

@@ -1,0 +1,24 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/version.json
+  Cache-Control: no-store, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
+/offline-manifest.json
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/offline-bundles/*
+  Cache-Control: public, max-age=604800
