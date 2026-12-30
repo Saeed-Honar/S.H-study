@@ -1,7 +1,7 @@
 {
   "name": "scrub-webapp",
   "private": true,
-  "version": "70.0.0",
+  "version": "78.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sync-assets": "node scripts/build-perf-indexes.mjs && node scripts/build-offline-manifest.mjs && node scripts/build-offline-bundles.mjs",
-    "verify": "npm run typecheck && npm test && npm run build"
+    "check:quality": "node scripts/check-quality.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run check:quality"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.15.5",

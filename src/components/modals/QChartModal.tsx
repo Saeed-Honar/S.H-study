@@ -17,6 +17,7 @@ import {
 } from "../../core/quizLogic";
 import { hooks, modalState, notify, state } from "../../core/store";
 import { cleanTitle } from "../../core/utils";
+import { useModalA11y } from "../../hooks/useModalA11y";
 import { Icon } from "../Icon";
 
 type YearRange = "all" | "last3" | "from1399";
@@ -51,15 +52,7 @@ export function QChartModal() {
     modalState.qchartTarget = null;
     notify();
   };
-
-  useEffect(() => {
-    if (!target) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [target]);
+  const modalRef = useModalA11y(Boolean(target), close);
 
   useEffect(() => {
     setSelectedId(null);
@@ -301,6 +294,7 @@ export function QChartModal() {
 
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop qchart-backdrop open"
       id="qchartModal"
       role="dialog"

@@ -404,10 +404,9 @@ export default function VaultView() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+      <div className="vault-filter-bar">
         <input
-          className="search-input"
-          style={{ flex: "1 1 200px" }}
+          className="search-input vault-filter-search"
           placeholder="جستجو در ذخیره‌ها..."
           value={state.savedSearch}
           onChange={(e) => {
@@ -415,37 +414,37 @@ export default function VaultView() {
             forceTick((n) => n + 1);
           }}
         />
-        <select
-          className="search-input"
-          aria-label={tab === "practice" ? "فیلتر منبع" : "فیلتر درس"}
-          style={{ width: "auto", minWidth: 120 }}
-          value={courseFilter}
-          onChange={(e) => setCourseFilter(e.target.value)}
-        >
-          <option value="all">{tab === "practice" ? "همه منابع" : "همه دروس"}</option>
-          {tab === "practice"
-            ? PRACTICE_RESOURCES.map((b) => (
-                <option key={b.id} value={`book:${b.id}`}>
-                  {b.titleFa}
-                </option>
-              ))
-            : AVAILABLE_COURSES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.titleFa}
-                </option>
-              ))}
-        </select>
-        <select
-          className="search-input"
-          aria-label="مرتب‌سازی"
-          style={{ width: "auto", minWidth: 120 }}
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "course")}
-        >
-          <option value="course">بر اساس درس</option>
-          <option value="newest">جدیدترین</option>
-          <option value="oldest">قدیمی‌ترین</option>
-        </select>
+        <div className="vault-filter-selects">
+          <select
+            className="search-input"
+            aria-label={tab === "practice" ? "فیلتر منبع" : "فیلتر درس"}
+            value={courseFilter}
+            onChange={(e) => setCourseFilter(e.target.value)}
+          >
+            <option value="all">{tab === "practice" ? "همه منابع" : "همه دروس"}</option>
+            {tab === "practice"
+              ? PRACTICE_RESOURCES.map((b) => (
+                  <option key={b.id} value={`book:${b.id}`}>
+                    {b.titleFa}
+                  </option>
+                ))
+              : AVAILABLE_COURSES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.titleFa}
+                  </option>
+                ))}
+          </select>
+          <select
+            className="search-input"
+            aria-label="مرتب‌سازی"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "course")}
+          >
+            <option value="course">بر اساس درس</option>
+            <option value="newest">جدیدترین</option>
+            <option value="oldest">قدیمی‌ترین</option>
+          </select>
+        </div>
       </div>
 
       {activeCount === 0 ? (

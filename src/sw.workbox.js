@@ -10,6 +10,7 @@ const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 
 const BUILT_CORE_ASSETS = __BUILT_CORE_ASSETS__;
 const BUILT_LAZY_ASSETS = __BUILT_LAZY_ASSETS__;
+const COURSE_INDEX_ASSETS = __COURSE_INDEX_ASSETS__;
 
 const APP_SHELL = [
   "./",
@@ -17,14 +18,7 @@ const APP_SHELL = [
   ...BUILT_CORE_ASSETS,
   "./supabase-config.js",
   "./manifest.json?v=40",
-  "./data/courses/psychiatry/course_index.json",
-  "./data/courses/dermatology/course_index.json",
-  "./data/courses/cardiology/course_index.json",
-  "./data/courses/pediatrics/course_index.json",
-  "./data/courses/pulmonology/course_index.json",
-  "./data/courses/rheumatology/course_index.json",
-  "./data/courses/endocrinology/course_index.json",
-  "./data/courses/pharmacology/course_index.json",
+  ...COURSE_INDEX_ASSETS,
   "./icons/sections/comprehensive.svg?v=60",
   "./icons/sections/micro.svg?v=60",
   "./icons/sections/quiz.svg?v=60",

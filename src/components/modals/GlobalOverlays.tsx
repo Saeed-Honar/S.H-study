@@ -7,6 +7,7 @@ import { showToast } from "../../core/utils";
 import { renderMarkdown } from "../../core/markdown";
 import { Icon } from "../Icon";
 import { MarkdownHtml } from "../MarkdownHtml";
+import { useModalA11y } from "../../hooks/useModalA11y";
 
 export function ToastContainer() {
   return (
@@ -95,19 +96,23 @@ export function UpdatePopup() {
 }
 
 export function ImageLightbox() {
-  if (!modalState.lightboxSrc) return null;
+  const isOpen = Boolean(modalState.lightboxSrc);
+  const close = () => {
+    modalState.lightboxSrc = null;
+    modalState.lightboxAlt = "";
+    notify();
+  };
+  const modalRef = useModalA11y(isOpen, close);
+  if (!isOpen || !modalState.lightboxSrc) return null;
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop open"
       id="imgModal"
       role="dialog"
       aria-modal="true"
       aria-label="بزرگنمایی تصویر"
-      onClick={() => {
-        modalState.lightboxSrc = null;
-        modalState.lightboxAlt = "";
-        notify();
-      }}
+      onClick={close}
     >
       <img
         className="lightbox-img"
@@ -122,17 +127,17 @@ export function ImageLightbox() {
 export function NoteModal() {
   const target = modalState.noteTarget;
   const [text, setText] = useState("");
+  const close = () => {
+    modalState.noteTarget = null;
+    notify();
+  };
+  const modalRef = useModalA11y(Boolean(target), close);
 
   useEffect(() => {
     if (target) setText(target.initialText);
   }, [target]);
 
   if (!target) return null;
-
-  const close = () => {
-    modalState.noteTarget = null;
-    notify();
-  };
 
   const handleSave = () => {
     if (!state.profile) return;
@@ -147,6 +152,7 @@ export function NoteModal() {
 
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop open"
       id="noteModal"
       role="dialog"
@@ -190,14 +196,16 @@ export function NoteModal() {
 }
 
 export function RefsModal() {
-  if (!modalState.refsOpen) return null;
   const close = () => {
     modalState.refsOpen = false;
     notify();
   };
+  const modalRef = useModalA11y(modalState.refsOpen, close);
+  if (!modalState.refsOpen) return null;
 
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop open"
       id="refsModal"
       role="dialog"

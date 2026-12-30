@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
 import { ACTIVE_USER_KEY } from "../core/constants";
-import { hashPassword, randomSaltHex } from "../core/crypto";
+import { hashPassword, randomSaltHex, verifyPassword } from "../core/crypto";
 import { ensureAllCourseIndexes } from "../core/loader";
 import { hooks, state, syncMeta } from "../core/store";
-import { loadLocalProfile, saveLocalOnly } from "../core/storage";
+import { loadLocalProfile, lsSet, saveLocalOnly } from "../core/storage";
 import {
   getSupabaseConfig,
   mergeProfiles,
@@ -79,7 +79,7 @@ export function LoginView() {
         }
         const salt = randomSaltHex();
         existing.pwSalt = salt;
-        existing.pwHash = await hashPassword(password, salt);
+        existing.pwHash = await hashPassword(password, salt).catch(() => "");
         existing.updatedAt = new Date().toISOString();
         await saveLocalOnly(existing);
         if (cfg.enabled && isOnline) {
@@ -91,10 +91,15 @@ export function LoginView() {
           if (signInRes.ok) {
             remoteRow = await supabaseFetchProfile(code);
             if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
-            // Keep local hash refreshed for offline login later
-            const salt = randomSaltHex();
-            existing.pwSalt = salt;
-            existing.pwHash = await hashPassword(password, salt);
+            // Keep local PBKDF2 hash refreshed for offline login later
+            try {
+              const salt = randomSaltHex();
+              existing.pwSalt = salt;
+              existing.pwHash = await hashPassword(password, salt);
+            } catch {
+              existing.pwSalt = "";
+              existing.pwHash = "";
+            }
             await saveLocalOnly(existing);
             // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
             await supabaseUpsertProfile(existing, false);
@@ -106,8 +111,8 @@ export function LoginView() {
             remoteRow = await supabaseFetchProfile(code).catch(() => null);
             const candidateBase = remoteRow?.data ? mergeProfiles(localP, remoteRow.data) : localP;
             if (candidateBase.pwHash && candidateBase.pwSalt) {
-              const cand = await hashPassword(password, candidateBase.pwSalt);
-              if (cand !== candidateBase.pwHash) {
+              const okLegacy = await verifyPassword(password, candidateBase.pwSalt, candidateBase.pwHash);
+              if (!okLegacy) {
                 state.authError = "نام کاربری یا رمز عبور نادرست است.";
                 hooks.render(false, false);
                 return;
@@ -136,8 +141,8 @@ export function LoginView() {
         } else {
           // Offline login verified against local profile hash
           if (localP.pwHash && localP.pwSalt) {
-            const candidate = await hashPassword(password, localP.pwSalt);
-            if (candidate !== localP.pwHash) {
+            const okLocal = await verifyPassword(password, localP.pwSalt, localP.pwHash);
+            if (!okLocal) {
               state.authError = "نام کاربری یا رمز عبور نادرست است.";
               hooks.render(false, false);
               return;
@@ -151,7 +156,7 @@ export function LoginView() {
       }
 
       if (remoteRow?.updated_at) syncMeta.lastKnownRemoteUpdatedAt = remoteRow.updated_at;
-      localStorage.setItem(ACTIVE_USER_KEY, code);
+      lsSet(ACTIVE_USER_KEY, code);
       state.userCode = code;
       state.profile = existing;
       state.isAuthenticated = true;

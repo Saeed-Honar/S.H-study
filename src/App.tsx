@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { MotionConfig, motion } from "motion/react";
 import { AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
+import { lsSet } from "./core/safeStorage";
 import {
   ensureAllBookIndexes,
   ensureAllCourseIndexes,
@@ -8,7 +8,7 @@ import {
   hydrateBootSnapshot,
   saveBootSnapshot
 } from "./core/loader";
-import { playLampTap, transitionThemeCircular, VIEW_MOTION_PROPS } from "./core/motion";
+import { playLampTap, transitionThemeCircular } from "./core/motion";
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
 import { hooks, modalState, notify, state, syncMeta, ui, useStoreVersion } from "./core/store";
@@ -130,7 +130,7 @@ export default function App() {
     hooks.updateChrome = () => notify();
   }, []);
 
-  // Sync theme / reader lock classes to body
+  // Sync theme / reader lock classes to body and update document.title per view
   useEffect(() => {
     const isDark = ui.theme === "dark";
     document.body.classList.toggle("theme-dark", isDark);
@@ -138,6 +138,13 @@ export default function App() {
     document.documentElement.style.setProperty("--book-size", state.bookSize);
     const lockMobile = state.view === "reader" && !state.showFullMicro && state.isAuthenticated;
     document.body.classList.toggle("reader-mobile-locked", lockMobile);
+    if (typeof document !== "undefined") {
+      const ctx = state.isAuthenticated ? getContextLabel() : "ورود";
+      document.title =
+        ctx && ctx !== "Scrub"
+          ? `${ctx} | Scrub`
+          : "Scrub: دستیار مطالعه بالینی";
+    }
   });
 
   // Boot lifecycle once
@@ -165,11 +172,17 @@ export default function App() {
         notify();
         return;
       }
+      const tEl = e.target as HTMLElement | null;
+      const isEditable = Boolean(
+        tEl &&
+          (tEl.tagName === "INPUT" ||
+            tEl.tagName === "TEXTAREA" ||
+            tEl.tagName === "SELECT" ||
+            tEl.isContentEditable)
+      );
       if (
         ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") ||
-        (e.key === "/" &&
-          !(e.target instanceof HTMLInputElement) &&
-          !(e.target instanceof HTMLTextAreaElement))
+        (e.key === "/" && !isEditable)
       ) {
         if (!state.isAuthenticated) return;
         e.preventDefault();
@@ -293,7 +306,7 @@ export default function App() {
       const dark = next === "dark";
       document.body.classList.toggle("theme-dark", dark);
       document.documentElement.classList.toggle("theme-dark-boot", dark);
-      localStorage.setItem(THEME_KEY, next);
+      lsSet(THEME_KEY, next);
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151514" : "#f6f4ef");
       document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", dark ? "black" : "default");
       notify();
@@ -302,7 +315,7 @@ export default function App() {
 
   const toggleRailExpand = () => {
     ui.railExpanded = !ui.railExpanded;
-    localStorage.setItem(RAIL_EXPANDED_KEY, ui.railExpanded ? "1" : "0");
+    lsSet(RAIL_EXPANDED_KEY, ui.railExpanded ? "1" : "0");
     notify();
   };
 
@@ -360,8 +373,17 @@ export default function App() {
         : "";
 
   return (
-    <MotionConfig reducedMotion="user">
     <div className="app-shell" id="appShell">
+      <a
+        href="#appRoot"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          appRootRef.current?.focus();
+        }}
+      >
+        رفتن به محتوای اصلی
+      </a>
       {showChrome && (
         <aside
           className={`side-rail ${ui.railExpanded ? "is-expanded" : ""}`}
@@ -630,6 +652,7 @@ export default function App() {
           }
           id="appRoot"
           ref={appRootRef}
+          tabIndex={-1}
         >
           <ErrorBoundary>
             <Suspense fallback={<LazyFallback />}>
@@ -638,9 +661,9 @@ export default function App() {
                   {renderView()}
                 </div>
               ) : (
-                <motion.div key={viewKey} {...VIEW_MOTION_PROPS}>
+                <div key={viewKey} className="view-enter">
                   {renderView()}
-                </motion.div>
+                </div>
               )}
             </Suspense>
           </ErrorBoundary>
@@ -714,6 +737,5 @@ export default function App() {
         {modalState.offlineOpen && <OfflineModal />}
       </Suspense>
     </div>
-    </MotionConfig>
   );
 }

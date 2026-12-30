@@ -12,7 +12,7 @@ import {
 } from "../core/loader";
 import { renderMarkdown, stripDecorativeChapterBanner } from "../core/markdown";
 import { hooks, modalState, notify, state } from "../core/store";
-import { saveAndSync } from "../core/storage";
+import { lsGet, lsSet, saveAndSync } from "../core/storage";
 import {
   cleanTitle,
   hasPersian,
@@ -32,13 +32,7 @@ export default function ReaderView() {
   );
   const [scrollPct, setScrollPct] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
-  const [showTapHint, setShowTapHint] = useState(() => {
-    try {
-      return typeof localStorage !== "undefined" && !localStorage.getItem("elitemd_tip_doubletap_v1");
-    } catch {
-      return false;
-    }
-  });
+  const [showTapHint, setShowTapHint] = useState(() => !lsGet("elitemd_tip_doubletap_v1"));
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const swipeStateRef = useRef<{ x: number; y: number; dx: number; axis: "" | "x" | "y"; timer: number | null }>({
     x: 0,
@@ -528,11 +522,7 @@ export default function ReaderView() {
                 className="btn btn-sm"
                 onClick={() => {
                   setShowTapHint(false);
-                  try {
-                    localStorage.setItem("elitemd_tip_doubletap_v1", "1");
-                  } catch {
-                    // ignore
-                  }
+                  lsSet("elitemd_tip_doubletap_v1", "1");
                 }}
               >
                 متوجه شدم

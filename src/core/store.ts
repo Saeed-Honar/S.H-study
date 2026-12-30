@@ -11,6 +11,7 @@ import {
   DAILY_SCORE_PRESETS,
   THEME_KEY
 } from "./constants";
+import { lsGet } from "./safeStorage";
 import type {
   AppState,
   BeforeInstallPromptEvent,
@@ -19,16 +20,8 @@ import type {
   ToastItem
 } from "../types";
 
-function safeGetLS(key: string): string | null {
-  try {
-    return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
-  } catch {
-    return null;
-  }
-}
-
 function readPresetGoal(key: string, presets: readonly number[], fallback: number): number {
-  const raw = safeGetLS(key);
+  const raw = lsGet(key);
   if (raw === null) return fallback;
   const val = Number(raw);
   return presets.includes(val) ? val : fallback;
@@ -46,7 +39,7 @@ export const hooks = {
 export const syncMeta: SyncMeta = {
   state: "local",
   lastKnownRemoteUpdatedAt: "",
-  lastSyncedAt: safeGetLS("elitemd_last_sync_at") || "",
+  lastSyncedAt: lsGet("elitemd_last_sync_at") || "",
   pushDirty: false,
   retryInSec: 0,
   isOffline: typeof navigator !== "undefined" && navigator.onLine === false,
@@ -60,8 +53,8 @@ export const ui: {
   railExpanded: boolean;
 } = {
   deferredInstallPrompt: null,
-  theme: safeGetLS(THEME_KEY) === "dark" ? "dark" : "light",
-  railExpanded: safeGetLS("elitemd_rail_expanded") === "1"
+  theme: lsGet(THEME_KEY) === "dark" ? "dark" : "light",
+  railExpanded: lsGet("elitemd_rail_expanded") === "1"
 };
 
 export const modalState: ModalState = {
@@ -97,8 +90,8 @@ export const state: AppState = {
   courseChapterCache: new Map(),
   courseChapterQuestionsCache: new Map(),
   courseQuestionsCache: new Map(),
-  isAuthenticated: Boolean(safeGetLS(ACTIVE_USER_KEY)),
-  userCode: safeGetLS(ACTIVE_USER_KEY) || "",
+  isAuthenticated: Boolean(lsGet(ACTIVE_USER_KEY)),
+  userCode: lsGet(ACTIVE_USER_KEY) || "",
   authMode: "login",
   authError: "",
   authDraftUser: "",
@@ -144,7 +137,7 @@ export const state: AppState = {
   lastSlideDir: "",
   showFullMicro: false,
   mobileStepperOpen: typeof window !== "undefined" ? window.innerWidth > 1024 : true,
-  bookSize: safeGetLS(BOOK_SIZE_KEY) || "16.5px",
+  bookSize: lsGet(BOOK_SIZE_KEY) || "16.5px",
   timerRunning: true,
   timerPausedByUser: false,
   timerSecondsBuf: 0,

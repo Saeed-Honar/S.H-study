@@ -126,7 +126,9 @@ export interface QuizProgressEntry {
 export interface Profile {
   code: string;
   displayName: string;
+  /** Local-only PBKDF2 hash cache for offline login; stripped on Supabase upload and JSON backup export. */
   pwHash: string;
+  /** Local-only random salt for `pwHash`. */
   pwSalt: string;
   resetEpoch: number;
   puzzles: number;

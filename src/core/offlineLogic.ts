@@ -1,6 +1,7 @@
 /* Offline Pack: modular category downloads (M.D, Quiz, Lessons, All) with .scrubpack archive support */
 import type { OfflineCategoryKey, OfflineManifest, OfflineManifestItem } from "../types";
 import { OFFLINE_CACHE_NAME } from "./constants";
+import { lsGet, lsRemove, lsSet } from "./safeStorage";
 import { showToast } from "./utils";
 
 const MANIFEST_URL = "offline-manifest.json";
@@ -89,26 +90,18 @@ function sumBytes(items: readonly { size?: number }[]): number {
 
 function readMeta(): OfflineMeta | null {
   try {
-    return JSON.parse(localStorage.getItem(META_KEY) || "null") as OfflineMeta | null;
+    return JSON.parse(lsGet(META_KEY) || "null") as OfflineMeta | null;
   } catch {
     return null;
   }
 }
 
 function writeMeta(meta: OfflineMeta): void {
-  try {
-    localStorage.setItem(META_KEY, JSON.stringify(meta));
-  } catch {
-    // ignore storage errors
-  }
+  lsSet(META_KEY, JSON.stringify(meta));
 }
 
 function clearMeta(): void {
-  try {
-    localStorage.removeItem(META_KEY);
-  } catch {
-    // ignore
-  }
+  lsRemove(META_KEY);
 }
 
 export function toAbsoluteUrl(relUrl: string): string {

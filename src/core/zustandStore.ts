@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import type { AppView, SyncState, ToastItem } from "../types";
 
 export interface ScrubZustandState {
@@ -26,6 +27,6 @@ export const useScrubStore = create<ScrubZustandState>((set) => ({
 export const useActiveView = () => useScrubStore((s) => s.activeView);
 export const useThemeMode = () => useScrubStore((s) => s.theme);
 export const useSyncStatus = () =>
-  useScrubStore((s) => ({ syncState: s.syncState, isOffline: s.isOffline }));
+  useScrubStore(useShallow((s) => ({ syncState: s.syncState, isOffline: s.isOffline })));
 export const useToastList = () => useScrubStore((s) => s.toastItems);
 export const useReactiveVersion = () => useScrubStore((s) => s.storeVersion);

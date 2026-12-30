@@ -1,10 +1,10 @@
 name: Elite MD Checks
 
 on:
-  push:
-    branches: ["main", "feat/react-ts"]
   pull_request:
     branches: ["main"]
+  push:
+    branches-ignore: ["main"]
 
 jobs:
   verify:
@@ -23,3 +23,5 @@ jobs:
         run: npm test
       - name: Production Vite build
         run: npm run build
+      - name: Version & bundle budget gate
+        run: npm run check:quality

@@ -12,6 +12,7 @@ const STATIC_FILES = [
   "version.json",
   "manifest.json",
   "supabase-config.js",
+  "404.html",
   ".nojekyll"
 ];
 
@@ -32,18 +33,55 @@ const MIME_MAP: Record<string, string> = {
   ".scrubpack": "application/octet-stream"
 };
 
-function copyRecursive(src: string, dest: string) {
+function syncDirIncremental(
+  src: string,
+  dest: string,
+  skip?: (relPath: string) => boolean,
+  base = ""
+) {
   if (!fs.existsSync(src)) return;
-  const stat = fs.statSync(src);
-  if (stat.isDirectory()) {
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-      copyRecursive(path.join(src, entry.name), path.join(dest, entry.name));
+  fs.mkdirSync(dest, { recursive: true });
+  const srcEntries = fs.readdirSync(src, { withFileTypes: true });
+  const keptNames = new Set<string>();
+  for (const entry of srcEntries) {
+    const rel = base ? `${base}/${entry.name}` : entry.name;
+    if (skip && skip(rel)) continue;
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    keptNames.add(entry.name);
+    if (entry.isDirectory()) {
+      syncDirIncremental(srcPath, destPath, skip, rel);
+    } else {
+      const sStat = fs.statSync(srcPath);
+      if (fs.existsSync(destPath)) {
+        const dStat = fs.statSync(destPath);
+        if (dStat.size === sStat.size && Math.abs(dStat.mtimeMs - sStat.mtimeMs) < 1000) {
+          continue;
+        }
+      }
+      fs.copyFileSync(srcPath, destPath);
+      try {
+        fs.utimesSync(destPath, sStat.atime, sStat.mtime);
+      } catch {
+        // ignore utimes errors on read-only FS
+      }
     }
-  } else {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
   }
+  for (const entry of fs.readdirSync(dest, { withFileTypes: true })) {
+    if (!keptNames.has(entry.name)) {
+      fs.rmSync(path.join(dest, entry.name), { recursive: true, force: true });
+    }
+  }
+}
+
+function collectCourseIndexAssets(rootDir: string): string[] {
+  const coursesDir = path.join(rootDir, "data", "courses");
+  if (!fs.existsSync(coursesDir)) return [];
+  return fs
+    .readdirSync(coursesDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && fs.existsSync(path.join(coursesDir, d.name, "course_index.json")))
+    .map((d) => `./data/courses/${d.name}/course_index.json`)
+    .sort();
 }
 
 function collectBuiltAssets(distDir: string): string[] {
@@ -59,6 +97,12 @@ function collectBuiltAssets(distDir: string): string[] {
 function scrubStaticAssetsPlugin(): Plugin {
   return {
     name: "scrub-static-assets",
+    buildStart() {
+      const assetsDir = path.join(ROOT, "dist", "assets");
+      if (fs.existsSync(assetsDir)) {
+        fs.rmSync(assetsDir, { recursive: true, force: true });
+      }
+    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const rawUrl = (req.url || "").split("?")[0];
@@ -89,7 +133,8 @@ function scrubStaticAssetsPlugin(): Plugin {
       if (!fs.existsSync(distDir)) return;
 
       for (const dir of STATIC_DIRS) {
-        copyRecursive(path.join(ROOT, dir), path.join(distDir, dir));
+        const skipFn = dir === "fonts" ? (rel: string) => rel.toLowerCase().endsWith(".ttf") : undefined;
+        syncDirIncremental(path.join(ROOT, dir), path.join(distDir, dir), skipFn);
       }
       for (const file of STATIC_FILES) {
         const src = path.join(ROOT, file);
@@ -142,10 +187,9 @@ function scrubStaticAssetsPlugin(): Plugin {
         }
       }
 
-      // Bundle Workbox Service Worker (src/sw.workbox.js) into dist/sw.js with exact built assets
+      // Bundle Workbox Service Worker (src/sw.workbox.js) into dist/sw.js with exact built assets & auto-discovered courses
       const workboxEntry = path.join(ROOT, "src", "sw.workbox.js");
-      const fallbackTemplate = path.join(ROOT, "src", "sw.template.js");
-      let ver = "v73";
+      let ver = "v77";
       try {
         const vj = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
         if (vj && typeof vj.version === "string") ver = vj.version;
@@ -155,6 +199,7 @@ function scrubStaticAssetsPlugin(): Plugin {
       const builtAssets = collectBuiltAssets(distDir);
       const coreEntryAssets = builtAssets.filter((a) => /index-|vendor-react-/.test(a) || a.endsWith(".css"));
       const lazyAssets = builtAssets.filter((a) => !coreEntryAssets.includes(a));
+      const courseIndexAssets = collectCourseIndexAssets(ROOT);
       if (fs.existsSync(workboxEntry)) {
         const res = buildSync({
           entryPoints: [workboxEntry],
@@ -167,17 +212,11 @@ function scrubStaticAssetsPlugin(): Plugin {
             "process.env.NODE_ENV": '"production"',
             __SW_CACHE_NAME__: JSON.stringify(`mcgee-study-${ver}`),
             __BUILT_CORE_ASSETS__: JSON.stringify(coreEntryAssets),
-            __BUILT_LAZY_ASSETS__: JSON.stringify(lazyAssets)
+            __BUILT_LAZY_ASSETS__: JSON.stringify(lazyAssets),
+            __COURSE_INDEX_ASSETS__: JSON.stringify(courseIndexAssets)
           }
         });
         fs.writeFileSync(path.join(distDir, "sw.js"), res.outputFiles[0].text, "utf8");
-      } else if (fs.existsSync(fallbackTemplate)) {
-        const tpl = fs.readFileSync(fallbackTemplate, "utf8");
-        const output = tpl
-          .replace("__SW_CACHE_NAME__", `mcgee-study-${ver}`)
-          .replace("__BUILT_CORE_ASSETS__", JSON.stringify(coreEntryAssets, null, 2))
-          .replace("__BUILT_LAZY_ASSETS__", JSON.stringify(lazyAssets, null, 2));
-        fs.writeFileSync(path.join(distDir, "sw.js"), output, "utf8");
       }
     }
   };
@@ -186,10 +225,15 @@ function scrubStaticAssetsPlugin(): Plugin {
 export default defineConfig({
   base: "./",
   publicDir: false,
+  resolve: {
+    alias: {
+      flexsearch: path.resolve(ROOT, "node_modules/flexsearch/dist/flexsearch.light.module.min.js")
+    }
+  },
   plugins: [react(), scrubStaticAssetsPlugin()],
   build: {
     outDir: "dist",
-    emptyOutDir: true,
+    emptyOutDir: false,
     target: "esnext",
     minify: false,
     rollupOptions: {
@@ -200,9 +244,6 @@ export default defineConfig({
           }
           if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
             return "vendor-charts";
-          }
-          if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) {
-            return "vendor-motion";
           }
           if (id.includes("node_modules/minisearch") || id.includes("node_modules/flexsearch")) {
             return "vendor-search";

@@ -226,6 +226,41 @@ export function splitMarkdownIntoSlides(md: string): string[] {
   return merged.length ? merged : [md];
 }
 
+function decodeBasicEntities(str: string): string {
+  return str
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+    })
+    .replace(/&#(\d+);?/g, (_, dec: string) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+    });
+}
+
+export function sanitizeMarkdownUrl(rawEscapedUrl: string, kind: "link" | "img"): string {
+  const decoded = decodeBasicEntities(String(rawEscapedUrl || ""))
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, "")
+    .trim();
+  if (!decoded) return "";
+  if (decoded.startsWith("//")) return "";
+  const schemeMatch = decoded.match(/^([a-z][a-z0-9+.-]*):/i);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    const allowed = kind === "img" ? scheme === "http" || scheme === "https" : scheme === "http" || scheme === "https" || scheme === "mailto";
+    if (!allowed) return "";
+  }
+  return rawEscapedUrl
+    .trim()
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, "")
+    .replace(/"/g, "%22")
+    .replace(/'/g, "%27");
+}
+
 export function formatInline(text: string): string {
   const tokens: string[] = [];
   const safe = String(text || "").replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
@@ -236,12 +271,17 @@ export function formatInline(text: string): string {
 
   let out = escapeHtml(safe);
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt: string, url: string) => {
-    const cleanUrl = url.replace(/"/g, "%22");
+    const cleanUrl = sanitizeMarkdownUrl(url, "img");
     const cap = String(alt || "").trim();
+    if (!cleanUrl) return cap;
     const showCap = Boolean(cap && !/^image_\d+|fig_\d+/i.test(cap));
     return `<figure class="figure-frame"><img src="${cleanUrl}" alt="${cap}" loading="lazy" decoding="async" draggable="false" data-zoom="${cleanUrl}" />${showCap ? `<figcaption class="figure-caption">${cap}</figcaption>` : ""}<div class="figure-zoom-hint">برای بزرگنمایی کلیک کنید</div></figure>`;
   });
-  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label: string, url: string) => {
+    const cleanUrl = sanitizeMarkdownUrl(url, "link");
+    if (!cleanUrl) return label;
+    return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  });
   out = out.replace(/\$\$([^$]+)\$\$/g, (_, expr: string) => {
     const idx = tokens.length;
     tokens.push(`<bdi dir="ltr" class="md-formula">${expr.trim()}</bdi>`);

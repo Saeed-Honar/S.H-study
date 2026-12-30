@@ -23,6 +23,7 @@ import {
 } from "../../core/searchEngine";
 import { hooks, modalState, notify, state } from "../../core/store";
 import { cleanTitle } from "../../core/utils";
+import { useModalA11y } from "../../hooks/useModalA11y";
 import { Icon } from "../Icon";
 
 const courseById = new Map(AVAILABLE_COURSES.map((c) => [c.id, c]));
@@ -456,6 +457,11 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
 export function SearchModal() {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const close = () => {
+    modalState.searchOpen = false;
+    notify();
+  };
+  const modalRef = useModalA11y(modalState.searchOpen, close);
 
   useEffect(() => {
     if (modalState.searchOpen) {
@@ -465,13 +471,9 @@ export function SearchModal() {
 
   if (!modalState.searchOpen) return null;
 
-  const close = () => {
-    modalState.searchOpen = false;
-    notify();
-  };
-
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop open"
       id="searchModal"
       role="dialog"

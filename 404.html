@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrub</title>
+  <script>
+    try {
+      var p = location.pathname;
+      var base = p.indexOf("/S.H-study/") >= 0 ? "/S.H-study/" : "./";
+      location.replace(base + (location.hash || ""));
+    } catch (_) {
+      location.replace("./");
+    }
+  </script>
+</head>
+<body>
+  <p style="font-family:sans-serif;text-align:center;margin-top:20vh;">
+    در حال بازگشت به <a href="./">Scrub</a>...
+  </p>
+</body>
+</html>

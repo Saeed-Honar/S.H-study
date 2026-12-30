@@ -13,6 +13,7 @@ import {
   type OfflineCategoryStatus
 } from "../../core/offlineLogic";
 import { modalState, notify } from "../../core/store";
+import { useModalA11y } from "../../hooks/useModalA11y";
 import { Icon } from "../Icon";
 
 export function OfflineModal() {
@@ -48,16 +49,17 @@ export function OfflineModal() {
     }
   };
 
+  const close = () => {
+    modalState.offlineOpen = false;
+    notify();
+  };
+  const modalRef = useModalA11y(modalState.offlineOpen, close);
+
   useEffect(() => {
     if (modalState.offlineOpen) void refresh();
   }, [modalState.offlineOpen]);
 
   if (!modalState.offlineOpen) return null;
-
-  const close = () => {
-    modalState.offlineOpen = false;
-    notify();
-  };
 
   const handleDownload = async (cat: OfflineCategoryKey) => {
     setBusyKey(cat);
@@ -94,6 +96,7 @@ export function OfflineModal() {
 
   return (
     <div
+      ref={modalRef}
       className="modal-backdrop open"
       id="offlineModal"
       role="dialog"

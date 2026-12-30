@@ -1,13 +1,5 @@
 /* Motion Helpers: circular theme reveal, reduced-motion guard, button/lamp micro-interactions */
 
-export const MOTION_EASE = [0.32, 0.72, 0, 1] as const;
-
-export const VIEW_MOTION_PROPS = {
-  initial: { opacity: 0.92, y: 4 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.12, ease: MOTION_EASE }
-} as const;
-
 export function prefersReducedMotion(): boolean {
   return Boolean(
     typeof window !== "undefined" &&

@@ -1,6 +1,7 @@
 import type { Profile, SupabaseConfig } from "../types";
 import { PUZZLES_COMPLETE } from "./constants";
 import { hooks, state, syncMeta } from "./store";
+import { lsGet, lsRemove, lsSet } from "./safeStorage";
 import { normalizeProfile, registerSchedulePush, saveLocalOnly } from "./storage";
 import { enDigitsToFa, formatRelativePersianTime, showToast } from "./utils";
 
@@ -24,6 +25,7 @@ const SB_SESSION_KEY = "elitemd_sb_session_v1";
 const SB_FETCH_TIMEOUT_MS = 15000;
 const SB_KEEPALIVE_MAX_BYTES = 48000;
 const SB_MAX_DATA_BYTES = 2000000;
+let syncCapWarnedThisSession = false;
 
 let refreshInFlight: Promise<string | null> | null = null;
 
@@ -74,8 +76,7 @@ export function usernameToAuthEmail(username: string): string {
 
 export function readSupabaseSession(): SupabaseAuthSession | null {
   try {
-    if (typeof localStorage === "undefined") return null;
-    const raw = localStorage.getItem(SB_SESSION_KEY);
+    const raw = lsGet(SB_SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as SupabaseAuthSession;
     return s && s.access_token && s.user_id ? s : null;
@@ -98,20 +99,12 @@ function saveSupabaseSession(data: {
     user_id: data.user.id,
     email: data.user.email || ""
   };
-  try {
-    localStorage.setItem(SB_SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // ignore storage errors
-  }
+  lsSet(SB_SESSION_KEY, JSON.stringify(session));
   return session;
 }
 
 export function clearSupabaseSession(): void {
-  try {
-    if (typeof localStorage !== "undefined") localStorage.removeItem(SB_SESSION_KEY);
-  } catch {
-    // ignore
-  }
+  lsRemove(SB_SESSION_KEY);
 }
 
 export async function supabaseAuthSignUp(
@@ -270,11 +263,7 @@ function isDeviceOffline(): boolean {
 function recordSyncedNow(): void {
   const iso = new Date().toISOString();
   syncMeta.lastSyncedAt = iso;
-  try {
-    localStorage.setItem(LAST_SYNC_KEY, iso);
-  } catch {
-    // ignore storage errors
-  }
+  lsSet(LAST_SYNC_KEY, iso);
   cancelAutoRetry();
 }
 
@@ -408,6 +397,10 @@ export async function supabaseUpsertProfile(profile: Profile, useKeepalive = fal
   const dataBytes = utf8ByteLength(JSON.stringify(remoteData));
   if (dataBytes > SB_MAX_DATA_BYTES) {
     throw new Error("payload_too_large");
+  }
+  if (dataBytes >= Math.floor(SB_MAX_DATA_BYTES * 0.85) && !syncCapWarnedThisSession) {
+    syncCapWarnedThisSession = true;
+    showToast("هشدار: حجم اطلاعات همگام‌سازی به سقف ۲ مگابایت نزدیک شده است. یک فایل پشتیبان در تنظیمات بگیرید.");
   }
   const body: Record<string, unknown> = {
     code: profile.code,

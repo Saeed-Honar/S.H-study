@@ -1,5 +1,6 @@
 /* Updater: reliable PWA update detection (SW lifecycle + version.json) and clean one-tap upgrade */
-import { APP_VERSION, OFFLINE_CACHE_NAME } from "./constants";
+import { APP_VERSION } from "./constants";
+import { ssGet, ssRemove, ssSet } from "./safeStorage";
 import { modalState, notify, state } from "./store";
 import { pushProfileNow } from "./sync";
 import { showToast } from "./utils";
@@ -11,13 +12,7 @@ const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
 let swReg: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
 let availableVersion = "";
-let dismissedVersion = (() => {
-  try {
-    return typeof sessionStorage !== "undefined" ? sessionStorage.getItem(DISMISSED_VER_KEY) || "" : "";
-  } catch {
-    return "";
-  }
-})();
+let dismissedVersion = ssGet(DISMISSED_VER_KEY) || "";
 let lastCheckAt = 0;
 let initialized = false;
 
@@ -36,12 +31,8 @@ export function isRemoteVersionNewer(remoteVer: string, localVer: string): boole
 
 function setDismissedVersion(val: string): void {
   dismissedVersion = val;
-  try {
-    if (val) sessionStorage.setItem(DISMISSED_VER_KEY, val);
-    else sessionStorage.removeItem(DISMISSED_VER_KEY);
-  } catch {
-    // ignore
-  }
+  if (val) ssSet(DISMISSED_VER_KEY, val);
+  else ssRemove(DISMISSED_VER_KEY);
 }
 
 function isSwSupported(): boolean {
@@ -126,6 +117,21 @@ export async function checkForAppUpdate(manual = false): Promise<boolean> {
   return false;
 }
 
+function waitForControllerChange(timeoutMs = 1200): Promise<void> {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", finish);
+      resolve();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", finish);
+    setTimeout(finish, timeoutMs);
+  });
+}
+
 export async function applyAppUpdate(): Promise<void> {
   if (modalState.updateApplying) return;
   modalState.updateApplying = true;
@@ -134,20 +140,16 @@ export async function applyAppUpdate(): Promise<void> {
     if (state.isAuthenticated && state.profile) {
       await Promise.race([pushProfileNow(true), new Promise((r) => setTimeout(r, 1500))]);
     }
-    if (typeof caches !== "undefined") {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((k) => k !== OFFLINE_CACHE_NAME && k !== "mcgee-static-v1")
-          .map((k) => caches.delete(k))
-      );
-    }
+    // Let the waiting SW activate and prune old caches safely inside its `activate` handler
+    // instead of wiping the active cache before reload completes.
     if (waitingWorker) {
+      const waitChange = waitForControllerChange(1200);
       try {
         waitingWorker.postMessage({ type: "SKIP_WAITING" });
       } catch {
         // ignore
       }
+      await waitChange;
     }
   } finally {
     const url = new URL(location.href);

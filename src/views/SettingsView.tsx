@@ -9,19 +9,21 @@ import {
   DAILY_SCORE_PRESETS,
   THEME_KEY
 } from "../core/constants";
+import { buildDiagnosticReport, clearClientErrors, readClientErrors } from "../core/errorLog";
 import { transitionThemeCircular } from "../core/motion";
 import { formatMB, getStorageEstimate } from "../core/offlineLogic";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
-import { normalizeProfile, saveAndSync } from "../core/storage";
+import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
 import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow, supabaseAuthSignOut } from "../core/sync";
 import { checkForAppUpdate } from "../core/updater";
-import { formatStudyDuration, showToast } from "../core/utils";
+import { enDigitsToFa, formatStudyDuration, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 
 export default function SettingsView() {
   const p = state.profile;
   const [nameInput, setNameInput] = useState(p?.displayName || p?.code || "");
   const [usageBytes, setUsageBytes] = useState<number | null>(null);
+  const [errorCount, setErrorCount] = useState(() => readClientErrors().length);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const isDark = ui.theme === "dark";
 
@@ -43,7 +45,7 @@ export default function SettingsView() {
       ui.theme = mode;
       document.body.classList.toggle("theme-dark", dark);
       document.documentElement.classList.toggle("theme-dark-boot", dark);
-      localStorage.setItem(THEME_KEY, mode);
+      lsSet(THEME_KEY, mode);
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151514" : "#f6f4ef");
       document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", dark ? "black" : "default");
       notify();
@@ -53,7 +55,7 @@ export default function SettingsView() {
 
   const applyFont = (sz: string) => {
     state.bookSize = sz;
-    localStorage.setItem(BOOK_SIZE_KEY, sz);
+    lsSet(BOOK_SIZE_KEY, sz);
     document.documentElement.style.setProperty("--book-size", sz);
     notify();
   };
@@ -71,7 +73,9 @@ export default function SettingsView() {
 
   const exportBackup = () => {
     if (!state.profile) return;
-    const blob = new Blob([JSON.stringify(state.profile, null, 2)], { type: "application/json" });
+    // Strip local-only password hashes from exported JSON backups
+    const safeBackup = { ...state.profile, pwHash: "", pwSalt: "" };
+    const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -109,7 +113,7 @@ export default function SettingsView() {
 
   const logout = () => {
     void supabaseAuthSignOut();
-    localStorage.removeItem(ACTIVE_USER_KEY);
+    lsRemove(ACTIVE_USER_KEY);
     cancelAutoRetry();
     syncMeta.lastKnownRemoteUpdatedAt = "";
     syncMeta.needsReauth = false;
@@ -260,7 +264,7 @@ export default function SettingsView() {
                     className={`seg-btn ${state.dailyScoreGoal === v ? "active" : ""}`}
                     onClick={() => {
                       state.dailyScoreGoal = v;
-                      localStorage.setItem(DAILY_SCORE_GOAL_KEY, String(v));
+                      lsSet(DAILY_SCORE_GOAL_KEY, String(v));
                       notify();
                     }}
                   >
@@ -290,7 +294,7 @@ export default function SettingsView() {
                     className={`seg-btn ${state.dailyMinutesGoal === v ? "active" : ""}`}
                     onClick={() => {
                       state.dailyMinutesGoal = v;
-                      localStorage.setItem(DAILY_MINUTES_GOAL_KEY, String(v));
+                      lsSet(DAILY_MINUTES_GOAL_KEY, String(v));
                       notify();
                     }}
                   >
@@ -373,6 +377,54 @@ export default function SettingsView() {
               >
                 بررسی آپدیت
               </button>
+            </div>
+
+            <div className="settings-row">
+              <div className="settings-row-info">
+                <span className="settings-row-ico">
+                  <Icon name="pulseDoc" />
+                </span>
+                <div className="settings-row-title-row">
+                  <span className="settings-row-title">گزارش خطای محلی</span>
+                  <span className="settings-val-pill">{enDigitsToFa(errorCount)} مورد</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    const report = buildDiagnosticReport({
+                      view: state.view,
+                      syncState: syncMeta.state,
+                      syncStatus: getSyncStatusSummary()
+                    });
+                    if (navigator.clipboard?.writeText) {
+                      void navigator.clipboard
+                        .writeText(report)
+                        .then(() => showToast("گزارش خطا کپی شد"))
+                        .catch(() => showToast("کپی گزارش انجام نشد"));
+                    } else {
+                      showToast("کپی خودکار در این مرورگر پشتیبانی نمی‌شود");
+                    }
+                  }}
+                >
+                  کپی گزارش
+                </button>
+                {errorCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      clearClientErrors();
+                      setErrorCount(0);
+                      showToast("گزارش خطاها پاک شد");
+                    }}
+                  >
+                    پاک کردن
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </section>

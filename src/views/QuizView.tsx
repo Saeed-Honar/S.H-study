@@ -25,8 +25,7 @@ import {
   getReferenceMismatchNote,
   hasReferenceMismatch,
   isResidencyQuestion,
-  orderChapterQuestionsGuided,
-  toFaDigits
+  orderChapterQuestionsGuided
 } from "../core/quizLogic";
 import { hooks, modalState, notify, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
@@ -40,7 +39,17 @@ import {
 } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml } from "../components/MarkdownHtml";
-import { AmorphousNode, ProgressCylinder } from "../components/ChapterVisuals";
+import {
+  QuizChapterPicker,
+  QuizExamGroupPicker,
+  QuizModePicker,
+  QuizSubjectPicker
+} from "./quiz/QuizLobby";
+import {
+  QuizChapterSummary,
+  QuizPaletteDrawer,
+  QuizPeriodDrawer
+} from "./quiz/QuizDrawers";
 
 const PALETTE_PAGE_SIZE = 20;
 
@@ -419,399 +428,50 @@ export default function QuizView() {
 
   // 1) Subject picker
   if (!courseMeta) {
-    return (
-      <>
-        <div className="breadcrumb-row">
-          <button type="button" className="crumb-btn" onClick={goHub}>
-            صفحه اصلی
-          </button>
-          <span>/</span>
-          <span className="crumb-current" dir="ltr">
-            Quiz
-          </span>
-        </div>
-        <div className="view-header-bar">
-          <div className="view-header-start">
-            <button type="button" className="btn btn-sm" onClick={goHub}>
-              <Icon name="arrowRight" className="ico-slot-xs" />
-              <span>بازگشت</span>
-            </button>
-            <h1 className="view-title" dir="ltr">
-              Quiz
-            </h1>
-          </div>
-        </div>
-        <div className="subject-grid">
-          {AVAILABLE_COURSES.map((c) => {
-            const idx = state.courseIndexCache.get(c.id);
-            const qTotal =
-              idx?.total_questions ||
-              (idx?.chapters || []).reduce((s, ch) => s + Number(ch.question_count || ch.questions_count || 0), 0);
-            return (
-              <div key={c.id} className="subject-card-shell">
-                <button
-                  type="button"
-                  className="subject-card"
-                  onClick={() => {
-                    state.selectedQuizCourseId = c.id;
-                    state.quizMode = null;
-                    state.quizExamGroup = null;
-                    state.quizChapterId = null;
-                    state.quizLessonId = null;
-                    state.quizExamPeriod = "all";
-                    setSessionPick(null);
-                    void fetchCourseChartIndex(c.id);
-                    void fetchCourseExamIndex(c.id);
-                    hooks.render(true, true);
-                  }}
-                >
-                  <span className="subject-art">
-                    <img src={c.art} alt={c.titleFa} width="88" height="88" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="subject-name">{c.titleFa}</span>
-                  {qTotal > 0 && (
-                    <span className="subject-count-pill">
-                      <bdi dir="ltr">{qTotal}</bdi> تست
-                    </span>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </>
-    );
+    return <QuizSubjectPicker goHub={goHub} onClearPick={() => setSessionPick(null)} />;
   }
 
   // 2) Mode picker
   if (!mode) {
     return (
-      <>
-        <div className="breadcrumb-row">
-          <button type="button" className="crumb-btn" onClick={goHub}>
-            صفحه اصلی
-          </button>
-          <span>/</span>
-          <button
-            type="button"
-            className="crumb-btn"
-            dir="ltr"
-            onClick={() => {
-              state.selectedQuizCourseId = null;
-              hooks.render(true, true);
-            }}
-          >
-            Quiz
-          </button>
-          <span>/</span>
-          <span className="crumb-current">{courseMeta.titleFa}</span>
-        </div>
-
-        <div className="view-header-bar">
-          <div className="view-header-start">
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => {
-                state.selectedQuizCourseId = null;
-                hooks.render(true, true);
-              }}
-            >
-              <Icon name="arrowRight" className="ico-slot-xs" />
-              <span>بازگشت</span>
-            </button>
-            <span className="header-mini-art">
-              <img src={courseMeta.art} alt="" width="38" height="38" />
-            </span>
-            <h1 className="view-title">{courseMeta.titleFa}</h1>
-          </div>
-          <button
-            type="button"
-            className="chart-halo-btn"
-            aria-label={`نمودار ${courseMeta.titleFa}`}
-            title="نمودار سوالات"
-            onClick={() => {
-              modalState.qchartTarget = {
-                kind: "course",
-                courseId: courseMeta.id,
-                title: `نمودار ${courseMeta.titleFa}`
-              };
-              notify();
-            }}
-          >
-            <Icon name="yieldChart" className="ico-slot-sm" />
-          </button>
-        </div>
-
-        <div className="quiz-modes-grid">
-          <button
-            type="button"
-            className="quiz-mode-card"
-            onClick={() => {
-              state.quizMode = "chapter";
-              state.quizChapterId = null;
-              state.quizLessonId = null;
-              setSessionPick(null);
-              hooks.render(true, true);
-            }}
-          >
-            <span className="quiz-mode-ico" aria-hidden="true">
-              <Icon name="listOrdered" className="ico-slot" />
-            </span>
-            <h2 className="quiz-mode-title">فصل به فصل</h2>
-            <p className="quiz-mode-sub">آموزشی از صفر به صد</p>
-          </button>
-
-          <button
-            type="button"
-            className="quiz-mode-card"
-            onClick={() => {
-              state.quizMode = "exam_desc";
-              state.quizExamGroup = null;
-              state.quizExamPeriod = "all";
-              setSessionPick(null);
-              hooks.render(true, true);
-            }}
-          >
-            <span className="quiz-mode-ico mode-exam" aria-hidden="true">
-              <Icon name="calendar" className="ico-slot" />
-            </span>
-            <h2 className="quiz-mode-title">طبق آزمون</h2>
-            <p className="quiz-mode-sub">پیش‌کارورزی و دستیاری</p>
-          </button>
-
-          <button
-            type="button"
-            className="quiz-mode-card"
-            onClick={() => {
-              state.quizMode = "mixed";
-              state.quizMixedIds = [];
-              state.quizIndex = 0;
-              setSessionPick(null);
-              hooks.render(true, true);
-            }}
-          >
-            <span className="quiz-mode-ico mode-mixed" aria-hidden="true">
-              <Icon name="shuffle" className="ico-slot" />
-            </span>
-            <h2 className="quiz-mode-title">ترکیبی</h2>
-            <p className="quiz-mode-sub">مرور تصادفی</p>
-          </button>
-        </div>
-      </>
+      <QuizModePicker
+        courseMeta={courseMeta}
+        goHub={goHub}
+        onClearPick={() => setSessionPick(null)}
+      />
     );
   }
 
   // 3) Chapter picker
   if (mode === "chapter" && !chapterId) {
-    const courseIdx = state.courseIndexCache.get(courseMeta.id);
-    const counts = chapterProgressCounts;
-
     return (
-      <>
-        <div className="breadcrumb-row">
-          <button type="button" className="crumb-btn" onClick={goHub}>
-            صفحه اصلی
-          </button>
-          <span>/</span>
-          <button
-            type="button"
-            className="crumb-btn"
-            onClick={() => {
-              state.quizMode = null;
-              hooks.render(true, true);
-            }}
-          >
-            {courseMeta.titleFa}
-          </button>
-          <span>/</span>
-          <span className="crumb-current">فصل به فصل</span>
-        </div>
-
-        <div className="view-header-bar">
-          <div className="view-header-start">
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => {
-                state.quizMode = null;
-                hooks.render(true, true);
-              }}
-            >
-              <Icon name="arrowRight" className="ico-slot-xs" />
-              <span>بازگشت</span>
-            </button>
-            <span className="header-mini-art">
-              <img src={courseMeta.art} alt="" width="38" height="38" />
-            </span>
-            <h1 className="view-title">فصل‌های {courseMeta.titleFa}</h1>
-          </div>
-          <button
-            type="button"
-            className="chart-halo-btn"
-            aria-label={`نمودار ${courseMeta.titleFa}`}
-            title="نمودار سوالات"
-            onClick={() => {
-              modalState.qchartTarget = {
-                kind: "course",
-                courseId: courseMeta.id,
-                title: `نمودار ${courseMeta.titleFa}`
-              };
-              notify();
-            }}
-          >
-            <Icon name="yieldChart" className="ico-slot-sm" />
-          </button>
-        </div>
-
-        <div className="chapter-stations-list">
-          {(courseIdx?.chapters || []).map((ch, idx) => {
-            const st = counts.get(ch.unit_id) || {
-              total: Number(ch.question_count || ch.questions_count || 0),
-              answered: 0
-            };
-            if (!st.total) return null;
-            const fullDone = st.total > 0 && st.answered >= st.total;
-            const isStarted = st.answered > 0 && !fullDone;
-            const nodeState: "untouched" | "current" | "done" = fullDone
-              ? "done"
-              : isStarted
-                ? "current"
-                : "untouched";
-
-            return (
-              <button
-                key={ch.unit_id}
-                type="button"
-                className="unified-chapter-card"
-                onMouseEnter={() => prefetchCourseChapterQuestions(courseMeta.id, ch.unit_id)}
-                onTouchStart={() => prefetchCourseChapterQuestions(courseMeta.id, ch.unit_id)}
-                onClick={() => {
-                  state.quizChapterId = ch.unit_id;
-                  state.quizLessonId = null;
-                  state.quizIndex = 0;
-                  state.quizPalettePage = 0;
-                  setSessionPick(null);
-                  setChapterFilter("all");
-                  state.quizPaletteOpen = false;
-                  chapterJumpDoneRef.current = `pending:${courseMeta.id}:${ch.unit_id}:`;
-                  hooks.render(true, true);
-                }}
-              >
-                <div className="unified-chapter-start">
-                  <div className="unified-chapter-node">
-                    <AmorphousNode
-                      seedIdx={(ch.number || idx + 1) + idx}
-                      imgSrc={courseMeta.art}
-                      accentColor={courseMeta.accent}
-                      stateCls={nodeState}
-                      chapterNum={ch.number || idx + 1}
-                    />
-                    <ProgressCylinder
-                      total={st.total || 1}
-                      done={st.answered}
-                      accentColor={courseMeta.accent}
-                      unitLabel="تست"
-                      compactLabel={false}
-                    />
-                  </div>
-                  <div style={{ minWidth: 0, textAlign: "right" }}>
-                    <div className="chapter-kicker-label is-quiz">فصل {toFaDigits(ch.number || idx + 1)}</div>
-                    <div className="unified-chapter-title">{cleanTitle(ch.title_fa || ch.title)}</div>
-                    <div className="unified-chapter-meta">
-                      <bdi dir="ltr">
-                        {st.answered} / {st.total}
-                      </bdi>{" "}
-                      تست
-                    </div>
-                  </div>
-                </div>
-                <span className="ico-slot-sm" style={{ color: "var(--text-muted)", flexShrink: 0 }} aria-hidden="true">
-                  <Icon name="arrowLeft" className="ico-slot-sm" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </>
+      <QuizChapterPicker
+        courseMeta={courseMeta}
+        chapterProgressCounts={chapterProgressCounts}
+        goHub={goHub}
+        onSelectChapter={(unitId) => {
+          state.quizChapterId = unitId;
+          state.quizLessonId = null;
+          state.quizIndex = 0;
+          state.quizPalettePage = 0;
+          setSessionPick(null);
+          setChapterFilter("all");
+          state.quizPaletteOpen = false;
+          chapterJumpDoneRef.current = `pending:${courseMeta.id}:${unitId}:`;
+          hooks.render(true, true);
+        }}
+      />
     );
   }
 
   // 4) Exam group picker (Pre-internship TOP, Residency + Board BOTTOM)
   if (mode === "exam_desc" && !examGroup) {
-    const ei = state.courseExamIndexCache.get(courseMeta.id);
-    const preCount = getExamGroupCount(ei, "pre_internship");
-    const resCount = getExamGroupCount(ei, "residency");
-
-    const openGroup = (g: QuizExamGroup) => {
-      state.quizExamGroup = g;
-      state.quizExamPeriod = "all";
-      state.quizIndex = 0;
-      setSessionPick(null);
-      state.quizPaletteOpen = false;
-      state.quizPeriodOpen = false;
-      hooks.render(true, true);
-    };
-
     return (
-      <>
-        <div className="breadcrumb-row">
-          <button type="button" className="crumb-btn" onClick={goHub}>
-            صفحه اصلی
-          </button>
-          <span>/</span>
-          <button
-            type="button"
-            className="crumb-btn"
-            onClick={() => {
-              state.quizMode = null;
-              hooks.render(true, true);
-            }}
-          >
-            {courseMeta.titleFa}
-          </button>
-          <span>/</span>
-          <span className="crumb-current">طبق آزمون</span>
-        </div>
-
-        <div className="view-header-bar">
-          <div className="view-header-start">
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => {
-                state.quizMode = null;
-                hooks.render(true, true);
-              }}
-            >
-              <Icon name="arrowRight" className="ico-slot-xs" />
-              <span>بازگشت</span>
-            </button>
-            <h1 className="view-title">انتخاب آزمون · {courseMeta.titleFa}</h1>
-          </div>
-        </div>
-
-        <div className="quiz-exam-split-grid">
-          <button type="button" className="quiz-mode-card quiz-exam-card" onClick={() => openGroup("pre_internship")}>
-            <span className="quiz-mode-ico" aria-hidden="true">
-              <Icon name="calendar" className="ico-slot" />
-            </span>
-            <h2 className="quiz-mode-title">پیش‌کارورزی</h2>
-            <span className="subject-count-pill">
-              <bdi dir="ltr">{preCount}</bdi> تست
-            </span>
-          </button>
-          <button type="button" className="quiz-mode-card quiz-exam-card" onClick={() => openGroup("residency")}>
-            <span className="quiz-mode-ico mode-exam" aria-hidden="true">
-              <Icon name="stethoscope" className="ico-slot" />
-            </span>
-            <h2 className="quiz-mode-title">دستیاری</h2>
-            <span className="subject-count-pill">
-              <bdi dir="ltr">{resCount}</bdi> تست · شامل بورد
-            </span>
-          </button>
-        </div>
-      </>
+      <QuizExamGroupPicker
+        courseMeta={courseMeta}
+        goHub={goHub}
+        onClearPick={() => setSessionPick(null)}
+      />
     );
   }
 
@@ -1181,139 +841,45 @@ export default function QuizView() {
       </div>
 
       {isExamMode && state.quizPeriodOpen && periodOptions.length > 1 && (
-        <div className="quiz-period-drawer">
-          <div className="quiz-palette-head">
-            <div className="quiz-period-head-title">
-              <img src={SECTION_ART.quizExamFilter} alt="" width="18" height="18" />
-              <span>دوره‌های {examGroupLabel}</span>
-              <span className="pill-sm">
-                <bdi dir="ltr">{periodOptions.length - 1}</bdi>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                state.quizPeriodOpen = false;
-                forceTick((n) => n + 1);
-              }}
-            >
-              <Icon name="close" className="ico-slot-xs" />
-              <span>بستن</span>
-            </button>
-          </div>
-          <div className="quiz-period-grid">
-            {periodOptions.map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                className={`quiz-period-chip ${examPeriod === opt.key ? "is-active" : ""} ${opt.key === "other" ? "is-other" : ""} ${opt.key === "board" ? "is-board" : ""} ${opt.key === "all" ? "is-all" : ""}`}
-                onClick={() => {
-                  state.quizExamPeriod = opt.key;
-                  state.quizIndex = 0;
-                  state.quizPeriodOpen = false;
-                  setSessionPick(null);
-                  forceTick((n) => n + 1);
-                }}
-              >
-                <span className="quiz-period-name">{opt.label}</span>
-                <span className="quiz-period-count">
-                  <bdi dir="ltr">{opt.count}</bdi>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <QuizPeriodDrawer
+          examGroupLabel={examGroupLabel}
+          examPeriod={examPeriod}
+          periodOptions={periodOptions}
+          onClose={() => {
+            state.quizPeriodOpen = false;
+            forceTick((n) => n + 1);
+          }}
+          onSelectPeriod={(key) => {
+            state.quizExamPeriod = key;
+            state.quizIndex = 0;
+            state.quizPeriodOpen = false;
+            setSessionPick(null);
+            forceTick((n) => n + 1);
+          }}
+        />
       )}
 
       {state.quizPaletteOpen && (
-        <div className="quiz-palette-drawer">
-          <div className="quiz-palette-head">
-            <form className="quiz-goto-form" onSubmit={handleGotoSubmit}>
-              <label className="setting-label" htmlFor="quizGotoInput" style={{ fontSize: 12 }}>
-                برو به
-              </label>
-              <input
-                className="quiz-goto-input"
-                id="quizGotoInput"
-                type="number"
-                min={1}
-                max={activeList.length}
-                inputMode="numeric"
-                placeholder={String(safeIdx + 1)}
-                value={gotoInput}
-                onChange={(e) => setGotoInput(e.target.value)}
-              />
-              <button type="submit" className="btn btn-primary btn-sm">
-                برو
-              </button>
-            </form>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                state.quizPaletteOpen = false;
-                forceTick((n) => n + 1);
-              }}
-            >
-              <Icon name="close" className="ico-slot-xs" />
-              <span>بستن</span>
-            </button>
-          </div>
-          <div className="quiz-palette-grid">
-            {pageSlice.map((item, localI) => {
-              const idx = pageStart + localI;
-              const st = state.profile?.quizStats?.[item.q_id];
-              const cls =
-                idx === safeIdx
-                  ? "current"
-                  : st && st.ok > 0 && st.ok >= (st.err || 0)
-                    ? "q-ok"
-                    : st && st.err > 0
-                      ? "q-bad"
-                      : "";
-              return (
-                <button
-                  key={item.q_id}
-                  type="button"
-                  className={`q-num-pill ${cls}`}
-                  onClick={() => goIndex(idx)}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
-          </div>
-          <div className="quiz-palette-pager">
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={pPage <= 0}
-              onClick={() => {
-                state.quizPalettePage = Math.max(0, pPage - 1);
-                forceTick((n) => n + 1);
-              }}
-            >
-              صفحه قبل
-            </button>
-            <span className="pill-sm">
-              <bdi dir="ltr">
-                {pPage + 1} / {totalPalettePages}
-              </bdi>
-            </span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={pPage >= totalPalettePages - 1}
-              onClick={() => {
-                state.quizPalettePage = Math.min(totalPalettePages - 1, pPage + 1);
-                forceTick((n) => n + 1);
-              }}
-            >
-              صفحه بعد
-            </button>
-          </div>
-        </div>
+        <QuizPaletteDrawer
+          activeLength={activeList.length}
+          safeIdx={safeIdx}
+          pageSlice={pageSlice}
+          pageStart={pageStart}
+          pPage={pPage}
+          totalPalettePages={totalPalettePages}
+          gotoInput={gotoInput}
+          setGotoInput={setGotoInput}
+          onGotoSubmit={handleGotoSubmit}
+          onGoIndex={goIndex}
+          onChangePage={(nextPage) => {
+            state.quizPalettePage = nextPage;
+            forceTick((n) => n + 1);
+          }}
+          onClose={() => {
+            state.quizPaletteOpen = false;
+            forceTick((n) => n + 1);
+          }}
+        />
       )}
 
       <article className="card quiz-card" id="activeQuizCard">
@@ -1553,43 +1119,17 @@ export default function QuizView() {
             </div>
           )}
         </div>
-        {mode === "chapter" && isLastQ && showChapterSummary && (() => {
-          let okCount = 0;
-          let errCount = 0;
-          for (const item of activeList) {
-            const ans = state.profile?.quizAnswers?.[item.q_id];
-            if (typeof ans?.selectedIndex !== "number") continue;
-            if (ans.selectedIndex === item.correct_index) okCount += 1;
-            else errCount += 1;
-          }
-          const answeredTotal = okCount + errCount;
-          const acc = answeredTotal > 0 ? Math.round((okCount / answeredTotal) * 100) : 0;
-          return (
-            <div className="chapter-summary-card">
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>خلاصه عملکرد این فصل</div>
-              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: 13.5, marginBottom: 10 }}>
-                <span>درصد صحت: <bdi dir="ltr">{acc}%</bdi></span>
-                <span style={{ color: "var(--ok-text)" }}>صحیح: <bdi dir="ltr">{okCount}</bdi></span>
-                <span style={{ color: "var(--err-text)" }}>غلط: <bdi dir="ltr">{errCount}</bdi></span>
-                <span>کل: <bdi dir="ltr">{activeList.length}</bdi></span>
-              </div>
-              {errCount > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => {
-                    setChapterFilter("wrong");
-                    state.quizIndex = 0;
-                    setSessionPick(null);
-                    setShowChapterSummary(false);
-                  }}
-                >
-                  مرور فقط غلط‌ها (<bdi dir="ltr">{errCount}</bdi>)
-                </button>
-              )}
-            </div>
-          );
-        })()}
+        {mode === "chapter" && isLastQ && showChapterSummary && (
+          <QuizChapterSummary
+            activeList={activeList}
+            onReviewWrong={() => {
+              setChapterFilter("wrong");
+              state.quizIndex = 0;
+              setSessionPick(null);
+              setShowChapterSummary(false);
+            }}
+          />
+        )}
       </article>
     </>
   );

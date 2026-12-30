@@ -1,6 +1,11 @@
 import type { Profile } from "../types";
 import { ACTIVE_USER_KEY, AUTH_RESET_EPOCH, AUTH_RESET_KEY, DATA_RESET_EPOCH, PUZZLES_COMPLETE } from "./constants";
+import { lsGet, lsKeys, lsRemove, lsSet } from "./safeStorage";
 import { state } from "./store";
+
+export { lsGet, lsKeys, lsRemove, lsSet };
+
+const LS_PROFILE_MIRROR_MAX_BYTES = 256_000;
 
 const DB_NAME = "mcgee_study_db";
 const STORE_NAME = "profiles";
@@ -118,34 +123,47 @@ export async function loadLocalProfile(code: string): Promise<Profile> {
       return checked;
     }
   }
-  try {
-    const raw = localStorage.getItem(`mcgee_profile_${code}`);
-    if (raw) {
+  const raw = lsGet(`mcgee_profile_${code}`);
+  if (raw) {
+    try {
       const p = normalizeProfile(JSON.parse(raw) as Partial<Profile>, code);
       const checked = applyResetEpochIfNeeded(p);
       if (checked !== p) await saveLocalOnly(checked);
       return checked;
+    } catch {
+      // ignore corrupt storage
     }
-  } catch {
-    // ignore corrupt storage
   }
   return defaultProfile(code);
 }
 
-const pendingLsWrites = new Map<string, Profile>();
+const pendingLsWrites = new Map<string, { profile: Profile; idbOk: boolean }>();
 let lsFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function writeProfileMirror(code: string, profile: Profile, idbOk: boolean): boolean {
+  const key = `mcgee_profile_${code}`;
+  let serialized = "";
+  try {
+    serialized = JSON.stringify(profile);
+  } catch {
+    return false;
+  }
+  // If IndexedDB persisted successfully and the profile grew large, drop the redundant
+  // localStorage mirror to protect the ~5MB quota and avoid main-thread write stalls.
+  if (idbOk && serialized.length > LS_PROFILE_MIRROR_MAX_BYTES) {
+    lsRemove(key);
+    return false;
+  }
+  return lsSet(key, serialized);
+}
 
 function flushLocalStorageMirror(): void {
   if (lsFlushTimer) {
     clearTimeout(lsFlushTimer);
     lsFlushTimer = null;
   }
-  for (const [code, profile] of pendingLsWrites.entries()) {
-    try {
-      localStorage.setItem(`mcgee_profile_${code}`, JSON.stringify(profile));
-    } catch {
-      // ignore quota error
-    }
+  for (const [code, entry] of pendingLsWrites.entries()) {
+    writeProfileMirror(code, entry.profile, entry.idbOk);
   }
   pendingLsWrites.clear();
 }
@@ -161,21 +179,22 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
 
 export async function saveLocalOnly(profile: Profile | null | undefined): Promise<void> {
   if (!profile || !profile.code) return;
-  pendingLsWrites.set(profile.code, profile);
-  if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 350);
+  let idbOk = false;
   const db = await openDB();
   if (db) {
-    await new Promise<void>((resolve) => {
+    idbOk = await new Promise<boolean>((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).put(profile);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
       } catch {
-        resolve();
+        resolve(false);
       }
     });
   }
+  pendingLsWrites.set(profile.code, { profile, idbOk });
+  if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 350);
 }
 
 export async function saveAndSync(profile: Profile | null | undefined, immediate = false): Promise<void> {
@@ -186,20 +205,13 @@ export async function saveAndSync(profile: Profile | null | undefined, immediate
 }
 
 export async function enforceAuthResetEpoch(): Promise<boolean> {
-  const seen = Number(localStorage.getItem(AUTH_RESET_KEY) || 0);
+  const seen = Number(lsGet(AUTH_RESET_KEY) || 0);
   if (seen >= AUTH_RESET_EPOCH) return false;
-  try {
-    localStorage.removeItem(ACTIVE_USER_KEY);
-    const toRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("mcgee_profile_")) toRemove.push(k);
-    }
-    toRemove.forEach((k) => localStorage.removeItem(k));
-    localStorage.setItem(AUTH_RESET_KEY, String(AUTH_RESET_EPOCH));
-  } catch {
-    // ignore storage errors
-  }
+  lsRemove(ACTIVE_USER_KEY);
+  lsKeys()
+    .filter((k) => k.startsWith("mcgee_profile_"))
+    .forEach((k) => lsRemove(k));
+  lsSet(AUTH_RESET_KEY, String(AUTH_RESET_EPOCH));
   const db = await openDB();
   if (db) {
     await new Promise<void>((resolve) => {

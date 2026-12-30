@@ -1,0 +1,156 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { buildCurrentHash } from "../src/core/router";
+import {
+  consumeTabSlideDir,
+  getCurrentTabIndex,
+  PRIMARY_TABS,
+  setNextTabSlideDir
+} from "../src/core/swipe";
+import { isRealStudyActive } from "../src/core/studyTimer";
+import { runHybridQuickSearch, resetHybridSearchCache } from "../src/core/hybridSearch";
+import { state } from "../src/core/store";
+import { ErrorBoundary } from "../src/components/ErrorBoundary";
+import { useModalA11y } from "../src/hooks/useModalA11y";
+import { clearClientErrors, readClientErrors } from "../src/core/errorLog";
+import { defaultProfile } from "../src/core/storage";
+
+describe("Phase 5 core & a11y tests", () => {
+  beforeEach(() => {
+    state.isAuthenticated = true;
+    state.profile = defaultProfile("test");
+    state.view = "hub";
+    state.selectedQuizCourseId = null;
+    state.selectedCourseId = null;
+    state.quizMode = null;
+    state.quizChapterId = null;
+    state.quizExamGroup = null;
+    state.activeChapter = null;
+    state.activeBookId = "mcgee";
+    resetHybridSearchCache();
+    clearClientErrors();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("buildCurrentHash handles auth, views, and quiz routes", () => {
+    state.isAuthenticated = false;
+    expect(buildCurrentHash()).toBe("#login");
+
+    state.isAuthenticated = true;
+    state.view = "hub";
+    expect(buildCurrentHash()).toBe("#hub");
+
+    state.view = "learning";
+    expect(buildCurrentHash()).toBe("#learning");
+
+    state.view = "comprehensive";
+    state.selectedCourseId = "cardiology";
+    expect(buildCurrentHash()).toBe("#comprehensive/cardiology");
+
+    state.view = "quiz";
+    state.selectedQuizCourseId = "pharmacology";
+    state.quizMode = "chapter";
+    state.quizChapterId = "ch_001";
+    state.quizIndex = 4;
+    expect(buildCurrentHash()).toBe("#quiz/pharmacology/chapter/ch_001/4");
+
+    state.quizMode = "exam_desc";
+    state.quizExamGroup = "residency";
+    state.quizIndex = 12;
+    expect(buildCurrentHash()).toBe("#quiz/pharmacology/exam_desc/residency/12");
+  });
+
+  it("swipe RTL helpers track primary tab order and slide direction", () => {
+    expect(PRIMARY_TABS).toEqual(["hub", "learning", "quiz", "profile", "settings"]);
+    state.view = "hub";
+    expect(getCurrentTabIndex()).toBe(0);
+    state.view = "quiz";
+    state.selectedQuizCourseId = "cardiology";
+    expect(getCurrentTabIndex()).toBe(-1);
+    state.selectedQuizCourseId = null;
+    expect(getCurrentTabIndex()).toBe(2);
+
+    setNextTabSlideDir("hub", "profile");
+    expect(consumeTabSlideDir()).toBe("to-left");
+    expect(consumeTabSlideDir()).toBe("");
+
+    setNextTabSlideDir("settings", "learning");
+    expect(consumeTabSlideDir()).toBe("to-right");
+  });
+
+  it("isRealStudyActive only counts active reader or live quiz", () => {
+    state.view = "hub";
+    expect(isRealStudyActive()).toBe(false);
+
+    state.view = "quiz";
+    state.selectedQuizCourseId = "cardiology";
+    state.quizMode = "chapter";
+    state.quizChapterId = null;
+    expect(isRealStudyActive()).toBe(false);
+
+    state.quizChapterId = "ch_001";
+    expect(isRealStudyActive()).toBe(true);
+
+    state.quizMode = "mixed";
+    state.quizChapterId = null;
+    expect(isRealStudyActive()).toBe(true);
+  });
+
+  it("runHybridQuickSearch finds Persian and English course titles", () => {
+    const faHits = runHybridQuickSearch("قلب", 5);
+    expect(faHits.some((h) => h.kind === "course" && h.courseId === "cardiology")).toBe(true);
+
+    const enHits = runHybridQuickSearch("pharma", 5);
+    expect(enHits.some((h) => h.kind === "course" && h.courseId === "pharmacology")).toBe(true);
+
+    expect(runHybridQuickSearch("ا", 5)).toEqual([]);
+  });
+
+  it("ErrorBoundary catches render failures, records diagnostic log, and renders alert", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    function Boom(): null {
+      throw new Error("boom test error");
+    }
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>
+    );
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    const errs = readClientErrors();
+    expect(errs.some((e) => e.source === "ErrorBoundary" && e.message.includes("boom test error"))).toBe(true);
+  });
+
+  it("useModalA11y closes on Escape and locks/restores body scroll", () => {
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      const ref = useModalA11y(open, () => setOpen(false));
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            باز کردن
+          </button>
+          {open && (
+            <div ref={ref} role="dialog" aria-modal="true">
+              <button type="button" onClick={() => setOpen(false)}>
+                بستن
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+    render(<Demo />);
+    fireEvent.click(screen.getByText("باز کردن"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+  });
+});
