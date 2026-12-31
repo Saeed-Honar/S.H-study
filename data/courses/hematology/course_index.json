@@ -2,79 +2,79 @@
   "course_id": "hematology",
   "title_fa": "خون و انکولوژی",
   "title_en": "Hematology & Oncology",
-  "version": "0.18.0",
+  "version": "0.21.0",
   "total_chapters": 18,
-  "total_questions": 728,
+  "total_questions": 909,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "آنمی و پُلی‌سیتمی",
       "lesson_count": 5,
-      "question_count": 53
+      "question_count": 64
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "آنمی فقر آهن و آنمی‌های اکتسابی ناشی از کاهش تولید",
       "lesson_count": 5,
-      "question_count": 65
+      "question_count": 92
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "آنمی‌های همولیتیک و آنمی ناشی از خونریزی‌های حاد",
       "lesson_count": 5,
-      "question_count": 63
+      "question_count": 79
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "اختلالات هموگلوبین",
       "lesson_count": 5,
-      "question_count": 63
+      "question_count": 73
     },
     {
       "unit_id": "ch_005",
       "number": 5,
       "title_fa": "آنمی آپلاستیک و میلودیسپلازی",
       "lesson_count": 5,
-      "question_count": 49
+      "question_count": 55
     },
     {
       "unit_id": "ch_006",
       "number": 6,
       "title_fa": "آنمی مگالوبلاستیک",
       "lesson_count": 5,
-      "question_count": 44
+      "question_count": 53
     },
     {
       "unit_id": "ch_007",
       "number": 7,
       "title_fa": "انتقال خون",
       "lesson_count": 5,
-      "question_count": 63
+      "question_count": 80
     },
     {
       "unit_id": "ch_008",
       "number": 8,
       "title_fa": "لوسمی میلوئید حاد (AML)",
       "lesson_count": 5,
-      "question_count": 42
+      "question_count": 52
     },
     {
       "unit_id": "ch_009",
       "number": 9,
       "title_fa": "لوسمی میلوئید مزمن (CML)",
       "lesson_count": 5,
-      "question_count": 36
+      "question_count": 42
     },
     {
       "unit_id": "ch_010",
       "number": 10,
       "title_fa": "اختلالات لنفوسیت‌ها",
       "lesson_count": 6,
-      "question_count": 76
+      "question_count": 92
     },
     {
       "unit_id": "ch_011",
@@ -88,14 +88,14 @@
       "number": 12,
       "title_fa": "بیماری‌های هموستاتیک و خونریزی‌دهنده",
       "lesson_count": 6,
-      "question_count": 67
+      "question_count": 83
     },
     {
       "unit_id": "ch_013",
       "number": 13,
       "title_fa": "اختلالات ترومبوتیک",
       "lesson_count": 5,
-      "question_count": 39
+      "question_count": 56
     },
     {
       "unit_id": "ch_014",
@@ -109,28 +109,28 @@
       "number": 15,
       "title_fa": "اپیدمیولوژی سرطان",
       "lesson_count": 3,
-      "question_count": 4
+      "question_count": 14
     },
     {
       "unit_id": "ch_016",
       "number": 16,
       "title_fa": "اصول درمان سرطان",
       "lesson_count": 2,
-      "question_count": 5
+      "question_count": 11
     },
     {
       "unit_id": "ch_017",
       "number": 17,
       "title_fa": "سرطان ریه",
       "lesson_count": 6,
-      "question_count": 29
+      "question_count": 30
     },
     {
       "unit_id": "ch_018",
       "number": 18,
       "title_fa": "سندرم‌های پارانئوپلاستیک آندوکرینولوژیک - هماتولوژیک",
       "lesson_count": 8,
-      "question_count": 20
+      "question_count": 23
     }
   ]
 }
