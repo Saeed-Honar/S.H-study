@@ -2,37 +2,121 @@
   "course_id": "gastroenterology",
   "title_fa": "گوارش و کبد",
   "title_en": "Gastroenterology",
-  "version": "0.4.0",
-  "total_chapters": 4,
-  "total_questions": 195,
+  "version": "0.16.9",
+  "total_chapters": 16,
+  "total_questions": 922,
   "chapters": [
     {
       "unit_id": "ch_001",
       "number": 1,
       "title_fa": "درد شکمی و سوءجذب",
       "lesson_count": 4,
-      "question_count": 27
+      "question_count": 35
     },
     {
       "unit_id": "ch_002",
       "number": 2,
       "title_fa": "اسهال و یبوست",
       "lesson_count": 8,
-      "question_count": 65
+      "question_count": 82
     },
     {
       "unit_id": "ch_003",
       "number": 3,
       "title_fa": "خونریزی‌های گوارشی",
       "lesson_count": 8,
-      "question_count": 56
+      "question_count": 92
     },
     {
       "unit_id": "ch_004",
       "number": 4,
       "title_fa": "بیماری‌های مری",
       "lesson_count": 7,
-      "question_count": 47
+      "question_count": 76
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "زخم پپتیک",
+      "lesson_count": 10,
+      "question_count": 102
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "سندرم روده تحریک‌پذیر (IBS)",
+      "lesson_count": 5,
+      "question_count": 52
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "بیماری‌های التهابی روده",
+      "lesson_count": 7,
+      "question_count": 62
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "تومورهای دستگاه گوارش",
+      "lesson_count": 5,
+      "question_count": 23
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "بیماری‌های پانکراس",
+      "lesson_count": 9,
+      "question_count": 69
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "اختلالات کیسه صفرا و مجاری صفراوی",
+      "lesson_count": 10,
+      "question_count": 52
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "روش برخورد با بیماری‌های کبدی",
+      "lesson_count": 8,
+      "question_count": 23
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "زردی",
+      "lesson_count": 8,
+      "question_count": 36
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "هیپربیلی‌روبینمی‌ها",
+      "lesson_count": 4,
+      "question_count": 22
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "هپاتیت حاد ویروسی",
+      "lesson_count": 11,
+      "question_count": 112
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "نارسایی حاد کبد",
+      "lesson_count": 3,
+      "question_count": 10
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "سیروز و عوارض آن",
+      "lesson_count": 9,
+      "question_count": 74
     }
   ]
 }

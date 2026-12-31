@@ -1,0 +1,45 @@
+{
+  "course_id": "orthopedics",
+  "title_fa": "ارتوپدی",
+  "title_en": "Orthopedics",
+  "version": "0.5.0",
+  "total_chapters": 5,
+  "total_questions": 143,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "بیماری‌های ستون مهره‌ها",
+      "lesson_count": 8,
+      "question_count": 56
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "بیماری‌های ناحیه شانه",
+      "lesson_count": 8,
+      "question_count": 32
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "بیماری‌های ناحیه آرنج",
+      "lesson_count": 3,
+      "question_count": 10
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "بیماری‌های مچ دست",
+      "lesson_count": 6,
+      "question_count": 16
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "بیماری‌های دست",
+      "lesson_count": 10,
+      "question_count": 29
+    }
+  ]
+}
