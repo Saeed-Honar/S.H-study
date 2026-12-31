@@ -2093,68 +2093,9 @@ body.theme-dark .vault-filter-selects select.search-input {
 
 
 
-/* ========== Phase 3 Layout Architecture: Course Groups, Tablet Hub & Reading Measure ========== */
+/* ========== Phase 3 Layout Architecture: Tablet Hub, Reading Measure & SVG QChart ========== */
 
-/* 1. Course grouping sections (orphan-free uniform-width auto-fill grid) */
-.course-groups-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.course-group-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.course-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.course-group-title {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-bright);
-  letter-spacing: 0;
-}
-
-.course-group-count {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.subject-grid.is-grouped {
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 12px;
-}
-
-@media (max-width: 640px) {
-  .course-groups-stack {
-    gap: 18px;
-  }
-  .subject-grid.is-grouped {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1024px) {
-  .subject-grid.is-grouped {
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-    gap: 12px;
-  }
-}
-
-/* 2. Balanced tablet HubView 5-tile grid (row 1: 3 equal, row 2: 2 balanced wide) */
+/* 1. Balanced tablet HubView 5-tile grid (row 1: 3 equal, row 2: 2 balanced wide) */
 @media (min-width: 581px) and (max-width: 960px) {
   .hub-square-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
