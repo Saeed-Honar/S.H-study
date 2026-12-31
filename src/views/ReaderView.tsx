@@ -3,6 +3,7 @@ import { AVAILABLE_COURSES, PART_WEB_ICONS, PUZZLES_COMPLETE, SECTION_ART } from
 import {
   fetchCourseChapterQuestions,
   findNextChapterId,
+  findNextCourseChapterId,
   getActiveBookMeta,
   hideScreenLoader,
   openBookChapter,
@@ -10,6 +11,7 @@ import {
   setActiveMicro,
   showScreenLoader
 } from "../core/loader";
+import { markStudyActivity } from "../core/studyTimer";
 import { renderMarkdown, stripDecorativeChapterBanner } from "../core/markdown";
 import { hooks, modalState, notify, state } from "../core/store";
 import { lsGet, lsSet, saveAndSync } from "../core/storage";
@@ -216,6 +218,10 @@ export default function ReaderView() {
     }
   }, [ch?.id, state.activeMicroIndex, sIdx, state.showFullMicro]);
 
+  useEffect(() => {
+    markStudyActivity();
+  }, [ch?.id, state.activeMicroIndex, sIdx]);
+
   const isCourse = state.activeSourceType === "course";
   const contentToRender = !ch || !micro
     ? ""
@@ -259,7 +265,15 @@ export default function ReaderView() {
   const isPersianContent = ch.lang === "fa" || hasPersian(contentToRender) || hasPersian(micro.title);
   const canPrev = (!state.showFullMicro && sIdx > 0) || state.activeMicroIndex > 0;
   const isLastMicro = state.activeMicroIndex === ch.micro_lessons.length - 1;
-  const isChapterEnd = isCourse && isLastMicro && (state.showFullMicro || isLastSlide);
+  const isChapterEndAny = isLastMicro && (state.showFullMicro || isLastSlide);
+  const isChapterEnd = isCourse && isChapterEndAny;
+  const nextCourseChapter =
+    isCourse && ch.courseId && ch.unit_id ? findNextCourseChapterId(ch.courseId, ch.unit_id) : null;
+  const nextBookChapterId =
+    !isCourse ? findNextChapterId(ch.id, ch.bookId || state.activeBookId || "mcgee") : null;
+  const hasNextChapter = isCourse ? Boolean(nextCourseChapter) : Boolean(nextBookChapterId);
+  const microWords = (micro.markdown || "").split(/\s+/).filter(Boolean).length;
+  const estReadMins = Math.max(1, Math.round(microWords / 165));
   const cachedQBundle = isCourse && ch.courseId ? state.courseQuestionsCache.get(ch.courseId) : null;
   const chapterQCount = isCourse
     ? cachedQBundle
@@ -318,25 +332,37 @@ export default function ReaderView() {
     }
   };
 
+  const goChapterList = async () => {
+    markMicroCompleteIfNeeded();
+    await saveAndSync(state.profile);
+    if (isCourse) {
+      state.selectedCourseId = state.activeCourseId;
+      state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+    } else {
+      state.view = "roadmap";
+    }
+    hooks.render(true, true);
+  };
+
+  const goNextChapter = async () => {
+    markMicroCompleteIfNeeded();
+    await saveAndSync(state.profile);
+    if (isCourse && ch.courseId && nextCourseChapter) {
+      await openCourseUnit(ch.courseId, nextCourseChapter.unitId, state.activeLessonMode || "comprehensive", 0, 0, true);
+    } else if (!isCourse && nextBookChapterId) {
+      await openBookChapter(ch.bookId || state.activeBookId || "mcgee", nextBookChapterId, 0, 0, true);
+    } else {
+      await goChapterList();
+    }
+  };
+
   const advanceToNextLesson = async () => {
     if (state.activeMicroIndex < ch.micro_lessons.length - 1) {
       setActiveMicro(state.activeMicroIndex + 1, 0);
       await saveAndSync(state.profile);
       hooks.render(true, true);
-    } else if (isCourse) {
-      await saveAndSync(state.profile);
-      state.selectedCourseId = state.activeCourseId;
-      state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
-      hooks.render(true, true);
     } else {
-      await saveAndSync(state.profile);
-      const targetBookId = ch.bookId || state.activeBookId || "mcgee";
-      const nextChId = findNextChapterId(ch.id, targetBookId);
-      if (nextChId) await openBookChapter(targetBookId, nextChId, 0, 0, true);
-      else {
-        state.view = "roadmap";
-        hooks.render(true, true);
-      }
+      await goChapterList();
     }
   };
 
@@ -513,7 +539,7 @@ export default function ReaderView() {
           )}
         </aside>
 
-        <article className={`card lesson-card ${state.showFullMicro ? "full-scroll-mode reader-full-scroll" : ""}`}>
+        <article className={`card lesson-card reading-desk-paper ${state.showFullMicro ? "full-scroll-mode reader-full-scroll" : ""} ${isDone ? "is-lesson-done" : ""}`}>
           <div className="reader-progress-track" aria-hidden="true">
             <div
               className="reader-progress-fill"
@@ -526,7 +552,7 @@ export default function ReaderView() {
           </div>
           {showTapHint && (
             <div className="reader-hint-bar is-slim" role="note">
-              <span>دو بار لمس روی هر پاراگراف برای ذخیره در Bank</span>
+              <span>دو بار لمس روی پاراگراف یا خانه جدول (یا نشانک ردیف) برای ذخیره در Bank</span>
               <button
                 type="button"
                 className="reader-hint-close"
@@ -558,9 +584,10 @@ export default function ReaderView() {
                 />
                 <span>
                   {isCourse
-                    ? `${ch.courseTitle || ""} · فصل ${ch.number || 1}`
-                    : `${activeBookMeta?.titleFa || "McGee"} · فصل ${ch.number || 1}`}
+                    ? `${ch.courseTitle || ""} · فصل ${enDigitsToFa(ch.number || 1)}`
+                    : `${activeBookMeta?.titleFa || "McGee"} · فصل ${enDigitsToFa(ch.number || 1)}`}
                 </span>
+                <span className="lesson-read-est">~{enDigitsToFa(estReadMins)} دقیقه مطالعه</span>
               </div>
               <h1 className="lesson-h1">{cleanTitle(micro.title)}</h1>
               {isDone && (
@@ -732,7 +759,7 @@ export default function ReaderView() {
             </button>
           </div>
 
-          <div className="paged-nav-row">
+          <div className={`paged-nav-row ${isChapterEndAny ? "is-chapter-end" : ""}`}>
             <button
               type="button"
               className="btn nav-action-btn btn-prev-red"
@@ -778,6 +805,26 @@ export default function ReaderView() {
               >
                 بعدی
               </button>
+            ) : isChapterEndAny ? (
+              <div className="reader-end-actions">
+                {hasNextChapter && (
+                  <button
+                    type="button"
+                    className="btn nav-action-btn btn-next-green btn-nav-compact"
+                    title={nextCourseChapter ? `فصل ${nextCourseChapter.number}: ${cleanTitle(nextCourseChapter.titleFa)}` : "فصل بعدی"}
+                    onClick={() => void goNextChapter()}
+                  >
+                    فصل بعدی
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn nav-action-btn btn-nav-list btn-nav-compact"
+                  onClick={() => void goChapterList()}
+                >
+                  فهرست
+                </button>
+              </div>
             ) : (
               <button
                 type="button"

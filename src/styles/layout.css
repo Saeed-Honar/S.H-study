@@ -210,11 +210,6 @@ body.theme-dark .btn-theme-toggle:hover { border-color: var(--ochre); background
   white-space: nowrap;
   flex-shrink: 0;
 }
-.stat-chip.timer.timer-running {
-  color: var(--ok-text);
-  border-color: color-mix(in oklch, var(--ok) 24%, transparent);
-  background: var(--ok-soft);
-}
 .mobile-only-btn { display: none; border-color: var(--border); background: var(--card); }
 
 .ecg-line {

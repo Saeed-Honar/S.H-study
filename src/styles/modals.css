@@ -258,19 +258,35 @@ body.theme-dark .segmented-ctrl {
   .modal { transform: none !important; }
 }
 
-/* Timer standby & user-paused states (only counts during active reading/quiz) */
+/* Timer 3-state visual indicators: running (green), paused (soft amber/orange), standby (neutral) */
 .stat-chip.timer.timer-standby {
-  opacity: 0.72;
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: var(--card);
+  opacity: 0.88;
 }
 .stat-chip.timer.timer-paused {
-  opacity: 0.92;
+  opacity: 1;
   border-style: dashed;
-  border-color: color-mix(in oklch, var(--ochre) 52%, var(--border));
-  color: var(--ochre);
-  background: color-mix(in oklch, var(--ochre-soft) 55%, var(--card));
+  border-color: rgba(209, 134, 34, 0.42);
+  color: #a86414;
+  background: rgba(242, 186, 86, 0.16);
+}
+body.theme-dark .stat-chip.timer.timer-paused {
+  border-color: rgba(240, 184, 88, 0.46);
+  color: #f0be6e;
+  background: rgba(226, 158, 54, 0.14);
 }
 .stat-chip.timer.timer-running {
-  border-color: color-mix(in oklch, var(--ok) 45%, var(--border));
+  opacity: 1;
+  color: var(--ok-text);
+  border-color: color-mix(in oklch, var(--ok) 46%, transparent);
+  background: color-mix(in oklch, var(--ok-soft) 115%, var(--card));
+}
+body.theme-dark .stat-chip.timer.timer-running {
+  color: #7ee0ac;
+  border-color: rgba(94, 198, 142, 0.44);
+  background: rgba(68, 168, 114, 0.16);
 }
 
 /* Chapter-end direct quiz button */

@@ -13,7 +13,7 @@ import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
 import { hooks, modalState, notify, state, syncMeta, ui, useAppVersion, useChromeVersion, useSyncStatus } from "./core/store";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
-import { startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
+import { getTimerDisplayMode, startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
 import {
   cancelAutoRetry,
   formatLastSyncTime,
@@ -126,6 +126,13 @@ function TopStatsChips({
   const streak = state.profile?.streak?.count || 0;
   const todayScore = getTodayScore(state.profile);
   const todayMins = getTodayMinutes(state.profile);
+  const timerMode = getTimerDisplayMode();
+  const timerTitle =
+    timerMode === "running"
+      ? "در حال ثبت زمان مطالعه (برای توقف بزنید)"
+      : timerMode === "paused"
+        ? "شمارنده متوقف است (برای ادامه بزنید)"
+        : "دقایق مطالعه امروز (هنگام درس یا تست فعال می‌شود)";
   return (
     <div className="context-stats">
       <div className="stat-chip streak" title="روزهای پیوسته مطالعه">
@@ -150,12 +157,12 @@ function TopStatsChips({
       </div>
       <button
         type="button"
-        className="stat-chip timer"
-        title="دقایق مطالعه امروز"
-        aria-label="توقف یا ادامه ثبت دقایق مطالعه"
+        className={`stat-chip timer timer-${timerMode}`}
+        title={timerTitle}
+        aria-label={timerTitle}
         onClick={toggleStudyTimer}
       >
-        <Icon name={state.timerPausedByUser ? "timerPaused" : "timer"} className="ico-slot-sm" />
+        <Icon name={timerMode === "paused" ? "timerPaused" : "timer"} className="ico-slot-sm" />
         <span className="tabular">{formatStudyDurationFa(todayMins, true)}</span>
       </button>
       <button
@@ -587,7 +594,7 @@ export default function App() {
 
       <div className="main-column" ref={mainColRef}>
         {showChrome && (
-          <header className="context-bar" id="topbar">
+          <header className={`context-bar ${getTimerDisplayMode() === "running" ? "is-study-live" : ""}`} id="topbar">
             <div className="context-inner">
               <div className="context-start">
                 <button

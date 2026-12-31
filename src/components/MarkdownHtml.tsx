@@ -28,6 +28,22 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
+    const rowBtn = target.closest(".tbl-row-save-btn") as HTMLButtonElement | null;
+    if (rowBtn && onChunkDoubleClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      const cid = rowBtn.dataset.rowChunkId || "";
+      const text = rowBtn.dataset.rowChunkText || "";
+      if (cid && text.trim()) {
+        onChunkDoubleClick(cid, text.trim(), rowBtn);
+        const tr = rowBtn.closest("tr");
+        const isNowSaved = rowBtn.classList.contains("saved");
+        tr?.classList.toggle("tbl-row-saved", isNowSaved);
+        const svg = rowBtn.querySelector("svg");
+        if (svg) svg.setAttribute("fill", isNowSaved ? "currentColor" : "none");
+      }
+      return;
+    }
     const zoomImg = target.closest("[data-zoom]") as HTMLImageElement | null;
     if (zoomImg) {
       const src = zoomImg.getAttribute("data-zoom") || zoomImg.getAttribute("src");

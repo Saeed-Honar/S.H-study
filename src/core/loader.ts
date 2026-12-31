@@ -784,6 +784,17 @@ export function findNextChapterId(currChId: string, bookId = state.activeBookId)
   return idx >= 0 && idx + 1 < allChs.length ? allChs[idx + 1].id : null;
 }
 
+export function findNextCourseChapterId(courseId: string, currUnitId: string): { unitId: string; titleFa: string; number: number } | null {
+  const courseIdx = state.courseIndexCache.get(courseId);
+  const chapters = courseIdx?.chapters || [];
+  const idx = chapters.findIndex((c) => c.unit_id === currUnitId);
+  if (idx >= 0 && idx + 1 < chapters.length) {
+    const nxt = chapters[idx + 1];
+    return { unitId: nxt.unit_id, titleFa: nxt.title_fa || nxt.title || "", number: Number(nxt.number) || idx + 2 };
+  }
+  return null;
+}
+
 export interface ContinueTarget {
   isCourse: boolean;
   courseId?: string;

@@ -137,14 +137,26 @@ body,
   -webkit-overflow-scrolling: touch;
 }
 
-/* Ensure modals always sit cleanly above header/nav & respect safe areas */
+/* Ensure modals always sit cleanly centered above header/nav & respect safe areas */
 .modal-backdrop {
-  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
 .modal-backdrop.open {
   display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop,
+  .modal-backdrop.open {
+    align-items: flex-end;
+    padding: 0;
+  }
 }
 
 /* Strict 4-card quiz explanation spacing & contrast polish */
@@ -2205,4 +2217,312 @@ body.theme-dark .vault-filter-selects select.search-input {
 .qchart-row-share,
 .qchart-col-head {
   font-size: max(11px, 0.6875rem);
+}
+
+
+/* ========== v83: Tablet Sizing, Modal Centering, Table Highlights, Chapter-End Actions & Reading Feel ========== */
+
+/* 1. OfflineModal flex scroll so header/footer never clip on tablets or short landscape viewports */
+.modal.offline-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(540px, calc(100vw - 36px));
+  max-width: 540px;
+  max-height: min(84dvh, 680px);
+  overflow: hidden;
+  padding: 18px 20px;
+}
+
+.modal.offline-modal .modal-head,
+.modal.offline-modal .modal-subtitle,
+.modal.offline-modal .offline-progress-wrap,
+.modal.offline-modal .offline-modal-foot {
+  flex-shrink: 0;
+}
+
+.modal.offline-modal .offline-cat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline-end: 4px;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 640px) {
+  .modal.offline-modal {
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 2. Tablet Portrait (641px–1024px) & Landscape (961px–1280px) balanced layout sizing */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .container {
+    padding: 16px 20px 36px;
+  }
+  .context-inner {
+    padding: 8px 18px 6px;
+  }
+  .modal-backdrop .modal {
+    width: min(560px, calc(100vw - 44px));
+    max-height: calc(100dvh - 44px);
+  }
+  .side-rail .rail-expand-btn {
+    inset-inline-end: -12px;
+    top: 20px;
+  }
+  .lesson-card.reading-desk-paper:not(.full-scroll-mode) {
+    min-height: 360px;
+    padding: 18px 22px 14px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+  .context-inner {
+    padding-inline: 22px;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .container.reader-container {
+    padding: 12px 18px 24px;
+  }
+  .reader-layout {
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .stepper-panel {
+    padding: 10px;
+  }
+  .step-item {
+    padding: 7px 8px;
+  }
+  .lesson-card.reading-desk-paper:not(.full-scroll-mode) {
+    min-height: 0;
+    padding: 18px 22px 14px;
+  }
+}
+
+/* Tablet landscape short height: tighten vertical chrome so nav bar stays in view */
+@media (min-width: 768px) and (max-height: 820px) {
+  .reader-top-strip {
+    margin-bottom: 8px;
+  }
+  .lesson-card.reading-desk-paper:not(.full-scroll-mode) {
+    min-height: 0;
+    padding: 14px 20px 12px;
+  }
+  .lesson-header-row {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+  .reader-thumb-tools {
+    margin-top: 8px;
+  }
+  .paged-nav-row {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .modal-backdrop .modal {
+    max-height: calc(100dvh - 30px);
+  }
+}
+
+/* Keep rail expand button centered cleanly on the edge of the side rail */
+@media (min-width: 769px) {
+  .side-rail {
+    position: sticky;
+    top: 0;
+  }
+  .rail-expand-btn {
+    top: 23px;
+    inset-inline-end: -13px;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* 3. Highlightable clinical table cells & single-tap row bookmark pin */
+.book-body td.table-chunk {
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.book-body td.table-chunk:hover {
+  background: color-mix(in oklch, var(--hl-bg) 48%, transparent);
+}
+
+.book-body td.table-chunk.saved {
+  background: var(--hl-bg);
+  box-shadow: inset 0 -2px 0 var(--hl-line);
+  color: var(--text-bright);
+  font-weight: 500;
+}
+
+.book-body tr.tbl-row-saved > td:not(.tbl-pin-cell) {
+  background: color-mix(in oklch, var(--hl-bg) 82%, transparent);
+  box-shadow: inset 0 -1px 0 var(--hl-line);
+}
+
+.book-body th.tbl-pin-head,
+.book-body td.tbl-pin-cell {
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+  padding: 4px;
+  text-align: center;
+  vertical-align: middle;
+  border-inline-start: 1px solid var(--border);
+}
+
+.tbl-row-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.45;
+  padding: 0;
+  transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.book-body tr:hover .tbl-row-save-btn,
+.tbl-row-save-btn:focus-visible,
+.tbl-row-save-btn.saved {
+  opacity: 1;
+}
+
+.tbl-row-save-btn:hover {
+  background: var(--bg);
+  border-color: var(--border-strong);
+  color: var(--ochre);
+}
+
+.tbl-row-save-btn.saved {
+  color: var(--ochre);
+  background: var(--ochre-soft);
+  border-color: color-mix(in oklch, var(--ochre) 42%, transparent);
+}
+
+.tbl-row-save-btn:active {
+  transform: scale(0.92);
+}
+
+@media (hover: none) {
+  .tbl-row-save-btn {
+    opacity: 0.72;
+  }
+}
+
+/* 4. Chapter-end paired actions (فصل بعدی + فهرست) */
+.reader-end-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.reader-end-actions .btn-nav-compact {
+  min-width: 88px;
+  width: auto;
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .paged-nav-row.is-chapter-end {
+    grid-template-columns: 82px 1fr;
+    row-gap: 8px;
+  }
+  .paged-nav-row.is-chapter-end .reader-end-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .paged-nav-row.is-chapter-end .reader-end-actions .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+/* 5. Authentic warm paper textbook study feel inside ReaderView */
+.lesson-card.reading-desk-paper {
+  background:
+    radial-gradient(ellipse at top center, color-mix(in oklch, var(--card) 100%, transparent) 0%, color-mix(in oklch, var(--card) 93%, var(--bg)) 100%);
+  border: 1px solid color-mix(in oklch, var(--border-strong) 82%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 2px 6px rgba(28, 32, 38, 0.045),
+    0 14px 32px -18px rgba(28, 32, 38, 0.14);
+}
+
+body.theme-dark .lesson-card.reading-desk-paper {
+  background:
+    radial-gradient(ellipse at top center, oklch(0.252 0.006 82) 0%, oklch(0.228 0.005 80) 100%);
+  border-color: rgba(242, 240, 234, 0.11);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 16px 36px -18px rgba(0, 0, 0, 0.58);
+}
+
+/* Double-page resting stack under active slide */
+.lesson-card.reading-desk-paper:not(.full-scroll-mode)::before {
+  content: "";
+  position: absolute;
+  inset: auto 28px -9px 28px;
+  height: 10px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: color-mix(in oklch, var(--bg-elev) 88%, var(--bg));
+  border: 1px solid var(--border);
+  border-top: none;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Subtle top bookmark tab when the current topic is completed */
+.lesson-card.reading-desk-paper.is-lesson-done .reader-progress-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: 22px;
+  width: 10px;
+  height: 3px;
+  background: var(--ok);
+}
+
+/* Quiet textbook header rhythm + estimated reading time */
+.lesson-read-est {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lesson-card.reading-desk-paper .lesson-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lesson-card.reading-desk-paper .book-body.rtl-body {
+  line-height: 1.92;
+  letter-spacing: 0;
+}
+
+.lesson-card.reading-desk-paper .book-body h2,
+.lesson-card.reading-desk-paper .book-body h3 {
+  padding-inline-start: 10px;
+  border-inline-start: 2.5px solid color-mix(in oklch, var(--ochre) 52%, transparent);
 }
