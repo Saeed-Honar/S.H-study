@@ -1,0 +1,38 @@
+{
+  "course_id": "gastroenterology",
+  "title_fa": "گوارش و کبد",
+  "title_en": "Gastroenterology",
+  "version": "0.4.0",
+  "total_chapters": 4,
+  "total_questions": 195,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "درد شکمی و سوءجذب",
+      "lesson_count": 4,
+      "question_count": 27
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "اسهال و یبوست",
+      "lesson_count": 8,
+      "question_count": 65
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "خونریزی‌های گوارشی",
+      "lesson_count": 8,
+      "question_count": 56
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "بیماری‌های مری",
+      "lesson_count": 7,
+      "question_count": 47
+    }
+  ]
+}

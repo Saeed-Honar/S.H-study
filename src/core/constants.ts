@@ -1,7 +1,7 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v79";
+export const APP_VERSION = "v80";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -34,6 +34,7 @@ export const SECTION_ART = {
   endocrinology: "icons/sections/endocrinology.svg?v=66",
   pharmacology: "icons/sections/pharmacology.svg?v=66",
   nephrology: "icons/sections/nephrology.svg?v=79",
+  gastroenterology: "icons/sections/gastroenterology.svg?v=80",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
   searchLens: "icons/sections/search_lens.svg?v=60",
   mcgee: "icons/sections/mcgee.svg?v=60",
@@ -148,6 +149,18 @@ export const AVAILABLE_COURSES: CourseCatalogItem[] = [
     questionsUrl: "data/courses/nephrology/questions.json",
     chapterUrl: (unitId) => `data/courses/nephrology/chapters/${unitId}.json`,
     accent: "oklch(0.49 0.095 215)"
+  },
+  {
+    id: "gastroenterology",
+    qPrefix: "gas_",
+    titleFa: "گوارش و کبد",
+    titleEn: "Gastroenterology",
+    art: SECTION_ART.gastroenterology,
+    indexUrl: "data/courses/gastroenterology/course_index.json",
+    chartIndexUrl: "data/courses/gastroenterology/chart_index.json",
+    questionsUrl: "data/courses/gastroenterology/questions.json",
+    chapterUrl: (unitId) => `data/courses/gastroenterology/chapters/${unitId}.json`,
+    accent: "oklch(0.51 0.092 165)"
   }
 ];
 

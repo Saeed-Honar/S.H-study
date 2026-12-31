@@ -171,6 +171,7 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                 <button
                   type="button"
                   className="subject-card"
+                  style={{ ["--course-accent" as string]: course.accent }}
                   onClick={() => {
                     state.selectedCourseId = course.id;
                     state.expandedUnitId = null;

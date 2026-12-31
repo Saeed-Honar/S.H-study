@@ -32,6 +32,8 @@ const APP_SHELL = [
   "./icons/sections/rheumatology.svg?v=60",
   "./icons/sections/endocrinology.svg?v=66",
   "./icons/sections/pharmacology.svg?v=66",
+  "./icons/sections/nephrology.svg?v=79",
+  "./icons/sections/gastroenterology.svg?v=80",
   "./icons/sections/mcgee.svg?v=60",
   "./icons/sections/bates.svg?v=60"
 ];

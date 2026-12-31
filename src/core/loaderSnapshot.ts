@@ -1,4 +1,4 @@
-import { OFFLINE_CACHE_NAME } from "./constants";
+import { APP_VERSION, OFFLINE_CACHE_NAME } from "./constants";
 import { lsGet, lsRemove, lsSet } from "./safeStorage";
 import { modalState, notify, state } from "./store";
 
@@ -66,7 +66,10 @@ export function saveBootSnapshot(): void {
     if (v && Array.isArray(v.parts)) bookIndexes[k] = v;
   }
   if (Object.keys(courseIndexes).length || Object.keys(bookIndexes).length) {
-    lsSet(BOOT_SNAPSHOT_KEY, JSON.stringify({ ts: Date.now(), courseIndexes, bookIndexes }));
+    lsSet(
+      BOOT_SNAPSHOT_KEY,
+      JSON.stringify({ appVersion: APP_VERSION, ts: Date.now(), courseIndexes, bookIndexes })
+    );
   }
 }
 
@@ -76,10 +79,14 @@ export function hydrateBootSnapshot(): boolean {
     const raw = lsGet(BOOT_SNAPSHOT_KEY);
     if (!raw) return false;
     const snap = JSON.parse(raw) as {
+      appVersion?: string;
       courseIndexes?: Record<string, { chapters?: unknown[] }>;
       bookIndexes?: Record<string, { parts?: unknown[] }>;
     };
-    if (!snap || !snap.courseIndexes) return false;
+    if (!snap || snap.appVersion !== APP_VERSION || !snap.courseIndexes) {
+      lsRemove(BOOT_SNAPSHOT_KEY);
+      return false;
+    }
     let loaded = false;
     for (const [k, v] of Object.entries(snap.courseIndexes)) {
       if (v && Array.isArray(v.chapters) && !state.courseIndexCache.has(k)) {

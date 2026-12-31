@@ -81,7 +81,8 @@ export function getCourseTitleFa(courseId?: string): string {
     rheumatology: "روماتولوژی",
     endocrinology: "غدد",
     pharmacology: "فارماکولوژی",
-    nephrology: "کلیه"
+    nephrology: "کلیه",
+    gastroenterology: "گوارش و کبد"
   };
   return map[courseId] || courseId;
 }

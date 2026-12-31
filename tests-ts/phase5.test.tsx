@@ -14,6 +14,8 @@ import { state } from "../src/core/store";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { useModalA11y } from "../src/hooks/useModalA11y";
 import { clearClientErrors, readClientErrors } from "../src/core/errorLog";
+import { hydrateBootSnapshot, saveBootSnapshot } from "../src/core/loaderSnapshot";
+import { APP_VERSION } from "../src/core/constants";
 import { defaultProfile } from "../src/core/storage";
 
 describe("Phase 5 core & a11y tests", () => {
@@ -107,7 +109,39 @@ describe("Phase 5 core & a11y tests", () => {
     const enHits = runHybridQuickSearch("pharma", 5);
     expect(enHits.some((h) => h.kind === "course" && h.courseId === "pharmacology")).toBe(true);
 
+    const giHits = runHybridQuickSearch("گوارش", 5);
+    expect(giHits.some((h) => h.kind === "course" && h.courseId === "gastroenterology")).toBe(true);
+
     expect(runHybridQuickSearch("ا", 5)).toEqual([]);
+  });
+
+  it("hydrateBootSnapshot rejects stale appVersion snapshots and keeps matching ones", () => {
+    localStorage.setItem(
+      "elitemd_boot_snapshot_v2",
+      JSON.stringify({
+        appVersion: "v0-stale",
+        ts: Date.now(),
+        courseIndexes: { psychiatry: { version: "1.0.0", chapters: [{ unit_id: "ch_001" }] } }
+      })
+    );
+    state.courseIndexCache.clear();
+    expect(hydrateBootSnapshot()).toBe(false);
+    expect(state.courseIndexCache.has("psychiatry")).toBe(false);
+    expect(localStorage.getItem("elitemd_boot_snapshot_v2")).toBeNull();
+
+    state.courseIndexCache.set("gastroenterology", {
+      course_id: "gastroenterology",
+      version: "0.4.0",
+      chapters: [{ unit_id: "ch_001", title_fa: "درد شکمی و سوءجذب" }]
+    } as never);
+    saveBootSnapshot();
+    const saved = JSON.parse(localStorage.getItem("elitemd_boot_snapshot_v2") || "{}");
+    expect(saved.appVersion).toBe(APP_VERSION);
+
+    state.courseIndexCache.clear();
+    expect(hydrateBootSnapshot()).toBe(true);
+    expect(state.courseIndexCache.has("gastroenterology")).toBe(true);
+    localStorage.removeItem("elitemd_boot_snapshot_v2");
   });
 
   it("ErrorBoundary catches render failures, records diagnostic log, and renders alert", () => {

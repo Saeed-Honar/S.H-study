@@ -190,7 +190,8 @@ export function LoginView() {
 
   return (
     <div className="login-shell">
-      <div className="login-card">
+      <div className="login-grid">
+        <div className="login-card">
         <div className="login-brand-head">
           <div className="login-emblem">
             <img src={getActiveLogoSrc()} alt="Scrub" width="64" height="64" />
@@ -314,13 +315,84 @@ export function LoginView() {
 
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-primary login-submit-btn"
             style={{ width: "100%", minHeight: 46, fontSize: 14.5, marginTop: 4 }}
             disabled={submitting}
           >
             {submitting ? "در حال بررسی..." : isReg ? "ساخت حساب و ورود" : "ورود"}
           </button>
         </form>
+        </div>
+
+        <aside className="login-showcase" aria-label="آشنایی با امکانات Scrub">
+          <div className="login-showcase-head">
+            <h2 className="login-showcase-title">مطالعه و تست‌زنی یکپارچه بالینی</h2>
+            <p className="login-showcase-sub">
+              درسنامه جامع و خلاصه، تست شناسنامه‌دار و مرور هماهنگ روی گوشی و لپ‌تاپ.
+            </p>
+          </div>
+
+          <div className="login-bento-grid">
+            <div className="login-preview-card">
+              <div className="lp-card-title">پاسخنامه ۴ کارته</div>
+              <div className="lp-mock-qcard" aria-hidden="true">
+                <div className="lp-bar lp-bar-ok">
+                  <span className="lp-dot ok" />
+                  <span className="lp-line w-80" />
+                </div>
+                <div className="lp-bar">
+                  <span className="lp-dot muted" />
+                  <span className="lp-line w-65" />
+                </div>
+                <div className="lp-bar">
+                  <span className="lp-dot muted" />
+                  <span className="lp-line w-72" />
+                </div>
+              </div>
+            </div>
+
+            <div className="login-preview-card">
+              <div className="lp-card-title">هایلایت لمسی دوتپ</div>
+              <div className="lp-mock-reader" aria-hidden="true">
+                <span className="lp-line w-90" />
+                <span className="lp-highlight-band">
+                  نکته کلیدی تشخیص افتراقی
+                </span>
+                <span className="lp-line w-60" />
+              </div>
+            </div>
+
+            <div className="login-preview-card is-wide">
+              <div className="lp-card-title">بانک تست و همگام‌سازی ابری</div>
+              <div className="lp-mock-courses" aria-hidden="true">
+                <span className="lp-chip">قلب</span>
+                <span className="lp-chip">کلیه</span>
+                <span className="lp-chip">گوارش و کبد</span>
+                <span className="lp-chip">روانپزشکی</span>
+                <span className="lp-chip">اطفال</span>
+                <span className="lp-chip is-accent">۱۰ درس فعال</span>
+              </div>
+            </div>
+          </div>
+
+          <ol className="login-steps-strip">
+            <li className="login-step-card">
+              <span className="login-step-wm" aria-hidden="true">۰۱</span>
+              <span className="login-step-title">انتخاب درس</span>
+              <span className="login-step-desc">شروع از فصل‌بندی استاندارد</span>
+            </li>
+            <li className="login-step-card">
+              <span className="login-step-wm" aria-hidden="true">۰۲</span>
+              <span className="login-step-title">مطالعه و هایلایت</span>
+              <span className="login-step-desc">نسخه جامع یا مرور سریع</span>
+            </li>
+            <li className="login-step-card">
+              <span className="login-step-wm" aria-hidden="true">۰۳</span>
+              <span className="login-step-title">تست و تثبیت</span>
+              <span className="login-step-desc">ذخیره خودکار پیشرفت</span>
+            </li>
+          </ol>
+        </aside>
       </div>
     </div>
   );
