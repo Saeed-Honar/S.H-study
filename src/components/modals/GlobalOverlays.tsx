@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { APP_VERSION } from "../../core/constants";
-import { dismissToast, modalState, notify, state, toasts } from "../../core/store";
+import { dismissToast, modalState, notify, state, useToastList } from "../../core/store";
 import { saveAndSync } from "../../core/storage";
 import { applyAppUpdate, dismissUpdatePopup } from "../../core/updater";
 import { showToast } from "../../core/utils";
@@ -10,9 +10,10 @@ import { MarkdownHtml } from "../MarkdownHtml";
 import { useModalA11y } from "../../hooks/useModalA11y";
 
 export function ToastContainer() {
+  const items = useToastList();
   return (
     <div className="toast-container" id="toastContainer" role="status" aria-live="polite">
-      {toasts.map((t) =>
+      {items.map((t) =>
         t.onUndo ? (
           <div key={t.id} className="toast toast-undo">
             <span className="undo-ring-wrap" aria-hidden="true">

@@ -15,6 +15,7 @@ import { hooks, modalState, notify, state } from "../core/store";
 import { lsGet, lsSet, saveAndSync } from "../core/storage";
 import {
   cleanTitle,
+  enDigitsToFa,
   hasPersian,
   normalizeForMatch,
   recordDailyActivity,
@@ -447,10 +448,8 @@ export default function ReaderView() {
             </button>
           )}
         </div>
-        <div className="pill-sm">
-          <bdi dir="ltr">
-            {chDone}/{ch.micro_lessons.length}
-          </bdi>
+        <div className="pill-sm tabular">
+          {enDigitsToFa(`${chDone}/${ch.micro_lessons.length}`)}
         </div>
       </div>
 
@@ -468,7 +467,7 @@ export default function ReaderView() {
             }}
           >
             <span style={{ fontWeight: 600, fontSize: 13, color: "var(--text-bright)" }}>
-              مبحث <bdi dir="ltr">{micro.index || state.activeMicroIndex + 1}/{ch.micro_lessons.length}</bdi>
+              مبحث <span className="tabular">{enDigitsToFa(`${micro.index || state.activeMicroIndex + 1} از ${ch.micro_lessons.length}`)}</span>
             </span>
             {!isDesktop && (
               <Icon
@@ -480,7 +479,11 @@ export default function ReaderView() {
           <div className="progress-bar-wrap" style={{ height: 4, marginTop: 7 }}>
             <div
               className="progress-bar-fill"
-              style={{ width: `${Math.round((chDone / ch.micro_lessons.length) * 100)}%` }}
+              style={{
+                width: "100%",
+                transformOrigin: "right center",
+                transform: `scaleX(${Math.max(0, Math.min(1, chDone / ch.micro_lessons.length)).toFixed(4)})`
+              }}
             />
           </div>
           {(isDesktop || state.mobileStepperOpen) && (
@@ -500,7 +503,7 @@ export default function ReaderView() {
                     }}
                   >
                     <span className="step-status">
-                      {done ? <Icon name="check" className="ico-slot-xs" /> : idx + 1}
+                      {done ? <Icon name="check" className="ico-slot-xs" /> : enDigitsToFa(idx + 1)}
                     </span>
                     <span className="step-title">{cleanTitle(m.title)}</span>
                   </button>
@@ -512,20 +515,28 @@ export default function ReaderView() {
 
         <article className={`card lesson-card ${state.showFullMicro ? "full-scroll-mode reader-full-scroll" : ""}`}>
           <div className="reader-progress-track" aria-hidden="true">
-            <div className="reader-progress-fill" style={{ width: `${slideProgressPct}%` }} />
+            <div
+              className="reader-progress-fill"
+              style={{
+                width: "100%",
+                transformOrigin: "right center",
+                transform: `scaleX(${Math.max(0, Math.min(1, slideProgressPct / 100)).toFixed(4)})`
+              }}
+            />
           </div>
           {showTapHint && (
-            <div className="reader-hint-bar" role="note">
-              <span>برای ذخیره هر پاراگراف در Bank، روی آن دو بار بزنید.</span>
+            <div className="reader-hint-bar is-slim" role="note">
+              <span>دو بار لمس روی هر پاراگراف برای ذخیره در Bank</span>
               <button
                 type="button"
-                className="btn btn-sm"
+                className="reader-hint-close"
+                aria-label="بستن راهنما"
                 onClick={() => {
                   setShowTapHint(false);
                   lsSet("elitemd_tip_doubletap_v1", "1");
                 }}
               >
-                متوجه شدم
+                <Icon name="close" className="ico-slot-xs" />
               </button>
             </div>
           )}
@@ -748,15 +759,13 @@ export default function ReaderView() {
                       />
                     ))}
                   </div>
-                  <div className="slide-count-lbl">
-                    <bdi dir="ltr">
-                      {sIdx + 1} / {slides.length}
-                    </bdi>
+                  <div className="slide-count-lbl tabular">
+                    {enDigitsToFa(`${sIdx + 1} از ${slides.length}`)}
                   </div>
                 </>
               ) : (
-                <div className="slide-count-lbl">
-                  {state.showFullMicro ? "نمای کامل" : <bdi dir="ltr">1 / 1</bdi>}
+                <div className="slide-count-lbl tabular">
+                  {state.showFullMicro ? "نمای کامل" : "۱ از ۱"}
                 </div>
               )}
             </div>

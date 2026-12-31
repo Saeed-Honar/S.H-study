@@ -1,5 +1,5 @@
 import type { CourseCatalogItem, QuizExamGroup } from "../../types";
-import { AVAILABLE_COURSES } from "../../core/constants";
+import { AVAILABLE_COURSES, groupCoursesBySection } from "../../core/constants";
 import {
   fetchCourseChartIndex,
   fetchCourseExamIndex,
@@ -40,46 +40,57 @@ export function QuizSubjectPicker({
           </h1>
         </div>
       </div>
-      <div className="subject-grid">
-        {AVAILABLE_COURSES.map((c) => {
-          const idx = state.courseIndexCache.get(c.id);
-          const qTotal =
-            idx?.total_questions ||
-            (idx?.chapters || []).reduce(
-              (s, ch) => s + Number(ch.question_count || ch.questions_count || 0),
-              0
-            );
-          return (
-            <div key={c.id} className="subject-card-shell">
-              <button
-                type="button"
-                className="subject-card"
-                onClick={() => {
-                  state.selectedQuizCourseId = c.id;
-                  state.quizMode = null;
-                  state.quizExamGroup = null;
-                  state.quizChapterId = null;
-                  state.quizLessonId = null;
-                  state.quizExamPeriod = "all";
-                  onClearPick();
-                  void fetchCourseChartIndex(c.id);
-                  void fetchCourseExamIndex(c.id);
-                  hooks.render(true, true);
-                }}
-              >
-                <span className="subject-art">
-                  <img src={c.art} alt={c.titleFa} width="88" height="88" loading="lazy" decoding="async" />
-                </span>
-                <span className="subject-name">{c.titleFa}</span>
-                {qTotal > 0 && (
-                  <span className="subject-count-pill">
-                    <bdi dir="ltr">{qTotal}</bdi> تست
-                  </span>
-                )}
-              </button>
+      <div className="course-groups-stack">
+        {groupCoursesBySection(AVAILABLE_COURSES).map((group) => (
+          <section key={group.id} className="course-group-section" aria-label={group.titleFa}>
+            <header className="course-group-head">
+              <h2 className="course-group-title">{group.titleFa}</h2>
+              <span className="course-group-count">{toFaDigits(group.items.length)} درس</span>
+            </header>
+            <div className="subject-grid is-grouped">
+              {group.items.map((c) => {
+                const idx = state.courseIndexCache.get(c.id);
+                const qTotal =
+                  idx?.total_questions ||
+                  (idx?.chapters || []).reduce(
+                    (s, ch) => s + Number(ch.question_count || ch.questions_count || 0),
+                    0
+                  );
+                return (
+                  <div key={c.id} className="subject-card-shell">
+                    <button
+                      type="button"
+                      className="subject-card"
+                      style={{ ["--course-accent" as string]: c.accent }}
+                      onClick={() => {
+                        state.selectedQuizCourseId = c.id;
+                        state.quizMode = null;
+                        state.quizExamGroup = null;
+                        state.quizChapterId = null;
+                        state.quizLessonId = null;
+                        state.quizExamPeriod = "all";
+                        onClearPick();
+                        void fetchCourseChartIndex(c.id);
+                        void fetchCourseExamIndex(c.id);
+                        hooks.render(true, true);
+                      }}
+                    >
+                      <span className="subject-art">
+                        <img src={c.art} alt={c.titleFa} width="88" height="88" loading="lazy" decoding="async" />
+                      </span>
+                      <span className="subject-name">{c.titleFa}</span>
+                      {qTotal > 0 && (
+                        <span className="subject-count-pill">
+                          {toFaDigits(qTotal)} تست
+                        </span>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </section>
+        ))}
       </div>
     </>
   );

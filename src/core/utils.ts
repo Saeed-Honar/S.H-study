@@ -82,7 +82,9 @@ export function getCourseTitleFa(courseId?: string): string {
     endocrinology: "غدد",
     pharmacology: "فارماکولوژی",
     nephrology: "کلیه",
-    gastroenterology: "گوارش و کبد"
+    gastroenterology: "گوارش و کبد",
+    hematology: "خون",
+    orthopedics: "ارتوپدی"
   };
   return map[courseId] || courseId;
 }
@@ -237,6 +239,20 @@ export function formatStudyDuration(totalMinutes: unknown): string {
   const h = Math.floor(m / 60);
   const rem = m % 60;
   return rem > 0 ? `${h}h ${rem}min` : `${h}h`;
+}
+
+export function formatStudyDurationFa(totalMinutes: unknown, compact = false): string {
+  const m = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (compact) {
+    if (h > 0 && rem > 0) return enDigitsToFa(`${h}س ${rem}د`);
+    if (h > 0) return enDigitsToFa(`${h} ساعت`);
+    return enDigitsToFa(`${m} دقیقه`);
+  }
+  if (h > 0 && rem > 0) return enDigitsToFa(`${h} ساعت و ${rem} دقیقه`);
+  if (h > 0) return enDigitsToFa(`${h} ساعت`);
+  return enDigitsToFa(`${m} دقیقه`);
 }
 
 export function getDynamicChartMax(rawMax: unknown, isMinutes = false): number {

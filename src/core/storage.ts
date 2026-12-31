@@ -230,6 +230,6 @@ export async function enforceAuthResetEpoch(): Promise<boolean> {
   state.profile = null;
   state.activeChapter = null;
   state.view = "login";
-  state.authMode = "register";
+  state.authMode = "login";
   return true;
 }

@@ -146,16 +146,64 @@ export const state: AppState = {
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
+export type NotifyChannel = "app" | "toast" | "chrome" | "sync" | "modal";
+
 let version = 0;
+let appVer = 0;
+let chromeVer = 0;
+let syncVer = 0;
+let modalVer = 0;
 
 export function getStoreVersion(): number {
   return version;
 }
 
-export function notify(): void {
+export function notify(channel: NotifyChannel = "app"): void {
   version += 1;
+  if (channel === "toast") {
+    useScrubStore.getState().setSnapshot({
+      storeVersion: version,
+      toastItems: toasts
+    });
+    return;
+  }
+  if (channel === "chrome") {
+    chromeVer += 1;
+    useScrubStore.getState().setSnapshot({
+      storeVersion: version,
+      chromeVersion: chromeVer,
+      theme: ui.theme
+    });
+    return;
+  }
+  if (channel === "sync") {
+    syncVer += 1;
+    useScrubStore.getState().setSnapshot({
+      storeVersion: version,
+      syncVersion: syncVer,
+      syncState: syncMeta.state,
+      isOffline: syncMeta.isOffline
+    });
+    return;
+  }
+  if (channel === "modal") {
+    modalVer += 1;
+    useScrubStore.getState().setSnapshot({
+      storeVersion: version,
+      modalVersion: modalVer
+    });
+    return;
+  }
+  appVer += 1;
+  chromeVer += 1;
+  syncVer += 1;
+  modalVer += 1;
   useScrubStore.getState().setSnapshot({
     storeVersion: version,
+    appVersion: appVer,
+    chromeVersion: chromeVer,
+    syncVersion: syncVer,
+    modalVersion: modalVer,
     activeView: state.view,
     theme: ui.theme,
     syncState: syncMeta.state,
@@ -165,7 +213,17 @@ export function notify(): void {
   listeners.forEach((fn) => fn());
 }
 
-export { useActiveView, useReactiveVersion, useScrubStore, useSyncStatus, useThemeMode, useToastList } from "./zustandStore";
+export {
+  useActiveView,
+  useAppVersion,
+  useChromeVersion,
+  useModalVersion,
+  useReactiveVersion,
+  useScrubStore,
+  useSyncStatus,
+  useThemeMode,
+  useToastList
+} from "./zustandStore";
 
 export function subscribe(listener: Listener): () => void {
   listeners.add(listener);
@@ -181,7 +239,7 @@ export function useStoreVersion(): number {
 export function pushToast(msg: string, durationMs = 2400, onUndo?: () => void): number {
   const id = nextToastId++;
   toasts = [...toasts, { id, msg, durationMs, onUndo }];
-  notify();
+  notify("toast");
   if (typeof window !== "undefined") {
     window.setTimeout(() => {
       dismissToast(id);
@@ -194,6 +252,6 @@ export function dismissToast(id: number): void {
   const next = toasts.filter((t) => t.id !== id);
   if (next.length !== toasts.length) {
     toasts = next;
-    notify();
+    notify("toast");
   }
 }

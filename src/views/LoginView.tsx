@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { ACTIVE_USER_KEY } from "../core/constants";
+import { ACTIVE_USER_KEY, AVAILABLE_COURSES } from "../core/constants";
+import { toFaDigits } from "../core/quizLogic";
 import { hashPassword, randomSaltHex, verifyPassword } from "../core/crypto";
 import { ensureAllCourseIndexes } from "../core/loader";
 import { hooks, state, syncMeta } from "../core/store";
@@ -338,15 +339,15 @@ export function LoginView() {
               <div className="lp-mock-qcard" aria-hidden="true">
                 <div className="lp-bar lp-bar-ok">
                   <span className="lp-dot ok" />
-                  <span className="lp-line w-80" />
+                  <span className="lp-sample-text">آمیگدال: پردازش ترس و هیجان</span>
                 </div>
                 <div className="lp-bar">
                   <span className="lp-dot muted" />
-                  <span className="lp-line w-65" />
+                  <span className="lp-sample-text is-muted">هیپوکامپ: تثبیت حافظه جدید</span>
                 </div>
                 <div className="lp-bar">
                   <span className="lp-dot muted" />
-                  <span className="lp-line w-72" />
+                  <span className="lp-sample-text is-muted">رد گزینه‌ها + جدول جمع‌بندی</span>
                 </div>
               </div>
             </div>
@@ -370,7 +371,7 @@ export function LoginView() {
                 <span className="lp-chip">گوارش و کبد</span>
                 <span className="lp-chip">روانپزشکی</span>
                 <span className="lp-chip">اطفال</span>
-                <span className="lp-chip is-accent">۱۰ درس فعال</span>
+                <span className="lp-chip is-accent">{toFaDigits(AVAILABLE_COURSES.length)} درس فعال</span>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Question, SavedChunk, SavedQuestion } from "../types";
-import { AVAILABLE_COURSES, OPT_KEYS_FA, PRACTICE_RESOURCES } from "../core/constants";
+import { AVAILABLE_COURSES, OPT_KEYS_FA, PRACTICE_RESOURCES, getCourseOrderRank } from "../core/constants";
 import { openBookMicroById, openCourseLessonById, openCourseUnit, openMicroById } from "../core/loader";
 import { renderRichExplanation } from "../core/markdown";
 import { hooks, state } from "../core/store";
@@ -66,6 +66,9 @@ export default function VaultView() {
     const sortFn = (a: SavedChunk, b: SavedChunk) => {
       if (sortBy === "oldest") return (a.savedAt || 0) - (b.savedAt || 0);
       if (sortBy === "course") {
+        const ra = isMdChunk(a) ? -1 : getCourseOrderRank(a.courseId || "");
+        const rb = isMdChunk(b) ? -1 : getCourseOrderRank(b.courseId || "");
+        if (ra !== rb) return ra - rb;
         const g = getChunkGroupTitle(a).localeCompare(getChunkGroupTitle(b), "fa");
         if (g !== 0) return g;
         const ch = (a.chapterTitle || "").localeCompare(b.chapterTitle || "", "fa");
@@ -90,6 +93,9 @@ export default function VaultView() {
     if (sortBy === "oldest") list.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
     else if (sortBy === "course") {
       list.sort((a, b) => {
+        const ra = getCourseOrderRank(a.courseId || "");
+        const rb = getCourseOrderRank(b.courseId || "");
+        if (ra !== rb) return ra - rb;
         const g = getQuestionGroupTitle(a).localeCompare(getQuestionGroupTitle(b), "fa");
         if (g !== 0) return g;
         return (b.savedAt || 0) - (a.savedAt || 0);

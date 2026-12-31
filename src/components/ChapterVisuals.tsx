@@ -277,7 +277,9 @@ export function MiniColumnStrip({ done, total, accentColor }: MiniColumnStripPro
             <span
               className="mini-col-fill"
               style={{
-                height: `${fillPct.toFixed(0)}%`,
+                height: "100%",
+                transformOrigin: "center bottom",
+                transform: `scaleY(${(fillPct / 100).toFixed(3)})`,
                 background: fullDone ? "var(--ok)" : accentColor || "var(--accent)"
               }}
             />

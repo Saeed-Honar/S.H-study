@@ -142,9 +142,9 @@ describe("Full real-data React view integration", () => {
     expect(screen.getByRole("button", { name: /یکجا/ })).toBeInTheDocument();
   });
 
-  it("renders ProfileView with 1h 5min duration and chart controls", () => {
+  it("renders ProfileView with Persian duration and chart controls", () => {
     render(<ProfileView />);
-    expect(screen.getByText("1h 5min")).toBeInTheDocument();
+    expect(screen.getByText("۱س ۵د")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "چارت پیشرفت" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "پیشرفت منابع" })).toBeInTheDocument();
   });
@@ -152,12 +152,12 @@ describe("Full real-data React view integration", () => {
   it("renders SettingsView with theme, font, goal presets, and offline download button", () => {
     render(<SettingsView />);
     expect(screen.getByRole("button", { name: "انتخاب بخش" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "1h" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "2h" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "4h" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "100" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "250" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "500" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۱ ساعت" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۲ ساعت" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۴ ساعت" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۱۰۰" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۲۵۰" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "۵۰۰" })).toBeInTheDocument();
   });
 
   it("renders VaultView cleanly with empty state", () => {

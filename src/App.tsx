@@ -11,7 +11,7 @@ import {
 import { playLampTap, transitionThemeCircular } from "./core/motion";
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
-import { hooks, modalState, notify, state, syncMeta, ui, useStoreVersion } from "./core/store";
+import { hooks, modalState, notify, state, syncMeta, ui, useAppVersion, useChromeVersion, useSyncStatus } from "./core/store";
 import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
 import { startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
 import {
@@ -24,11 +24,12 @@ import {
 } from "./core/sync";
 import { initAppUpdater, stripUpdateQueryParam } from "./core/updater";
 import {
-  formatStudyDuration,
+  formatStudyDurationFa,
   getActiveLogoSrc,
   getTodayMinutes,
   getTodayScore
 } from "./core/utils";
+import { toFaDigits } from "./core/quizLogic";
 import type { AppView, BeforeInstallPromptEvent } from "./types";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Icon } from "./components/Icon";
@@ -104,8 +105,79 @@ function LazyFallback() {
   );
 }
 
+function SyncDotBadge() {
+  const { syncState, isOffline } = useSyncStatus();
+  return (
+    <span
+      className={`sync-dot-badge ${isOffline ? "offline" : syncState}`}
+      aria-hidden="true"
+    />
+  );
+}
+
+function TopStatsChips({
+  isDark,
+  onToggleTheme
+}: {
+  isDark: boolean;
+  onToggleTheme: (originEl: HTMLElement | null) => void;
+}) {
+  useChromeVersion();
+  const streak = state.profile?.streak?.count || 0;
+  const todayScore = getTodayScore(state.profile);
+  const todayMins = getTodayMinutes(state.profile);
+  return (
+    <div className="context-stats">
+      <div className="stat-chip streak" title="روزهای پیوسته مطالعه">
+        <img
+          className="badge-art-img"
+          src="icons/sections/streak_pulse.svg?v=40"
+          alt=""
+          width="24"
+          height="24"
+        />
+        <span className="tabular">{toFaDigits(streak)}</span>
+      </div>
+      <div className="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
+        <img
+          className="badge-art-img"
+          src="icons/sections/score_diamond.svg?v=41"
+          alt=""
+          width="24"
+          height="24"
+        />
+        <span className="tabular">{toFaDigits(todayScore)}</span>
+      </div>
+      <button
+        type="button"
+        className="stat-chip timer"
+        title="دقایق مطالعه امروز"
+        aria-label="توقف یا ادامه ثبت دقایق مطالعه"
+        onClick={toggleStudyTimer}
+      >
+        <Icon name={state.timerPausedByUser ? "timerPaused" : "timer"} className="ico-slot-sm" />
+        <span className="tabular">{formatStudyDurationFa(todayMins, true)}</span>
+      </button>
+      <button
+        type="button"
+        className="btn-theme-toggle"
+        title={isDark ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)"}
+        aria-label="تغییر حالت روشن و تیره"
+        onClick={(e) => onToggleTheme(e.currentTarget)}
+      >
+        <img
+          src={isDark ? "icons/sections/lamp_light.svg?v=40" : "icons/sections/lamp_night.svg?v=40"}
+          alt=""
+          width="32"
+          height="32"
+        />
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
-  useStoreVersion();
+  useAppVersion();
   const bootDoneRef = useRef(false);
   const mainColRef = useRef<HTMLDivElement | null>(null);
   const appRootRef = useRef<HTMLElement | null>(null);
@@ -127,7 +199,7 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: "auto" });
       }
     };
-    hooks.updateChrome = () => notify();
+    hooks.updateChrome = () => notify("chrome");
   }, []);
 
   // Sync theme / reader lock classes to body and update document.title per view
@@ -271,9 +343,6 @@ export default function App() {
 
   const showChrome = state.isAuthenticated && Boolean(state.profile) && state.view !== "login";
   const isDark = ui.theme === "dark";
-  const streak = state.profile?.streak?.count || 0;
-  const todayScore = getTodayScore(state.profile);
-  const todayMins = getTodayMinutes(state.profile);
 
   const navigateRail = (dest: AppView) => {
     if (!state.isAuthenticated) return;
@@ -492,12 +561,13 @@ export default function App() {
               onMouseEnter={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
-              <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
+                <span
+                  className="rail-ico-wrap"
+                >
+                <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
+                <SyncDotBadge />
+              </span>
               <span className="rail-label">پنل کاربری</span>
-              <span
-                className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
-                aria-hidden="true"
-              />
             </button>
 
             <button
@@ -535,52 +605,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="context-stats">
-                <div className="stat-chip streak" title="روزهای پیوسته مطالعه">
-                  <img
-                    className="badge-art-img"
-                    src="icons/sections/streak_pulse.svg?v=40"
-                    alt=""
-                    width="24"
-                    height="24"
-                  />
-                  <bdi dir="ltr">{streak}</bdi>
-                </div>
-                <div className="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
-                  <img
-                    className="badge-art-img"
-                    src="icons/sections/score_diamond.svg?v=41"
-                    alt=""
-                    width="24"
-                    height="24"
-                  />
-                  <bdi dir="ltr">{todayScore}</bdi>
-                </div>
-                <button
-                  type="button"
-                  className="stat-chip timer"
-                  title="دقایق مطالعه امروز"
-                  aria-label="توقف یا ادامه ثبت دقایق مطالعه"
-                  onClick={toggleStudyTimer}
-                >
-                  <Icon name={state.timerPausedByUser ? "timerPaused" : "timer"} className="ico-slot-sm" />
-                  <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
-                </button>
-                <button
-                  type="button"
-                  className="btn-theme-toggle"
-                  title={isDark ? "روشن کردن چراغ مطالعه (حالت روشن)" : "حالت مطالعه شب (حالت تیره)"}
-                  aria-label="تغییر حالت روشن و تیره"
-                  onClick={(e) => toggleTheme(e.currentTarget)}
-                >
-                  <img
-                    src={isDark ? "icons/sections/lamp_light.svg?v=40" : "icons/sections/lamp_night.svg?v=40"}
-                    alt=""
-                    width="32"
-                    height="32"
-                  />
-                </button>
-              </div>
+              <TopStatsChips isDark={isDark} onToggleTheme={toggleTheme} />
             </div>
             <svg className="ecg-line" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
               <path
@@ -704,12 +729,11 @@ export default function App() {
               onTouchStart={() => { void import("./views/ProfileView"); }}
               onClick={() => void navigateRail("profile")}
             >
-              <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
+              <span className="mnav-ico-wrap">
+                <Icon name={state.view === "profile" ? "profileActive" : "profile"} className="ico-slot" />
+                <SyncDotBadge />
+              </span>
               <span>پروفایل</span>
-              <span
-                className={`sync-dot-badge ${syncMeta.isOffline ? "offline" : syncMeta.state}`}
-                aria-hidden="true"
-              />
             </button>
             <button
               type="button"

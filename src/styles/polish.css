@@ -50,13 +50,20 @@ body.theme-dark * {
 
 body.theme-dark ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
+  transition: background-color 150ms ease;
 }
 
+::-webkit-scrollbar-thumb {
+  transition: background-color 150ms ease;
+}
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(28, 32, 38, 0.34);
 }
 
-body.theme-dark ::-webkit-scrollbar-thumb:hover {
+body.theme-dark ::-webkit-scrollbar-thumb {
+  transition: background-color 150ms ease;
+}
+::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.30);
 }
 
@@ -256,7 +263,8 @@ body.theme-dark .react-screen-loader {
 .reader-progress-fill {
   height: 100%;
   background: var(--accent);
-  transition: width 180ms var(--ease-out);
+  transform-origin: right center;
+  transition: transform 180ms var(--ease-out);
 }
 
 .reader-hint-bar {
@@ -342,7 +350,10 @@ body.theme-dark .react-screen-loader {
   color: var(--text);
 }
 
-.chapter-acc-card.chapter-acc-head:hover {
+.chapter-acc-card .chapter-acc-head {
+  transition: background-color 150ms var(--ease-out);
+}
+.chapter-acc-card .chapter-acc-head:hover {
   background: var(--card-hover);
 }
 
@@ -528,7 +539,7 @@ body.theme-dark .react-screen-loader {
 
 .water-cyl-wrap .cyl-liquid-rect,
 .water-cyl-wrap .cyl-meniscus {
-  transition: y 360ms var(--ease-out), height 360ms var(--ease-out), d 360ms var(--ease-out);
+  transition: opacity 240ms var(--ease-out), fill-opacity 240ms var(--ease-out);
 }
 
 .water-cyl-wrap.is-done .cyl-count-tag {
@@ -634,7 +645,8 @@ body.theme-dark .react-screen-loader {
 .mini-col-fill {
   width: 100%;
   border-radius: 2px;
-  transition: height 280ms var(--ease-out);
+  transform-origin: center bottom;
+  transition: transform 280ms var(--ease-out);
 }
 
 /* Course progress summary chip inside LibraryView header area */
@@ -688,7 +700,8 @@ body.theme-dark .react-screen-loader {
 .course-prog-col-fill {
   width: 100%;
   border-radius: 3px;
-  transition: height 320ms var(--ease-out);
+  transform-origin: center bottom;
+  transition: transform 320ms var(--ease-out);
 }
 
 /* QChart Top-Yield Vertical Column Overview */
@@ -756,7 +769,8 @@ body.theme-dark .react-screen-loader {
   background: linear-gradient(180deg, var(--accent), color-mix(in oklch, var(--accent) 78%, oklch(0.24 0.04 250)));
   position: relative;
   border-radius: 4px 4px 0 0;
-  transition: height 280ms var(--ease-out);
+  transform-origin: center bottom;
+  transition: transform 280ms var(--ease-out);
 }
 
 .qchart-col-btn.is-selected .qchart-col-fill {
@@ -1487,7 +1501,7 @@ body.theme-dark .react-screen-loader {
   max-width: 22px;
   border-radius: 5px 5px 2px 2px;
   background: color-mix(in oklch, var(--border-strong) 45%, transparent);
-  transition: height 260ms var(--ease-out), background 160ms ease, transform 140ms var(--ease-out);
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
 }
 
 .profile-bar-col.has-val .profile-bar-fill {
@@ -1620,7 +1634,8 @@ body.theme-dark .react-screen-loader {
 .profile-res-fill {
   height: 100%;
   border-radius: 99px;
-  transition: width 300ms var(--ease-out);
+  transform-origin: right center;
+  transition: transform 300ms var(--ease-out);
 }
 
 .profile-res-meta {
@@ -1669,7 +1684,7 @@ body.theme-dark .react-screen-loader {
 
 .skip-link {
   position: fixed;
-  top: -120px;
+  top: 12px;
   right: 12px;
   z-index: 9999;
   background: var(--accent);
@@ -1680,11 +1695,14 @@ body.theme-dark .react-screen-loader {
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-  transition: top 0.14s ease;
+  transform: translateY(-160%);
+  opacity: 0;
+  transition: transform 0.16s var(--ease-out), opacity 0.14s ease;
 }
 
 .skip-link:focus {
-  top: 12px;
+  transform: translateY(0);
+  opacity: 1;
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
@@ -1752,3 +1770,498 @@ body.theme-dark .react-screen-loader {
   }
 }
 
+/* ========== Phase 1 & 2 Visual, Dark-Mode, Ergonomics & Typography Polish ========== */
+
+/* 1. Soft warm-lamp art plates in dark mode (prevents glaring #fbfaf7 sticker boxes) */
+body.theme-dark .hub-sq-art,
+body.theme-dark .subject-art {
+  background: #cdc7ba;
+  outline: 1px solid rgba(255, 255, 255, 0.14);
+  outline-offset: -1px;
+  border-radius: 14px;
+}
+
+body.theme-dark .hub-sq-art img,
+body.theme-dark .subject-art img,
+body.theme-dark .profile-res-btn img {
+  filter: brightness(0.84) contrast(0.98) saturate(0.94);
+  mix-blend-mode: normal;
+  border-radius: 13px;
+}
+
+/* 2. Sync dot anchored directly to the Profile icon corner (not floating beside label) */
+.mnav-ico-wrap,
+.rail-ico-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mnav-ico-wrap .sync-dot-badge,
+.rail-ico-wrap .sync-dot-badge {
+  top: -1px;
+  bottom: auto;
+  inset-inline-start: -2px;
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  border-color: var(--bg-elev);
+}
+
+.mnav-btn.active .mnav-ico-wrap .sync-dot-badge {
+  border-color: var(--bg-elev);
+}
+
+/* 3. Slim single-line network/auth banner so content stays above the fold on mobile */
+.network-status-banner {
+  padding: 7px 12px;
+  margin-top: 8px;
+  gap: 10px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.net-banner-msg {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.net-banner-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .network-status-banner {
+    width: calc(100% - 20px);
+    padding: 7px 10px;
+    margin-top: 6px;
+  }
+
+  .net-banner-msg {
+    font-size: 11.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .net-banner-btn {
+    min-height: 38px;
+    padding: 4px 10px;
+  }
+}
+
+/* 4. Custom RTL select chevron in Bank (VaultView) */
+.vault-filter-selects select.search-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-start: 12px;
+  padding-inline-end: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525960' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 10px center;
+  background-size: 15px 15px;
+  cursor: pointer;
+}
+
+body.theme-dark .vault-filter-selects select.search-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a09e9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* 5. Slim inline double-tap hint inside ReaderView */
+.reader-hint-bar.is-slim {
+  padding: 6px 12px;
+  margin: 8px 0 10px;
+  width: 100%;
+  font-size: 12px;
+  flex-wrap: nowrap;
+  background: var(--bg-elev);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.reader-hint-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.reader-hint-close:hover {
+  background: var(--card-hover);
+  color: var(--text-bright);
+}
+
+/* 6. Tighter mobile chrome spacing in QuizView & ReaderView so options/prose appear higher */
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 12px;
+    padding-top: 8px;
+  }
+
+  .breadcrumb-row {
+    margin-bottom: 4px;
+    font-size: 11.5px;
+  }
+
+  .view-header-bar {
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .quiz-card,
+  .lesson-card {
+    padding-top: 12px;
+  }
+
+  .quiz-stem {
+    font-size: 15px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+
+  .quiz-options {
+    gap: 7px;
+  }
+
+  .quiz-opt-btn {
+    padding: 10px 12px;
+    min-height: 46px;
+  }
+}
+
+/* 7. Clean balanced mobile Bank wide tile */
+@media (max-width: 580px) {
+  .hub-square-grid .hub-sq-tile.is-bank-wide {
+    justify-content: space-between;
+    padding: 12px 22px;
+  }
+
+  .hub-square-grid .hub-sq-tile.is-bank-wide .hub-sq-art {
+    width: 58px;
+    height: 58px;
+    order: 2;
+  }
+
+  .hub-square-grid .hub-sq-tile.is-bank-wide .hub-sq-title {
+    order: 1;
+    font-size: 16px;
+  }
+}
+
+/* 8. Comfortable mobile tap targets (>= 40-44px hit box) without visual bloat */
+@media (max-width: 768px) {
+  .auth-tab {
+    min-height: 42px;
+  }
+
+  .profile-seg-btn {
+    min-height: 38px;
+  }
+
+  .mobile-logo-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .btn-theme-toggle {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .stat-chip.timer {
+    min-height: 38px;
+    padding-inline: 10px;
+  }
+
+  .hub-search-char {
+    min-width: 42px;
+    min-height: 42px;
+  }
+}
+
+/* 9. LoginView refinements: balanced subtitle, soft ghost password toggle & miniature real card */
+.login-showcase-sub {
+  text-wrap: balance;
+}
+
+.pass-toggle-btn {
+  border-color: transparent;
+  background: transparent;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+}
+
+.pass-toggle-btn:hover {
+  background: var(--bg-elev);
+  border-color: transparent;
+}
+
+.lp-sample-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ok-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-sample-text.is-muted {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.lp-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+}
+
+/* 10. ProfileView chart guide lines, empty state & minimum legible font floor (>= 11px) */
+.profile-bars-stage {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  background-image: linear-gradient(
+    to bottom,
+    var(--border) 1px,
+    transparent 1px
+  );
+  background-size: 100% 34px;
+  background-position: 0 0;
+}
+
+.profile-bars-stage.is-empty .profile-bar-col .profile-bar-fill {
+  opacity: 0.45;
+}
+
+.profile-bars-empty-hint {
+  position: absolute;
+  inset-inline: 8px;
+  top: 28%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: color-mix(in oklch, var(--card) 86%, transparent);
+  padding: 4px 10px;
+  border-radius: 8px;
+  width: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.profile-bar-tick {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.profile-day-chip {
+  font-size: 12px;
+}
+
+.profile-day-chip-lbl {
+  font-size: 11px;
+}
+
+.profile-res-meta,
+.profile-res-pct {
+  font-size: 11.5px;
+}
+
+.mnav-btn {
+  font-size: 11px;
+}
+
+.settings-val-pill {
+  font-size: 11.5px;
+}
+
+
+
+/* ========== Phase 3 Layout Architecture: Course Groups, Tablet Hub & Reading Measure ========== */
+
+/* 1. Course grouping sections (orphan-free uniform-width auto-fill grid) */
+.course-groups-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.course-group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.course-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.course-group-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 0;
+}
+
+.course-group-count {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.subject-grid.is-grouped {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .course-groups-stack {
+    gap: 18px;
+  }
+  .subject-grid.is-grouped {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .subject-grid.is-grouped {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 12px;
+  }
+}
+
+/* 2. Balanced tablet HubView 5-tile grid (row 1: 3 equal, row 2: 2 balanced wide) */
+@media (min-width: 581px) and (max-width: 960px) {
+  .hub-square-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .hub-square-grid > .hub-sq-tile:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .hub-square-grid > .hub-sq-tile:nth-child(n+4) {
+    grid-column: span 3;
+    aspect-ratio: auto;
+    flex-direction: row;
+    justify-content: center;
+    padding: 18px 20px;
+    gap: 16px;
+  }
+  .hub-square-grid > .hub-sq-tile:nth-child(n+4) .hub-sq-art {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* 3. Desktop optimal reading measure in QuizView & ReaderView */
+.quiz-active-shell {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1025px) {
+  .lesson-card:not(.full-scroll-mode) {
+    min-height: 360px;
+  }
+  .book-body > :is(p, ul, ol, blockquote, h2, h3, h4) {
+    max-width: 68ch;
+  }
+  .reader-progress-track {
+    margin-bottom: 4px;
+  }
+}
+
+/* 4. Custom SVG QChart vertical bar overview (replaces heavy lazy recharts chunk) */
+.qchart-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-top: 4px;
+}
+
+.qchart-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 280px;
+  overflow: visible;
+}
+
+.qchart-svg-bar-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.qchart-svg-bar-group:focus-visible rect.qchart-svg-bar {
+  stroke: var(--text-bright);
+  stroke-width: 2;
+}
+
+.qchart-svg-bar {
+  transition: opacity 150ms var(--ease-out), fill 150ms var(--ease-out);
+}
+
+.qchart-svg-tooltip {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text);
+  min-height: 32px;
+}
+
+.qchart-svg-tooltip strong {
+  color: var(--text-bright);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qchart-svg-tooltip-meta {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 5. Raise remaining sub-11px UI micro-labels cleanly */
+.profile-day-tick,
+.profile-axis-lbl,
+.cyl-count-tag,
+.settings-val-hint,
+.qchart-row-share,
+.qchart-col-head {
+  font-size: max(11px, 0.6875rem);
+}

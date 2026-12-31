@@ -15,7 +15,7 @@ import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { useModalA11y } from "../src/hooks/useModalA11y";
 import { clearClientErrors, readClientErrors } from "../src/core/errorLog";
 import { hydrateBootSnapshot, saveBootSnapshot } from "../src/core/loaderSnapshot";
-import { APP_VERSION } from "../src/core/constants";
+import { APP_VERSION, AVAILABLE_COURSES, getCourseOrderRank } from "../src/core/constants";
 import { defaultProfile } from "../src/core/storage";
 
 describe("Phase 5 core & a11y tests", () => {
@@ -186,5 +186,31 @@ describe("Phase 5 core & a11y tests", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe("");
+  });
+
+  it("orders AVAILABLE_COURSES and future courses according to canonical curriculum order", () => {
+    const ids = AVAILABLE_COURSES.map((c) => c.id);
+    expect(ids).toEqual([
+      "pulmonology",
+      "endocrinology",
+      "hematology",
+      "gastroenterology",
+      "nephrology",
+      "rheumatology",
+      "cardiology",
+      "pediatrics",
+      "psychiatry",
+      "dermatology",
+      "orthopedics",
+      "pharmacology"
+    ]);
+    expect(getCourseOrderRank("hematology")).toBeGreaterThan(getCourseOrderRank("endocrinology"));
+    expect(getCourseOrderRank("hematology")).toBeLessThan(getCourseOrderRank("gastroenterology"));
+    expect(getCourseOrderRank("orthopedics")).toBeGreaterThan(getCourseOrderRank("dermatology"));
+    expect(getCourseOrderRank("orthopedics")).toBeLessThan(getCourseOrderRank("urology"));
+    expect(getCourseOrderRank("surgery")).toBeGreaterThan(getCourseOrderRank("cardiology"));
+    expect(getCourseOrderRank("surgery")).toBeLessThan(getCourseOrderRank("pediatrics"));
+    expect(getCourseOrderRank("nutrition")).toBeGreaterThan(getCourseOrderRank("medical_physics"));
+    expect(getCourseOrderRank("unknown_future_course")).toBeGreaterThan(getCourseOrderRank("nutrition"));
   });
 });

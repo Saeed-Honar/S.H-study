@@ -25,7 +25,8 @@ import {
   getReferenceMismatchNote,
   hasReferenceMismatch,
   isResidencyQuestion,
-  orderChapterQuestionsGuided
+  orderChapterQuestionsGuided,
+  toFaDigits
 } from "../core/quizLogic";
 import { hooks, modalState, notify, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
@@ -772,6 +773,7 @@ export default function QuizView() {
         )}
       </div>
 
+      <div className="quiz-active-shell">
       <div className="quiz-palette-bar">
         <div className="quiz-palette-actions">
           <button
@@ -834,9 +836,9 @@ export default function QuizView() {
             </div>
           )}
           <span className="pill-sm">
-          <bdi dir="ltr">
-            {safeIdx + 1} / {activeList.length}
-          </bdi>
+          <span className="tabular">
+            {toFaDigits(safeIdx + 1)} از {toFaDigits(activeList.length)}
+          </span>
         </span>
       </div>
 
@@ -890,11 +892,11 @@ export default function QuizView() {
           <div className="quiz-head-tools">
             <span className="quiz-stat-pill is-ok" title="دفعات پاسخ صحیح">
               <img src="icons/sections/quiz_ok.svg" alt="" width="16" height="16" />
-              <bdi dir="ltr">{qStat.ok || 0}</bdi>
+              <span className="tabular">{toFaDigits(qStat.ok || 0)}</span>
             </span>
             <span className="quiz-stat-pill is-err" title="دفعات پاسخ غلط">
               <img src="icons/sections/quiz_err.svg" alt="" width="16" height="16" />
-              <bdi dir="ltr">{qStat.err || 0}</bdi>
+              <span className="tabular">{toFaDigits(qStat.err || 0)}</span>
             </span>
             <button
               type="button"
@@ -1070,9 +1072,9 @@ export default function QuizView() {
             قبلی
           </button>
           <div className="quiz-progress-nums">
-            <bdi dir="ltr">
-              {safeIdx + 1} / {activeList.length}
-            </bdi>
+            <span className="tabular">
+              {toFaDigits(safeIdx + 1)} از {toFaDigits(activeList.length)}
+            </span>
           </div>
           {!isLastQ ? (
             <button
@@ -1131,6 +1133,7 @@ export default function QuizView() {
           />
         )}
       </article>
+      </div>
     </>
   );
 }

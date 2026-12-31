@@ -7,7 +7,7 @@ import { toFaDigits } from "../core/quizLogic";
 import {
   dateKey,
   dateKeyFromOffset,
-  formatStudyDuration,
+  formatStudyDurationFa,
   getDayLog,
   getDynamicChartMax,
   getTodayMinutes,
@@ -223,8 +223,8 @@ export default function ProfileView() {
             </span>
             <div className="profile-kpi-copy">
               <span className="profile-kpi-label">امتیاز امروز</span>
-              <strong className="profile-kpi-val">
-                <bdi dir="ltr">{todayScore}</bdi>
+              <strong className="profile-kpi-val tabular">
+                {toFaDigits(todayScore)}
               </strong>
             </div>
           </div>
@@ -235,8 +235,8 @@ export default function ProfileView() {
             </span>
             <div className="profile-kpi-copy">
               <span className="profile-kpi-label">امتیاز کل</span>
-              <strong className="profile-kpi-val">
-                <bdi dir="ltr">{totalScore}</bdi>
+              <strong className="profile-kpi-val tabular">
+                {toFaDigits(totalScore)}
               </strong>
             </div>
           </div>
@@ -247,8 +247,8 @@ export default function ProfileView() {
             </span>
             <div className="profile-kpi-copy">
               <span className="profile-kpi-label">مطالعه امروز</span>
-              <strong className="profile-kpi-val">
-                <bdi dir="ltr">{formatStudyDuration(todayMins)}</bdi>
+              <strong className="profile-kpi-val tabular">
+                {formatStudyDurationFa(todayMins, true)}
               </strong>
             </div>
           </div>
@@ -259,8 +259,8 @@ export default function ProfileView() {
             </span>
             <div className="profile-kpi-copy">
               <span className="profile-kpi-label">مطالعه کل</span>
-              <strong className="profile-kpi-val">
-                <bdi dir="ltr">{formatStudyDuration(totalMins)}</bdi>
+              <strong className="profile-kpi-val tabular">
+                {formatStudyDurationFa(totalMins, true)}
               </strong>
             </div>
           </div>
@@ -277,8 +277,8 @@ export default function ProfileView() {
                 </span>
               </div>
             </div>
-            <div className="profile-streak-count">
-              <bdi dir="ltr">{streak}</bdi>
+            <div className="profile-streak-count tabular">
+              <span>{toFaDigits(streak)}</span>
               <span className="profile-streak-unit">روز</span>
             </div>
           </div>
@@ -343,7 +343,12 @@ export default function ProfileView() {
           </div>
         </div>
 
-        <div className="profile-bars-stage">
+        <div className={`profile-bars-stage ${values.every((v) => v <= 0) ? "is-empty" : ""}`}>
+          {values.every((v) => v <= 0) && (
+            <div className="profile-bars-empty-hint">
+              در این بازه هنوز فعالیتی ثبت نشده است
+            </div>
+          )}
           {buckets.map((b) => {
             const val = metric === "minutes" ? b.minutes : b.puzzles;
             const pct = maxVal > 0 ? Math.min(100, Math.round((val / maxVal) * 100)) : 0;
@@ -353,7 +358,7 @@ export default function ProfileView() {
                 key={b.key}
                 type="button"
                 className={`profile-bar-col ${isSel ? "is-selected" : ""} ${b.isCurrent ? "is-today" : ""} ${val > 0 ? "has-val" : ""}`}
-                title={`${b.title}: ${metric === "minutes" ? formatStudyDuration(val) : val}`}
+                title={`${toFaDigits(b.title)}: ${metric === "minutes" ? formatStudyDurationFa(val) : toFaDigits(val)}`}
                 onClick={() => {
                   state.profileSelectedDay = b.key;
                   forceTick((n) => n + 1);
@@ -376,22 +381,22 @@ export default function ProfileView() {
               <span className="profile-day-chip">
                 <img src="icons/sections/score_diamond.svg?v=41" alt="" width="15" height="15" />
                 <span className="profile-day-chip-lbl">امتیاز</span>
-                <bdi dir="ltr">{selected.puzzles}</bdi>
+                <span className="tabular">{toFaDigits(selected.puzzles)}</span>
               </span>
               <span className="profile-day-chip">
                 <Icon name="timer" className="ico-slot-xs" />
                 <span className="profile-day-chip-lbl">مطالعه</span>
-                <bdi dir="ltr">{formatStudyDuration(selected.minutes)}</bdi>
+                <span className="tabular">{formatStudyDurationFa(selected.minutes, true)}</span>
               </span>
               <span className="profile-day-chip">
                 <Icon name="quiz" className="ico-slot-xs" />
                 <span className="profile-day-chip-lbl">تست</span>
-                <bdi dir="ltr">{selected.questions}</bdi>
+                <span className="tabular">{toFaDigits(selected.questions)}</span>
               </span>
               <span className="profile-day-chip">
                 <Icon name="learning" className="ico-slot-xs" />
                 <span className="profile-day-chip-lbl">درس</span>
-                <bdi dir="ltr">{selected.lessons}</bdi>
+                <span className="tabular">{toFaDigits(selected.lessons)}</span>
               </span>
             </div>
           </div>
@@ -442,7 +447,7 @@ export default function ProfileView() {
                     <span>{toFaDigits(chCount)} فصل</span>
                     <span>·</span>
                     <span>
-                      <bdi dir="ltr">{answeredQ}/{totalQ}</bdi> تست
+                      {toFaDigits(answeredQ)} از {toFaDigits(totalQ)} تست
                     </span>
                   </div>
                 </div>

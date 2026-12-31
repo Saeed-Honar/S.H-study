@@ -1,0 +1,168 @@
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX"), url("../fonts/IRANSansX-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX Medium"), url("../fonts/IRANSansX-Medium.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansX";
+  src: local("IRANSansX Bold"), url("../fonts/IRANSansX-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Regular"), local("Lato"), url("../fonts/Lato-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Italic"), url("../fonts/Lato-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: local("Lato Bold"), url("../fonts/Lato-Bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Warm-clinical study paper default with Prussian blue accent sampled from Logo 05 (#1f4d72). */
+:root {
+  --bg: oklch(0.972 0.006 88);
+  --bg-elev: oklch(0.949 0.007 88);
+  --card: oklch(1 0 0);
+  --card-hover: oklch(0.965 0.007 88);
+  --modal-bg: oklch(1 0 0);
+  --art-bg: #fbfaf7;
+  --cyl-glass: rgba(28, 32, 38, 0.045);
+
+  --border: rgba(28, 32, 38, 0.085);
+  --border-strong: rgba(28, 32, 38, 0.15);
+  --border-img: rgba(28, 32, 38, 0.09);
+
+  --text: oklch(0.26 0.014 250);
+  --text-muted: oklch(0.46 0.014 250);
+  --text-bright: oklch(0.17 0.016 250);
+
+  --accent: oklch(0.41 0.088 244);
+  --accent-text: oklch(0.36 0.086 244);
+  --accent-soft: rgba(31, 77, 114, 0.09);
+  --teal: oklch(0.50 0.080 198);
+  --teal-soft: rgba(46, 138, 150, 0.10);
+  --ochre: oklch(0.52 0.105 70);
+  --ochre-soft: rgba(196, 147, 59, 0.13);
+  --heading-warm: #7a4f0f;
+
+  /* Calm print-ink semantic greens & reds for Quiz feedback and mandated Reader controls. */
+  --ok: oklch(0.43 0.095 156);
+  --ok-text: oklch(0.37 0.092 156);
+  --ok-soft: rgba(45, 122, 85, 0.10);
+  --ok-band: rgba(45, 122, 85, 0.14);
+  --err: oklch(0.46 0.132 22);
+  --err-text: oklch(0.41 0.128 22);
+  --err-soft: rgba(168, 56, 50, 0.09);
+  --err-band: rgba(168, 56, 50, 0.13);
+
+  --hl-bg: rgba(196, 147, 59, 0.16);
+  --hl-line: rgba(154, 107, 22, 0.42);
+
+  --shadow-sm: 0 0 0 1px rgba(28, 32, 38, 0.065), 0 1px 2px rgba(28, 32, 38, 0.04);
+  --shadow: 0 0 0 1px rgba(28, 32, 38, 0.06), 0 2px 6px rgba(28, 32, 38, 0.035), 0 10px 22px -12px rgba(28, 32, 38, 0.07);
+  --shadow-float: 0 0 0 1px rgba(28, 32, 38, 0.09), 0 6px 14px rgba(28, 32, 38, 0.08), 0 22px 44px -12px rgba(28, 32, 38, 0.15);
+
+  --radius-lg: 14px;
+  --radius-md: 12px;
+  --radius: 12px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+  --amber: var(--ochre);
+  --danger: var(--err);
+  --text-secondary: var(--text-muted);
+
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 210ms;
+  --dur-move: 280ms;
+
+  --book-size: 16.5px;
+  --font-ui: "IRANSansX", "Segoe UI", Tahoma, sans-serif;
+  --font-book: "Lato", "IRANSansX", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-fa-book: "IRANSansX", "Lato", Tahoma, sans-serif;
+
+  --z-header: 40;
+  --z-rail: 45;
+  --z-modal: 80;
+  --z-toast: 95;
+}
+
+/* Optional night study theme: warm neutral graphite, desaturated ink accents. */
+body.theme-dark {
+  --bg: oklch(0.185 0.004 80);
+  --bg-elev: oklch(0.218 0.004 80);
+  --card: oklch(0.246 0.004 80);
+  --card-hover: oklch(0.278 0.005 80);
+  --modal-bg: oklch(0.278 0.005 80);
+  --art-bg: #ebe7de;
+  --cyl-glass: rgba(0, 0, 0, 0.36);
+
+  --border: rgba(242, 240, 234, 0.085);
+  --border-strong: rgba(242, 240, 234, 0.15);
+  --border-img: rgba(255, 255, 255, 0.10);
+
+  --text: oklch(0.89 0.006 82);
+  --text-muted: oklch(0.70 0.006 82);
+  --text-bright: oklch(0.96 0.005 82);
+
+  --accent: oklch(0.47 0.072 242);
+  --accent-text: oklch(0.77 0.062 242);
+  --accent-soft: rgba(130, 168, 204, 0.14);
+  --teal: oklch(0.72 0.072 198);
+  --teal-soft: rgba(114, 176, 184, 0.14);
+  --ochre: oklch(0.79 0.085 78);
+  --ochre-soft: rgba(214, 178, 108, 0.13);
+  --heading-warm: #dfc084;
+
+  --ok: oklch(0.48 0.088 156);
+  --ok-text: oklch(0.76 0.082 156);
+  --ok-soft: rgba(102, 176, 138, 0.13);
+  --ok-band: rgba(102, 176, 138, 0.18);
+  --err: oklch(0.48 0.118 22);
+  --err-text: oklch(0.76 0.100 22);
+  --err-soft: rgba(214, 126, 118, 0.13);
+  --err-band: rgba(214, 126, 118, 0.18);
+
+  --hl-bg: rgba(214, 178, 108, 0.16);
+  --hl-line: rgba(214, 178, 108, 0.44);
+
+  --shadow-sm: 0 0 0 1px var(--border);
+  --shadow: 0 0 0 1px var(--border);
+  --shadow-float: 0 0 0 1px var(--border-strong), 0 12px 32px -8px rgba(0, 0, 0, 0.52);
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+

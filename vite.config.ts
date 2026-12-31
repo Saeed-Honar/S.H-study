@@ -243,9 +243,6 @@ export default defineConfig({
           if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
             return "vendor-react";
           }
-          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
-            return "vendor-charts";
-          }
           if (id.includes("node_modules/minisearch") || id.includes("node_modules/flexsearch")) {
             return "vendor-search";
           }

@@ -1,6 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/app.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/views.css";
+import "./styles/quiz-reader.css";
+import "./styles/modals.css";
+import "./styles/motion.css";
+import "./styles/profile-enhancements.css";
+import "./styles/charts-reports.css";
+import "./styles/search.css";
 import "./styles/polish.css";
 import { recordClientError } from "./core/errorLog";
 import App from "./App";

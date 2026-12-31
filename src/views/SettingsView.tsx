@@ -16,7 +16,7 @@ import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
 import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
 import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow, supabaseAuthSignOut } from "../core/sync";
 import { checkForAppUpdate } from "../core/updater";
-import { enDigitsToFa, formatStudyDuration, showToast } from "../core/utils";
+import { enDigitsToFa, formatStudyDurationFa, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 
 export default function SettingsView() {
@@ -251,8 +251,8 @@ export default function SettingsView() {
                 </span>
                 <div className="settings-row-title-row">
                   <span className="settings-row-title">امتیاز روزانه</span>
-                  <span className="settings-val-pill">
-                    <bdi dir="ltr">{state.dailyScoreGoal}</bdi>
+                  <span className="settings-val-pill tabular">
+                    {enDigitsToFa(state.dailyScoreGoal)}
                   </span>
                 </div>
               </div>
@@ -268,7 +268,7 @@ export default function SettingsView() {
                       notify();
                     }}
                   >
-                    <bdi dir="ltr">{v}</bdi>
+                    <span className="tabular">{enDigitsToFa(v)}</span>
                   </button>
                 ))}
               </div>
@@ -281,8 +281,8 @@ export default function SettingsView() {
                 </span>
                 <div className="settings-row-title-row">
                   <span className="settings-row-title">ساعت مطالعه روزانه</span>
-                  <span className="settings-val-pill">
-                    <bdi dir="ltr">{formatStudyDuration(state.dailyMinutesGoal)}</bdi>
+                  <span className="settings-val-pill tabular">
+                    {formatStudyDurationFa(state.dailyMinutesGoal)}
                   </span>
                 </div>
               </div>
@@ -298,7 +298,7 @@ export default function SettingsView() {
                       notify();
                     }}
                   >
-                    <bdi dir="ltr">{formatStudyDuration(v)}</bdi>
+                    <span className="tabular">{formatStudyDurationFa(v, true)}</span>
                   </button>
                 ))}
               </div>

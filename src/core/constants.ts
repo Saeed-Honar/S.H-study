@@ -1,7 +1,7 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v80";
+export const APP_VERSION = "v81";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -34,14 +34,98 @@ export const SECTION_ART = {
   endocrinology: "icons/sections/endocrinology.svg?v=66",
   pharmacology: "icons/sections/pharmacology.svg?v=66",
   nephrology: "icons/sections/nephrology.svg?v=79",
-  gastroenterology: "icons/sections/gastroenterology.svg?v=80",
+  gastroenterology: "icons/sections/gastroenterology.svg?v=81",
+  hematology: "icons/sections/hematology.svg?v=81",
+  orthopedics: "icons/sections/orthopedics.svg?v=81",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
   searchLens: "icons/sections/search_lens.svg?v=60",
   mcgee: "icons/sections/mcgee.svg?v=60",
   bates: "icons/sections/bates.svg?v=60"
 } as const;
 
-export const AVAILABLE_COURSES: CourseCatalogItem[] = [
+export const COURSE_DISPLAY_ORDER = [
+  "pulmonology",
+  "endocrinology",
+  "hematology",
+  "gastroenterology",
+  "nephrology",
+  "rheumatology",
+  "cardiology",
+  "surgery",
+  "pediatrics",
+  "obgyn",
+  "neurology",
+  "infectious",
+  "radiology",
+  "psychiatry",
+  "dermatology",
+  "orthopedics",
+  "urology",
+  "ophthalmology",
+  "ent",
+  "epidemiology",
+  "pharmacology",
+  "ethics",
+  "pathology",
+  "genetics",
+  "medical_physics",
+  "nutrition"
+] as const;
+
+export function getCourseOrderRank(courseId: string): number {
+  const idx = COURSE_DISPLAY_ORDER.indexOf(courseId as (typeof COURSE_DISPLAY_ORDER)[number]);
+  return idx === -1 ? COURSE_DISPLAY_ORDER.length : idx;
+}
+
+export type CourseGroupId = "internal" | "major" | "minor" | "basic";
+
+export const COURSE_GROUPS: ReadonlyArray<{
+  id: CourseGroupId;
+  titleFa: string;
+  courseIds: readonly string[];
+}> = [
+  {
+    id: "internal",
+    titleFa: "داخلی‌ها",
+    courseIds: ["pulmonology", "endocrinology", "hematology", "gastroenterology", "nephrology", "rheumatology"]
+  },
+  {
+    id: "major",
+    titleFa: "بخش‌های ماژور",
+    courseIds: ["cardiology", "surgery", "pediatrics", "obgyn", "neurology", "infectious"]
+  },
+  {
+    id: "minor",
+    titleFa: "مینورها و پاراکلینیک",
+    courseIds: ["radiology", "psychiatry", "dermatology", "orthopedics", "urology", "ophthalmology", "ent"]
+  },
+  {
+    id: "basic",
+    titleFa: "علوم پایه و عمومی",
+    courseIds: ["epidemiology", "pharmacology", "ethics", "pathology", "genetics", "medical_physics", "nutrition"]
+  }
+];
+
+export function groupCoursesBySection(
+  courses: readonly CourseCatalogItem[]
+): Array<{ id: CourseGroupId; titleFa: string; items: CourseCatalogItem[] }> {
+  const result: Array<{ id: CourseGroupId; titleFa: string; items: CourseCatalogItem[] }> = [];
+  const used = new Set<string>();
+  for (const grp of COURSE_GROUPS) {
+    const items = courses.filter((c) => grp.courseIds.includes(c.id));
+    if (items.length) {
+      items.forEach((c) => used.add(c.id));
+      result.push({ id: grp.id, titleFa: grp.titleFa, items });
+    }
+  }
+  const leftovers = courses.filter((c) => !used.has(c.id));
+  if (leftovers.length) {
+    result.push({ id: "basic", titleFa: "سایر دروس", items: leftovers });
+  }
+  return result;
+}
+
+const RAW_AVAILABLE_COURSES: CourseCatalogItem[] = [
   {
     id: "psychiatry",
     qPrefix: "psy_",
@@ -161,8 +245,36 @@ export const AVAILABLE_COURSES: CourseCatalogItem[] = [
     questionsUrl: "data/courses/gastroenterology/questions.json",
     chapterUrl: (unitId) => `data/courses/gastroenterology/chapters/${unitId}.json`,
     accent: "oklch(0.51 0.092 165)"
+  },
+  {
+    id: "hematology",
+    qPrefix: "hem_",
+    titleFa: "خون",
+    titleEn: "Hematology",
+    art: SECTION_ART.hematology,
+    indexUrl: "data/courses/hematology/course_index.json",
+    chartIndexUrl: "data/courses/hematology/chart_index.json",
+    questionsUrl: "data/courses/hematology/questions.json",
+    chapterUrl: (unitId) => `data/courses/hematology/chapters/${unitId}.json`,
+    accent: "oklch(0.47 0.125 18)"
+  },
+  {
+    id: "orthopedics",
+    qPrefix: "ort_",
+    titleFa: "ارتوپدی",
+    titleEn: "Orthopedics",
+    art: SECTION_ART.orthopedics,
+    indexUrl: "data/courses/orthopedics/course_index.json",
+    chartIndexUrl: "data/courses/orthopedics/chart_index.json",
+    questionsUrl: "data/courses/orthopedics/questions.json",
+    chapterUrl: (unitId) => `data/courses/orthopedics/chapters/${unitId}.json`,
+    accent: "oklch(0.49 0.068 250)"
   }
 ];
+
+export const AVAILABLE_COURSES: CourseCatalogItem[] = [...RAW_AVAILABLE_COURSES].sort(
+  (a, b) => getCourseOrderRank(a.id) - getCourseOrderRank(b.id)
+);
 
 export const PRACTICE_RESOURCES: PracticeResource[] = [
   {

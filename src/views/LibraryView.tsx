@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CourseChapterMeta, LessonMode } from "../types";
-import { AVAILABLE_COURSES } from "../core/constants";
+import { AVAILABLE_COURSES, groupCoursesBySection } from "../core/constants";
 import {
   ensureAllCourseIndexes,
   fetchCourseChapter,
@@ -152,48 +152,58 @@ export default function LibraryView({ mode }: LibraryViewProps) {
           </div>
         </div>
 
-        <div className="subject-grid">
-          {AVAILABLE_COURSES.map((course) => {
-            const idx = state.courseIndexCache.get(course.id);
-            const chapters = idx?.chapters || [];
-            const chCount = chapters.length;
-            let totalLessons = 0;
-            let doneLessons = 0;
-            for (const ch of chapters) {
-              const c = getChapterCounts(course.id, ch, mode);
-              totalLessons += c.total;
-              doneLessons += c.done;
-            }
-            const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
+        <div className="course-groups-stack">
+          {groupCoursesBySection(AVAILABLE_COURSES).map((group) => (
+            <section key={group.id} className="course-group-section" aria-label={group.titleFa}>
+              <header className="course-group-head">
+                <h2 className="course-group-title">{group.titleFa}</h2>
+                <span className="course-group-count">{toFaDigits(group.items.length)} درس</span>
+              </header>
+              <div className="subject-grid is-grouped">
+                {group.items.map((course) => {
+                  const idx = state.courseIndexCache.get(course.id);
+                  const chapters = idx?.chapters || [];
+                  const chCount = chapters.length;
+                  let totalLessons = 0;
+                  let doneLessons = 0;
+                  for (const ch of chapters) {
+                    const c = getChapterCounts(course.id, ch, mode);
+                    totalLessons += c.total;
+                    doneLessons += c.done;
+                  }
+                  const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
 
-            return (
-              <div key={course.id} className="subject-card-shell">
-                <button
-                  type="button"
-                  className="subject-card"
-                  style={{ ["--course-accent" as string]: course.accent }}
-                  onClick={() => {
-                    state.selectedCourseId = course.id;
-                    state.expandedUnitId = null;
-                    setUnitError(null);
-                    void fetchCourseChartIndex(course.id);
-                    hooks.render(true, true);
-                  }}
-                >
-                  <span className="subject-art">
-                    <img src={course.art} alt={course.titleFa} width="88" height="88" loading="lazy" decoding="async" />
-                  </span>
-                  <span className="subject-name">{course.titleFa}</span>
-                  {chCount > 0 && (
-                    <span className="subject-count-pill">
-                      <bdi dir="ltr">{chCount}</bdi> فصل{pct > 0 ? ` · ${toFaDigits(pct)}٪` : ""}
-                    </span>
-                  )}
-                  <MiniColumnStrip done={doneLessons} total={totalLessons} accentColor={course.accent} />
-                </button>
+                  return (
+                    <div key={course.id} className="subject-card-shell">
+                      <button
+                        type="button"
+                        className="subject-card"
+                        style={{ ["--course-accent" as string]: course.accent }}
+                        onClick={() => {
+                          state.selectedCourseId = course.id;
+                          state.expandedUnitId = null;
+                          setUnitError(null);
+                          void fetchCourseChartIndex(course.id);
+                          hooks.render(true, true);
+                        }}
+                      >
+                        <span className="subject-art">
+                          <img src={course.art} alt={course.titleFa} width="88" height="88" loading="lazy" decoding="async" />
+                        </span>
+                        <span className="subject-name">{course.titleFa}</span>
+                        {chCount > 0 && (
+                          <span className="subject-count-pill">
+                            {toFaDigits(chCount)} فصل{pct > 0 ? ` · ${toFaDigits(pct)}٪` : ""}
+                          </span>
+                        )}
+                        <MiniColumnStrip done={doneLessons} total={totalLessons} accentColor={course.accent} />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </section>
+          ))}
         </div>
       </>
     );
@@ -355,7 +365,9 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                   <span
                     className="course-prog-col-fill"
                     style={{
-                      height: `${ratioPct > 0 ? Math.max(14, ratioPct) : 0}%`,
+                      height: "100%",
+                      transformOrigin: "center bottom",
+                      transform: `scaleY(${(ratioPct > 0 ? Math.max(0.14, ratioPct / 100) : 0).toFixed(3)})`,
                       background: isFull ? "var(--ok)" : selectedCourse.accent
                     }}
                   />
