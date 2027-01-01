@@ -424,6 +424,12 @@ export default function SettingsView() {
                         : APP_VERSION}
                     </bdi>
                   </span>
+                  {(ota.phase === "apk_available" || (ota.apkUpdateAvailable && ota.phase === "up_to_date")) &&
+                    ota.remoteApkVersion && (
+                      <span className="settings-val-pill">
+                        نسخه <bdi dir="ltr">v{ota.remoteApkVersion}</bdi> آماده
+                      </span>
+                    )}
                   {ota.phase === "available" && ota.pendingBytes > 0 && (
                     <span className="settings-val-pill">
                       آپدیت <bdi dir="ltr">{formatMB(ota.pendingBytes)}</bdi>
@@ -457,8 +463,15 @@ export default function SettingsView() {
                 className="btn btn-sm"
                 disabled={ota.phase === "checking" || ota.phase === "downloading" || ota.phase === "patching"}
                 onClick={() => {
-                  if (ota.phase === "major_required") void applyAppUpdate();
-                  else void checkForAppUpdate(true);
+                  if (
+                    ota.phase === "major_required" ||
+                    ota.phase === "apk_available" ||
+                    ota.phase === "installing"
+                  ) {
+                    void applyAppUpdate();
+                  } else {
+                    void checkForAppUpdate(true);
+                  }
                 }}
               >
                 {ota.phase === "checking"
@@ -467,7 +480,7 @@ export default function SettingsView() {
                     ? "در حال دریافت..."
                     : ota.phase === "patching"
                       ? "در حال ساخت..."
-                      : ota.phase === "installing"
+                      : ota.phase === "installing" || ota.phase === "apk_available"
                         ? "نصب نسخه جدید"
                         : ota.phase === "major_required"
                           ? "دریافت نسخه جدید"

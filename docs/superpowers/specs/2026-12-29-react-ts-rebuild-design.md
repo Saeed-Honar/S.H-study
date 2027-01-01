@@ -5,10 +5,10 @@ Branch: `feat/react-ts` (from `main` at `v69` / `dd8a038`)
 Target Version: `v70` (`mcgee-study-v70`)
 
 ## 1. Intent & Goals
-Rebuild the entire Scrub PWA frontend (`McGee-WebApp`) from zero-build vanilla JS/DOM-string templates into a strict **TypeScript + React 19 + Vite** codebase with `ui-ux-pro-max` UX/accessibility discipline, while preserving 100% functional parity, RTL Persian typography, offline `.scrubpack` support, Supabase cloud sync, and compatibility with all `data/`, `images/`, `fonts/`, `offline-bundles/`, and `EliteMD-Content-Factory`.
+Rebuild the entire Scrub PWA frontend (`scrub-app`) from zero-build vanilla JS/DOM-string templates into a strict **TypeScript + React 19 + Vite** codebase with `ui-ux-pro-max` UX/accessibility discipline, while preserving 100% functional parity, RTL Persian typography, offline `.scrubpack` support, Supabase cloud sync, and compatibility with all `data/`, `images/`, `fonts/`, `offline-bundles/`, and `scrub-content-factory`.
 
 ## 2. Non-Goals & Anti-Goals
-- Do **not** modify any course content JSON, images, fonts, `offline-bundles/`, or `EliteMD-Content-Factory/`.
+- Do **not** modify any course content JSON, images, fonts, `offline-bundles/`, or `scrub-content-factory/`.
 - Do **not** rename or break `elitemd_*` / `mcgee_profile_*` / `sh_active_user` / `sh_book_size` storage keys or the `mcgee_study_db` IndexedDB schema or `scrub-offline-pack-v1` Cache Storage name.
 - Do **not** replace Scrub's warm clinical paper + Prussian blue OKLCH palette with generic purple/SaaS gradients.
 - Do **not** duplicate ~185 MB of static assets into a `public/` folder in git.
@@ -33,5 +33,5 @@ Rebuild the entire Scrub PWA frontend (`McGee-WebApp`) from zero-build vanilla J
 1. `npm run typecheck` — `0` TypeScript errors.
 2. `npm test` — all ported logic tests + React UI tests pass (`0` failures).
 3. `npm run build` — clean `dist/` output with `dist/sw.js` and copied static runtime assets.
-4. `python -X utf8 ../EliteMD-Content-Factory/tools/audit_live_site.py --live` — untouched content still passes with `0 hard errors`.
+4. `python -X utf8 ../scrub-content-factory/tools/audit_live_site.py --live` — untouched content still passes with `0 hard errors`.
 5. Local preview server smoke test of built `dist/` (checking JS boot, zero console errors, RTL layout, views, and quiz 4-card render).

@@ -38,7 +38,42 @@ if (apkVersionJson) {
   }
 }
 
-// 2) Built dist/ bundle & asset hygiene budgets
+// 2) Single canonical brand icon & cache-busting consistency across web, header, PWA, and SW
+const expectedVerNum = vJson.replace(/^v/, "");
+const forbiddenLegacyIcons = [
+  "icons/logo-96.png",
+  "icons/logo-05.webp",
+  "icons/logo-05.svg",
+  "icons/logo-05-transparent.webp"
+];
+for (const rel of forbiddenLegacyIcons) {
+  if (fs.existsSync(path.join(ROOT, rel))) {
+    fail(`Duplicate legacy brand icon found: ${rel} (use canonical icons/icon-192.png instead)`);
+  }
+}
+const utilsSrc = fs.readFileSync(path.join(ROOT, "src", "core", "utils.ts"), "utf8");
+const activeLogoExpected = `icons/icon-192.png?v=${expectedVerNum}`;
+if (!utilsSrc.includes(`"${activeLogoExpected}"`)) {
+  fail(`getActiveLogoSrc() in src/core/utils.ts must return "${activeLogoExpected}"`);
+}
+const swSrc = fs.readFileSync(path.join(ROOT, "src", "sw.workbox.js"), "utf8");
+if (/logo-96|logo-05/.test(swSrc)) {
+  fail("src/sw.workbox.js still references deprecated logo-96 or logo-05");
+}
+if (!swSrc.includes(`./icons/icon-192.png?v=${expectedVerNum}`) || !swSrc.includes(`./manifest.json?v=${expectedVerNum}`)) {
+  fail(`src/sw.workbox.js brand icon / manifest cache-busting query must use ?v=${expectedVerNum}`);
+}
+const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+for (const ref of [`manifest.json?v=${expectedVerNum}`, `icons/favicon-32.png?v=${expectedVerNum}`, `icons/apple-touch-icon.png?v=${expectedVerNum}`]) {
+  if (!indexHtml.includes(ref)) fail(`index.html is missing synced brand reference: ${ref}`);
+}
+const manifestRaw = fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8");
+const manifestStale = manifestRaw.match(/\?v=(\d+)/g)?.filter((q) => q !== `?v=${expectedVerNum}`) || [];
+if (manifestStale.length > 0) {
+  fail(`manifest.json has stale icon query strings: ${[...new Set(manifestStale)].join(", ")} (expected ?v=${expectedVerNum})`);
+}
+
+// 3) Built dist/ bundle & asset hygiene budgets
 const distDir = path.join(ROOT, "dist");
 const assetsDir = path.join(distDir, "assets");
 if (!fs.existsSync(assetsDir)) {

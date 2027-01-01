@@ -77,6 +77,7 @@ interface ScrubOtaNativePlugin {
   reloadApp: () => Promise<{ ok: boolean }>;
   clearOverlay: () => Promise<{ ok: boolean }>;
   getApkInstallInfo?: () => Promise<ApkInstallInfo>;
+  fetchApkUpdateManifest?: (opts: { url: string }) => Promise<Record<string, unknown>>;
   openInstallPermissionSettings?: () => Promise<{ ok: boolean }>;
   downloadAndInstallApk?: (opts: {
     mode: "patch" | "full";
@@ -180,6 +181,16 @@ export async function getNativeApkInstallInfo(): Promise<ApkInstallInfo | null> 
   if (!plugin?.getApkInstallInfo) return null;
   try {
     return await plugin.getApkInstallInfo();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchNativeApkUpdateManifest(url: string): Promise<Record<string, unknown> | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.fetchApkUpdateManifest) return null;
+  try {
+    return await plugin.fetchApkUpdateManifest({ url });
   } catch {
     return null;
   }

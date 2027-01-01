@@ -5,6 +5,7 @@ import {
   addNativeOtaProgressListener,
   applyNativeOtaDelta,
   downloadAndInstallNativeApk,
+  fetchNativeApkUpdateManifest,
   getNativeApkInstallInfo,
   getNativeOtaInfo,
   getNativeOtaLocalHashes,
@@ -29,6 +30,8 @@ const DEFAULT_OTA_MIRRORS = [
 const DEFAULT_REMOTE_DOWNLOAD_URL = "https://github.com/Saeed-Honar/S.H-study/releases/latest";
 const DEFAULT_APK_UPDATE_META_URL =
   "https://github.com/Saeed-Honar/S.H-study/releases/latest/download/apk-update.json";
+const DEFAULT_GITHUB_RELEASE_API_URL =
+  "https://api.github.com/repos/Saeed-Honar/S.H-study/releases/latest";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
 export const SILENT_OTA_MAX_BYTES = 2 * 1024 * 1024; // 2 MB auto-apply limit on app entry
 
@@ -69,6 +72,7 @@ export interface OtaUiStatus {
     | "idle"
     | "checking"
     | "available"
+    | "apk_available"
     | "downloading"
     | "patching"
     | "installing"
@@ -82,6 +86,7 @@ export interface OtaUiStatus {
   totalFiles: number;
   apkPct: number;
   apkIsPatch: boolean;
+  apkUpdateAvailable: boolean;
   installedApkVersion: string;
   appliedWebVersion: string;
   remoteApkVersion: string;
@@ -97,6 +102,7 @@ const otaStatus: OtaUiStatus = {
   totalFiles: 0,
   apkPct: 0,
   apkIsPatch: false,
+  apkUpdateAvailable: false,
   installedApkVersion: APP_APK_VERSION,
   appliedWebVersion: APP_VERSION,
   remoteApkVersion: "",
@@ -159,6 +165,55 @@ export function parseSemver(ver?: string | null): [number, number, number] | nul
   const m = clean.match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (!m) return null;
   return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+export function parseGitHubReleaseToApkManifest(rel: unknown): ApkUpdateManifest | null {
+  if (!rel || typeof rel !== "object") return null;
+  const r = rel as {
+    tag_name?: string;
+    assets?: Array<{
+      name?: string;
+      size?: number;
+      digest?: string;
+      browser_download_url?: string;
+    }>;
+  };
+  const assets = Array.isArray(r.assets) ? r.assets : [];
+  const cleanSha = (d?: string) => {
+    const m = String(d || "").match(/^(?:sha256:)?([0-9a-fA-F]{64})$/);
+    return m ? m[1].toLowerCase() : "";
+  };
+  const apkAsset = assets.find((a) => /^Scrub-v\d+\.\d+\.\d+\.apk$/i.test(String(a.name || "")));
+  const apkSha = cleanSha(apkAsset?.digest);
+  if (!apkAsset?.browser_download_url || !apkSha) return null;
+
+  const version = String(r.tag_name || "")
+    .trim()
+    .replace(/^v/i, "") || String(apkAsset.name || "").replace(/^Scrub-v|\.apk$/gi, "");
+
+  const patches: Record<string, { file: string; size: number; sha256: string; url: string }> = {};
+  for (const a of assets) {
+    const nm = String(a.name || "");
+    const pm = nm.match(/^Scrub-patch-(\d+\.\d+\.\d+)-to-(\d+\.\d+\.\d+)\.spatch$/i);
+    const sha = cleanSha(a.digest);
+    if (pm && sha && a.browser_download_url) {
+      patches[pm[1]] = {
+        file: nm,
+        size: Number(a.size) || 0,
+        sha256: sha,
+        url: a.browser_download_url
+      };
+    }
+  }
+
+  return {
+    version,
+    apkFile: String(apkAsset.name || ""),
+    apkSize: Number(apkAsset.size) || 0,
+    apkSha256: apkSha,
+    apkUrl: apkAsset.browser_download_url,
+    patches
+  };
 }
 
 export function isMajorVersionBump(remoteApkVer?: string | null, localApkVer?: string | null): boolean {
@@ -409,6 +464,7 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
     if (manual) setDismissedVersion("");
     updateOtaStatus({
       phase: "major_required",
+      apkUpdateAvailable: true,
       remoteApkVersion: remoteApkVer,
       remoteWebVersion: remoteWebVer
     });
@@ -416,18 +472,35 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
     return true;
   }
 
+  // Same-major APK update (e.g. launcher icon / native bridge change): never pop up automatically,
+  // but surface it in Settings and run in-app .spatch APK install when user checks manually.
+  const hasApkUpdate = isApkVersionLower(info.versionName, remoteApkVer);
+  if (hasApkUpdate) {
+    updateOtaStatus({
+      apkUpdateAvailable: true,
+      remoteApkVersion: remoteApkVer,
+      remoteWebVersion: remoteWebVer
+    });
+    if (manual) {
+      await performInAppApkUpgrade(false);
+      return true;
+    }
+  } else {
+    updateOtaStatus({ apkUpdateAvailable: false });
+  }
+
   // Same major: NEVER pop up automatically; check tiny OTA delta silently
   const localEffectiveOtaHash = info.appliedOtaHash || info.baseOtaHash;
   if (remote.otaHash && localEffectiveOtaHash && remote.otaHash === localEffectiveOtaHash) {
     updateOtaStatus({
-      phase: "up_to_date",
+      phase: hasApkUpdate ? "apk_available" : "up_to_date",
       pendingBytes: 0,
       pendingFileCount: 0,
       remoteApkVersion: remoteApkVer,
       remoteWebVersion: remoteWebVer
     });
-    if (manual) showToast("شما آخرین نسخه را دارید");
-    return false;
+    if (manual && !hasApkUpdate) showToast("شما آخرین نسخه را دارید");
+    return hasApkUpdate;
   }
 
   // Skip silently if this exact code hash previously crashed twice and rolled back
@@ -537,7 +610,7 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
     } else {
       // Silent update finished: no popup or interruption; applies seamlessly on next app open
       updateOtaStatus({
-        phase: res.codeUpdated ? "ready_reload" : "up_to_date",
+        phase: res.codeUpdated ? "ready_reload" : hasApkUpdate ? "apk_available" : "up_to_date",
         pendingBytes: 0,
         pendingFileCount: 0,
         appliedWebVersion: String(manifest.webVersion || remoteWebVer)
@@ -646,7 +719,23 @@ function waitForControllerChange(timeoutMs = 1200): Promise<void> {
   });
 }
 
-async function performInAppApkUpgrade(): Promise<void> {
+async function loadApkUpdateManifest(): Promise<ApkUpdateManifest | null> {
+  // 1) Native HTTPS fetch (v1.0.4+): zero CORS block, follows GitHub redirects on trusted hosts
+  const nativeMeta = await fetchNativeApkUpdateManifest(DEFAULT_APK_UPDATE_META_URL);
+  if (nativeMeta && typeof nativeMeta.apkUrl === "string" && typeof nativeMeta.apkSha256 === "string") {
+    return nativeMeta as unknown as ApkUpdateManifest;
+  }
+  // 2) CORS-friendly GitHub Releases API (works on v1.0.2 / v1.0.3 after silent Web OTA)
+  const ghRel = await fetchJsonWithTimeout<unknown>(DEFAULT_GITHUB_RELEASE_API_URL, 10000);
+  const parsed = parseGitHubReleaseToApkManifest(ghRel);
+  if (parsed) return parsed;
+  // 3) Final fallback
+  const direct = await fetchJsonWithTimeout<ApkUpdateManifest>(DEFAULT_APK_UPDATE_META_URL, 8000);
+  return direct && direct.apkUrl && direct.apkSha256 ? direct : null;
+}
+
+async function performInAppApkUpgrade(isMajor = otaStatus.phase === "major_required"): Promise<void> {
+  const restorePhase: OtaUiStatus["phase"] = isMajor ? "major_required" : "apk_available";
   const installInfo = await getNativeApkInstallInfo();
   if (!installInfo) {
     // Older installed APK (v1.0.0 / v1.0.1) without native installer plugin: fall back to release page
@@ -656,6 +745,7 @@ async function performInAppApkUpgrade(): Promise<void> {
   }
   if (!installInfo.canInstallUnknownApps) {
     showToast("برای نصب داخل اپ، اجازه «نصب برنامه‌های ناشناس» را برای Scrub فعال کنید");
+    updateOtaStatus({ phase: restorePhase });
     await openNativeInstallPermissionSettings();
     return;
   }
@@ -664,10 +754,10 @@ async function performInAppApkUpgrade(): Promise<void> {
   notify();
   updateOtaStatus({ phase: "checking", apkPct: 0, apkIsPatch: false });
 
-  const meta = await fetchJsonWithTimeout<ApkUpdateManifest>(DEFAULT_APK_UPDATE_META_URL, 10000);
+  const meta = await loadApkUpdateManifest();
   if (!meta || !meta.apkUrl || !meta.apkSha256) {
     modalState.updateApplying = false;
-    updateOtaStatus({ phase: "major_required" });
+    updateOtaStatus({ phase: restorePhase });
     notify();
     showToast("اطلاعات نسخه جدید در دسترس نیست؛ دوباره تلاش کنید");
     return;
@@ -701,11 +791,11 @@ async function performInAppApkUpgrade(): Promise<void> {
     if (res?.needsPermission) {
       showToast("برای نصب داخل اپ، اجازه نصب را برای Scrub فعال کنید");
       await openNativeInstallPermissionSettings();
-      updateOtaStatus({ phase: "major_required" });
+      updateOtaStatus({ phase: restorePhase });
       return;
     }
     if (!res?.ok) {
-      updateOtaStatus({ phase: "major_required" });
+      updateOtaStatus({ phase: restorePhase });
       showToast("دریافت یا ساخت نسخه جدید انجام نشد؛ دوباره تلاش کنید");
       return;
     }
@@ -717,7 +807,7 @@ async function performInAppApkUpgrade(): Promise<void> {
         : "فایل آماده نصب شد؛ دکمه بروزرسانی را بزنید"
     );
   } catch {
-    updateOtaStatus({ phase: "major_required" });
+    updateOtaStatus({ phase: restorePhase });
     showToast("دریافت نسخه جدید متوقف شد؛ دوباره تلاش کنید");
   } finally {
     if (removeListener) await removeListener();
@@ -729,8 +819,12 @@ async function performInAppApkUpgrade(): Promise<void> {
 export async function applyAppUpdate(): Promise<void> {
   if (modalState.updateApplying) return;
   if (isNativeApp()) {
-    if (otaStatus.phase === "major_required") {
-      await performInAppApkUpgrade();
+    if (
+      otaStatus.phase === "major_required" ||
+      otaStatus.phase === "apk_available" ||
+      otaStatus.phase === "installing"
+    ) {
+      await performInAppApkUpgrade(otaStatus.phase === "major_required");
       return;
     }
     await checkForAppUpdate(true);

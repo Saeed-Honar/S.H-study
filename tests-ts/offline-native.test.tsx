@@ -22,6 +22,7 @@ import {
   computeOtaDelta,
   isApkVersionLower,
   isMajorVersionBump,
+  parseGitHubReleaseToApkManifest,
   parseSemver
 } from "../src/core/updater";
 
@@ -523,5 +524,50 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     expect(store3.modalState.updateAvailableVersion).toBeNull();
     expect(mod3.getOtaStatus().phase).toBe("available");
     expect(mod3.getOtaStatus().pendingBytes).toBe(3 * 1024 * 1024);
+
+    // 4) Same-major APK bump (1.0.0 -> 1.0.4) with matching otaHash: no popup, flags apk_available
+    vi.resetModules();
+    applyMock.mockClear();
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ version: "v89", apkVersion: "1.0.4", minApkVersion: "1.0.0", otaHash: "basehash1111", otaCodeHash: "basecode1111" }),
+        { status: 200 }
+      )
+    ) as typeof fetch;
+    const mod4 = await import("../src/core/updater");
+    const store4 = await import("../src/core/store");
+    await mod4.checkForAppUpdate(false);
+    expect(applyMock).not.toHaveBeenCalled();
+    expect(store4.modalState.updateAvailableVersion).toBeNull();
+    expect(mod4.getOtaStatus().apkUpdateAvailable).toBe(true);
+    expect(mod4.getOtaStatus().remoteApkVersion).toBe("1.0.4");
+    expect(mod4.getOtaStatus().phase).toBe("apk_available");
+  });
+
+  it("parseGitHubReleaseToApkManifest extracts APK and .spatch SHA-256 digests", () => {
+    const apkSha = "a".repeat(64);
+    const patchSha = "b".repeat(64);
+    const parsed = parseGitHubReleaseToApkManifest({
+      tag_name: "v1.0.4",
+      assets: [
+        {
+          name: "Scrub-v1.0.4.apk",
+          size: 86000000,
+          digest: `sha256:${apkSha}`,
+          browser_download_url: "https://github.com/Saeed-Honar/S.H-study/releases/download/v1.0.4/Scrub-v1.0.4.apk"
+        },
+        {
+          name: "Scrub-patch-1.0.3-to-1.0.4.spatch",
+          size: 1200000,
+          digest: `sha256:${patchSha}`,
+          browser_download_url:
+            "https://github.com/Saeed-Honar/S.H-study/releases/download/v1.0.4/Scrub-patch-1.0.3-to-1.0.4.spatch"
+        }
+      ]
+    });
+    expect(parsed?.version).toBe("1.0.4");
+    expect(parsed?.apkSha256).toBe(apkSha);
+    expect(parsed?.patches?.["1.0.3"]?.sha256).toBe(patchSha);
+    expect(parseGitHubReleaseToApkManifest({ tag_name: "v1.0.4", assets: [] })).toBeNull();
   });
 });

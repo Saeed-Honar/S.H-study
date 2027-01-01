@@ -14,6 +14,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -364,6 +366,73 @@ public class ScrubOtaPlugin extends Plugin {
         ret.put("canInstallUnknownApps", canInstall);
         ret.put("baseApkSize", sourceApk.isFile() ? sourceApk.length() : 0L);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void fetchApkUpdateManifest(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        String rawUrl = call.getString("url", "");
+        if (rawUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, rawUrl)) {
+            call.reject("untrusted_manifest_url");
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                String currentUrl = rawUrl;
+                HttpURLConnection conn = null;
+                boolean ok = false;
+                for (int hops = 0; hops <= MAX_APK_REDIRECTS; hops++) {
+                    if (!ScrubOtaStore.isTrustedApkDownloadUrl(ctx, currentUrl)) {
+                        throw new IOException("Untrusted redirect host");
+                    }
+                    conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                    conn.setReadTimeout(15000);
+                    conn.setRequestMethod("GET");
+                    conn.setRequestProperty("Cache-Control", "no-store");
+                    conn.setRequestProperty("Accept", "application/json, application/octet-stream");
+                    int code = conn.getResponseCode();
+                    if (
+                        code == HttpURLConnection.HTTP_MOVED_PERM ||
+                        code == HttpURLConnection.HTTP_MOVED_TEMP ||
+                        code == HttpURLConnection.HTTP_SEE_OTHER ||
+                        code == 307 ||
+                        code == 308
+                    ) {
+                        String loc = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        if (loc == null || loc.isEmpty()) throw new IOException("Redirect without Location");
+                        currentUrl = new URL(new URL(currentUrl), loc).toString();
+                        continue;
+                    }
+                    if (code != HttpURLConnection.HTTP_OK) {
+                        conn.disconnect();
+                        throw new IOException("HTTP " + code);
+                    }
+                    ok = true;
+                    break;
+                }
+                if (!ok || conn == null) throw new IOException("Too many redirects");
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                try (InputStream in = new BufferedInputStream(conn.getInputStream())) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    int total = 0;
+                    while ((n = in.read(buf)) != -1) {
+                        total += n;
+                        if (total > 262144) throw new IOException("Manifest exceeds limit");
+                        baos.write(buf, 0, n);
+                    }
+                } finally {
+                    conn.disconnect();
+                }
+                String body = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                call.resolve(new JSObject(body));
+            } catch (Exception e) {
+                call.reject("fetch_manifest_failed", e);
+            }
+        });
     }
 
     @PluginMethod
