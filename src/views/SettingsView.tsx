@@ -7,14 +7,23 @@ import {
   DAILY_MINUTES_PRESETS,
   DAILY_SCORE_GOAL_KEY,
   DAILY_SCORE_PRESETS,
-  THEME_KEY
+  THEME_KEY,
+  isLocalGuest
 } from "../core/constants";
 import { buildDiagnosticReport, clearClientErrors, readClientErrors } from "../core/errorLog";
 import { transitionThemeCircular } from "../core/motion";
+import { isNativeApp, saveOrShareTextFile, syncNativeStatusBar } from "../core/native";
 import { formatMB, getStorageEstimate } from "../core/offlineLogic";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
 import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
-import { cancelAutoRetry, getSyncStatusSummary, pullAndMerge, pushProfileNow, supabaseAuthSignOut } from "../core/sync";
+import {
+  cancelAutoRetry,
+  cancelScheduledPush,
+  getSyncStatusSummary,
+  pullAndMerge,
+  pushProfileNow,
+  supabaseAuthSignOut
+} from "../core/sync";
 import { checkForAppUpdate } from "../core/updater";
 import { enDigitsToFa, formatStudyDurationFa, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
@@ -48,6 +57,7 @@ export default function SettingsView() {
       lsSet(THEME_KEY, mode);
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151514" : "#f6f4ef");
       document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", dark ? "black" : "default");
+      void syncNativeStatusBar(dark);
       notify();
     };
     transitionThemeCircular(originEl, run);
@@ -71,18 +81,18 @@ export default function SettingsView() {
     notify();
   };
 
-  const exportBackup = () => {
+  const exportBackup = async () => {
     if (!state.profile) return;
     // Strip local-only password hashes from exported JSON backups
     const safeBackup = { ...state.profile, pwHash: "", pwSalt: "" };
-    const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `scrub-backup-${state.profile.code}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("فایل پشتیبان ذخیره شد");
+    const result = await saveOrShareTextFile(
+      `scrub-backup-${isLocalGuest(state.profile.code) ? "local" : state.profile.code}.json`,
+      JSON.stringify(safeBackup, null, 2),
+      "application/json"
+    );
+    if (result === "shared") showToast("فایل پشتیبان آماده اشتراک‌گذاری/ذخیره شد");
+    else if (result === "downloaded") showToast("فایل پشتیبان ذخیره شد");
+    else if (result === "failed") showToast("ذخیره فایل پشتیبان انجام نشد");
   };
 
   const importBackup = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -112,22 +122,40 @@ export default function SettingsView() {
   };
 
   const logout = () => {
-    void supabaseAuthSignOut();
+    const wasGuest = isLocalGuest(state.userCode);
+    if (!wasGuest) void supabaseAuthSignOut();
     lsRemove(ACTIVE_USER_KEY);
     cancelAutoRetry();
+    cancelScheduledPush();
     syncMeta.lastKnownRemoteUpdatedAt = "";
     syncMeta.needsReauth = false;
     syncMeta.lastError = "";
+    syncMeta.pushDirty = false;
+    syncMeta.state = "local";
     state.isAuthenticated = false;
+    state.userCode = "";
+    state.profile = null;
     state.authError = "";
     state.authMode = "login";
     state.openParts.clear();
     state.expandedUnitId = null;
+    state.selectedCourseId = null;
+    state.selectedQuizCourseId = null;
+    state.quizMode = null;
+    state.quizExamGroup = null;
+    state.quizChapterId = null;
+    state.quizLessonId = null;
+    state.quizPaletteOpen = false;
+    state.quizPeriodOpen = false;
+    state.revealedSavedQs.clear();
     state.activeChapter = null;
     state.timerSecondsBuf = 0;
     state.view = "login";
     hooks.render(true, true);
+    if (wasGuest) showToast("از حالت محلی خارج شدید؛ اطلاعات محلی روی این دستگاه محفوظ ماند");
   };
+
+  const isGuest = isLocalGuest(state.userCode);
 
   return (
     <>
@@ -317,24 +345,32 @@ export default function SettingsView() {
                   <Icon name="download" />
                 </span>
                 <div className="settings-row-title-row">
-                  <span className="settings-row-title">دانلود نسخه آفلاین</span>
-                  {usageBytes !== null && (
-                    <span className="settings-val-pill">
-                      <bdi dir="ltr">{formatMB(usageBytes)}</bdi>
-                    </span>
+                  <span className="settings-row-title">
+                    {isNativeApp() ? "محتوای آفلاین" : "دانلود نسخه آفلاین"}
+                  </span>
+                  {isNativeApp() ? (
+                    <span className="settings-val-pill">همه درس‌ها داخل اپ</span>
+                  ) : (
+                    usageBytes !== null && (
+                      <span className="settings-val-pill">
+                        <bdi dir="ltr">{formatMB(usageBytes)}</bdi>
+                      </span>
+                    )
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  modalState.offlineOpen = true;
-                  notify();
-                }}
-              >
-                انتخاب بخش
-              </button>
+              {!isNativeApp() && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    modalState.offlineOpen = true;
+                    notify();
+                  }}
+                >
+                  انتخاب بخش
+                </button>
+              )}
             </div>
 
             <div className="settings-row">
@@ -351,10 +387,17 @@ export default function SettingsView() {
                 type="button"
                 className="btn btn-sm"
                 onClick={() => {
+                  if (isGuest) {
+                    state.authMode = "login";
+                    state.authError = "";
+                    state.view = "login";
+                    hooks.render(true, true);
+                    return;
+                  }
                   void pushProfileNow(false).then(() => pullAndMerge(true, false));
                 }}
               >
-                همگام‌سازی
+                {isGuest ? "اتصال به حساب اصلی" : "همگام‌سازی"}
               </button>
             </div>
 
@@ -459,7 +502,7 @@ export default function SettingsView() {
                 <span className="settings-row-title">پشتیبان محلی (JSON)</span>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
-                <button type="button" className="btn btn-sm" onClick={exportBackup}>
+                <button type="button" className="btn btn-sm" onClick={() => void exportBackup()}>
                   دریافت
                 </button>
                 <button type="button" className="btn btn-sm" onClick={() => fileRef.current?.click()}>
@@ -468,7 +511,7 @@ export default function SettingsView() {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="application/json"
+                  accept=".json,application/json,text/plain,*/*"
                   style={{ display: "none" }}
                   onChange={(e) => void importBackup(e)}
                 />

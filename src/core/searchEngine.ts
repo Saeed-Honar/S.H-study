@@ -96,7 +96,7 @@ export interface SearchBookChapterGroup {
 
 let searchMeta: SearchMeta | null = null;
 let metaPromise: Promise<SearchMeta | null> | null = null;
-let shardModeFailed = false;
+let shardRetryAfter = 0;
 const shardCache = new Map<number, SearchShard | null>();
 const shardInFlight = new Map<number, Promise<SearchShard | null>>();
 const docChunkCache = new Map<string, unknown>();
@@ -210,24 +210,25 @@ async function fetchJsonCached<T, K>(
 
 export async function ensureSearchMeta(): Promise<SearchMeta | null> {
   if (searchMeta) return searchMeta;
-  if (shardModeFailed) return null;
+  if (shardRetryAfter > Date.now()) return null;
   if (metaPromise) return metaPromise;
   metaPromise = (async () => {
     try {
       const resp = await fetch("data/search/meta.json");
       if (!resp.ok) {
-        shardModeFailed = true;
+        shardRetryAfter = Date.now() + 30_000;
         return null;
       }
       const data = (await resp.json()) as SearchMeta;
       if (data && data.v === 2 && data.ranges) {
         searchMeta = data;
+        shardRetryAfter = 0;
         return data;
       }
-      shardModeFailed = true;
+      shardRetryAfter = Date.now() + 30_000;
       return null;
     } catch {
-      shardModeFailed = true;
+      shardRetryAfter = Date.now() + 30_000;
       return null;
     } finally {
       metaPromise = null;

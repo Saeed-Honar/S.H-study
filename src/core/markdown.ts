@@ -263,9 +263,10 @@ export function sanitizeMarkdownUrl(rawEscapedUrl: string, kind: "link" | "img")
 
 export function formatInline(text: string): string {
   const tokens: string[] = [];
-  const safe = String(text || "").replace(/<\/?(?:sup|sub|u|mark)\b[^>]*>/gi, (m) => {
+  // Strip every attribute strictly (handles both whitespace and slash separators like <sup/onclick=...>)
+  const safe = String(text || "").replace(/<(\/?)(sup|sub|u|mark)(?:[\s/][^>]*)?>/gi, (_, slash: string, tag: string) => {
     const idx = tokens.length;
-    tokens.push(m.toLowerCase().replace(/\s+[^>]+/, ""));
+    tokens.push(`<${slash}${tag.toLowerCase()}>`);
     return `@@TAG${idx}@@`;
   });
 

@@ -124,7 +124,7 @@ export async function applyHashRoute(hashStr: string): Promise<void> {
       state.quizExamGroup = null;
       state.quizChapterId = parts[3] || null;
       state.quizLessonId = null;
-      state.quizIndex = Math.max(0, Number(parts[4] || 0));
+      state.quizIndex = Math.max(0, Number(parts[4] || 0) || 0);
       if (state.selectedQuizCourseId) {
         if (state.quizChapterId) {
           if (!state.courseChapterQuestionsCache.has(`${state.selectedQuizCourseId}:${state.quizChapterId}`)) {
@@ -141,7 +141,7 @@ export async function applyHashRoute(hashStr: string): Promise<void> {
       state.quizLessonId = null;
       if (parts[3] === "residency" || parts[3] === "pre_internship") {
         state.quizExamGroup = parts[3] as QuizExamGroup;
-        state.quizIndex = Math.max(0, Number(parts[4] || 0));
+        state.quizIndex = Math.max(0, Number(parts[4] || 0) || 0);
         if (state.selectedQuizCourseId) {
           const ei = await fetchCourseExamIndex(state.selectedQuizCourseId);
           const page = Math.floor(state.quizIndex / (ei?.pageSize || 40));
@@ -149,14 +149,14 @@ export async function applyHashRoute(hashStr: string): Promise<void> {
         }
       } else {
         state.quizExamGroup = null;
-        state.quizIndex = Math.max(0, Number(parts[3] || 0));
+        state.quizIndex = Math.max(0, Number(parts[3] || 0) || 0);
         if (state.selectedQuizCourseId) await fetchCourseExamIndex(state.selectedQuizCourseId);
       }
     } else {
       state.quizExamGroup = null;
       state.quizChapterId = null;
       state.quizLessonId = null;
-      state.quizIndex = Math.max(0, Number(parts[3] || 0));
+      state.quizIndex = Math.max(0, Number(parts[3] || 0) || 0);
       if (state.selectedQuizCourseId) {
         if (state.quizMode === "mixed") {
           await fetchCourseExamIndex(state.selectedQuizCourseId);

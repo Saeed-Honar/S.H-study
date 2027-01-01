@@ -255,6 +255,52 @@ function filterFallbackByExamGroup(questions: NonNullable<QuestionsPack["questio
   });
 }
 
+const courseQuestionChMapCache = new Map<string, Record<string, string>>();
+
+async function fetchCourseQuestionChMap(courseId: string): Promise<Record<string, string> | null> {
+  const cached = courseQuestionChMapCache.get(courseId);
+  if (cached) return cached;
+  try {
+    const resp = await fetchWithTimeout(`data/courses/${courseId}/q/_ch_map.json`, 6000);
+    if (!resp.ok || isHtmlResponse(resp)) return null;
+    const data = (await resp.json()) as Record<string, string>;
+    if (!data || typeof data !== "object") return null;
+    courseQuestionChMapCache.set(courseId, data);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+async function assembleExamPageFromChapters(
+  courseId: string,
+  group: QuizExamGroup,
+  safePage: number
+): Promise<QuestionsPack | null> {
+  const [examIdx, chMap] = await Promise.all([
+    state.courseExamIndexCache.get(courseId) || fetchCourseExamIndex(courseId),
+    fetchCourseQuestionChMap(courseId)
+  ]);
+  const groupRows = examIdx ? (group === "residency" ? examIdx.res?.rows : examIdx.pre?.rows) : null;
+  const pageSize = examIdx?.pageSize || 40;
+  if (!chMap || !Array.isArray(groupRows) || groupRows.length === 0) return null;
+  const targetRows = groupRows.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  const neededChapters = Array.from(
+    new Set(targetRows.map((r) => chMap[r[0]]).filter((c): c is string => Boolean(c)))
+  );
+  if (neededChapters.length === 0) return null;
+  const chPacks = await Promise.all(neededChapters.map((chId) => fetchCourseChapterQuestions(courseId, chId)));
+  const byId = new Map<string, QuestionsPack["questions"][number]>();
+  for (const p of chPacks) {
+    for (const q of p?.questions || []) {
+      if (q && q.q_id) byId.set(q.q_id, q);
+    }
+  }
+  const slice = targetRows.map((r) => byId.get(r[0])).filter((q): q is NonNullable<typeof q> => Boolean(q));
+  if (!slice.length) return null;
+  return { course_id: courseId, group, page: safePage, questions: slice };
+}
+
 export async function fetchCourseExamPage(
   courseId: string,
   group: QuizExamGroup,
@@ -319,6 +365,12 @@ export async function fetchCourseExamPage(
     }
 
     if (!fallback && sliceNotFound) {
+      // Lean APK builds omit duplicated res_*/pre_* slices and provide q/_ch_map.json to assemble from ch_*.json
+      const assembled = await assembleExamPageFromChapters(courseId, group, safePage);
+      if (assembled && assembled.questions.length > 0) {
+        cacheExamPageQuestions(courseId, group, safePage, assembled);
+        return assembled;
+      }
       fallback = await fetchCourseQuestions(courseId);
     }
     if (!fallback || !Array.isArray(fallback.questions)) return null;

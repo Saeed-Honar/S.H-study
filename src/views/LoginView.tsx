@@ -1,12 +1,21 @@
-import { type FormEvent, useState } from "react";
-import { ACTIVE_USER_KEY, AVAILABLE_COURSES } from "../core/constants";
+import { type FormEvent, useEffect, useState } from "react";
+import {
+  ACTIVE_USER_KEY,
+  AVAILABLE_COURSES,
+  LOCAL_GUEST_CODE,
+  LOCAL_GUEST_DISPLAY_NAME,
+  isLocalGuest
+} from "../core/constants";
 import { toFaDigits } from "../core/quizLogic";
 import { hashPassword, randomSaltHex, verifyPassword } from "../core/crypto";
 import { ensureAllCourseIndexes } from "../core/loader";
 import { hooks, state, syncMeta } from "../core/store";
-import { loadLocalProfile, lsSet, saveLocalOnly } from "../core/storage";
+import { deleteLocalProfile, loadLocalProfile, lsSet, saveLocalOnly } from "../core/storage";
 import {
   getSupabaseConfig,
+  hasGuestStudyData,
+  isNetworkUnreachableError,
+  mergeGuestIntoAccount,
   mergeProfiles,
   supabaseAuthSignIn,
   supabaseAuthSignUp,
@@ -23,8 +32,53 @@ export function LoginView() {
   const [showPass, setShowPass] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ user?: string; pass?: string; confirm?: string }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [hasPendingLocal, setHasPendingLocal] = useState(false);
 
   const isReg = state.authMode === "register";
+  const inLocalMode = state.isAuthenticated && isLocalGuest(state.userCode);
+
+  useEffect(() => {
+    let alive = true;
+    void loadLocalProfile(LOCAL_GUEST_CODE)
+      .then((gp) => {
+        if (alive) setHasPendingLocal(hasGuestStudyData(gp));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const enterLocalMode = async () => {
+    setSubmitting(true);
+    try {
+      const guestP = await loadLocalProfile(LOCAL_GUEST_CODE);
+      if (!guestP.displayName || guestP.displayName === LOCAL_GUEST_CODE) {
+        guestP.displayName = LOCAL_GUEST_DISPLAY_NAME;
+      }
+      await saveLocalOnly(guestP);
+      lsSet(ACTIVE_USER_KEY, LOCAL_GUEST_CODE);
+      state.userCode = LOCAL_GUEST_CODE;
+      state.profile = guestP;
+      state.isAuthenticated = true;
+      state.authError = "";
+      state.authDraftUser = "";
+      syncMeta.state = "local";
+      syncMeta.needsReauth = false;
+      syncMeta.lastError = "";
+      syncMeta.pushDirty = false;
+      state.view = "hub";
+      hooks.render(true, true);
+      showToast(
+        hasGuestStudyData(guestP)
+          ? "ادامه مطالعه در حالت محلی"
+          : "ورود محلی فعال شد — هر زمان خواستید می‌توانید به حساب اصلی متصل شوید"
+      );
+      void ensureAllCourseIndexes().then(() => hooks.updateChrome()).catch(() => {});
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const switchMode = (mode: "login" | "register") => {
     state.authDraftUser = username;
@@ -63,100 +117,210 @@ export function LoginView() {
       const localP = await loadLocalProfile(code);
       let existing = localP;
 
-      if (isReg) {
-        if (cfg.enabled && isOnline) {
-          const regRes = await supabaseAuthSignUp(code, password);
-          if (!regRes.ok) {
-            state.authError = regRes.alreadyExists
-              ? "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید."
-              : regRes.error === "confirm_email_enabled"
-                ? "در تنظیمات Supabase گزینه Confirm email باید خاموش باشد."
-                : "ساخت حساب انجام نشد. دوباره تلاش کنید.";
+      let localAuthFallback = false;
+      let isLocalRegistration = false;
+
+      const tryOfflineLogin = async (): Promise<boolean> => {
+        if (localP.pwHash && localP.pwSalt) {
+          const okLocal = await verifyPassword(password, localP.pwSalt, localP.pwHash);
+          if (!okLocal) {
+            state.authError = "نام کاربری یا رمز عبور نادرست است.";
             hooks.render(false, false);
-            return;
+            return false;
           }
-          remoteRow = await supabaseFetchProfile(code);
-          if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
+          localAuthFallback = true;
+          syncMeta.state = "local";
+          syncMeta.lastError = "";
+          return true;
+        }
+        state.authError = isOnline
+          ? "سرور ابری در دسترس نیست و این حساب روی این دستگاه ذخیره نشده است. برای استفاده آفلاین، از تب «ساخت حساب» یک حساب محلی بسازید."
+          : "آفلاین هستید و این حساب روی این دستگاه ذخیره نشده است. برای استفاده آفلاین، از تب «ساخت حساب» یک حساب محلی بسازید.";
+        hooks.render(false, false);
+        return false;
+      };
+
+      const registerLocally = async (): Promise<boolean> => {
+        if (localP.pwHash && localP.pwSalt) {
+          state.authError = "این نام کاربری قبلاً روی این دستگاه ثبت شده است. از تب ورود استفاده کنید.";
+          hooks.render(false, false);
+          return false;
         }
         const salt = randomSaltHex();
+        let hashed = "";
+        try {
+          hashed = await hashPassword(password, salt);
+        } catch {
+          state.authError = "این مرورگر از رمزنگاری محلی پشتیبانی نمی‌کند. از دکمه «ورود محلی» استفاده کنید.";
+          hooks.render(false, false);
+          return false;
+        }
         existing.pwSalt = salt;
-        existing.pwHash = await hashPassword(password, salt).catch(() => "");
+        existing.pwHash = hashed;
         existing.updatedAt = new Date().toISOString();
         await saveLocalOnly(existing);
+        isLocalRegistration = true;
+        syncMeta.state = "local";
+        syncMeta.lastError = "";
+        syncMeta.pushDirty = true;
+        return true;
+      };
+
+      if (isReg) {
+        let regRemoteDone = false;
         if (cfg.enabled && isOnline) {
-          await supabaseUpsertProfile(existing, false);
+          try {
+            const regRes = await supabaseAuthSignUp(code, password);
+            if (!regRes.ok) {
+              state.authError = regRes.alreadyExists
+                ? "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید."
+                : regRes.error === "confirm_email_enabled"
+                  ? "در تنظیمات Supabase گزینه Confirm email باید خاموش باشد."
+                  : "ساخت حساب انجام نشد. دوباره تلاش کنید.";
+              hooks.render(false, false);
+              return;
+            }
+            remoteRow = await supabaseFetchProfile(code).catch((err) => {
+              if (isNetworkUnreachableError(err)) return null;
+              throw err;
+            });
+            if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
+            regRemoteDone = true;
+          } catch (err) {
+            if (!isNetworkUnreachableError(err)) throw err;
+            const ok = await registerLocally();
+            if (!ok) return;
+          }
+        } else {
+          const ok = await registerLocally();
+          if (!ok) return;
+        }
+        if (regRemoteDone) {
+          const salt = randomSaltHex();
+          existing.pwSalt = salt;
+          existing.pwHash = await hashPassword(password, salt).catch(() => "");
+          existing.updatedAt = new Date().toISOString();
+          await saveLocalOnly(existing);
+          await supabaseUpsertProfile(existing, false).catch((err) => {
+            if (isNetworkUnreachableError(err)) {
+              syncMeta.pushDirty = true;
+              syncMeta.state = "local";
+              return;
+            }
+            throw err;
+          });
         }
       } else {
         if (cfg.enabled && isOnline) {
-          const signInRes = await supabaseAuthSignIn(code, password);
-          if (signInRes.ok) {
-            remoteRow = await supabaseFetchProfile(code);
-            if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
-            // Keep local PBKDF2 hash refreshed for offline login later
-            try {
-              const salt = randomSaltHex();
-              existing.pwSalt = salt;
-              existing.pwHash = await hashPassword(password, salt);
-            } catch {
-              existing.pwSalt = "";
-              existing.pwHash = "";
-            }
-            await saveLocalOnly(existing);
-            // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
-            await supabaseUpsertProfile(existing, false);
-            syncMeta.state = "synced";
-            syncMeta.needsReauth = false;
-            syncMeta.lastError = "";
-          } else {
-            // Seamless one-time migration for pre-Auth legacy accounts verified by existing pwHash
-            remoteRow = await supabaseFetchProfile(code).catch(() => null);
-            const candidateBase = remoteRow?.data ? mergeProfiles(localP, remoteRow.data) : localP;
-            if (candidateBase.pwHash && candidateBase.pwSalt) {
-              const okLegacy = await verifyPassword(password, candidateBase.pwSalt, candidateBase.pwHash);
-              if (!okLegacy) {
+          try {
+            const signInRes = await supabaseAuthSignIn(code, password);
+            if (signInRes.ok) {
+              remoteRow = await supabaseFetchProfile(code).catch((err) => {
+                if (isNetworkUnreachableError(err)) return null;
+                throw err;
+              });
+              if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
+              // Keep local PBKDF2 hash refreshed for offline login later
+              try {
+                const salt = randomSaltHex();
+                existing.pwSalt = salt;
+                existing.pwHash = await hashPassword(password, salt);
+              } catch {
+                existing.pwSalt = "";
+                existing.pwHash = "";
+              }
+              await saveLocalOnly(existing);
+              // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
+              await supabaseUpsertProfile(existing, false).catch((err) => {
+                if (isNetworkUnreachableError(err)) {
+                  syncMeta.pushDirty = true;
+                  syncMeta.state = "local";
+                  return;
+                }
+                throw err;
+              });
+              if (syncMeta.state !== "local") syncMeta.state = "synced";
+              syncMeta.needsReauth = false;
+              syncMeta.lastError = "";
+            } else {
+              // Seamless one-time migration for pre-Auth or offline-created local accounts verified by existing pwHash
+              remoteRow = await supabaseFetchProfile(code).catch(() => null);
+              const candidateBase = remoteRow?.data ? mergeProfiles(localP, remoteRow.data) : localP;
+              if (candidateBase.pwHash && candidateBase.pwSalt) {
+                const okLegacy = await verifyPassword(password, candidateBase.pwSalt, candidateBase.pwHash);
+                if (!okLegacy) {
+                  state.authError = "نام کاربری یا رمز عبور نادرست است.";
+                  hooks.render(false, false);
+                  return;
+                }
+                if (password.length < 6) {
+                  state.authError = "برای ارتقای امنیتی حساب، رمز عبور باید حداقل ۶ کاراکتر باشد.";
+                  hooks.render(false, false);
+                  return;
+                }
+                const migRes = await supabaseAuthSignUp(code, password);
+                if (!migRes.ok) {
+                  state.authError = migRes.alreadyExists
+                    ? "نام کاربری یا رمز عبور نادرست است."
+                    : "انتقال حساب به سیستم جدید انجام نشد. دوباره تلاش کنید.";
+                  hooks.render(false, false);
+                  return;
+                }
+                existing = candidateBase;
+                existing.updatedAt = new Date().toISOString();
+                await saveLocalOnly(existing);
+                await supabaseUpsertProfile(existing, false).catch((err) => {
+                  if (isNetworkUnreachableError(err)) {
+                    syncMeta.pushDirty = true;
+                    syncMeta.state = "local";
+                    return;
+                  }
+                  throw err;
+                });
+              } else {
                 state.authError = "نام کاربری یا رمز عبور نادرست است.";
                 hooks.render(false, false);
                 return;
               }
-              if (password.length < 6) {
-                state.authError = "برای ارتقای امنیتی حساب، رمز عبور باید حداقل ۶ کاراکتر باشد.";
-                hooks.render(false, false);
-                return;
-              }
-              const migRes = await supabaseAuthSignUp(code, password);
-              if (!migRes.ok && !migRes.alreadyExists) {
-                state.authError = "انتقال حساب به سیستم جدید انجام نشد. دوباره تلاش کنید.";
-                hooks.render(false, false);
-                return;
-              }
-              existing = candidateBase;
-              existing.updatedAt = new Date().toISOString();
-              await saveLocalOnly(existing);
-              if (migRes.ok) await supabaseUpsertProfile(existing, false);
-            } else {
-              state.authError = "نام کاربری یا رمز عبور نادرست است.";
-              hooks.render(false, false);
-              return;
             }
+          } catch (err) {
+            if (!isNetworkUnreachableError(err)) throw err;
+            const ok = await tryOfflineLogin();
+            if (!ok) return;
           }
         } else {
-          // Offline login verified against local profile hash
-          if (localP.pwHash && localP.pwSalt) {
-            const okLocal = await verifyPassword(password, localP.pwSalt, localP.pwHash);
-            if (!okLocal) {
-              state.authError = "نام کاربری یا رمز عبور نادرست است.";
-              hooks.render(false, false);
-              return;
-            }
-          } else {
-            state.authError = "آفلاین هستید و این حساب روی این دستگاه ذخیره نشده است.";
-            hooks.render(false, false);
-            return;
-          }
+          const ok = await tryOfflineLogin();
+          if (!ok) return;
         }
       }
 
-      if (remoteRow?.updated_at) syncMeta.lastKnownRemoteUpdatedAt = remoteRow.updated_at;
+      // Merge any local guest progress collected on this device into the authenticated main account
+      let mergedLocalGuest = false;
+      if (!isLocalGuest(code)) {
+        const guestP = await loadLocalProfile(LOCAL_GUEST_CODE).catch(() => null);
+        if (guestP && hasGuestStudyData(guestP)) {
+          existing = mergeGuestIntoAccount(existing, guestP);
+          await saveLocalOnly(existing);
+          mergedLocalGuest = true;
+          if (cfg.enabled && isOnline && !localAuthFallback && !isLocalRegistration) {
+            await supabaseUpsertProfile(existing, false).catch((err) => {
+              if (isNetworkUnreachableError(err)) {
+                syncMeta.pushDirty = true;
+                syncMeta.state = "local";
+                return;
+              }
+              syncMeta.pushDirty = true;
+            });
+          } else {
+            syncMeta.pushDirty = true;
+          }
+          // Remove local guest bucket only after main account saved successfully
+          await deleteLocalProfile(LOCAL_GUEST_CODE);
+          setHasPendingLocal(false);
+        }
+      }
+
+      if (remoteRow?.updated_at && !mergedLocalGuest) syncMeta.lastKnownRemoteUpdatedAt = remoteRow.updated_at;
       lsSet(ACTIVE_USER_KEY, code);
       state.userCode = code;
       state.profile = existing;
@@ -166,7 +330,17 @@ export function LoginView() {
       setFieldErrors({});
       state.view = "hub";
       hooks.render(true, true);
-      showToast(isReg ? "حساب کاربری ساخته شد" : "خوش آمدید");
+      showToast(
+        mergedLocalGuest
+          ? "ورود انجام شد و اطلاعات محلی با حساب اصلی ادغام شد"
+          : isLocalRegistration
+            ? "حساب محلی ساخته شد (قابل استفاده آفلاین)"
+            : localAuthFallback
+              ? "ورود آفلاین انجام شد"
+              : isReg
+                ? "حساب کاربری ساخته شد"
+                : "خوش آمدید"
+      );
       void ensureAllCourseIndexes().then(() => hooks.updateChrome()).catch(() => {});
     } catch (err) {
       console.error("[Scrub Auth]", err);
@@ -322,6 +496,43 @@ export function LoginView() {
           >
             {submitting ? "در حال بررسی..." : isReg ? "ساخت حساب و ورود" : "ورود"}
           </button>
+
+          {hasPendingLocal && (
+            <div className="login-local-notice" role="status">
+              اطلاعات محلی ذخیره‌شده آماده ادغام با حساب اصلی شماست.
+            </div>
+          )}
+
+          <div className="login-local-divider" aria-hidden="true">
+            <span>یا</span>
+          </div>
+
+          <button
+            type="button"
+            className="btn login-local-btn"
+            disabled={submitting}
+            onClick={() => void enterLocalMode()}
+          >
+            {hasPendingLocal ? "ادامه حالت محلی" : "ورود محلی (بدون حساب)"}
+          </button>
+
+          <p className="login-local-hint">
+            اطلاعات فعلاً روی همین دستگاه ذخیره می‌شود و بعداً با ورود به حساب اصلی روی کل حساب ادغام می‌گردد.
+          </p>
+
+          {inLocalMode && (
+            <button
+              type="button"
+              className="btn btn-sm login-cancel-local"
+              onClick={() => {
+                state.authError = "";
+                state.view = "hub";
+                hooks.render(true, true);
+              }}
+            >
+              بازگشت به برنامه
+            </button>
+          )}
         </form>
         </div>
 

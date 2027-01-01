@@ -30,6 +30,7 @@ import { MarkdownHtml, type ChunkHighlightMeta } from "../components/MarkdownHtm
 
 export default function ReaderView() {
   const [, forceTick] = useState(0);
+  const [highlightRev, setHighlightRev] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth > 1024 : true
   );
@@ -233,7 +234,7 @@ export default function ReaderView() {
   const chunkPrefix = micro ? (state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`) : "";
   const html = useMemo(
     () => (contentToRender ? renderMarkdown(contentToRender, chunkPrefix, true) : ""),
-    [contentToRender, chunkPrefix, state.profile?.savedChunks]
+    [contentToRender, chunkPrefix, state.profile?.savedChunks, highlightRev]
   );
 
   if (!ch || !micro) {
@@ -323,6 +324,7 @@ export default function ReaderView() {
       el.classList.add("saved");
       showToast("در Bank ذخیره شد");
     }
+    setHighlightRev((v) => v + 1);
     void saveAndSync(state.profile);
   };
 
@@ -665,12 +667,18 @@ export default function ReaderView() {
               sw.dx = 0;
               sw.axis = "";
               if (el) {
-                el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
-                el.style.transform = "";
-                sw.timer = window.setTimeout(() => {
-                  if (bodyRef.current) bodyRef.current.style.transition = "";
-                  sw.timer = null;
-                }, 240);
+                if (!state.showFullMicro && wasX && Math.abs(dx) >= 56) {
+                  // Clear inline transition immediately so slide keyframe animation plays cleanly
+                  el.style.transition = "";
+                  el.style.transform = "";
+                } else {
+                  el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+                  el.style.transform = "";
+                  sw.timer = window.setTimeout(() => {
+                    if (bodyRef.current) bodyRef.current.style.transition = "";
+                    sw.timer = null;
+                  }, 240);
+                }
               }
               if (state.showFullMicro || !wasX) return;
               if (Math.abs(dx) >= 56) {
@@ -788,8 +796,11 @@ export default function ReaderView() {
                 <>
                   <div className="slide-dots">
                     {slides.map((_, idx) => (
-                      <span
+                      <button
                         key={idx}
+                        type="button"
+                        aria-label={`صفحه ${idx + 1} از ${slides.length}`}
+                        aria-current={idx === sIdx ? "step" : undefined}
                         className={`slide-step-dot ${idx < sIdx ? "visited" : ""} ${idx === sIdx ? "active" : ""}`}
                         title={`صفحه ${idx + 1}`}
                         onClick={() => {

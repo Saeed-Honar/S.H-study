@@ -1,5 +1,6 @@
 /* Updater: reliable PWA update detection (SW lifecycle + version.json) and clean one-tap upgrade */
 import { APP_VERSION } from "./constants";
+import { isNativeApp, openExternalUrl } from "./native";
 import { ssGet, ssRemove, ssSet } from "./safeStorage";
 import { modalState, notify, state } from "./store";
 import { pushProfileNow } from "./sync";
@@ -7,7 +8,19 @@ import { showToast } from "./utils";
 
 const CHECK_THROTTLE_MS = 60 * 1000;
 const VERSION_URL = "version.json";
+const DEFAULT_REMOTE_VERSION_URL = "https://saeed-honar.github.io/S.H-study/version.json";
+const DEFAULT_REMOTE_DOWNLOAD_URL = "https://saeed-honar.github.io/S.H-study/";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
+
+function getRemoteVersionUrl(): string {
+  const custom = typeof window !== "undefined" ? window.SH_APP_CONFIG?.versionUrl?.trim() : "";
+  return custom || DEFAULT_REMOTE_VERSION_URL;
+}
+
+function getRemoteDownloadUrl(): string {
+  const custom = typeof window !== "undefined" ? window.SH_APP_CONFIG?.downloadUrl?.trim() : "";
+  return custom || DEFAULT_REMOTE_DOWNLOAD_URL;
+}
 
 let swReg: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
@@ -48,13 +61,21 @@ function isSwSupported(): boolean {
 
 async function fetchRemoteVersion(): Promise<string | null> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  const baseUrl = isNativeApp() ? getRemoteVersionUrl() : VERSION_URL;
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
   try {
-    const resp = await fetch(`${VERSION_URL}?t=${Date.now()}`, { cache: "no-store" });
+    const resp = await fetch(`${baseUrl}?t=${Date.now()}`, {
+      cache: "no-store",
+      signal: ctrl?.signal
+    });
     if (!resp.ok) return null;
     const data = (await resp.json()) as { version?: string };
     return data && typeof data.version === "string" ? data.version.trim() : null;
   } catch {
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -100,7 +121,7 @@ export async function checkForAppUpdate(manual = false): Promise<boolean> {
     return false;
   }
   const remoteVer = await fetchRemoteVersion();
-  if (swReg) {
+  if (!isNativeApp() && swReg) {
     try {
       await swReg.update();
     } catch {
@@ -113,7 +134,10 @@ export async function checkForAppUpdate(manual = false): Promise<boolean> {
     showPopup(remoteVer);
     return true;
   }
-  if (manual) showToast("شما آخرین نسخه را دارید");
+  if (manual) {
+    if (isNativeApp() && !remoteVer) showToast("سرور آپدیت در دسترس نیست؛ نسخه آفلاین فعال است");
+    else showToast("شما آخرین نسخه را دارید");
+  }
   return false;
 }
 
@@ -134,6 +158,11 @@ function waitForControllerChange(timeoutMs = 1200): Promise<void> {
 
 export async function applyAppUpdate(): Promise<void> {
   if (modalState.updateApplying) return;
+  if (isNativeApp()) {
+    openExternalUrl(getRemoteDownloadUrl());
+    dismissUpdatePopup();
+    return;
+  }
   modalState.updateApplying = true;
   notify();
   try {
@@ -172,25 +201,28 @@ export function stripUpdateQueryParam(): void {
 }
 
 export function initAppUpdater(): void {
-  if (initialized || !isSwSupported()) return;
+  if (initialized) return;
   initialized = true;
-  navigator.serviceWorker
-    .register("./sw.js")
-    .then((reg) => {
-      swReg = reg;
-      if (reg.waiting) void handleWaitingWorker(reg.waiting);
-      reg.addEventListener("updatefound", () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener("statechange", () => {
-          if (nw.state === "installed" && navigator.serviceWorker.controller) {
-            void handleWaitingWorker(nw);
-          }
+  // Never register a Service Worker inside Capacitor's local asset WebView (avoids cache conflicts)
+  if (!isNativeApp() && isSwSupported()) {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        swReg = reg;
+        if (reg.waiting) void handleWaitingWorker(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              void handleWaitingWorker(nw);
+            }
+          });
         });
-      });
-    })
-    .catch(() => {});
+      })
+      .catch(() => {});
+  }
 
-  // Check once on every site entry (no periodic polling interval per user preference)
+  // Check once on every site/app entry (no periodic polling interval per user preference)
   void checkForAppUpdate(false);
 }

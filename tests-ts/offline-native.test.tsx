@@ -1,0 +1,345 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { hashPassword, randomSaltHex } from "../src/core/crypto";
+import { LOCAL_GUEST_CODE, LOCAL_GUEST_DISPLAY_NAME, isLocalGuest } from "../src/core/constants";
+import { formatInline } from "../src/core/markdown";
+import { getNativePlatform, isNativeApp, saveOrShareTextFile } from "../src/core/native";
+import { defaultProfile, deleteLocalProfile, loadLocalProfile, saveLocalOnly } from "../src/core/storage";
+import { hooks, state, syncMeta } from "../src/core/store";
+import { isRealStudyActive } from "../src/core/studyTimer";
+import {
+  hasGuestStudyData,
+  isNetworkUnreachableError,
+  mergeGuestIntoAccount,
+  mergeProfiles,
+  pullAndMerge,
+  supabaseAuthSignIn,
+  supabaseAuthSignUp
+} from "../src/core/sync";
+import { LoginView } from "../src/views/LoginView";
+
+describe("Offline / National Intranet auth fallback & native bridge", () => {
+  const origOnLine = navigator.onLine;
+  const origFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    localStorage.clear();
+    window.SH_SUPABASE_CONFIG = { url: "https://example.supabase.co", anonKey: "sb_publishable_test" };
+    state.isAuthenticated = false;
+    state.userCode = "";
+    state.profile = null;
+    state.authMode = "login";
+    state.authError = "";
+    state.authDraftUser = "";
+    state.view = "login";
+    syncMeta.state = "local";
+    syncMeta.lastError = "";
+    syncMeta.pushDirty = false;
+    syncMeta.needsReauth = false;
+    hooks.render = vi.fn();
+    hooks.updateChrome = vi.fn();
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    delete (window as { Capacitor?: unknown }).Capacitor;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    globalThis.fetch = origFetch;
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: origOnLine });
+    delete (window as { Capacitor?: unknown }).Capacitor;
+  });
+
+  it("isNetworkUnreachableError detects network and timeout failures accurately", () => {
+    const abortErr = new Error("Aborted");
+    abortErr.name = "AbortError";
+    expect(isNetworkUnreachableError(abortErr)).toBe(true);
+    expect(isNetworkUnreachableError(new TypeError("Failed to fetch"))).toBe(true);
+    expect(isNetworkUnreachableError(new Error("NetworkError when attempting to fetch resource"))).toBe(true);
+    expect(isNetworkUnreachableError(new Error("ERR_NAME_NOT_RESOLVED"))).toBe(true);
+    expect(isNetworkUnreachableError(new Error("Invalid credentials"))).toBe(false);
+    expect(isNetworkUnreachableError(null)).toBe(false);
+  });
+
+  it("supabaseAuthSignIn and supabaseAuthSignUp pass AbortSignal timeout to fetch", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ msg: "Invalid login credentials" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      })
+    );
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    await supabaseAuthSignIn("saeed", "secret12");
+    await supabaseAuthSignUp("saeed", "secret12");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeDefined();
+    expect(fetchMock.mock.calls[1][1]?.signal).toBeDefined();
+  });
+
+  it("falls back to local PBKDF2 login when Supabase is unreachable (national intranet)", async () => {
+    const p = defaultProfile("saeed_nin");
+    const salt = randomSaltHex();
+    p.pwSalt = salt;
+    p.pwHash = await hashPassword("goodpass", salt);
+    await saveLocalOnly(p);
+
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
+
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_nin" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "goodpass" } });
+    fireEvent.click(screen.getByRole("button", { name: "ورود" }));
+
+    await waitFor(() => expect(state.isAuthenticated).toBe(true));
+    expect(state.userCode).toBe("saeed_nin");
+    expect(state.view).toBe("hub");
+    expect(syncMeta.state).toBe("local");
+  });
+
+  it("rejects wrong password during national-intranet offline login fallback", async () => {
+    const p = defaultProfile("saeed_bad");
+    const salt = randomSaltHex();
+    p.pwSalt = salt;
+    p.pwHash = await hashPassword("correctpass", salt);
+    await saveLocalOnly(p);
+
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
+
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_bad" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "wrongpass" } });
+    fireEvent.click(screen.getByRole("button", { name: "ورود" }));
+
+    await waitFor(() => expect(state.authError).toContain("نادرست"));
+    expect(state.isAuthenticated).toBe(false);
+  });
+
+  it("creates a local-only account when registering offline or on national intranet", async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
+    state.authMode = "register";
+
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "new_offline" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "pass1234" } });
+    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "pass1234" } });
+    fireEvent.click(screen.getByRole("button", { name: "ساخت حساب و ورود" }));
+
+    await waitFor(() => expect(state.isAuthenticated).toBe(true));
+    expect(state.userCode).toBe("new_offline");
+    expect(state.profile?.pwHash).toMatch(/^pbkdf2\$100000\$/);
+    expect(syncMeta.state).toBe("local");
+    expect(syncMeta.pushDirty).toBe(true);
+  });
+
+  it("refuses overwriting an existing local account during offline registration", async () => {
+    const p = defaultProfile("existing_local");
+    const salt = randomSaltHex();
+    p.pwSalt = salt;
+    p.pwHash = await hashPassword("origpass", salt);
+    await saveLocalOnly(p);
+
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
+    state.authMode = "register";
+
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "existing_local" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "newpass12" } });
+    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "newpass12" } });
+    fireEvent.click(screen.getByRole("button", { name: "ساخت حساب و ورود" }));
+
+    await waitFor(() => expect(state.authError).toContain("قبلاً"));
+    expect(state.isAuthenticated).toBe(false);
+  });
+
+  it("detects web vs native Capacitor environment and downloads cleanly on web", async () => {
+    expect(isNativeApp()).toBe(false);
+    expect(getNativePlatform()).toBe("web");
+
+    (window as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => "android"
+    };
+    expect(isNativeApp()).toBe(true);
+    expect(getNativePlatform()).toBe("android");
+
+    delete (window as { Capacitor?: unknown }).Capacitor;
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => "blob:test-url");
+    URL.revokeObjectURL = vi.fn();
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const res = await saveOrShareTextFile("test.json", '{"ok":true}', "application/json");
+    expect(res).toBe("downloaded");
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+  });
+
+  it("skips Service Worker registration when running inside Capacitor native shell", async () => {
+    vi.resetModules();
+    (window as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => "android"
+    };
+    const registerMock = vi.fn().mockResolvedValue({});
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { register: registerMock }
+    });
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
+
+    const { initAppUpdater } = await import("../src/core/updater");
+    initAppUpdater();
+
+    expect(registerMock).not.toHaveBeenCalled();
+  });
+
+  it("strips attributes strictly in formatInline including slash-separated XSS payloads", () => {
+    const out = formatInline('<sup/onclick=alert(1)>2</sup> and <mark onclick="x()">hi</mark>');
+    expect(out).not.toContain("onclick");
+    expect(out).toContain("<sup>2</sup>");
+    expect(out).toContain("<mark>hi</mark>");
+  });
+
+  it("mergeProfiles prevents bookmark resurrection and keeps newer savedChunks/seenIds", () => {
+    const localP = defaultProfile("saeed");
+    localP.updatedAt = "2027-01-01T10:00:00.000Z";
+    localP.bookmarks = { q_1: true };
+    localP.deletedBookmarks = {};
+    localP.savedChunks = {
+      c_1: {
+        id: "c_1",
+        text: "newer local",
+        chapterId: "ch_001",
+        chapterTitle: "Ch 1",
+        microId: "m_1",
+        microTitle: "M 1",
+        slideIdx: 0,
+        savedAt: 5000
+      }
+    };
+    localP.quizProgress = {
+      cardio: { lastIndex: 5, round: 1, seenIds: ["q_1", "q_2"], updatedAt: 9000 }
+    };
+
+    const remoteP = defaultProfile("saeed");
+    remoteP.updatedAt = "2027-01-01T12:00:00.000Z";
+    remoteP.bookmarks = { q_1: true };
+    remoteP.deletedBookmarks = { q_1: Date.parse("2027-01-01T11:00:00.000Z") };
+    // Simulate older device having bookmark before delete, while local updatedAt is older than delete
+    const olderWithBm = defaultProfile("saeed");
+    olderWithBm.updatedAt = "2027-01-01T09:00:00.000Z";
+    olderWithBm.bookmarks = { q_1: true };
+    olderWithBm.deletedBookmarks = {};
+    const deleter = defaultProfile("saeed");
+    deleter.updatedAt = "2027-01-01T10:30:00.000Z";
+    deleter.deletedBookmarks = { q_1: Date.parse("2027-01-01T10:20:00.000Z") };
+    deleter.updatedAt = "2027-01-01T12:00:00.000Z";
+    const resBm = mergeProfiles(olderWithBm, deleter);
+    expect(resBm.bookmarks.q_1).toBeUndefined();
+
+    remoteP.savedChunks = {
+      c_1: {
+        id: "c_1",
+        text: "older remote",
+        chapterId: "ch_001",
+        chapterTitle: "Ch 1",
+        microId: "m_1",
+        microTitle: "M 1",
+        slideIdx: 0,
+        savedAt: 2000
+      }
+    };
+    remoteP.quizProgress = {
+      cardio: { lastIndex: 2, round: 1, seenIds: ["q_3"], updatedAt: 4000 }
+    };
+
+    const merged = mergeProfiles(localP, remoteP);
+    expect(merged.savedChunks.c_1.text).toBe("newer local");
+    expect(merged.quizProgress.cardio.seenIds).toEqual(expect.arrayContaining(["q_1", "q_2", "q_3"]));
+    expect(merged.quizProgress.cardio.lastIndex).toBe(5);
+  });
+
+  it("supports local guest entry and skips Supabase calls completely", async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    render(<LoginView />);
+    fireEvent.click(screen.getByRole("button", { name: "ورود محلی (بدون حساب)" }));
+
+    await waitFor(() => expect(state.isAuthenticated).toBe(true));
+    expect(isLocalGuest(state.userCode)).toBe(true);
+    expect(state.userCode).toBe(LOCAL_GUEST_CODE);
+    expect(state.profile?.displayName).toBe(LOCAL_GUEST_DISPLAY_NAME);
+    expect(syncMeta.state).toBe("local");
+
+    const pulled = await pullAndMerge(true, true);
+    expect(pulled).toBe(false);
+    // Only local course_index.json assets may be fetched — zero requests to Supabase
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).includes("supabase"))).toBe(false);
+
+    await deleteLocalProfile(LOCAL_GUEST_CODE);
+  });
+
+  it("merges local guest study data into main account on login and cleans up guest bucket", async () => {
+    const guest = defaultProfile(LOCAL_GUEST_CODE);
+    guest.displayName = LOCAL_GUEST_DISPLAY_NAME;
+    guest.completed = { lesson_local_1: 1000 };
+    guest.notes = { lesson_local_1: "نکته محلی" };
+    guest.totalMinutes = 25;
+    guest.streak = { count: 2, lastDate: "2027-01-01" };
+    expect(hasGuestStudyData(guest)).toBe(true);
+    await saveLocalOnly(guest);
+
+    const main = defaultProfile("saeed_main");
+    main.displayName = "سعید";
+    main.completed = { lesson_main_1: 500 };
+    const salt = randomSaltHex();
+    main.pwSalt = salt;
+    main.pwHash = await hashPassword("mainpass12", salt);
+    main.streak = { count: 5, lastDate: "2027-01-01" };
+    await saveLocalOnly(main);
+
+    const unitMerged = mergeGuestIntoAccount(main, guest);
+    expect(unitMerged.code).toBe("saeed_main");
+    expect(unitMerged.displayName).toBe("سعید");
+    expect(unitMerged.pwHash).toBe(main.pwHash);
+    expect(unitMerged.streak.count).toBe(5);
+    expect(unitMerged.completed.lesson_local_1).toBe(1000);
+    expect(unitMerged.completed.lesson_main_1).toBe(500);
+
+    // Offline login into main account auto-merges pending local guest data and clears guest bucket
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    render(<LoginView />);
+    await waitFor(() => expect(screen.getByText(/آماده ادغام/)).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_main" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "mainpass12" } });
+    fireEvent.click(screen.getByRole("button", { name: "ورود" }));
+
+    await waitFor(() => expect(state.isAuthenticated).toBe(true));
+    expect(state.userCode).toBe("saeed_main");
+    expect(state.profile?.displayName).toBe("سعید");
+    expect(state.profile?.completed.lesson_local_1).toBe(1000);
+    expect(state.profile?.notes.lesson_local_1).toBe("نکته محلی");
+    expect(syncMeta.pushDirty).toBe(true);
+
+    const leftoverGuest = await loadLocalProfile(LOCAL_GUEST_CODE);
+    expect(hasGuestStudyData(leftoverGuest)).toBe(false);
+  });
+
+  it("isRealStudyActive stays false on exam_desc group picker before picking a group", () => {
+    state.isAuthenticated = true;
+    state.profile = defaultProfile("saeed");
+    state.view = "quiz";
+    state.selectedQuizCourseId = "cardiology";
+    state.quizMode = "exam_desc";
+    state.quizExamGroup = null;
+    expect(isRealStudyActive()).toBe(false);
+
+    state.quizExamGroup = "residency";
+    expect(isRealStudyActive()).toBe(true);
+  });
+});

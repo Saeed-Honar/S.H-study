@@ -99,10 +99,9 @@ export default function QuizView() {
   const examGroup = state.quizExamGroup;
   const examPeriod = state.quizExamPeriod || "all";
   const pageBucket = Math.floor(state.quizIndex / 40);
-  const mixedIdxKey = mode === "mixed" ? state.quizIndex : -1;
   const queryKey =
     courseId && mode
-      ? `${courseId}|${mode}|${chapterId || ""}|${state.quizLessonId || ""}|${examGroup || ""}|${examPeriod}|${pageBucket}|${chapterFilter}|${mixedIdxKey}|${retryTick}`
+      ? `${courseId}|${mode}|${chapterId || ""}|${state.quizLessonId || ""}|${examGroup || ""}|${examPeriod}|${pageBucket}|${chapterFilter}|${retryTick}`
       : "";
   const isWaitingForList = Boolean(
     courseId &&
@@ -224,7 +223,7 @@ export default function QuizView() {
             });
           }
           const chJumpKey = `${courseId}:${chapterId}:${state.quizLessonId || ""}`;
-          if (chapterJumpDoneRef.current === `pending:${chJumpKey}`) {
+          if (alive && chapterJumpDoneRef.current === `pending:${chJumpKey}`) {
             chapterJumpDoneRef.current = chJumpKey;
             const scope = getQuizScopeKey();
             state.quizIndex = getNextUnansweredIndex(qs, scope);
@@ -270,17 +269,21 @@ export default function QuizView() {
             } else {
               // Fetch exam pages in gentle batches of 4 to avoid saturating mobile connections
               const allPages: Array<Awaited<ReturnType<typeof fetchCourseExamPage>>> = [];
+              let hadMissingPage = false;
               for (let pi = 0; pi < totalPages; pi += 4) {
+                if (!alive) return;
                 const batch = Array.from({ length: Math.min(4, totalPages - pi) }, (_, k) =>
                   fetchCourseExamPage(courseId, examGroup, pi + k)
                 );
                 const resolved = await Promise.all(batch);
+                if (resolved.some((p) => !p)) hadMissingPage = true;
                 allPages.push(...resolved);
               }
+              if (!alive) return;
               const byId = new Map<string, Question>();
               for (const q of allPages.flatMap((p) => p?.questions || [])) byId.set(q.q_id, q);
               list = [...byId.values()].filter((q) => getQuestionExamPeriod(q, examGroup).key === examPeriod);
-              periodCacheRef.current.set(pKey, list);
+              if (!hadMissingPage) periodCacheRef.current.set(pKey, list);
             }
           } else if (rows.length > 0 && list.length < rows.length) {
             const byId = new Map<string, Question>();

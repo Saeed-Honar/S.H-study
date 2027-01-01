@@ -1,7 +1,7 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v84";
+export const APP_VERSION = "v85";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -14,6 +14,11 @@ export const DATA_RESET_EPOCH = 1;
 export const AUTH_RESET_EPOCH = 1;
 export const AUTH_RESET_KEY = "elitemd_auth_reset_epoch";
 export const ACTIVE_USER_KEY = "sh_active_user";
+export const LOCAL_GUEST_CODE = "__scrub_local__";
+export const LOCAL_GUEST_DISPLAY_NAME = "کاربر محلی";
+export function isLocalGuest(code?: string | null): boolean {
+  return code === LOCAL_GUEST_CODE;
+}
 export const THEME_KEY = "elitemd_theme_v2";
 export const BOOK_SIZE_KEY = "sh_book_size";
 export const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";

@@ -228,6 +228,77 @@ export function parseScrubpackBuffer(buffer: ArrayBuffer): ScrubpackEntry[] {
   }));
 }
 
+export interface OfflineDownloadSnapshot {
+  busyKey: string | null;
+  done: number;
+  total: number;
+  label: string;
+}
+
+const downloadState: OfflineDownloadSnapshot = {
+  busyKey: null,
+  done: 0,
+  total: 0,
+  label: ""
+};
+const downloadListeners = new Set<(snap: OfflineDownloadSnapshot) => void>();
+
+export function getOfflineDownloadState(): OfflineDownloadSnapshot {
+  return { ...downloadState };
+}
+
+export function subscribeOfflineDownload(cb: (snap: OfflineDownloadSnapshot) => void): () => void {
+  downloadListeners.add(cb);
+  cb(getOfflineDownloadState());
+  return () => {
+    downloadListeners.delete(cb);
+  };
+}
+
+function publishDownloadState(patch: Partial<OfflineDownloadSnapshot>): void {
+  Object.assign(downloadState, patch);
+  const snap = getOfflineDownloadState();
+  downloadListeners.forEach((cb) => cb(snap));
+}
+
+async function fetchBundleBufferWithTimeout(
+  url: string,
+  gzip: boolean,
+  timeoutMs: number,
+  parentSignal: AbortSignal | null
+): Promise<ArrayBuffer | null> {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, timeoutMs);
+  const onParentAbort = () => ctrl.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      clearTimeout(timer);
+      ctrl.abort();
+    } else {
+      parentSignal.addEventListener("abort", onParentAbort, { once: true });
+    }
+  }
+  try {
+    const resp = await fetch(url, { headers: { "X-Scrub-Offline": "1" }, signal: ctrl.signal });
+    if (!resp.ok) return null;
+    return await gunzipIfNeeded(resp, gzip);
+  } catch (err) {
+    if (timedOut) {
+      const e = new Error("Request timeout");
+      e.name = "TimeoutError";
+      throw e;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (parentSignal) parentSignal.removeEventListener("abort", onParentAbort);
+  }
+}
+
 async function fetchWithTimeout(
   url: string,
   opts: RequestInit = {},
@@ -391,6 +462,14 @@ export async function downloadOfflineCategory(
     return { ok: false, failed: 0 };
   }
 
+  // Abort any prior in-flight offline download before overwriting the controller handle
+  if (activeController) {
+    try {
+      activeController.abort();
+    } catch {
+      // ignore
+    }
+  }
   const ctrl = new AbortController();
   activeController = ctrl;
 
@@ -416,6 +495,7 @@ export async function downloadOfflineCategory(
   let done = 0;
   let failed = 0;
   const total = queue.length;
+  publishDownloadState({ busyKey: categoryId, done: 0, total, label: `${prefix}در حال آماده‌سازی...` });
 
   try {
     // Prefer fast .scrubpack bundles for fresh/large downloads; skip multi-MB bundles for tiny deltas
@@ -428,15 +508,17 @@ export async function downloadOfflineCategory(
       if (ctrl.signal.aborted) break;
       if (bundle.gzip && !Decomp) continue;
       try {
-        onProgress(done, total, `${prefix}دریافت بسته فشرده...`);
-        const resp = await fetchWithTimeout(
+        const msg = `${prefix}دریافت بسته فشرده...`;
+        publishDownloadState({ done, total, label: msg });
+        onProgress(done, total, msg);
+        // Keep timeout active through full body read + gunzip so stalled downloads abort cleanly
+        const buf = await fetchBundleBufferWithTimeout(
           toAbsoluteUrl(bundle.url),
-          { headers: { "X-Scrub-Offline": "1" } },
+          Boolean(bundle.gzip),
           60000,
           ctrl.signal
         );
-        if (!resp.ok) continue;
-        const buf = await gunzipIfNeeded(resp, Boolean(bundle.gzip));
+        if (!buf) continue;
         const entries = parseScrubpackBuffer(buf);
         for (const entry of entries) {
           if (!neededSet.has(entry.url)) continue;
@@ -449,7 +531,9 @@ export async function downloadOfflineCategory(
           neededSet.delete(entry.url);
           done += 1;
         }
-        onProgress(done, total, `${prefix}${done} از ${total} فایل`);
+        const msgAfter = `${prefix}${done} از ${total} فایل`;
+        publishDownloadState({ done, total, label: msgAfter });
+        onProgress(done, total, msgAfter);
       } catch {
         // fallback to individual files for remaining items
       }
@@ -477,7 +561,9 @@ export async function downloadOfflineCategory(
           }
         })
       );
-      onProgress(done, total, `${prefix}${done} از ${total} فایل`);
+      const msg = `${prefix}${done} از ${total} فایل`;
+      publishDownloadState({ done, total, label: msg });
+      onProgress(done, total, msg);
     }
 
     if (ctrl.signal.aborted) {
@@ -495,7 +581,10 @@ export async function downloadOfflineCategory(
     else showToast(`${failed} فایل دریافت نشد؛ دوباره امتحان کنید`);
     return { ok: failed === 0, failed };
   } finally {
-    if (activeController === ctrl) activeController = null;
+    if (activeController === ctrl) {
+      activeController = null;
+      publishDownloadState({ busyKey: null, done: 0, total: 0, label: "" });
+    }
   }
 }
 
@@ -567,6 +656,14 @@ export async function downloadOfflineCourse(
     showToast("دریافت فهرست فایل‌های آفلاین انجام نشد");
     return { ok: false, failed: 0 };
   }
+  // Abort any prior in-flight offline download before overwriting the controller handle
+  if (activeController) {
+    try {
+      activeController.abort();
+    } catch {
+      // ignore
+    }
+  }
   const ctrl = new AbortController();
   activeController = ctrl;
   const cache = await caches.open(OFFLINE_CACHE_NAME);
@@ -586,6 +683,7 @@ export async function downloadOfflineCourse(
   let done = 0;
   let failed = 0;
   const total = queue.length;
+  publishDownloadState({ busyKey: `course:${courseId}`, done: 0, total, label: `آماده‌سازی ${courseTitle}...` });
   try {
     for (let i = 0; i < queue.length; i += BATCH_SIZE) {
       if (ctrl.signal.aborted) break;
@@ -607,7 +705,9 @@ export async function downloadOfflineCourse(
           }
         })
       );
-      onProgress(done, total, `${courseTitle} · ${done} از ${total} فایل`);
+      const msg = `${courseTitle} · ${done} از ${total} فایل`;
+      publishDownloadState({ done, total, label: msg });
+      onProgress(done, total, msg);
     }
     writeMeta({ version: prevMeta.version, updatedAt: new Date().toISOString(), hashes: savedHashes });
     if (ctrl.signal.aborted) {
@@ -618,6 +718,9 @@ export async function downloadOfflineCourse(
     else showToast(`${failed} فایل از ${courseTitle} دریافت نشد`);
     return { ok: failed === 0, failed };
   } finally {
-    if (activeController === ctrl) activeController = null;
+    if (activeController === ctrl) {
+      activeController = null;
+      publishDownloadState({ busyKey: null, done: 0, total: 0, label: "" });
+    }
   }
 }

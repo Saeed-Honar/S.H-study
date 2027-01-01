@@ -194,6 +194,22 @@ body,
     align-items: flex-end;
     padding: 0;
   }
+  .modal-backdrop.lightbox-backdrop,
+  .modal-backdrop.lightbox-backdrop.open {
+    align-items: center;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.lightbox-close-btn {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  inset-inline-end: 14px;
+  z-index: 110;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-bright);
+  box-shadow: var(--shadow-float);
 }
 
 /* Strict 4-card quiz explanation spacing & contrast polish */
@@ -289,7 +305,7 @@ body.theme-dark .react-screen-loader {
 .pass-toggle-btn:hover {
   color: var(--text-bright);
   border-color: var(--border-strong);
-  background: var(--bg-card);
+  background: var(--card);
 }
 
 .field-error-msg {
@@ -333,10 +349,61 @@ body.theme-dark .react-screen-loader {
 
 .reader-back-top {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   inset-inline-start: 20px;
   z-index: 45;
   box-shadow: var(--shadow-float);
+}
+
+/* Local guest entry & calm status banner */
+.login-local-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.login-local-divider::before,
+.login-local-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.login-local-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+  justify-content: center;
+}
+.login-local-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+.login-local-notice {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid color-mix(in oklch, var(--accent) 30%, transparent);
+  background: var(--accent-soft);
+  color: var(--text-bright);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+}
+.login-cancel-local {
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+}
+.network-status-banner.is-local-guest {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklch, var(--accent) 26%, transparent);
+  color: var(--text-bright);
 }
 
 .img-retry-btn {

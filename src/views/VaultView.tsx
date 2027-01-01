@@ -4,6 +4,7 @@ import type { Question, SavedChunk, SavedQuestion } from "../types";
 import { AVAILABLE_COURSES, OPT_KEYS_FA, PRACTICE_RESOURCES, getCourseOrderRank } from "../core/constants";
 import { openBookMicroById, openCourseLessonById, openCourseUnit, openMicroById } from "../core/loader";
 import { renderRichExplanation } from "../core/markdown";
+import { saveOrShareTextFile } from "../core/native";
 import { hooks, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
 import { buildQuestionJumpHint, getCourseTitleFa, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
@@ -176,14 +177,15 @@ export default function VaultView() {
         lines.push("");
       }
     }
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "scrub-bank-export.md";
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("فایل خروجی Markdown ذخیره شد");
+    void saveOrShareTextFile(
+      "scrub-bank-export.md",
+      lines.join("\n"),
+      "text/markdown;charset=utf-8"
+    ).then((res) => {
+      if (res === "shared") showToast("خروجی Markdown آماده ذخیره/اشتراک شد");
+      else if (res === "downloaded") showToast("فایل خروجی Markdown ذخیره شد");
+      else if (res === "failed") showToast("ذخیره فایل خروجی انجام نشد");
+    });
   };
 
   const deleteChunk = (id: string) => {

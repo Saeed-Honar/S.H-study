@@ -32,8 +32,12 @@ function openDB(): Promise<IDBDatabase | null> {
         }
       };
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onerror = () => {
+        dbPromise = null;
+        resolve(null);
+      };
     } catch {
+      dbPromise = null;
       resolve(null);
     }
   });
@@ -193,8 +197,33 @@ export async function saveLocalOnly(profile: Profile | null | undefined): Promis
       }
     });
   }
+  if (!idbOk) {
+    // Flush immediately when IndexedDB is unavailable or failed so subsequent reads never miss writes
+    pendingLsWrites.delete(profile.code);
+    writeProfileMirror(profile.code, profile, false);
+    return;
+  }
   pendingLsWrites.set(profile.code, { profile, idbOk });
   if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 350);
+}
+
+export async function deleteLocalProfile(code: string): Promise<void> {
+  if (!code) return;
+  pendingLsWrites.delete(code);
+  lsRemove(`mcgee_profile_${code}`);
+  const db = await openDB();
+  if (db) {
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(code);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
+  }
 }
 
 export async function saveAndSync(profile: Profile | null | undefined, immediate = false): Promise<void> {

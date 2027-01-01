@@ -7,9 +7,11 @@ import {
   downloadOfflineCategory,
   downloadOfflineCourse,
   formatMB,
+  getOfflineDownloadState,
   getStorageEstimate,
   inspectCourseOfflineCounts,
   inspectOfflineStatus,
+  subscribeOfflineDownload,
   type OfflineCategoryStatus
 } from "../../core/offlineLogic";
 import { modalState, notify } from "../../core/store";
@@ -24,8 +26,11 @@ export function OfflineModal() {
   const [storageUsage, setStorageUsage] = useState<{ usageBytes: number; quotaBytes: number } | null>(null);
   const [hasAnyCached, setHasAnyCached] = useState(false);
   const [error, setError] = useState(false);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
+  const [busyKey, setBusyKey] = useState<string | null>(() => getOfflineDownloadState().busyKey);
+  const [progress, setProgress] = useState(() => {
+    const s = getOfflineDownloadState();
+    return { done: s.done, total: s.total, label: s.label };
+  });
 
   const refresh = async () => {
     setLoading(true);
@@ -58,6 +63,13 @@ export function OfflineModal() {
   useEffect(() => {
     if (modalState.offlineOpen) void refresh();
   }, [modalState.offlineOpen]);
+
+  useEffect(() => {
+    return subscribeOfflineDownload((snap) => {
+      setBusyKey(snap.busyKey);
+      setProgress({ done: snap.done, total: snap.total, label: snap.label });
+    });
+  }, []);
 
   if (!modalState.offlineOpen) return null;
 

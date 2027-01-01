@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY } from "./core/constants";
+import { AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY, isLocalGuest } from "./core/constants";
 import { lsSet } from "./core/safeStorage";
 import {
   ensureAllBookIndexes,
@@ -9,6 +9,7 @@ import {
   saveBootSnapshot
 } from "./core/loader";
 import { playLampTap, transitionThemeCircular } from "./core/motion";
+import { bindNativeBackButton, isNativeApp, syncNativeStatusBar } from "./core/native";
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
 import { hooks, modalState, notify, state, syncMeta, ui, useAppVersion, useChromeVersion, useSyncStatus } from "./core/store";
@@ -41,12 +42,14 @@ import {
   ToastContainer,
   UpdatePopup
 } from "./components/modals/GlobalOverlays";
-import { LoginView } from "./views/LoginView";
 import { HubView } from "./views/HubView";
 import { LearningHubView } from "./views/LearningHubView";
 import { PracticeHubView } from "./views/PracticeHubView";
 
 // Lazy code-split views & heavy modals
+const LoginView = lazy(() =>
+  import("./views/LoginView").then((m) => ({ default: m.LoginView }))
+);
 const LibraryView = lazy(() => import("./views/LibraryView"));
 const QuizView = lazy(() => import("./views/QuizView"));
 const RoadmapView = lazy(() => import("./views/RoadmapView"));
@@ -234,6 +237,73 @@ export default function App() {
     stripUpdateQueryParam();
     startStudyTicker();
     initAppUpdater();
+    void syncNativeStatusBar(ui.theme === "dark");
+
+    const unbindNativeBack = bindNativeBackButton(() => {
+      if (modalState.lightboxSrc) {
+        modalState.lightboxSrc = null;
+        modalState.lightboxAlt = "";
+        notify();
+        return true;
+      }
+      if (modalState.noteTarget) {
+        modalState.noteTarget = null;
+        notify();
+        return true;
+      }
+      if (modalState.refsOpen) {
+        modalState.refsOpen = false;
+        notify();
+        return true;
+      }
+      if (modalState.searchOpen) {
+        modalState.searchOpen = false;
+        notify();
+        return true;
+      }
+      if (modalState.qchartTarget) {
+        modalState.qchartTarget = null;
+        notify();
+        return true;
+      }
+      if (modalState.offlineOpen) {
+        modalState.offlineOpen = false;
+        notify();
+        return true;
+      }
+      if (!state.isAuthenticated || state.view === "login" || state.view === "hub") {
+        return false;
+      }
+      if (state.view === "reader") {
+        if (state.activeSourceType === "course") {
+          state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
+          state.selectedCourseId = state.activeCourseId || state.selectedCourseId;
+        } else {
+          state.view = "roadmap";
+        }
+      } else if (state.view === "quiz") {
+        if (state.quizPaletteOpen) state.quizPaletteOpen = false;
+        else if (state.quizPeriodOpen) state.quizPeriodOpen = false;
+        else if (state.quizChapterId) {
+          state.quizChapterId = null;
+          state.quizLessonId = null;
+        } else if (state.quizExamGroup) state.quizExamGroup = null;
+        else if (state.quizMode) state.quizMode = null;
+        else if (state.selectedQuizCourseId) state.selectedQuizCourseId = null;
+        else state.view = "hub";
+      } else if (state.view === "comprehensive" || state.view === "micro") {
+        if (state.selectedCourseId) {
+          state.selectedCourseId = null;
+          state.expandedUnitId = null;
+        } else state.view = "learning";
+      } else if (state.view === "roadmap") {
+        state.view = "practice";
+      } else {
+        state.view = "hub";
+      }
+      hooks.render(true, true);
+      return true;
+    });
 
     const onSelectStart = (e: Event) => {
       const el = e.target as HTMLElement | null;
@@ -345,6 +415,7 @@ export default function App() {
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      unbindNativeBack();
     };
   }, []);
 
@@ -385,6 +456,7 @@ export default function App() {
       lsSet(THEME_KEY, next);
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#151514" : "#f6f4ef");
       document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", dark ? "black" : "default");
+      void syncNativeStatusBar(dark);
       notify();
     });
   };
@@ -437,7 +509,8 @@ export default function App() {
     }
   };
 
-  const showNetBanner = showChrome && (syncMeta.isOffline || syncMeta.state === "error");
+  const isGuest = isLocalGuest(state.userCode);
+  const showNetBanner = showChrome && (isGuest || syncMeta.isOffline || syncMeta.state === "error");
   const lastSyncStr = formatLastSyncTime();
   const tabSlideDir = consumeTabSlideDir();
   const viewKey = `${state.view}:${state.selectedCourseId || ""}:${state.activeBookId || ""}`;
@@ -547,7 +620,7 @@ export default function App() {
           </div>
 
           <div className="rail-bottom">
-            {ui.deferredInstallPrompt && (
+            {!isNativeApp() && ui.deferredInstallPrompt && (
               <button
                 type="button"
                 className="rail-icon-btn"
@@ -636,21 +709,23 @@ export default function App() {
 
         {showNetBanner && (
           <div
-            className={`network-status-banner ${syncMeta.isOffline ? "is-offline" : "is-error"}`}
+            className={`network-status-banner ${isGuest ? "is-local-guest" : syncMeta.isOffline ? "is-offline" : "is-error"}`}
             role="status"
             aria-live="polite"
           >
             <div className="net-banner-text">
               <span className="net-banner-msg">
-                {syncMeta.isOffline
-                  ? "آفلاین هستید، تغییرات روی این دستگاه ذخیره می‌شوند"
-                  : syncMeta.needsReauth
-                    ? "نشست همگام‌سازی منقضی شده؛ یک بار دوباره وارد شوید (داده‌های دستگاه محفوظ است)"
-                    : syncMeta.lastError === "payload_too_large"
-                      ? "حجم داده‌های ذخیره‌شده بیش از سقف سرور (۲ مگابایت) است"
-                      : "ارتباط با سرور همگام‌سازی برقرار نشد"}
+                {isGuest
+                  ? "حالت محلی فعال است · اطلاعات روی این دستگاه ذخیره می‌شوند"
+                  : syncMeta.isOffline
+                    ? "آفلاین هستید، تغییرات روی این دستگاه ذخیره می‌شوند"
+                    : syncMeta.needsReauth
+                      ? "نشست همگام‌سازی منقضی شده؛ یک بار دوباره وارد شوید (داده‌های دستگاه محفوظ است)"
+                      : syncMeta.lastError === "payload_too_large"
+                        ? "حجم داده‌های ذخیره‌شده بیش از سقف سرور (۲ مگابایت) است"
+                        : "ارتباط با سرور همگام‌سازی برقرار نشد"}
               </span>
-              {lastSyncStr && (
+              {!isGuest && lastSyncStr && (
                 <span className="net-banner-sub">آخرین همگام‌سازی: {lastSyncStr}</span>
               )}
             </div>
@@ -658,8 +733,8 @@ export default function App() {
               type="button"
               className="btn btn-sm net-banner-btn"
               onClick={() => {
-                if (syncMeta.needsReauth) {
-                  state.authDraftUser = state.userCode;
+                if (isGuest || syncMeta.needsReauth) {
+                  if (!isGuest) state.authDraftUser = state.userCode;
                   state.authMode = "login";
                   state.authError = "";
                   state.view = "login";
@@ -669,7 +744,7 @@ export default function App() {
                 void retrySyncNow(false);
               }}
             >
-              {syncMeta.isOffline ? "بررسی اتصال" : syncMeta.needsReauth ? "ورود مجدد" : "تلاش مجدد"}
+              {isGuest ? "اتصال به حساب اصلی" : syncMeta.isOffline ? "بررسی اتصال" : syncMeta.needsReauth ? "ورود مجدد" : "تلاش مجدد"}
             </button>
           </div>
         )}

@@ -34,9 +34,12 @@ __pycache__/
 
 # Build output
 dist/
+dist-apk/
 
 # Future mobile build outputs
 *.apk
 *.aab
 *.keystore
 *.jks
+android/key.properties
+android/local.properties

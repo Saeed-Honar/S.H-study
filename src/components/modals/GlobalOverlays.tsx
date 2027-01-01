@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { APP_VERSION } from "../../core/constants";
 import { dismissToast, modalState, notify, state, useToastList } from "../../core/store";
+import { isNativeApp } from "../../core/native";
 import { saveAndSync } from "../../core/storage";
 import { applyAppUpdate, dismissUpdatePopup } from "../../core/updater";
 import { showToast } from "../../core/utils";
@@ -71,7 +72,9 @@ export function UpdatePopup() {
           {title}
         </div>
         <div className="update-popup-sub">
-          برای دریافت آخرین تغییرات بدون نیاز به حذف و نصب مجدد، بروزرسانی کنید.
+          {isNativeApp()
+            ? "برای دریافت نسخه جدید بدون حذف اطلاعات قبلی، صفحه دانلود را باز کنید."
+            : "برای دریافت آخرین تغییرات بدون نیاز به حذف و نصب مجدد، بروزرسانی کنید."}
         </div>
       </div>
       <div className="update-popup-actions">
@@ -81,7 +84,11 @@ export function UpdatePopup() {
           disabled={modalState.updateApplying}
           onClick={() => void applyAppUpdate()}
         >
-          {modalState.updateApplying ? "در حال بروزرسانی..." : "بروزرسانی"}
+          {modalState.updateApplying
+            ? "در حال بروزرسانی..."
+            : isNativeApp()
+              ? "دریافت نسخه جدید"
+              : "بروزرسانی"}
         </button>
         <button
           type="button"
@@ -108,13 +115,24 @@ export function ImageLightbox() {
   return (
     <div
       ref={modalRef}
-      className="modal-backdrop open"
+      className="modal-backdrop lightbox-backdrop open"
       id="imgModal"
       role="dialog"
       aria-modal="true"
       aria-label="بزرگنمایی تصویر"
       onClick={close}
     >
+      <button
+        type="button"
+        className="icon-btn lightbox-close-btn"
+        aria-label="بستن تصویر"
+        onClick={(e) => {
+          e.stopPropagation();
+          close();
+        }}
+      >
+        <Icon name="close" />
+      </button>
       <img
         className="lightbox-img"
         src={modalState.lightboxSrc}

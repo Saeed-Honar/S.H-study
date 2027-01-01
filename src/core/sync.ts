@@ -1,5 +1,5 @@
 import type { Profile, SupabaseConfig } from "../types";
-import { PUZZLES_COMPLETE } from "./constants";
+import { LOCAL_GUEST_DISPLAY_NAME, PUZZLES_COMPLETE, isLocalGuest } from "./constants";
 import { hooks, state, syncMeta } from "./store";
 import { lsGet, lsRemove, lsSet } from "./safeStorage";
 import { normalizeProfile, registerSchedulePush, saveLocalOnly } from "./storage";
@@ -23,6 +23,7 @@ export function getSupabaseConfig(): SupabaseConfig {
 
 const SB_SESSION_KEY = "elitemd_sb_session_v1";
 const SB_FETCH_TIMEOUT_MS = 15000;
+const SB_AUTH_TIMEOUT_MS = 8000;
 const SB_KEEPALIVE_MAX_BYTES = 48000;
 const SB_MAX_DATA_BYTES = 2000000;
 let syncCapWarnedThisSession = false;
@@ -52,6 +53,14 @@ class SyncAuthError extends Error {
     this.name = "SyncAuthError";
     this.status = status;
   }
+}
+
+export function isNetworkUnreachableError(err: unknown): boolean {
+  if (!err || err instanceof SyncAuthError) return false;
+  const name = err instanceof Error ? err.name : "";
+  if (name === "AbortError" || name === "TimeoutError") return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  return /timeout|abort|failed to fetch|networkerror|network request failed|load failed|fetch failed|err_internet|err_name_not_resolved/i.test(msg);
 }
 
 export interface SupabaseAuthSession {
@@ -114,11 +123,15 @@ export async function supabaseAuthSignUp(
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return { ok: false, error: "disabled" };
   const email = usernameToAuthEmail(username);
-  const resp = await fetch(`${cfg.url}/auth/v1/signup`, {
-    method: "POST",
-    headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, data: { username: username.trim() } })
-  });
+  const resp = await fetchSb(
+    `${cfg.url}/auth/v1/signup`,
+    {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, data: { username: username.trim() } })
+    },
+    SB_AUTH_TIMEOUT_MS
+  );
   const body = (await resp.json().catch(() => ({}))) as {
     access_token?: string;
     refresh_token?: string;
@@ -149,11 +162,15 @@ export async function supabaseAuthSignIn(
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return { ok: false, error: "disabled" };
   const email = usernameToAuthEmail(username);
-  const resp = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
-    method: "POST",
-    headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password })
-  });
+  const resp = await fetchSb(
+    `${cfg.url}/auth/v1/token?grant_type=password`,
+    {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    },
+    SB_AUTH_TIMEOUT_MS
+  );
   const body = (await resp.json().catch(() => ({}))) as {
     access_token?: string;
     refresh_token?: string;
@@ -181,10 +198,14 @@ export async function supabaseAuthSignOut(): Promise<void> {
   clearSupabaseSession();
   if (!cfg.enabled || !s?.access_token) return;
   try {
-    await fetch(`${cfg.url}/auth/v1/logout`, {
-      method: "POST",
-      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${s.access_token}` }
-    });
+    await fetchSb(
+      `${cfg.url}/auth/v1/logout`,
+      {
+        method: "POST",
+        headers: { apikey: cfg.anonKey, Authorization: `Bearer ${s.access_token}` }
+      },
+      4000
+    );
   } catch {
     // ignore offline logout errors
   }
@@ -310,6 +331,9 @@ export function formatLastSyncTime(isoStr: string = syncMeta.lastSyncedAt): stri
 }
 
 export function getSyncStatusSummary(): string {
+  if (isLocalGuest(state.userCode)) {
+    return "حالت محلی (متصل نشده به حساب)";
+  }
   const last = formatLastSyncTime();
   if (isDeviceOffline() || syncMeta.isOffline) {
     const q = syncMeta.pushDirty ? " · در صف همگام‌سازی" : "";
@@ -332,6 +356,13 @@ export function getSyncStatusSummary(): string {
 }
 
 export async function retrySyncNow(quiet = false): Promise<boolean> {
+  if (isLocalGuest(state.userCode)) {
+    cancelAutoRetry();
+    syncMeta.state = "local";
+    syncMeta.pushDirty = false;
+    hooks.updateChrome();
+    return false;
+  }
   if (retryTickTimer) {
     clearInterval(retryTickTimer);
     retryTickTimer = null;
@@ -349,6 +380,7 @@ export async function retrySyncNow(quiet = false): Promise<boolean> {
 }
 
 export async function supabaseFetchProfile(code: string): Promise<SupabaseProfileRow | null> {
+  if (isLocalGuest(code)) return null;
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
   const token = await getValidAccessToken();
@@ -368,6 +400,7 @@ export async function supabaseFetchProfile(code: string): Promise<SupabaseProfil
 }
 
 async function supabaseFetchUpdatedAt(code: string): Promise<string | null> {
+  if (isLocalGuest(code)) return null;
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return null;
   const token = await getValidAccessToken();
@@ -384,6 +417,7 @@ async function supabaseFetchUpdatedAt(code: string): Promise<string | null> {
 }
 
 export async function supabaseUpsertProfile(profile: Profile, useKeepalive = false): Promise<boolean> {
+  if (isLocalGuest(profile.code)) return false;
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return false;
   const token = await getValidAccessToken();
@@ -463,14 +497,22 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
 
   const mergedCompleted = { ...(localP.completed || {}), ...(remoteP.completed || {}) };
   const mergedDeleted = { ...(localP.deletedChunks || {}), ...(remoteP.deletedChunks || {}) };
-  const rawChunks = { ...(localP.savedChunks || {}), ...(remoteP.savedChunks || {}) };
+  const rawChunks: Profile["savedChunks"] = { ...(localP.savedChunks || {}) };
+  for (const [cid, chunk] of Object.entries(remoteP.savedChunks || {})) {
+    const lc = rawChunks[cid];
+    if (!lc || (chunk.savedAt || 0) >= (lc.savedAt || 0)) rawChunks[cid] = chunk;
+  }
   const mergedChunks: Profile["savedChunks"] = {};
   for (const [cid, chunk] of Object.entries(rawChunks)) {
     if ((chunk.savedAt || 0) > (mergedDeleted[cid] || 0)) mergedChunks[cid] = chunk;
   }
 
   const mergedDelQ = { ...(localP.deletedQuestions || {}), ...(remoteP.deletedQuestions || {}) };
-  const rawSavedQ = { ...(localP.savedQuestions || {}), ...(remoteP.savedQuestions || {}) };
+  const rawSavedQ: Profile["savedQuestions"] = { ...(localP.savedQuestions || {}) };
+  for (const [qid, item] of Object.entries(remoteP.savedQuestions || {})) {
+    const lq = rawSavedQ[qid];
+    if (!lq || (item.savedAt || 0) >= (lq.savedAt || 0)) rawSavedQ[qid] = item;
+  }
   const mergedSavedQ: Profile["savedQuestions"] = {};
   for (const [qid, item] of Object.entries(rawSavedQ)) {
     if ((item.savedAt || 0) > (mergedDelQ[qid] || 0)) mergedSavedQ[qid] = item;
@@ -507,20 +549,21 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
   const mergedQuizProgress = { ...(localP.quizProgress || {}) };
   for (const [scope, prog] of Object.entries(remoteP.quizProgress || {})) {
     const lp = mergedQuizProgress[scope];
-    if (!lp || (prog?.updatedAt || 0) >= (lp.updatedAt || 0)) {
-      const seen = Array.from(new Set([...(lp?.seenIds || []), ...(prog?.seenIds || [])]));
-      const sameRound = lp && prog && (lp.round || 1) === (prog.round || 1);
-      mergedQuizProgress[scope] = {
-        lastIndex: (prog?.updatedAt || 0) >= (lp?.updatedAt || 0) ? (prog?.lastIndex || 0) : (lp?.lastIndex || 0),
-        round: Math.max(lp?.round || 1, prog?.round || 1),
-        seenIds: sameRound
-          ? seen
-          : (prog?.round || 1) >= (lp?.round || 1)
-            ? prog?.seenIds || []
-            : lp?.seenIds || [],
-        updatedAt: Math.max(lp?.updatedAt || 0, prog?.updatedAt || 0)
-      };
-    }
+    const lpRound = lp?.round || 1;
+    const rpRound = prog?.round || 1;
+    const sameRound = Boolean(lp && prog && lpRound === rpRound);
+    const seen = Array.from(new Set([...(lp?.seenIds || []), ...(prog?.seenIds || [])]));
+    const remoteNewer = !lp || (prog?.updatedAt || 0) >= (lp.updatedAt || 0);
+    mergedQuizProgress[scope] = {
+      lastIndex: remoteNewer ? (prog?.lastIndex || 0) : (lp?.lastIndex || 0),
+      round: Math.max(lpRound, rpRound),
+      seenIds: sameRound
+        ? seen
+        : rpRound >= lpRound
+          ? prog?.seenIds || []
+          : lp?.seenIds || [],
+      updatedAt: Math.max(lp?.updatedAt || 0, prog?.updatedAt || 0)
+    };
   }
 
   const mergedDailyLog = { ...(localP.dailyLog || {}) };
@@ -543,8 +586,11 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
   for (const [bid, val] of Object.entries(rawBookmarks)) {
     if (!val) continue;
     const delAt = mergedDelBm[bid] || 0;
-    const keepTime = newer === remoteP ? remoteTime : localTime;
-    if (delAt === 0 || (remoteP.bookmarks?.[bid] && remoteTime > delAt) || (localP.bookmarks?.[bid] && localTime > delAt) || keepTime > delAt) {
+    if (
+      delAt === 0 ||
+      (remoteP.bookmarks?.[bid] && remoteTime > delAt) ||
+      (localP.bookmarks?.[bid] && localTime > delAt)
+    ) {
       mergedBookmarks[bid] = true;
     }
   }
@@ -576,7 +622,64 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
   };
 }
 
+export function hasGuestStudyData(p: Profile | null | undefined): boolean {
+  if (!p) return false;
+  return Boolean(
+    Object.keys(p.completed || {}).length ||
+      Object.keys(p.savedChunks || {}).length ||
+      Object.keys(p.savedQuestions || {}).length ||
+      Object.keys(p.quizAnswers || {}).length ||
+      Object.keys(p.quizStats || {}).length ||
+      Object.keys(p.quizProgress || {}).length ||
+      Object.keys(p.bookmarks || {}).length ||
+      Object.keys(p.notes || {}).length ||
+      Object.keys(p.dailyLog || {}).length ||
+      Object.keys(p.slideProgress || {}).length ||
+      (p.totalMinutes || 0) > 0 ||
+      (p.puzzles || 0) > 0
+  );
+}
+
+export function mergeGuestIntoAccount(mainP: Profile, guestP: Profile): Profile {
+  const merged = mergeProfiles(mainP, guestP);
+  const mainStreak = mainP.streak || { count: 0, lastDate: null };
+  const guestStreak = guestP.streak || { count: 0, lastDate: null };
+  let bestStreak = mainStreak;
+  if (guestStreak.lastDate && (!mainStreak.lastDate || guestStreak.lastDate > mainStreak.lastDate)) {
+    bestStreak = guestStreak;
+  } else if (guestStreak.lastDate && guestStreak.lastDate === mainStreak.lastDate) {
+    bestStreak = { count: Math.max(mainStreak.count || 0, guestStreak.count || 0), lastDate: mainStreak.lastDate };
+  }
+  const keepMainName =
+    mainP.displayName && mainP.displayName !== LOCAL_GUEST_DISPLAY_NAME ? mainP.displayName : mainP.code;
+  return {
+    ...merged,
+    code: mainP.code,
+    displayName: keepMainName,
+    pwHash: mainP.pwHash || "",
+    pwSalt: mainP.pwSalt || "",
+    streak: bestStreak,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+export function cancelScheduledPush(): void {
+  if (pushDebounceTimer) {
+    clearTimeout(pushDebounceTimer);
+    pushDebounceTimer = null;
+  }
+}
+
 export async function pullAndMerge(forceFull = false, quiet = true): Promise<boolean> {
+  if (isLocalGuest(state.userCode) || isLocalGuest(state.profile?.code)) {
+    cancelAutoRetry();
+    syncMeta.state = "local";
+    syncMeta.needsReauth = false;
+    syncMeta.lastError = "";
+    syncMeta.pushDirty = false;
+    hooks.updateChrome();
+    return false;
+  }
   const cfg = getSupabaseConfig();
   if (!cfg.enabled || !state.profile || syncInFlight || pushRunning) return false;
   syncMeta.isOffline = isDeviceOffline();
@@ -667,6 +770,12 @@ export async function pullAndMerge(forceFull = false, quiet = true): Promise<boo
 }
 
 export function schedulePush(immediate = false, useKeepalive = false): void {
+  if (isLocalGuest(state.userCode) || isLocalGuest(state.profile?.code)) {
+    cancelScheduledPush();
+    syncMeta.pushDirty = false;
+    syncMeta.state = "local";
+    return;
+  }
   if (pushDebounceTimer) {
     clearTimeout(pushDebounceTimer);
     pushDebounceTimer = null;
@@ -685,6 +794,15 @@ export function schedulePush(immediate = false, useKeepalive = false): void {
 registerSchedulePush(schedulePush);
 
 export async function pushProfileNow(useKeepalive = false): Promise<void> {
+  if (isLocalGuest(state.userCode) || isLocalGuest(state.profile?.code)) {
+    cancelAutoRetry();
+    syncMeta.pushDirty = false;
+    syncMeta.needsReauth = false;
+    syncMeta.lastError = "";
+    syncMeta.state = "local";
+    hooks.updateChrome();
+    return;
+  }
   const cfg = getSupabaseConfig();
   if (!cfg.enabled || !state.profile) {
     syncMeta.state = "local";

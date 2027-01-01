@@ -4,7 +4,7 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 20px 16px;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
   background-color: var(--bg);
   background-image: radial-gradient(rgba(154, 107, 22, 0.12) 1px, transparent 1px);
   background-size: 24px 24px;

@@ -66,7 +66,8 @@ export function isRealStudyActive(): boolean {
     state.view === "quiz" &&
     state.selectedQuizCourseId &&
     state.quizMode &&
-    (state.quizMode !== "chapter" || state.quizChapterId)
+    (state.quizMode !== "chapter" || state.quizChapterId) &&
+    (state.quizMode !== "exam_desc" || state.quizExamGroup)
   ) {
     return true;
   }

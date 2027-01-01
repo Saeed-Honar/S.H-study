@@ -302,8 +302,8 @@ body.theme-dark .btn-theme-toggle:hover { border-color: var(--ochre); background
   padding: 12px 16px 16px;
 }
 @media (max-width: 640px) {
-  .container { padding: 16px 14px 84px; }
-  .container.reader-container { padding: 8px 10px 0; }
+  .container { padding: 16px 14px calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .container.reader-container { padding: max(8px, env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .card {
