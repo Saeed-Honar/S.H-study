@@ -504,6 +504,7 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   letter-spacing: 0;
   word-spacing: normal;
   font-feature-settings: "liga" 1, "kern" 1;
+  text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
   word-break: normal;
   hyphens: none;
@@ -584,6 +585,9 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
 
 /* Keep very narrow mobile bullet rows clean without wide spacing rivers */
 @media (max-width: 420px) {
+  .book-body li,
+  .quiz-exp-content li,
+  .clinical-callout li,
   .exp-opt-row.is-wrong .exp-opt-text {
     text-align: start;
     text-align-last: auto;
