@@ -179,17 +179,20 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(v92Css).toContain("@supports (text-justify: inter-word)");
     expect(v92Css).toContain("@supports (-webkit-touch-callout: none)");
     expect(v92Css).toContain("text-justify: inter-word;");
+    expect(v92Css).toContain("font-kerning: none;");
+    expect(v92Css).toContain('font-feature-settings: "kern" 0, "liga" 1;');
     expect(v92Css).toContain(".book-body.rtl-body :is(p, li, blockquote)");
+    expect(v92Css).toContain("@media (min-width: 960px) and (orientation: landscape)");
     expect(viteCfg).toContain('target: "es2020"');
   });
 
-  it("wires calm single-modal practical site guide (4 items, no page-jumping tour) with Settings trigger", () => {
+  it("wires interactive 6-section site guide modal (no page-jumping tour) with Settings trigger", () => {
     const guideTs = readFileSync(resolve(process.cwd(), "src/core/siteGuide.ts"), "utf8");
     const settingsTsx = readFileSync(resolve(process.cwd(), "src/views/SettingsView.tsx"), "utf8");
     const appTsx = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
     const itemMatches = guideTs.match(/id:\s*"[^"]+"/g) || [];
 
-    expect(itemMatches).toHaveLength(4);
+    expect(itemMatches).toHaveLength(6);
     expect(guideTs).toContain("siteGuidePromptSeen");
     expect(guideTs).toContain("openSiteGuide");
     expect(settingsTsx).toContain("راهنمای سایت");

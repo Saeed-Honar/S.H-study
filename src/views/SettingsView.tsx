@@ -652,7 +652,7 @@ export default function SettingsView() {
                 </span>
                 <div className="settings-row-title-row">
                   <span className="settings-row-title">راهنمای سایت</span>
-                  <span className="settings-val-pill">نکات کلیدی</span>
+                  <span className="settings-val-pill">راهنمای تعاملی</span>
                 </div>
               </div>
               <button

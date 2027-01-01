@@ -4,12 +4,14 @@ import type { Profile } from "../types";
 import { lsGet, lsSet, saveAndSync } from "./storage";
 import { hooks, modalState, notify, state } from "./store";
 
-export interface SiteGuideItem {
-  id: string;
+export type SiteGuideSectionId = "overview" | "study" | "bank" | "quiz" | "search" | "settings";
+
+export interface SiteGuideSection {
+  id: SiteGuideSectionId;
   icon: IconName;
+  tabLabel: string;
   title: string;
-  description: string;
-  cue?: { label: string; kind: "key" | "gesture" };
+  lead: string;
   action?: {
     label: string;
     run: () => void;
@@ -18,15 +20,37 @@ export interface SiteGuideItem {
 
 export const SITE_GUIDE_SEEN_KEY_PREFIX = "elitemd_site_guide_seen_v1:";
 
-export function getSiteGuideItems(): SiteGuideItem[] {
-  const items: SiteGuideItem[] = [
+export function getSiteGuideSections(): SiteGuideSection[] {
+  return [
     {
-      id: "bank-highlight",
+      id: "overview",
+      icon: "compass",
+      tabLabel: "نقشه برنامه",
+      title: "ساختار Scrub در یک نگاه",
+      lead: "پنج بخش اصلی بدون شلوغی؛ از مطالعه عمیق تا مرور شب امتحان و تست‌زنی همه در یک مسیر پیوسته قرار دارند."
+    },
+    {
+      id: "study",
+      icon: "learning",
+      tabLabel: "مطالعه",
+      title: "Deep و Flash با پیشرفت مشترک",
+      lead: "یک مبحث را بار اول در Deep کامل بخوانید و شب امتحان همان مبحث را در Flash سریع مرور کنید. پیشرفت هر دو به هم متصل است.",
+      action: {
+        label: "رفتن به Learning",
+        run: () => {
+          closeSiteGuide();
+          state.selectedCourseId = null;
+          state.view = "learning";
+          hooks.render(true, true);
+        }
+      }
+    },
+    {
+      id: "bank",
       icon: "highlightsVault",
-      title: "ذخیره در Bank با دو بار لمس",
-      description:
-        "روی هر پاراگراف درسنامه، ردیف جدول یا نکته پاسخنامه دو بار بزنید تا ذخیره شود. موارد پشت‌سرهم خودبه‌خود یکی می‌شوند و با «مشاهده در درسنامه» به همان خط برمی‌گردید.",
-      cue: { label: "دو بار لمس", kind: "gesture" },
+      tabLabel: "هایلایت و Bank",
+      title: "ذخیره سریع نکته و جدول با دو بار لمس",
+      lead: "نیازی به انتخاب متن نیست؛ روی هر پاراگراف، ردیف جدول یا نکته پاسخنامه دو بار بزنید تا با نشانی دقیق فصل و تیتر در Bank جمع شود.",
       action: {
         label: "باز کردن Bank",
         run: () => {
@@ -38,29 +62,13 @@ export function getSiteGuideItems(): SiteGuideItem[] {
       }
     },
     {
-      id: "direct-search",
-      icon: "search",
-      title: "جستجوی مستقیم روی عنوان‌ها",
-      description:
-        "به‌جای گشتن بین فصل‌ها، نام بیماری، نشانه یا دارو را بزنید تا مستقیم به همان مبحث بروید.",
-      cue: { label: "کلید /", kind: "key" },
-      action: {
-        label: "جستجو",
-        run: () => {
-          closeSiteGuide();
-          modalState.searchOpen = true;
-          notify();
-        }
-      }
-    },
-    {
-      id: "quiz-review",
+      id: "quiz",
       icon: "quiz",
-      title: "پاسخنامه چهارکارته و برگشت به تست",
-      description:
-        "پس از انتخاب گزینه در Quiz، دلیل گزینه درست و علت رد سه گزینه دیگر جدا نمایش داده می‌شود. اگر به درسنامه بروید، دکمه «بازگشت به تست» شما را به همان سؤال برمی‌گرداند.",
+      tabLabel: "تست و پاسخنامه",
+      title: "پاسخنامه چهارکارته و بازگشت به تست",
+      lead: "بعد از انتخاب گزینه، دلیل درست‌بودن پاسخ و علت رد سه گزینه دیگر جداگانه می‌آید. اگر وسط تست سراغ درسنامه بروید، مسیرتان گم نمی‌شود.",
       action: {
-        label: "رفتن به Quiz",
+        label: "شروع Quiz",
         run: () => {
           closeSiteGuide();
           state.selectedQuizCourseId = null;
@@ -77,13 +85,35 @@ export function getSiteGuideItems(): SiteGuideItem[] {
       }
     },
     {
-      id: "modes-and-reading",
-      icon: "learning",
-      title: "Deep، Flash و اندازه دقیق متن",
-      description:
-        "برای خواندن بار اول از Deep و برای مرور سریع شب امتحان از Flash استفاده کنید؛ پیشرفت هر دو مشترک است. اندازه دقیق متن هم از خط‌کش تنظیمات قابل تغییر است.",
+      id: "search",
+      icon: "search",
+      tabLabel: "جستجو و میانبرها",
+      title: "جستجوی عنوانی و کلیدهای سریع",
+      lead: "جستجو روی نام مبحث، تیترها و زیرتیترها تمرکز دارد تا به‌جای ده‌ها نتیجه پراکنده، سریع به همان مبحث برسید.",
+      action: {
+        label: "باز کردن جستجو",
+        run: () => {
+          closeSiteGuide();
+          modalState.searchOpen = true;
+          notify();
+        }
+      }
+    },
+    {
+      id: "settings",
+      icon: "settings",
+      tabLabel: "خوانایی و آفلاین",
+      title: "اندازه دقیق متن، آفلاین و آپدیت بی‌صدا",
+      lead: "اندازه فونت به‌صورت پیش‌فرض متناسب با گوشی یا تبلت و لپ‌تاپ تنظیم است و هر زمان با خط‌کش تنظیمات قابل تغییر دقیق است.",
       action: isNativeApp()
-        ? undefined
+        ? {
+            label: "تنظیمات",
+            run: () => {
+              closeSiteGuide();
+              state.view = "settings";
+              hooks.render(true, true);
+            }
+          }
         : {
             label: "مدیریت آفلاین",
             run: () => {
@@ -94,7 +124,6 @@ export function getSiteGuideItems(): SiteGuideItem[] {
           }
     }
   ];
-  return items;
 }
 
 export function hasSeenSiteGuidePrompt(profile: Profile | null | undefined, userCode: string): boolean {
