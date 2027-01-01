@@ -3,21 +3,29 @@ name: Build Android APK
 on:
   workflow_dispatch:
     inputs:
+      apk_version:
+        description: "Semantic APK version (e.g. 1.0.0, 1.0.1, 1.1.0, 2.0.0). Blank uses android/apk-version.json"
+        required: false
+        type: string
       signing:
-        description: "Signing mode (auto uses release keystore when secrets are configured, otherwise debug APK)"
+        description: "Signing mode (auto uses release keystore when secrets exist, otherwise debug)"
         type: choice
         default: auto
         options:
           - auto
           - release
           - debug
+      publish_release:
+        description: "Publish direct .apk download to GitHub Releases"
+        type: boolean
+        default: true
       version_code:
-        description: "Optional numeric Android versionCode override (defaults to package.json major version)"
+        description: "Optional numeric Android versionCode override (defaults to major*10000 + minor*100 + patch)"
         required: false
         type: string
   push:
     tags:
-      - "apk-v*"
+      - "v[0-9]*.[0-9]*.[0-9]*"
 
 permissions:
   contents: write
@@ -37,7 +45,7 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
@@ -60,11 +68,15 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
-      - name: Resolve version & signing mode
+      - name: Resolve SemVer version, versionCode & signing mode
         id: meta
         env:
+          INPUT_VER: ${{ inputs.apk_version || '' }}
           INPUT_SIGNING: ${{ inputs.signing || 'auto' }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
           INPUT_VC: ${{ inputs.version_code || '' }}
+          REF_NAME: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -72,16 +84,26 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const ver = JSON.parse(fs.readFileSync("version.json", "utf8"));
-            const parts = String(pkg.version || "1.0.0").split(".").map((n) => parseInt(n, 10) || 0);
-            const fallbackCode = Math.max(1, parts[0] * 100 + parts[1] * 10 + parts[2]);
+            const fileCfg = JSON.parse(fs.readFileSync("android/apk-version.json", "utf8"));
+            const webVer = JSON.parse(fs.readFileSync("version.json", "utf8")).version || "";
+            const isTag = process.env.IS_TAG === "true";
+            let rawVer = isTag ? process.env.REF_NAME : (process.env.INPUT_VER || fileCfg.version || "1.0.0");
+            rawVer = rawVer.trim().replace(/^v/i, "");
+            const m = rawVer.match(/^(\d+)\.(\d+)\.(\d+)$/);
+            if (!m) {
+              console.error("Invalid SemVer version:", rawVer, "(expected X.Y.Z like 1.0.0)");
+              process.exit(1);
+            }
+            const [major, minor, patch] = [Number(m[1]), Number(m[2]), Number(m[3])];
+            const semver = `${major}.${minor}.${patch}`;
+            const computedVc = Math.max(1, major * 10000 + minor * 100 + patch);
             const rawVc = (process.env.INPUT_VC || "").trim();
-            const vc = rawVc && /^\d+$/.test(rawVc) ? parseInt(rawVc, 10) : fallbackCode;
+            const vc = rawVc && /^\d+$/.test(rawVc) ? Number(rawVc) : computedVc;
             const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, `version_name=${semver}\n`);
+            fs.appendFileSync(out, `tag_name=v${semver}\n`);
             fs.appendFileSync(out, `version_code=${vc}\n`);
-            fs.appendFileSync(out, `version_name=${pkg.version}\n`);
-            fs.appendFileSync(out, `app_ver=${ver.version}\n`);
+            fs.appendFileSync(out, `web_ver=${webVer}\n`);
           '
           has_secrets=false
           if [[ -n "$KS_B64" && -n "$KS_PASS" && -n "$KEY_ALIAS" && -n "$KEY_PASS" ]]; then
@@ -95,18 +117,24 @@ jobs:
           if [[ "$mode" == "auto" ]]; then
             if [[ "$has_secrets" == "true" ]]; then mode="release"; else mode="debug"; fi
           fi
+          should_publish="true"
+          if [[ "$IS_TAG" != "true" && "$INPUT_PUBLISH" == "false" ]]; then
+            should_publish="false"
+          fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "should_publish=$should_publish" >> "$GITHUB_OUTPUT"
           if [[ "$mode" == "release" ]]; then
             echo "$KS_B64" | base64 --decode > android/app/scrub-release.jks
           fi
 
-      - name: Build Android APK
+      - name: Build Universal Android APK
         id: build
         env:
           SIGN_MODE: ${{ steps.meta.outputs.mode }}
           VERSION_CODE: ${{ steps.meta.outputs.version_code }}
           VERSION_NAME: ${{ steps.meta.outputs.version_name }}
-          APP_VER: ${{ steps.meta.outputs.app_ver }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
+          WEB_VER: ${{ steps.meta.outputs.web_ver }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -129,33 +157,48 @@ jobs:
             SRC_APK="app/build/outputs/apk/debug/app-debug.apk"
           fi
           cd ..
-          OUT_APK="Scrub-${APP_VER}-${SIGN_MODE}.apk"
+          OUT_APK="Scrub-${TAG_NAME}.apk"
           cp "android/${SRC_APK}" "$OUT_APK"
           SIZE_MB=$(du -m "$OUT_APK" | cut -f1)
+          SHA256=$(sha256sum "$OUT_APK" | cut -d ' ' -f1)
           echo "apk_path=$OUT_APK" >> "$GITHUB_OUTPUT"
           echo "size_mb=$SIZE_MB" >> "$GITHUB_OUTPUT"
-          echo "### Scrub Android APK (${APP_VER})" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Mode: \`${SIGN_MODE}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Version: \`${VERSION_NAME}\` (versionCode \`${VERSION_CODE}\`)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Size: **${SIZE_MB} MB**" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$SIGN_MODE" == "debug" ]]; then
-            echo "- Note: Signed with a temporary **debug** key. Add the 4 \`ANDROID_KEYSTORE_*\` repository secrets before public distribution so future updates install in-place without uninstalling." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Scrub ${TAG_NAME}"
+            echo ""
+            echo "نسخه کاملاً آفلاین اندروید (مناسب برای همه معماری‌ها: \`arm64-v8a\`، \`armeabi-v7a\`، \`x86\` و \`x86_64\`)."
+            echo ""
+            echo "- فایل نصبی: \`${OUT_APK}\` (حدود **${SIZE_MB} مگابایت**)"
+            echo "- شناسه برنامه: \`ir.scrub.study\` | \`versionCode\`: \`${VERSION_CODE}\` | نسخه هسته وب: \`${WEB_VER}\`"
+            echo "- حالت امضا: \`${SIGN_MODE}\`"
+            echo "- \`SHA-256\`: \`${SHA256}\`"
+            if [[ "$SIGN_MODE" == "debug" ]]; then
+              echo ""
+              echo "> **توجه:** این نسخه فعلاً با کلید موقت \`debug\` امضا شده است. پس از ثبت ۴ کلید \`ANDROID_KEYSTORE_*\` در تنظیمات مخزن، ریلیز بعدی با کلید دائمی \`release\` ساخته می‌شود تا آپدیت‌های بعدی بدون حذف اپ روی نسخه قبلی نصب شوند."
+            fi
+          } > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Cleanup decoded keystore
         if: always()
         run: rm -f android/app/scrub-release.jks
 
-      - name: Upload APK artifact
+      - name: Upload APK backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Scrub-${{ steps.meta.outputs.app_ver }}-${{ steps.meta.outputs.mode }}-apk
+          name: Scrub-${{ steps.meta.outputs.tag_name }}-apk
           path: ${{ steps.build.outputs.apk_path }}
           retention-days: 90
           if-no-files-found: error
 
-      - name: Attach signed APK to GitHub Release (on apk-v* tag)
-        if: startsWith(github.ref, 'refs/tags/apk-v') && steps.meta.outputs.mode == 'release'
+      - name: Publish direct APK to GitHub Releases
+        if: steps.meta.outputs.should_publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          name: "Scrub ${{ steps.meta.outputs.tag_name }}"
+          body_path: release-notes.md
+          prerelease: ${{ steps.meta.outputs.mode == 'debug' }}
+          make_latest: ${{ steps.meta.outputs.mode == 'release' && 'true' || 'false' }}
           files: ${{ steps.build.outputs.apk_path }}
