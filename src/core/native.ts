@@ -46,6 +46,8 @@ export interface ApkInstallInfo {
   versionCode: number;
   canInstallUnknownApps: boolean;
   baseApkSize: number;
+  supportsSilentStage?: boolean;
+  preparedApkReady?: boolean;
 }
 
 export interface ApkInstallProgressEvent {
@@ -60,6 +62,8 @@ export interface ApkInstallResult {
   ok: boolean;
   needsPermission?: boolean;
   usedPatch?: boolean;
+  staged?: boolean;
+  missing?: boolean;
 }
 
 interface ScrubOtaNativePlugin {
@@ -77,6 +81,7 @@ interface ScrubOtaNativePlugin {
   reloadApp: () => Promise<{ ok: boolean }>;
   clearOverlay: () => Promise<{ ok: boolean }>;
   getApkInstallInfo?: () => Promise<ApkInstallInfo>;
+  launchPreparedApk?: (opts?: { apkSha256?: string }) => Promise<ApkInstallResult>;
   fetchApkUpdateManifest?: (opts: { url: string }) => Promise<Record<string, unknown>>;
   openInstallPermissionSettings?: () => Promise<{ ok: boolean }>;
   downloadAndInstallApk?: (opts: {
@@ -85,6 +90,7 @@ interface ScrubOtaNativePlugin {
     patchSha256?: string;
     apkSha256: string;
     fallbackUrl?: string;
+    autoInstall?: boolean;
   }) => Promise<ApkInstallResult>;
   addListener?: {
     (
@@ -213,10 +219,17 @@ export async function downloadAndInstallNativeApk(opts: {
   patchSha256?: string;
   apkSha256: string;
   fallbackUrl?: string;
+  autoInstall?: boolean;
 }): Promise<ApkInstallResult | null> {
   const plugin = getScrubOtaPlugin();
   if (!plugin?.downloadAndInstallApk) return null;
   return plugin.downloadAndInstallApk(opts);
+}
+
+export async function launchNativePreparedApk(apkSha256?: string): Promise<ApkInstallResult | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.launchPreparedApk) return null;
+  return plugin.launchPreparedApk({ apkSha256 });
 }
 
 export async function addNativeApkProgressListener(

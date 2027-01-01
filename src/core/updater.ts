@@ -10,6 +10,7 @@ import {
   getNativeOtaInfo,
   getNativeOtaLocalHashes,
   isNativeApp,
+  launchNativePreparedApk,
   notifyNativeOtaAppReady,
   openExternalUrl,
   openNativeInstallPermissionSettings,
@@ -33,7 +34,12 @@ const DEFAULT_APK_UPDATE_META_URL =
 const DEFAULT_GITHUB_RELEASE_API_URL =
   "https://api.github.com/repos/Saeed-Honar/S.H-study/releases/latest";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
-export const SILENT_OTA_MAX_BYTES = 2 * 1024 * 1024; // 2 MB auto-apply limit on app entry
+export const AUTO_UPDATE_MAX_BYTES = 10 * 1024 * 1024; // 10 MB auto-apply/stage limit on app entry
+export const SILENT_OTA_MAX_BYTES = AUTO_UPDATE_MAX_BYTES;
+
+export function shouldAutoApplyUpdate(bytes: number, isMajor: boolean): boolean {
+  return !isMajor && Number.isFinite(bytes) && bytes >= 0 && bytes <= AUTO_UPDATE_MAX_BYTES;
+}
 
 export interface ApkUpdateManifest {
   version: string;
@@ -472,8 +478,8 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
     return true;
   }
 
-  // Same-major APK update (e.g. launcher icon / native bridge change): never pop up automatically,
-  // but surface it in Settings and run in-app .spatch APK install when user checks manually.
+  // Same-major APK update (e.g. launcher icon / native bridge change): never pop up automatically.
+  // Manual check runs in-app .spatch install; auto check silently stages .spatch <= 10 MB on supported APKs.
   const hasApkUpdate = isApkVersionLower(info.versionName, remoteApkVer);
   if (hasApkUpdate) {
     updateOtaStatus({
@@ -499,6 +505,7 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
       remoteApkVersion: remoteApkVer,
       remoteWebVersion: remoteWebVer
     });
+    if (hasApkUpdate) void tryAutoStageSmallApkPatch(info.versionName);
     if (manual && !hasApkUpdate) showToast("شما آخرین نسخه را دارید");
     return hasApkUpdate;
   }
@@ -554,8 +561,8 @@ async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
     return false;
   }
 
-  // Auto entry check: silently download small deltas (<= 2 MB); larger deltas wait for manual check in Settings
-  if (!manual && delta.totalBytes > SILENT_OTA_MAX_BYTES) {
+  // Auto entry check: silently download deltas <= 10 MB; larger deltas wait for manual check in Settings
+  if (!manual && !shouldAutoApplyUpdate(delta.totalBytes, false)) {
     updateOtaStatus({
       phase: "available",
       pendingBytes: delta.totalBytes,
@@ -734,6 +741,43 @@ async function loadApkUpdateManifest(): Promise<ApkUpdateManifest | null> {
   return direct && direct.apkUrl && direct.apkSha256 ? direct : null;
 }
 
+let apkStageInFlight = false;
+
+async function tryAutoStageSmallApkPatch(localApkVersion: string): Promise<void> {
+  if (apkStageInFlight || modalState.updateApplying) return;
+  const installInfo = await getNativeApkInstallInfo();
+  // Never run against older native shells that always pop up the Android installer immediately
+  if (!installInfo?.supportsSilentStage || !installInfo.canInstallUnknownApps) return;
+  if (installInfo.preparedApkReady) {
+    updateOtaStatus({ phase: "installing", apkPct: 100, apkIsPatch: true });
+    return;
+  }
+
+  apkStageInFlight = true;
+  try {
+    const meta = await loadApkUpdateManifest();
+    if (!meta || !meta.apkSha256 || isMajorVersionBump(meta.version, localApkVersion)) return;
+    const patch = meta.patches?.[localApkVersion];
+    if (!patch || !patch.url || !patch.sha256 || patch.size <= 0) return;
+    if (!shouldAutoApplyUpdate(patch.size, false)) return;
+
+    const res = await downloadAndInstallNativeApk({
+      mode: "patch",
+      url: patch.url,
+      patchSha256: patch.sha256,
+      apkSha256: meta.apkSha256,
+      autoInstall: false
+    });
+    if (res?.ok) {
+      updateOtaStatus({ phase: "installing", apkPct: 100, apkIsPatch: true });
+    }
+  } catch {
+    // Stay quiet on background staging failure; user can still tap manually in Settings
+  } finally {
+    apkStageInFlight = false;
+  }
+}
+
 async function performInAppApkUpgrade(isMajor = otaStatus.phase === "major_required"): Promise<void> {
   const restorePhase: OtaUiStatus["phase"] = isMajor ? "major_required" : "apk_available";
   const installInfo = await getNativeApkInstallInfo();
@@ -765,6 +809,19 @@ async function performInAppApkUpgrade(isMajor = otaStatus.phase === "major_requi
 
   const patch = meta.patches?.[installInfo.versionName];
   const usePatch = Boolean(patch && patch.url && patch.sha256);
+
+  // If a matching verified APK was already staged in background, launch installer immediately
+  if (installInfo.supportsSilentStage && installInfo.preparedApkReady) {
+    const stagedRes = await launchNativePreparedApk(meta.apkSha256);
+    if (stagedRes?.ok) {
+      dismissUpdatePopup();
+      updateOtaStatus({ phase: "installing", apkPct: 100, apkIsPatch: true });
+      modalState.updateApplying = false;
+      notify();
+      showToast("فایل آماده نصب شد؛ نصب را تأیید کنید");
+      return;
+    }
+  }
 
   const removeListener = await addNativeApkProgressListener((ev) => {
     updateOtaStatus({

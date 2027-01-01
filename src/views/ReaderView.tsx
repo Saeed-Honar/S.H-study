@@ -13,6 +13,14 @@ import {
 } from "../core/loader";
 import { markStudyActivity } from "../core/studyTimer";
 import { renderMarkdown, stripDecorativeChapterBanner } from "../core/markdown";
+import {
+  SWIPE_POST_SCROLL_COOLDOWN_MS,
+  SWIPE_SCROLL_CANCEL_PX,
+  decideSwipeAxis,
+  hasScrollableHorizontalAncestor,
+  isInEdgeGestureZone,
+  shouldCommitSwipe
+} from "../core/swipe";
 import { hooks, modalState, notify, state } from "../core/store";
 import { lsGet, lsSet, saveAndSync } from "../core/storage";
 import {
@@ -39,22 +47,60 @@ export default function ReaderView() {
   const [showTapHint, setShowTapHint] = useState(() => !lsGet("elitemd_tip_doubletap_v1"));
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const swipeStateRef = useRef<{
+    active: boolean;
     x: number;
     y: number;
     dx: number;
+    startAt: number;
+    startScrollTop: number;
+    lastScrollAt: number;
     axis: "" | "x" | "y";
     timer: number | null;
     rafId: number;
     pendingTx: number;
   }>({
+    active: false,
     x: 0,
     y: 0,
     dx: 0,
+    startAt: 0,
+    startScrollTop: 0,
+    lastScrollAt: 0,
     axis: "",
     timer: null,
     rafId: 0,
     pendingTx: 0
   });
+
+  useEffect(() => {
+    const resetBodySwipe = () => {
+      const sw = swipeStateRef.current;
+      if (sw.rafId) {
+        window.cancelAnimationFrame(sw.rafId);
+        sw.rafId = 0;
+      }
+      if (sw.timer) {
+        window.clearTimeout(sw.timer);
+        sw.timer = null;
+      }
+      sw.active = false;
+      sw.axis = "";
+      sw.dx = 0;
+      if (bodyRef.current) {
+        bodyRef.current.style.transition = "";
+        bodyRef.current.style.transform = "";
+      }
+    };
+    window.addEventListener("blur", resetBodySwipe);
+    window.addEventListener("orientationchange", resetBodySwipe);
+    document.addEventListener("visibilitychange", resetBodySwipe);
+    return () => {
+      window.removeEventListener("blur", resetBodySwipe);
+      window.removeEventListener("orientationchange", resetBodySwipe);
+      document.removeEventListener("visibilitychange", resetBodySwipe);
+      resetBodySwipe();
+    };
+  }, []);
 
   useEffect(() => {
     const onResize = () => setIsDesktop(window.innerWidth > 1024);
@@ -694,46 +740,98 @@ export default function ReaderView() {
 
           <div
             className="lesson-body-scroll reader-full-scroll"
-            onTouchStart={(e) => {
-              if (state.showFullMicro || e.touches.length !== 1) return;
+            onScroll={(e) => {
               const sw = swipeStateRef.current;
-              const tgt = e.target as HTMLElement | null;
-              if (tgt?.closest?.(".table-wrap, table, pre, code")) {
-                sw.x = 0;
-                sw.y = 0;
+              sw.lastScrollAt = Date.now();
+              if (
+                sw.active &&
+                Math.abs(e.currentTarget.scrollTop - sw.startScrollTop) > SWIPE_SCROLL_CANCEL_PX
+              ) {
+                if (sw.rafId) {
+                  window.cancelAnimationFrame(sw.rafId);
+                  sw.rafId = 0;
+                }
+                sw.active = false;
+                sw.axis = "y";
                 sw.dx = 0;
+                if (bodyRef.current) {
+                  bodyRef.current.style.transition = "";
+                  bodyRef.current.style.transform = "";
+                }
+              }
+            }}
+            onTouchStart={(e) => {
+              const sw = swipeStateRef.current;
+              if (state.showFullMicro || e.touches.length !== 1) {
+                sw.active = false;
+                return;
+              }
+              const t = e.touches[0];
+              const tgt = e.target as HTMLElement | null;
+              if (
+                isInEdgeGestureZone(t.clientX, window.innerWidth) ||
+                Date.now() - sw.lastScrollAt < SWIPE_POST_SCROLL_COOLDOWN_MS ||
+                tgt?.closest?.(".table-wrap, table, pre, code") ||
+                hasScrollableHorizontalAncestor(tgt, e.currentTarget)
+              ) {
+                sw.active = false;
                 sw.axis = "";
+                sw.dx = 0;
                 return;
               }
               if (sw.timer) {
                 window.clearTimeout(sw.timer);
                 sw.timer = null;
               }
-              sw.x = e.touches[0].clientX;
-              sw.y = e.touches[0].clientY;
+              sw.active = true;
+              sw.x = t.clientX;
+              sw.y = t.clientY;
               sw.dx = 0;
+              sw.startAt = Date.now();
+              sw.startScrollTop = e.currentTarget.scrollTop;
               sw.axis = "";
             }}
             onTouchMove={(e) => {
-              if (state.showFullMicro || e.touches.length !== 1) return;
               const sw = swipeStateRef.current;
               const el = bodyRef.current;
-              if (!el || sw.axis === "y" || (sw.x === 0 && sw.y === 0)) return;
+              if (state.showFullMicro || !sw.active || !el) return;
+              if (e.touches.length !== 1) {
+                if (sw.rafId) {
+                  window.cancelAnimationFrame(sw.rafId);
+                  sw.rafId = 0;
+                }
+                sw.active = false;
+                sw.axis = "";
+                sw.dx = 0;
+                el.style.transition = "";
+                el.style.transform = "";
+                return;
+              }
+              if (Math.abs(e.currentTarget.scrollTop - sw.startScrollTop) > SWIPE_SCROLL_CANCEL_PX) {
+                if (sw.rafId) {
+                  window.cancelAnimationFrame(sw.rafId);
+                  sw.rafId = 0;
+                }
+                sw.active = false;
+                sw.axis = "y";
+                sw.dx = 0;
+                el.style.transition = "";
+                el.style.transform = "";
+                return;
+              }
               const curDx = e.touches[0].clientX - sw.x;
               const curDy = e.touches[0].clientY - sw.y;
               if (!sw.axis) {
-                if (Math.abs(curDx) < 14 && Math.abs(curDy) < 14) return;
-                if (Math.abs(curDy) >= Math.abs(curDx)) {
-                  sw.axis = "y";
+                const decided = decideSwipeAxis(curDx, curDy);
+                if (!decided) return;
+                sw.axis = decided;
+                if (decided === "y") {
+                  sw.active = false;
                   return;
                 }
-                if (Math.abs(curDx) > Math.abs(curDy) * 1.4) {
-                  sw.axis = "x";
-                  el.style.transition = "none";
-                } else {
-                  return;
-                }
+                el.style.transition = "none";
               }
+              if (sw.axis !== "x") return;
               sw.dx = curDx;
               const canGoNext = sIdx < slides.length - 1;
               const canGoPrev = sIdx > 0 || state.activeMicroIndex > 0;
@@ -743,41 +841,48 @@ export default function ReaderView() {
               if (!sw.rafId) {
                 sw.rafId = window.requestAnimationFrame(() => {
                   sw.rafId = 0;
-                  if (sw.axis === "x" && bodyRef.current) {
+                  if (sw.active && sw.axis === "x" && bodyRef.current) {
                     bodyRef.current.style.transform = `translate3d(${sw.pendingTx}px, 0, 0)`;
                   }
                 });
               }
             }}
-            onTouchEnd={() => {
+            onTouchEnd={(e) => {
               const sw = swipeStateRef.current;
               const el = bodyRef.current;
               if (sw.rafId) {
                 window.cancelAnimationFrame(sw.rafId);
                 sw.rafId = 0;
               }
-              const wasX = sw.axis === "x";
+              const wasActive = sw.active;
+              const wasX = wasActive && sw.axis === "x";
               const dx = sw.dx;
+              const elapsed = Math.max(1, Date.now() - sw.startAt);
+              const scrolled = Math.abs(e.currentTarget.scrollTop - sw.startScrollTop) > SWIPE_SCROLL_CANCEL_PX;
+              sw.active = false;
               sw.x = 0;
               sw.y = 0;
               sw.dx = 0;
               sw.axis = "";
+              const commit = !state.showFullMicro && wasX && !scrolled && shouldCommitSwipe(dx, elapsed, 64);
               if (el) {
-                if (!state.showFullMicro && wasX && Math.abs(dx) >= 56) {
+                if (commit) {
                   // Clear inline transition immediately so slide keyframe animation plays cleanly
                   el.style.transition = "";
                   el.style.transform = "";
-                } else {
+                } else if (wasX) {
                   el.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
                   el.style.transform = "";
                   sw.timer = window.setTimeout(() => {
                     if (bodyRef.current) bodyRef.current.style.transition = "";
                     sw.timer = null;
                   }, 240);
+                } else {
+                  el.style.transition = "";
+                  el.style.transform = "";
                 }
               }
-              if (state.showFullMicro || !wasX) return;
-              if (Math.abs(dx) >= 56) {
+              if (commit) {
                 if (dx > 0) goNextSlide();
                 else goPrev();
               }
@@ -789,6 +894,7 @@ export default function ReaderView() {
                 window.cancelAnimationFrame(sw.rafId);
                 sw.rafId = 0;
               }
+              sw.active = false;
               sw.x = 0;
               sw.y = 0;
               sw.dx = 0;

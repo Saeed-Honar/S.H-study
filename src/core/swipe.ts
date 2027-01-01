@@ -7,6 +7,41 @@ import type { AppView } from "../types";
 
 export const PRIMARY_TABS: readonly AppView[] = ["hub", "learning", "quiz", "profile", "settings"];
 
+export const SWIPE_EDGE_GUARD_PX = 24;
+export const SWIPE_MIN_DX = 22;
+export const SWIPE_VERTICAL_LOCK_DY = 10;
+export const SWIPE_AXIS_RATIO = 1.9;
+export const SWIPE_SCROLL_CANCEL_PX = 2;
+export const SWIPE_POST_SCROLL_COOLDOWN_MS = 140;
+
+export function isInEdgeGestureZone(clientX: number, viewportWidth: number): boolean {
+  if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return false;
+  return clientX < SWIPE_EDGE_GUARD_PX || clientX > viewportWidth - SWIPE_EDGE_GUARD_PX;
+}
+
+export function decideSwipeAxis(dx: number, dy: number): "" | "x" | "y" {
+  const adx = Math.abs(dx);
+  const ady = Math.abs(dy);
+  // Lock vertical early so natural thumb scrolls (even slightly diagonal) are never hijacked
+  if (ady >= SWIPE_VERTICAL_LOCK_DY && ady >= adx * 0.75) return "y";
+  if (adx >= SWIPE_MIN_DX && adx > ady * SWIPE_AXIS_RATIO) return "x";
+  return "";
+}
+
+export function shouldCommitSwipe(
+  dx: number,
+  elapsedMs: number,
+  minDistance = 64,
+  maxFlickMs = 550
+): boolean {
+  const adx = Math.abs(dx);
+  if (adx >= minDistance) return true;
+  if (adx >= 38 && elapsedMs > 0 && elapsedMs <= maxFlickMs && adx / elapsedMs > 0.42) {
+    return true;
+  }
+  return false;
+}
+
 export function getCurrentTabIndex(): number {
   if (state.view === "hub") return 0;
   if (state.view === "learning") return 1;
@@ -16,9 +51,13 @@ export function getCurrentTabIndex(): number {
   return -1;
 }
 
-function hasScrollableHorizontalAncestor(el: HTMLElement | null): boolean {
+export function hasScrollableHorizontalAncestor(
+  el: HTMLElement | null,
+  boundary?: HTMLElement | null
+): boolean {
   let cur: HTMLElement | null = el;
-  while (cur && cur !== document.body && cur.id !== "appShell") {
+  const stopEl = boundary || document.getElementById("appShell");
+  while (cur && cur !== document.body && cur !== stopEl) {
     if (cur.nodeType === 1 && cur.scrollWidth > cur.clientWidth + 6) {
       const ox = window.getComputedStyle(cur).overflowX;
       if (ox === "auto" || ox === "scroll") return true;
@@ -45,7 +84,7 @@ function canSwipeFromEvent(e: TouchEvent): boolean {
   if (!target || typeof target.closest !== "function") return false;
   if (
     target.closest(
-      "input, textarea, select, option, .side-rail, .context-bar, .mobile-nav, .modal-backdrop, .update-popup, .roadmap-filter-bar, .segmented-ctrl, [data-no-tab-swipe], .quiz-palette-drawer, .hub-search-shell.is-expanded"
+      "input, textarea, select, option, .side-rail, .context-bar, .mobile-nav, .modal-backdrop, .update-popup, .roadmap-filter-bar, .segmented-ctrl, [data-no-tab-swipe], .quiz-palette-drawer, .hub-search-shell.is-expanded, .srch-scroll-body, .table-wrap, table, pre, code"
     )
   ) {
     return false;
@@ -73,7 +112,9 @@ export function setNextTabSlideDir(prevView: AppView, nextView: AppView): void {
 export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void {
   let startX = 0;
   let startY = 0;
+  let startScrollY = 0;
   let startAt = 0;
+  let lastWindowScrollAt = 0;
   let dx = 0;
   let tracking = false;
   let axis: "" | "x" | "y" = "";
@@ -84,7 +125,7 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
 
   const flushMoveFrame = () => {
     moveRafId = 0;
-    if (!tracking) return;
+    if (!tracking || axis !== "x") return;
     if (pendingTransform) root.style.transform = pendingTransform;
     if (pendingOpacity) root.style.opacity = pendingOpacity;
   };
@@ -102,6 +143,7 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
   };
 
   const reset = () => {
+    const hadDrag = axis === "x" && dx !== 0;
     tracking = false;
     axis = "";
     dx = 0;
@@ -109,7 +151,13 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
       clearTimeout(resetTimer);
       resetTimer = null;
     }
-    if (prefersReducedMotion()) {
+    if (moveRafId) {
+      cancelAnimationFrame(moveRafId);
+      moveRafId = 0;
+    }
+    pendingTransform = "";
+    pendingOpacity = "";
+    if (!hadDrag || prefersReducedMotion()) {
       clearInlineTransform();
       return;
     }
@@ -122,17 +170,35 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
     }, 240);
   };
 
+  const onWindowScroll = () => {
+    lastWindowScrollAt = Date.now();
+    if (tracking && Math.abs(window.scrollY - startScrollY) > SWIPE_SCROLL_CANCEL_PX) {
+      reset();
+    }
+  };
+
   const onTouchStart = (e: TouchEvent) => {
     if (e.touches.length !== 1 || !canSwipeFromEvent(e)) {
-      tracking = false;
+      if (tracking) reset();
+      return;
+    }
+    const t = e.touches[0];
+    // Preserve iOS Safari / Android system edge back-forward gestures
+    if (isInEdgeGestureZone(t.clientX, window.innerWidth)) {
+      if (tracking) reset();
+      return;
+    }
+    if (Date.now() - lastWindowScrollAt < SWIPE_POST_SCROLL_COOLDOWN_MS) {
+      if (tracking) reset();
       return;
     }
     if (resetTimer) {
       clearTimeout(resetTimer);
       resetTimer = null;
     }
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
+    startX = t.clientX;
+    startY = t.clientY;
+    startScrollY = window.scrollY;
     startAt = Date.now();
     dx = 0;
     axis = "";
@@ -140,13 +206,22 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
   };
 
   const onTouchMove = (e: TouchEvent) => {
-    if (!tracking || e.touches.length !== 1) return;
+    if (!tracking) return;
+    // Cancel immediately on multi-touch (pinch-zoom) so root never stays offset
+    if (e.touches.length !== 1) {
+      reset();
+      return;
+    }
+    if (Math.abs(window.scrollY - startScrollY) > SWIPE_SCROLL_CANCEL_PX) {
+      reset();
+      return;
+    }
     const curDx = e.touches[0].clientX - startX;
     const curDy = e.touches[0].clientY - startY;
     if (!axis) {
-      if (Math.abs(curDx) < 16 && Math.abs(curDy) < 14) return;
-      // Require a clearly horizontal gesture so angled vertical scrolls never get hijacked (especially on iOS)
-      axis = Math.abs(curDx) > Math.abs(curDy) * 1.6 ? "x" : "y";
+      const decided = decideSwipeAxis(curDx, curDy);
+      if (!decided) return;
+      axis = decided;
       if (axis === "y") {
         tracking = false;
         root.style.transition = "";
@@ -181,10 +256,9 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
     const wasX = axis === "x";
     const delta = dx;
     const elapsed = Math.max(1, Date.now() - startAt);
-    const velocity = Math.abs(delta) / elapsed;
+    const scrolled = Math.abs(window.scrollY - startScrollY) > SWIPE_SCROLL_CANCEL_PX;
     const tabIdx = getCurrentTabIndex();
-    const shouldSwitch =
-      wasX && (Math.abs(delta) >= 56 || (Math.abs(delta) >= 32 && velocity > 0.36));
+    const shouldSwitch = wasX && !scrolled && shouldCommitSwipe(delta, elapsed, 64);
 
     if (shouldSwitch && tabIdx >= 0) {
       const goingNext = delta > 0;
@@ -217,17 +291,27 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
     reset();
   };
 
+  const onInterrupt = () => reset();
+
   shell.addEventListener("touchstart", onTouchStart, { passive: true });
   shell.addEventListener("touchmove", onTouchMove, { passive: true });
   shell.addEventListener("touchend", finishSwipe, { passive: true });
-  shell.addEventListener("touchcancel", reset, { passive: true });
+  shell.addEventListener("touchcancel", onInterrupt, { passive: true });
+  window.addEventListener("scroll", onWindowScroll, { passive: true });
+  window.addEventListener("blur", onInterrupt);
+  window.addEventListener("orientationchange", onInterrupt);
+  document.addEventListener("visibilitychange", onInterrupt);
 
   return () => {
     if (resetTimer) clearTimeout(resetTimer);
     shell.removeEventListener("touchstart", onTouchStart);
     shell.removeEventListener("touchmove", onTouchMove);
     shell.removeEventListener("touchend", finishSwipe);
-    shell.removeEventListener("touchcancel", reset);
+    shell.removeEventListener("touchcancel", onInterrupt);
+    window.removeEventListener("scroll", onWindowScroll);
+    window.removeEventListener("blur", onInterrupt);
+    window.removeEventListener("orientationchange", onInterrupt);
+    document.removeEventListener("visibilitychange", onInterrupt);
     clearInlineTransform();
   };
 }

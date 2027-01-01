@@ -80,6 +80,26 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
     touchDownRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
   };
 
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    const down = touchDownRef.current;
+    if (!down) return;
+    if (e.touches.length !== 1) {
+      touchDownRef.current = null;
+      lastTapRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - down.x, t.clientY - down.y) > 18) {
+      touchDownRef.current = null;
+      lastTapRef.current = null;
+    }
+  };
+
+  const handleTouchCancel = () => {
+    touchDownRef.current = null;
+    lastTapRef.current = null;
+  };
+
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
     if (!onChunkDoubleClick || !touchDownRef.current || e.changedTouches.length !== 1) return;
     const down = touchDownRef.current;
@@ -119,7 +139,9 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
       onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

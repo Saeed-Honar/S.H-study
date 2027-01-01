@@ -360,12 +360,57 @@ public class ScrubOtaPlugin extends Plugin {
             canInstall = ctx.getPackageManager().canRequestPackageInstalls();
         }
         File sourceApk = new File(ctx.getApplicationInfo().sourceDir);
+        File preparedApk = new File(new File(ctx.getCacheDir(), "apk_updates"), "Scrub-update.apk");
         JSObject ret = new JSObject();
         ret.put("versionName", ScrubOtaStore.getApkVersionName(ctx));
         ret.put("versionCode", ScrubOtaStore.getApkVersionCode(ctx));
         ret.put("canInstallUnknownApps", canInstall);
         ret.put("baseApkSize", sourceApk.isFile() ? sourceApk.length() : 0L);
+        ret.put("supportsSilentStage", true);
+        ret.put("preparedApkReady", preparedApk.isFile() && preparedApk.length() > 1024L * 1024L);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void launchPreparedApk(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.getPackageManager().canRequestPackageInstalls()) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            ret.put("needsPermission", true);
+            call.resolve(ret);
+            return;
+        }
+        String expectedApkSha = call.getString("apkSha256", "");
+        File preparedApk = new File(new File(ctx.getCacheDir(), "apk_updates"), "Scrub-update.apk");
+        if (!preparedApk.isFile() || preparedApk.length() < 1024L * 1024L) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            ret.put("missing", true);
+            call.resolve(ret);
+            return;
+        }
+        executor.execute(() -> {
+            try {
+                if (expectedApkSha != null && expectedApkSha.matches("^[0-9a-fA-F]{64}$")) {
+                    String actual = sha256FileHex(preparedApk);
+                    if (!actual.equalsIgnoreCase(expectedApkSha)) {
+                        preparedApk.delete();
+                        JSObject ret = new JSObject();
+                        ret.put("ok", false);
+                        ret.put("missing", true);
+                        call.resolve(ret);
+                        return;
+                    }
+                }
+                launchApkInstaller(ctx, preparedApk);
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("launch_prepared_apk_failed", e);
+            }
+        });
     }
 
     @PluginMethod
@@ -468,6 +513,7 @@ public class ScrubOtaPlugin extends Plugin {
         String expectedPatchSha = call.getString("patchSha256", "");
         String expectedApkSha = call.getString("apkSha256", "");
         String fallbackApkUrl = call.getString("fallbackUrl", "");
+        boolean autoInstall = call.getBoolean("autoInstall", true);
         if (primaryUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, primaryUrl)) {
             call.reject("untrusted_apk_url");
             return;
@@ -490,7 +536,21 @@ public class ScrubOtaPlugin extends Plugin {
                 boolean ready = false;
                 boolean usedPatch = false;
 
-                if ("patch".equals(mode)) {
+                // Reuse already-staged verified APK if its SHA-256 matches target
+                if (outApk.isFile() && outApk.length() > 1024L * 1024L) {
+                    try {
+                        if (sha256FileHex(outApk).equalsIgnoreCase(expectedApkSha)) {
+                            ready = true;
+                            usedPatch = "patch".equals(mode);
+                        } else {
+                            outApk.delete();
+                        }
+                    } catch (Exception ignored) {
+                        outApk.delete();
+                    }
+                }
+
+                if (!ready && "patch".equals(mode)) {
                     try {
                         emitApkProgress("downloading", 0L, 0L, 0, true);
                         downloadTrustedRedirectable(ctx, primaryUrl, patchFile, MAX_PATCH_BYTES, expectedPatchSha, (done, total) -> {
@@ -509,13 +569,17 @@ public class ScrubOtaPlugin extends Plugin {
                     } catch (Exception patchErr) {
                         patchFile.delete();
                         outApk.delete();
-                        if (fallbackApkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, fallbackApkUrl)) {
+                        // Never silently fall back to full 80+ MB APK when staging in background
+                        if (!autoInstall || fallbackApkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, fallbackApkUrl)) {
                             throw patchErr;
                         }
                     }
                 }
 
                 if (!ready) {
+                    if (!autoInstall) {
+                        throw new IOException("Silent stage only supports patch mode");
+                    }
                     String apkUrl = "patch".equals(mode) ? fallbackApkUrl : primaryUrl;
                     if (apkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, apkUrl)) {
                         throw new IOException("Untrusted fallback APK URL");
@@ -528,15 +592,14 @@ public class ScrubOtaPlugin extends Plugin {
                 }
 
                 emitApkProgress("installing", outApk.length(), outApk.length(), 100, usedPatch);
-                Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", outApk);
-                Intent installIntent = new Intent(Intent.ACTION_VIEW);
-                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(installIntent);
+                if (autoInstall) {
+                    launchApkInstaller(ctx, outApk);
+                }
 
                 JSObject ret = new JSObject();
                 ret.put("ok", true);
                 ret.put("usedPatch", usedPatch);
+                ret.put("staged", !autoInstall);
                 call.resolve(ret);
             } catch (Exception e) {
                 patchFile.delete();
@@ -545,6 +608,26 @@ public class ScrubOtaPlugin extends Plugin {
                 applyBusy.set(false);
             }
         });
+    }
+
+    private static void launchApkInstaller(Context ctx, File apkFile) {
+        Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", apkFile);
+        Intent installIntent = new Intent(Intent.ACTION_VIEW);
+        installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+        installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        ctx.startActivity(installIntent);
+    }
+
+    private static String sha256FileHex(File file) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new BufferedInputStream(new java.io.FileInputStream(file), 32768)) {
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                md.update(buf, 0, n);
+            }
+        }
+        return ScrubOtaStore.toHex(md.digest());
     }
 
     private interface ByteProgress {

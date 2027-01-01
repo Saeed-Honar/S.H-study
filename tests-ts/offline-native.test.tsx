@@ -494,7 +494,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     expect(mod2.getOtaStatus().phase).toBe("major_required");
     store2.modalState.updateAvailableVersion = null;
 
-    // 3) Large delta (> 2 MB) on same major 1.0.0 -> deferred silently (no popup, no auto download)
+    // 3) Large delta (> 10 MB) on same major 1.0.0 -> deferred silently (no popup, no auto download)
     vi.resetModules();
     applyMock.mockClear();
     globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
@@ -512,7 +512,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
           minApkVersion: "1.0.0",
           otaHash: "bighash44444",
           otaCodeHash: "basecode1111",
-          files: { "data/courses/surgery/chapters/ch_01.json": [h("9"), 3 * 1024 * 1024, "d"] }
+          files: { "data/courses/surgery/chapters/ch_01.json": [h("9"), 11 * 1024 * 1024, "d"] }
         }),
         { status: 200 }
       );
@@ -523,7 +523,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     expect(applyMock).not.toHaveBeenCalled();
     expect(store3.modalState.updateAvailableVersion).toBeNull();
     expect(mod3.getOtaStatus().phase).toBe("available");
-    expect(mod3.getOtaStatus().pendingBytes).toBe(3 * 1024 * 1024);
+    expect(mod3.getOtaStatus().pendingBytes).toBe(11 * 1024 * 1024);
 
     // 4) Same-major APK bump (1.0.0 -> 1.0.4) with matching otaHash: no popup, flags apk_available
     vi.resetModules();

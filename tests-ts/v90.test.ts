@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { decideSwipeAxis, isInEdgeGestureZone, shouldCommitSwipe } from "../src/core/swipe";
+import { AUTO_UPDATE_MAX_BYTES, shouldAutoApplyUpdate } from "../src/core/updater";
 import { buildChunkRuns, compareRunsInReadingOrder, type ChunkEntry } from "../src/core/vaultRuns";
 
 const noRow = () => null;
@@ -71,5 +73,34 @@ describe("v90 Bank highlight merging & ordering", () => {
     ];
     const runs = buildChunkRuns(entries, noRow).sort(compareRunsInReadingOrder);
     expect(runs.map((r) => r.first.id)).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("auto-update under 10 MB & deterministic swipe guards", () => {
+  it("auto-applies same-major updates up to 10 MB and blocks major or oversized updates", () => {
+    expect(AUTO_UPDATE_MAX_BYTES).toBe(10 * 1024 * 1024);
+    expect(shouldAutoApplyUpdate(4 * 1024 * 1024, false)).toBe(true);
+    expect(shouldAutoApplyUpdate(10 * 1024 * 1024, false)).toBe(true);
+    expect(shouldAutoApplyUpdate(10 * 1024 * 1024 + 1, false)).toBe(false);
+    expect(shouldAutoApplyUpdate(1 * 1024 * 1024, true)).toBe(false);
+    expect(shouldAutoApplyUpdate(-1, false)).toBe(false);
+  });
+
+  it("locks vertical scrolling early and only engages horizontal swipe on flat drags", () => {
+    expect(decideSwipeAxis(0, 11)).toBe("y");
+    expect(decideSwipeAxis(12, 12)).toBe("y"); // diagonal scroll -> vertical wins
+    expect(decideSwipeAxis(20, 12)).toBe(""); // too angled/short -> don't hijack
+    expect(decideSwipeAxis(24, 6)).toBe("x"); // clear flat horizontal drag
+    expect(decideSwipeAxis(-30, 8)).toBe("x");
+  });
+
+  it("protects left/right browser edge zones and ignores slow short drifts", () => {
+    expect(isInEdgeGestureZone(10, 390)).toBe(true);
+    expect(isInEdgeGestureZone(380, 390)).toBe(true);
+    expect(isInEdgeGestureZone(120, 390)).toBe(false);
+    expect(shouldCommitSwipe(65, 400)).toBe(true);
+    expect(shouldCommitSwipe(45, 90)).toBe(true); // crisp flick
+    expect(shouldCommitSwipe(45, 650)).toBe(false); // slow drift
+    expect(shouldCommitSwipe(25, 80)).toBe(false); // too short
   });
 });
