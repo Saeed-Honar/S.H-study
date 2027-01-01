@@ -47,7 +47,7 @@ body.theme-dark .settings-row + .settings-row::before {
 /* Tables: horizontal lines only, zero noisy vertical gridlines */
 .book-body table,
 .quiz-exp-content table,
-.vault-hl-table {
+.vault-saved-table {
   border-collapse: collapse;
 }
 
@@ -55,8 +55,8 @@ body.theme-dark .settings-row + .settings-row::before {
 .book-body table td,
 .quiz-exp-content table th,
 .quiz-exp-content table td,
-.vault-hl-table th,
-.vault-hl-table td {
+.vault-saved-table th,
+.vault-saved-table td {
   border-inline: none !important;
   border-top: none;
   border-bottom: 1px solid rgba(28, 32, 38, 0.08);
@@ -66,8 +66,8 @@ body.theme-dark .book-body table th,
 body.theme-dark .book-body table td,
 body.theme-dark .quiz-exp-content table th,
 body.theme-dark .quiz-exp-content table td,
-body.theme-dark .vault-hl-table th,
-body.theme-dark .vault-hl-table td {
+body.theme-dark .vault-saved-table th,
+body.theme-dark .vault-saved-table td {
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -457,4 +457,42 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ---------- 9. Justified Prose Alignment (Word-style clean dual margins) ---------- */
+/* Apply strictly to reading prose (never headings, tables, buttons, badges, or captions) */
+.book-body p,
+.book-body li,
+.book-body blockquote,
+.book-body.rtl-body p,
+.book-body.rtl-body li,
+.book-body.rtl-body blockquote,
+.clinical-callout p,
+.clinical-callout li,
+.quiz-stem,
+.quiz-exp-content p,
+.quiz-exp-content li,
+.exp-opt-text,
+.vault-hl-card > p {
+  text-align: justify;
+  text-justify: inter-word;
+  text-align-last: start;
+  overflow-wrap: break-word;
+}
+
+/* Keep table cells, captions, headings & code cleanly natural inside justified containers */
+.book-body :is(h1, h2, h3, h4, th, td, .figure-caption, .figure-zoom-hint),
+.quiz-stem :is(.figure-caption, .figure-zoom-hint),
+.quiz-exp-content :is(h1, h2, h3, h4, th, td, .figure-caption, .figure-zoom-hint) {
+  text-align: start;
+  text-align-last: auto;
+}
+
+.book-body .figure-caption,
+.book-body .figure-zoom-hint,
+.quiz-stem .figure-caption,
+.quiz-stem .figure-zoom-hint,
+.quiz-exp-content .figure-caption,
+.quiz-exp-content .figure-zoom-hint {
+  text-align: center;
 }
