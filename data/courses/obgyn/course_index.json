@@ -2,9 +2,9 @@
   "course_id": "obgyn",
   "title_fa": "زنان و زایمان",
   "title_en": "Obstetrics & Gynecology",
-  "version": "1.3.0",
-  "total_chapters": 3,
-  "total_questions": 92,
+  "version": "1.5.0",
+  "total_chapters": 5,
+  "total_questions": 160,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -26,6 +26,20 @@
       "title_fa": "اخلاقیات، مسئولیت و ایمنی بیمار",
       "lesson_count": 8,
       "question_count": 31
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "جنین‌شناسی و آناتومی",
+      "lesson_count": 10,
+      "question_count": 32
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "فیزیولوژی مادر و جنین",
+      "lesson_count": 10,
+      "question_count": 36
     }
   ]
 }

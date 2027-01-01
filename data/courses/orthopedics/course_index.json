@@ -2,9 +2,9 @@
   "course_id": "orthopedics",
   "title_fa": "ارتوپدی",
   "title_en": "Orthopedics",
-  "version": "0.7.0",
-  "total_chapters": 7,
-  "total_questions": 203,
+  "version": "0.9.0",
+  "total_chapters": 9,
+  "total_questions": 351,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -54,6 +54,20 @@
       "title_fa": "بیماری‌های زانو",
       "lesson_count": 15,
       "question_count": 46
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "بیماری‌های پا و مچ پا",
+      "lesson_count": 8,
+      "question_count": 19
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "ارتوپدی کودکان",
+      "lesson_count": 22,
+      "question_count": 129
     }
   ]
 }
