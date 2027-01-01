@@ -71,9 +71,7 @@ export const modalState: ModalState = {
   screenLoaderMsg: null,
   updateAvailableVersion: null,
   updateApplying: false,
-  siteGuideOpen: false,
-  siteGuideStep: 0,
-  siteGuideReturnView: null
+  siteGuideOpen: false
 };
 
 let nextToastId = 1;

@@ -558,8 +558,6 @@ export interface ModalState {
   updateAvailableVersion: string | null;
   updateApplying: boolean;
   siteGuideOpen: boolean;
-  siteGuideStep: number;
-  siteGuideReturnView: AppView | null;
 }
 
 declare global {

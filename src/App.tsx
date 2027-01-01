@@ -43,7 +43,7 @@ import {
   ToastContainer,
   UpdatePopup
 } from "./components/modals/GlobalOverlays";
-import { SiteGuideTour, SiteGuideWelcomeModal } from "./components/modals/SiteGuideTour";
+import { SiteGuideModal, SiteGuideWelcomeModal } from "./components/modals/SiteGuideTour";
 import { HubView } from "./views/HubView";
 import { LearningHubView } from "./views/LearningHubView";
 import { PracticeHubView } from "./views/PracticeHubView";
@@ -265,7 +265,7 @@ export default function App() {
 
     const unbindNativeBack = bindNativeBackButton(() => {
       if (modalState.siteGuideOpen) {
-        closeSiteGuide(true);
+        closeSiteGuide();
         return true;
       }
       if (modalState.lightboxSrc) {
@@ -343,7 +343,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (modalState.siteGuideOpen) {
-          closeSiteGuide(true);
+          closeSiteGuide();
           return;
         }
         modalState.noteTarget = null;
@@ -877,7 +877,7 @@ export default function App() {
       <ImageLightbox />
       <UpdatePopup />
       <SiteGuideWelcomeModal />
-      <SiteGuideTour />
+      <SiteGuideModal />
       <ScreenLoader />
       <ToastContainer />
 

@@ -14,7 +14,7 @@ import { buildDiagnosticReport, clearClientErrors, readClientErrors } from "../c
 import { transitionThemeCircular } from "../core/motion";
 import { isNativeApp, saveOrShareTextFile, syncNativeStatusBar } from "../core/native";
 import { formatMB, getStorageEstimate } from "../core/offlineLogic";
-import { startSiteGuide } from "../core/siteGuide";
+import { openSiteGuide } from "../core/siteGuide";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
 import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
 import {
@@ -652,15 +652,15 @@ export default function SettingsView() {
                 </span>
                 <div className="settings-row-title-row">
                   <span className="settings-row-title">راهنمای سایت</span>
-                  <span className="settings-val-pill">تور تعاملی</span>
+                  <span className="settings-val-pill">نکات کلیدی</span>
                 </div>
               </div>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => startSiteGuide("settings")}
+                onClick={openSiteGuide}
               >
-                شروع راهنما
+                مشاهده
               </button>
             </div>
           </div>

@@ -1,64 +1,101 @@
-import type { AppView, Profile } from "../types";
+import type { IconName } from "./icons";
+import { isNativeApp } from "./native";
+import type { Profile } from "../types";
 import { lsGet, lsSet, saveAndSync } from "./storage";
 import { hooks, modalState, notify, state } from "./store";
 
-export interface SiteGuideStep {
+export interface SiteGuideItem {
   id: string;
-  view: AppView;
-  selectors: string[];
+  icon: IconName;
   title: string;
   description: string;
-  label: string;
-  prepare?: () => void;
+  cue?: { label: string; kind: "key" | "gesture" };
+  action?: {
+    label: string;
+    run: () => void;
+  };
 }
 
 export const SITE_GUIDE_SEEN_KEY_PREFIX = "elitemd_site_guide_seen_v1:";
 
-export const SITE_GUIDE_STEPS: readonly SiteGuideStep[] = [
-  {
-    id: "hub-search",
-    view: "hub",
-    selectors: [".hub-search-shell", ".hub-search-bar"],
-    label: "جستجو",
-    title: "پرش مستقیم روی عنوان‌ها",
-    description:
-      "به‌جای گشتن در فهرست فصل‌ها، نام بیماری، نشانه یا دارو را اینجا بزنید (روی کیبورد با کلید /). نتایج مستقیم به همان عنوان می‌پرند."
-  },
-  {
-    id: "learning-modes",
-    view: "learning",
-    selectors: [".learning-square-grid", "#appRoot"],
-    label: "Deep و Flash",
-    title: "دو نسخه برای هر فصل",
-    description:
-      "برای یادگیری بار اول وارد Deep شوید و برای مرور سریع شب امتحان به Flash بروید؛ پیشرفت و هایلایت‌های شما در هر دو یکپارچه می‌ماند.",
-    prepare: () => {
-      state.selectedCourseId = null;
-      state.expandedUnitId = null;
+export function getSiteGuideItems(): SiteGuideItem[] {
+  const items: SiteGuideItem[] = [
+    {
+      id: "bank-highlight",
+      icon: "highlightsVault",
+      title: "ذخیره در Bank با دو بار لمس",
+      description:
+        "روی هر پاراگراف درسنامه، ردیف جدول یا نکته پاسخنامه دو بار بزنید تا ذخیره شود. موارد پشت‌سرهم خودبه‌خود یکی می‌شوند و با «مشاهده در درسنامه» به همان خط برمی‌گردید.",
+      cue: { label: "دو بار لمس", kind: "gesture" },
+      action: {
+        label: "باز کردن Bank",
+        run: () => {
+          closeSiteGuide();
+          state.savedCategory = null;
+          state.view = "saved";
+          hooks.render(true, true);
+        }
+      }
+    },
+    {
+      id: "direct-search",
+      icon: "search",
+      title: "جستجوی مستقیم روی عنوان‌ها",
+      description:
+        "به‌جای گشتن بین فصل‌ها، نام بیماری، نشانه یا دارو را بزنید تا مستقیم به همان مبحث بروید.",
+      cue: { label: "کلید /", kind: "key" },
+      action: {
+        label: "جستجو",
+        run: () => {
+          closeSiteGuide();
+          modalState.searchOpen = true;
+          notify();
+        }
+      }
+    },
+    {
+      id: "quiz-review",
+      icon: "quiz",
+      title: "پاسخنامه چهارکارته و برگشت به تست",
+      description:
+        "پس از انتخاب گزینه در Quiz، دلیل گزینه درست و علت رد سه گزینه دیگر جدا نمایش داده می‌شود. اگر به درسنامه بروید، دکمه «بازگشت به تست» شما را به همان سؤال برمی‌گرداند.",
+      action: {
+        label: "رفتن به Quiz",
+        run: () => {
+          closeSiteGuide();
+          state.selectedQuizCourseId = null;
+          state.quizMode = null;
+          state.quizExamGroup = null;
+          state.quizChapterId = null;
+          state.quizLessonId = null;
+          state.quizPaletteOpen = false;
+          state.quizPeriodOpen = false;
+          state.quizCurrentPick = null;
+          state.view = "quiz";
+          hooks.render(true, true);
+        }
+      }
+    },
+    {
+      id: "modes-and-reading",
+      icon: "learning",
+      title: "Deep، Flash و اندازه دقیق متن",
+      description:
+        "برای خواندن بار اول از Deep و برای مرور سریع شب امتحان از Flash استفاده کنید؛ پیشرفت هر دو مشترک است. اندازه دقیق متن هم از خط‌کش تنظیمات قابل تغییر است.",
+      action: isNativeApp()
+        ? undefined
+        : {
+            label: "مدیریت آفلاین",
+            run: () => {
+              closeSiteGuide();
+              modalState.offlineOpen = true;
+              notify();
+            }
+          }
     }
-  },
-  {
-    id: "bank-highlight",
-    view: "saved",
-    selectors: [".segmented-ctrl", ".view-header-bar", "#appRoot"],
-    label: "هایلایت",
-    title: "دو بار لمس برای ذخیره در Bank",
-    description:
-      "در هر درسنامه یا پاسخنامه تست، روی پاراگراف یا ردیف جدول دو بار لمس کنید تا اینجا ذخیره شود. موارد پشت‌سرهم ادغام می‌شوند و با «مشاهده در درسنامه» دقیقاً به همان خط برمی‌گردید.",
-    prepare: () => {
-      state.savedCategory = null;
-    }
-  },
-  {
-    id: "settings-tools",
-    view: "settings",
-    selectors: [".font-dial", ".settings-guide-row", ".settings-sheet-wrap", "#appRoot"],
-    label: "شخصی‌سازی",
-    title: "فونت دقیق، آفلاین و اجرای دوباره",
-    description:
-      "اندازه متن مطالعه را همین‌جا با خط‌کش تنظیم کنید. دانلود بخش‌های آفلاین، پشتیبان‌گیری و اجرای دوباره همین راهنما هم از همین صفحه انجام می‌شود."
-  }
-];
+  ];
+  return items;
+}
 
 export function hasSeenSiteGuidePrompt(profile: Profile | null | undefined, userCode: string): boolean {
   const code = userCode || profile?.code || "";
@@ -79,31 +116,14 @@ export function markSiteGuidePromptSeen(): void {
   }
 }
 
-export function navigateToGuideStep(stepIdx: number): void {
-  const safeIdx = Math.max(0, Math.min(SITE_GUIDE_STEPS.length - 1, stepIdx));
-  const step = SITE_GUIDE_STEPS[safeIdx];
-  modalState.siteGuideStep = safeIdx;
-  if (step.prepare) step.prepare();
-  state.view = step.view;
-  hooks.render(true, false);
-}
-
-export function startSiteGuide(returnView?: AppView): void {
+export function openSiteGuide(): void {
   markSiteGuidePromptSeen();
-  modalState.siteGuideReturnView = returnView ?? (state.view === "settings" ? "settings" : null);
   modalState.siteGuideOpen = true;
-  navigateToGuideStep(0);
+  notify();
 }
 
-export function closeSiteGuide(restoreReturnView = true): void {
-  const backView = restoreReturnView ? modalState.siteGuideReturnView : null;
+export function closeSiteGuide(): void {
+  markSiteGuidePromptSeen();
   modalState.siteGuideOpen = false;
-  modalState.siteGuideStep = 0;
-  modalState.siteGuideReturnView = null;
-  if (backView && state.view !== backView) {
-    state.view = backView;
-    hooks.render(true, false);
-    return;
-  }
   notify();
 }

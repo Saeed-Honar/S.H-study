@@ -183,17 +183,19 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(viteCfg).toContain('target: "es2020"');
   });
 
-  it("keeps interactive site guide concise (4 practical steps) with Settings trigger", () => {
+  it("wires calm single-modal practical site guide (4 items, no page-jumping tour) with Settings trigger", () => {
     const guideTs = readFileSync(resolve(process.cwd(), "src/core/siteGuide.ts"), "utf8");
     const settingsTsx = readFileSync(resolve(process.cwd(), "src/views/SettingsView.tsx"), "utf8");
     const appTsx = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
-    const stepMatches = guideTs.match(/id:\s*"[^"]+"/g) || [];
+    const itemMatches = guideTs.match(/id:\s*"[^"]+"/g) || [];
 
-    expect(stepMatches).toHaveLength(4);
+    expect(itemMatches).toHaveLength(4);
     expect(guideTs).toContain("siteGuidePromptSeen");
+    expect(guideTs).toContain("openSiteGuide");
     expect(settingsTsx).toContain("راهنمای سایت");
-    expect(settingsTsx).toContain("startSiteGuide(\"settings\")");
+    expect(settingsTsx).toContain("openSiteGuide");
     expect(appTsx).toContain("<SiteGuideWelcomeModal />");
-    expect(appTsx).toContain("<SiteGuideTour />");
+    expect(appTsx).toContain("<SiteGuideModal />");
+    expect(appTsx).not.toContain("<SiteGuideTour />");
   });
 });
