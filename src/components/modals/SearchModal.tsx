@@ -520,10 +520,15 @@ export function SearchModal() {
           {query && (
             <button
               type="button"
-              className="hub-search-clear-text"
-              onClick={() => setQuery("")}
+              className="hub-search-clear-btn"
+              aria-label="پاک کردن جستجو"
+              title="پاک کردن"
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
             >
-              پاک کردن
+              <Icon name="close" className="ico-slot-xs" />
             </button>
           )}
         </div>

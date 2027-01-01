@@ -86,8 +86,8 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
     touchDownRef.current = null;
     const touch = e.changedTouches[0];
     const now = Date.now();
-    // Ignore scrolls, swipes, and long presses
-    if (now - down.t > 280 || Math.hypot(touch.clientX - down.x, touch.clientY - down.y) > 14) {
+    // Ignore scrolls, swipes, and long presses (slightly relaxed for iOS Safari/Chrome taps)
+    if (now - down.t > 320 || Math.hypot(touch.clientX - down.x, touch.clientY - down.y) > 18) {
       lastTapRef.current = null;
       return;
     }
@@ -103,8 +103,8 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
     if (
       prev &&
       prev.cid === cid &&
-      now - prev.t <= 360 &&
-      Math.hypot(touch.clientX - prev.x, touch.clientY - prev.y) <= 28
+      now - prev.t <= 420 &&
+      Math.hypot(touch.clientX - prev.x, touch.clientY - prev.y) <= 32
     ) {
       lastTapRef.current = null;
       triggerChunkToggle(chunk);

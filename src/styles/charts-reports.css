@@ -150,6 +150,7 @@ body.theme-dark .chart-halo-btn:hover {
 .qchart-modal {
   max-width: 680px;
   width: calc(100% - 24px);
+  max-height: min(86vh, 760px);
   max-height: min(86dvh, 760px);
   display: flex;
   flex-direction: column;
@@ -194,6 +195,7 @@ body.theme-dark .chart-halo-btn:hover {
   .qchart-modal {
     width: 100%;
     max-width: 100%;
+    max-height: 88vh;
     max-height: 88dvh;
     border-radius: 20px 20px 0 0;
     border-inline: none;

@@ -25,6 +25,13 @@ import {
 import { Icon } from "../components/Icon";
 import { getActiveLogoSrc, showToast } from "../core/utils";
 
+function pushProfileInBackground(profile: Parameters<typeof supabaseUpsertProfile>[0]): void {
+  void supabaseUpsertProfile(profile, false).catch((err) => {
+    syncMeta.pushDirty = true;
+    if (isNetworkUnreachableError(err)) syncMeta.state = "local";
+  });
+}
+
 export function LoginView() {
   const [username, setUsername] = useState(state.authDraftUser || "");
   const [password, setPassword] = useState("");
@@ -36,6 +43,19 @@ export function LoginView() {
 
   const isReg = state.authMode === "register";
   const inLocalMode = state.isAuthenticated && isLocalGuest(state.userCode);
+
+  useEffect(() => {
+    // Warm the TLS/DNS connection to the auth server while the user types credentials
+    const cfg = getSupabaseConfig();
+    if (cfg.enabled && typeof document !== "undefined" && !document.querySelector('link[data-sb-preconnect]')) {
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = cfg.url;
+      link.crossOrigin = "anonymous";
+      link.setAttribute("data-sb-preconnect", "1");
+      document.head.appendChild(link);
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -114,7 +134,11 @@ export function LoginView() {
       let remoteRow = null;
       const cfg = getSupabaseConfig();
       const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
-      const localP = await loadLocalProfile(code);
+      // Start local IndexedDB read and remote auth request at the same time to cut login latency
+      const localProfilePromise = loadLocalProfile(code);
+      const earlyAuthPromise =
+        !isReg && cfg.enabled && isOnline ? supabaseAuthSignIn(code, password) : null;
+      const localP = await localProfilePromise;
       let existing = localP;
 
       let localAuthFallback = false;
@@ -168,9 +192,21 @@ export function LoginView() {
 
       if (isReg) {
         let regRemoteDone = false;
+        let regLocalCreds: { salt: string; hash: string } | null = null;
         if (cfg.enabled && isOnline) {
           try {
-            const regRes = await supabaseAuthSignUp(code, password);
+            const [regRes, creds] = await Promise.all([
+              supabaseAuthSignUp(code, password),
+              (async () => {
+                try {
+                  const salt = randomSaltHex();
+                  return { salt, hash: await hashPassword(password, salt) };
+                } catch {
+                  return { salt: "", hash: "" };
+                }
+              })()
+            ]);
+            regLocalCreds = creds;
             if (!regRes.ok) {
               state.authError = regRes.alreadyExists
                 ? "این نام کاربری قبلاً ثبت شده است. از تب ورود استفاده کنید."
@@ -196,49 +232,45 @@ export function LoginView() {
           if (!ok) return;
         }
         if (regRemoteDone) {
-          const salt = randomSaltHex();
-          existing.pwSalt = salt;
-          existing.pwHash = await hashPassword(password, salt).catch(() => "");
+          if (regLocalCreds) {
+            existing.pwSalt = regLocalCreds.salt;
+            existing.pwHash = regLocalCreds.hash;
+          } else {
+            const salt = randomSaltHex();
+            existing.pwSalt = salt;
+            existing.pwHash = await hashPassword(password, salt).catch(() => "");
+          }
           existing.updatedAt = new Date().toISOString();
           await saveLocalOnly(existing);
-          await supabaseUpsertProfile(existing, false).catch((err) => {
-            if (isNetworkUnreachableError(err)) {
-              syncMeta.pushDirty = true;
-              syncMeta.state = "local";
-              return;
-            }
-            throw err;
-          });
+          pushProfileInBackground(existing);
         }
       } else {
         if (cfg.enabled && isOnline) {
           try {
-            const signInRes = await supabaseAuthSignIn(code, password);
+            const signInRes = await (earlyAuthPromise || supabaseAuthSignIn(code, password));
             if (signInRes.ok) {
-              remoteRow = await supabaseFetchProfile(code).catch((err) => {
-                if (isNetworkUnreachableError(err)) return null;
-                throw err;
-              });
+              // Fetch the cloud profile and derive the offline PBKDF2 hash in parallel (was sequential)
+              const [fetchedRow, localCreds] = await Promise.all([
+                supabaseFetchProfile(code).catch((err) => {
+                  if (isNetworkUnreachableError(err)) return null;
+                  throw err;
+                }),
+                (async () => {
+                  try {
+                    const salt = randomSaltHex();
+                    return { salt, hash: await hashPassword(password, salt) };
+                  } catch {
+                    return { salt: "", hash: "" };
+                  }
+                })()
+              ]);
+              remoteRow = fetchedRow;
               if (remoteRow?.data) existing = mergeProfiles(localP, remoteRow.data);
-              // Keep local PBKDF2 hash refreshed for offline login later
-              try {
-                const salt = randomSaltHex();
-                existing.pwSalt = salt;
-                existing.pwHash = await hashPassword(password, salt);
-              } catch {
-                existing.pwSalt = "";
-                existing.pwHash = "";
-              }
+              existing.pwSalt = localCreds.salt;
+              existing.pwHash = localCreds.hash;
               await saveLocalOnly(existing);
-              // Ensure user_id is attached and pwHash/pwSalt stripped on remote row
-              await supabaseUpsertProfile(existing, false).catch((err) => {
-                if (isNetworkUnreachableError(err)) {
-                  syncMeta.pushDirty = true;
-                  syncMeta.state = "local";
-                  return;
-                }
-                throw err;
-              });
+              // Attach user_id in the background so login does not wait for a second server round trip
+              pushProfileInBackground(existing);
               if (syncMeta.state !== "local") syncMeta.state = "synced";
               syncMeta.needsReauth = false;
               syncMeta.lastError = "";
@@ -296,21 +328,14 @@ export function LoginView() {
 
       // Merge any local guest progress collected on this device into the authenticated main account
       let mergedLocalGuest = false;
-      if (!isLocalGuest(code)) {
+      if (!isLocalGuest(code) && hasPendingLocal) {
         const guestP = await loadLocalProfile(LOCAL_GUEST_CODE).catch(() => null);
         if (guestP && hasGuestStudyData(guestP)) {
           existing = mergeGuestIntoAccount(existing, guestP);
           await saveLocalOnly(existing);
           mergedLocalGuest = true;
           if (cfg.enabled && isOnline && !localAuthFallback && !isLocalRegistration) {
-            await supabaseUpsertProfile(existing, false).catch((err) => {
-              if (isNetworkUnreachableError(err)) {
-                syncMeta.pushDirty = true;
-                syncMeta.state = "local";
-                return;
-              }
-              syncMeta.pushDirty = true;
-            });
+            pushProfileInBackground(existing);
           } else {
             syncMeta.pushDirty = true;
           }

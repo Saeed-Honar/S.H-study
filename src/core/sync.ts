@@ -22,8 +22,8 @@ export function getSupabaseConfig(): SupabaseConfig {
 }
 
 const SB_SESSION_KEY = "elitemd_sb_session_v1";
-const SB_FETCH_TIMEOUT_MS = 15000;
-const SB_AUTH_TIMEOUT_MS = 8000;
+const SB_FETCH_TIMEOUT_MS = 12000;
+const SB_AUTH_TIMEOUT_MS = 6000;
 const SB_KEEPALIVE_MAX_BYTES = 48000;
 const SB_MAX_DATA_BYTES = 2000000;
 let syncCapWarnedThisSession = false;

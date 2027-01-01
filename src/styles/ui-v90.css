@@ -1,0 +1,351 @@
+/* v90: iOS/Safari scroll fixes, Bank hierarchy & colors, tactile search pill, quiz highlight polish */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ---------- 1. iOS / iPadOS (Safari, Chrome iOS, WebKit) Scroll & Input Fixes ---------- */
+@supports (-webkit-touch-callout: none) {
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: visible;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Keep slide-mode lock clean on iOS dynamic address bar without trapping full-scroll pages */
+  body.reader-mobile-locked,
+  body.reader-mobile-locked .app-shell,
+  body.reader-mobile-locked .main-column {
+    height: -webkit-fill-available;
+    height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  /* content-visibility: auto causes scroll jumps, blank gaps & stuck momentum scroll on WebKit */
+  .chapters-acc-list .chapter-acc-card,
+  .saved-q-card,
+  .saved-chunk-card,
+  .figure-frame,
+  .chapter-acc-card,
+  .unified-chapter-card,
+  .srch-acc-course,
+  .lesson-row-btn,
+  .qchart-item {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+
+  /* Prevent auto-zoom on both iPhone and iPad (> 640px) */
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  input[type="number"],
+  input.search-input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* Prevent iOS rubber-band / scroll lock inside scrollable panels */
+  .modal,
+  .srch-scroll-body,
+  .srch-results-shell,
+  .offline-cat-list,
+  .stepper-panel,
+  .lesson-body-scroll {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.lesson-body-scroll,
+.srch-scroll-body,
+.srch-results-shell,
+.modal,
+.offline-cat-list,
+.virtual-list-viewport,
+.stepper-panel {
+  -webkit-overflow-scrolling: touch;
+}
+
+.virtual-list-viewport {
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
+}
+
+.lesson-card:not(.full-scroll-mode) .lesson-body-scroll {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+/* ---------- 2. Quiz Explanation Highlight & Back-to-Quiz ---------- */
+.quiz-exp-content .info-chunk {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.quiz-exp-content .info-chunk:active {
+  background: color-mix(in oklch, var(--hl-bg) 75%, transparent);
+}
+
+.reader-back-quiz {
+  font-weight: 600;
+}
+
+/* ---------- 3. Bank / Highlights Hierarchy & Color Separation ---------- */
+.vault-chapter-head {
+  margin: 14px 0 6px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.vault-topic-head {
+  margin: 8px 0 6px;
+  margin-inline-start: 10px;
+  padding-inline-start: 9px;
+  border-inline-start: 2px dashed var(--border-strong);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.88;
+  line-height: 1.5;
+}
+
+.vault-hl-card {
+  position: relative;
+  margin-inline-start: 10px;
+  border: 1px solid oklch(0.62 0.08 var(--vault-hue, 250) / 0.24);
+  border-inline-start: 4px solid oklch(0.56 0.14 var(--vault-hue, 250));
+  background: linear-gradient(
+    to left,
+    oklch(0.95 0.025 var(--vault-hue, 250) / 0.55),
+    var(--card) 58%
+  );
+  box-shadow: var(--shadow-sm);
+}
+
+body.theme-dark .vault-hl-card {
+  border-color: oklch(0.72 0.09 var(--vault-hue, 250) / 0.28);
+  border-inline-start-color: oklch(0.74 0.13 var(--vault-hue, 250));
+  background: linear-gradient(
+    to left,
+    oklch(0.32 0.04 var(--vault-hue, 250) / 0.48),
+    var(--card) 62%
+  );
+}
+
+.vault-hl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vault-hl-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.vault-hl-merged {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: oklch(0.45 0.12 var(--vault-hue, 250));
+  background: oklch(0.92 0.04 var(--vault-hue, 250) / 0.72);
+}
+
+body.theme-dark .vault-hl-merged {
+  color: oklch(0.84 0.08 var(--vault-hue, 250));
+  background: oklch(0.38 0.06 var(--vault-hue, 250) / 0.65);
+}
+
+/* ---------- 4. Home Search Pill (No Circle-in-Square + Smooth Open + Clean × Buttons) ---------- */
+.hub-search-shell {
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), flex 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-search-bar {
+  border-radius: 999px;
+  padding: 0;
+  transition:
+    border-color 220ms ease,
+    box-shadow 260ms ease,
+    background-color 220ms ease,
+    padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-search-shell:not(.is-expanded) .hub-search-bar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--card);
+}
+
+.hub-search-shell.is-expanded .hub-search-bar {
+  padding: 4px 6px 4px 6px;
+  border-radius: 999px;
+  gap: 6px;
+}
+
+/* Remove inner gray circle so there is only ONE crisp circular button */
+.hub-search-char {
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border-radius: 999px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+.hub-search-shell.is-expanded .hub-search-char {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+.hub-search-char:hover {
+  background: var(--bg-elev);
+}
+
+.hub-search-char img {
+  width: 26px;
+  height: 26px;
+}
+
+.hub-search-shell.is-expanded .hub-search-input {
+  transition: opacity 220ms ease 90ms;
+}
+
+/* Compact × clear chip inside search inputs */
+.hub-search-clear-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.hub-search-clear-btn:hover {
+  background: var(--border-strong);
+  color: var(--text-bright);
+}
+
+.hub-search-clear-btn:active {
+  transform: scale(0.9);
+}
+
+/* Calm circular close button for expanded hub search */
+.hub-search-close {
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  border-radius: 999px;
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.hub-search-shell.is-expanded .hub-search-close {
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+
+.hub-search-close:hover {
+  background: color-mix(in oklch, var(--err) 14%, var(--card));
+  border-color: color-mix(in oklch, var(--err) 35%, transparent);
+  color: var(--err-text);
+}
+
+body.theme-dark .hub-search-close {
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+}
+
+body.theme-dark .hub-search-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #fca5a5;
+}
+
+@keyframes srchPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hub-search-panel {
+  transform-origin: top center;
+  animation: srchPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-top-row .landing-title,
+.landing-top-row .btn-resume-compact {
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- 5. iOS Install Guide Row in Settings ---------- */
+.settings-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.settings-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-ios-install-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-search-shell,
+  .hub-search-bar,
+  .hub-search-panel,
+  .landing-top-row .landing-title,
+  .landing-top-row .btn-resume-compact {
+    animation: none !important;
+    transition: none !important;
+  }
+}

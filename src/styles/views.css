@@ -1,6 +1,7 @@
 /* Login / Register Gate with warm subtle dot grid & live feature preview */
 .login-shell {
   min-height: 100svh;
+  min-height: 100vh;
   min-height: 100dvh;
   display: grid;
   place-items: center;

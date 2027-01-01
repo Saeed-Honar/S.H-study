@@ -8,6 +8,7 @@ html.theme-dark-boot {
 html, body {
   margin: 0;
   padding: 0;
+  min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--bg);
   color: var(--text);

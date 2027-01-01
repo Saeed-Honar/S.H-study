@@ -203,6 +203,7 @@ export default function App() {
   // Wire global hooks for core modules
   useEffect(() => {
     hooks.render = (scrollTop = true, pushHistory = true) => {
+      if (state.view !== "reader" && state.view !== "quiz") state.quizReturn = null;
       if (pushHistory) pushAppRoute(false);
       notify();
       if (scrollTop && !document.body.classList.contains("reader-mobile-locked")) {
@@ -283,7 +284,9 @@ export default function App() {
         return false;
       }
       if (state.view === "reader") {
-        if (state.activeSourceType === "course") {
+        if (state.quizReturn) {
+          state.view = "quiz";
+        } else if (state.activeSourceType === "course") {
           state.view = state.activeLessonMode === "micro" ? "micro" : "comprehensive";
           state.selectedCourseId = state.activeCourseId || state.selectedCourseId;
         } else {

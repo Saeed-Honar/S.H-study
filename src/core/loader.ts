@@ -10,6 +10,7 @@ import type {
   LessonMode,
   PracticeResource,
   QuestionsPack,
+  SavedChunk,
   QuizExamGroup
 } from "../types";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants";
@@ -900,4 +901,28 @@ export function getContinueTarget(): ContinueTarget {
   const firstCh = state.index.parts[0].chapters[0];
   const firstMicroId = firstCh.micro_titles[0].id;
   return { isCourse: false, bookId: "mcgee", ...state.microLookup.get(firstMicroId), microId: firstMicroId, slideIdx: 0 };
+}
+
+/** Opens the reader exactly on a saved highlight (slide/full mode, chunk scroll + pulse). */
+export async function openSavedChunk(ids: string[], c: SavedChunk): Promise<void> {
+  state.pendingSearchJump = null;
+  if (c.qId && c.courseId && c.unitId) {
+    // Highlight saved from a quiz explanation: jump to the matching lesson section by its text
+    state.pendingChunkJump = null;
+    await openCourseLessonById(c.courseId, c.unitId, c.lessonId || "", "comprehensive", 0, {
+      query: String(c.text || "").slice(0, 90),
+      mode: "search"
+    });
+    return;
+  }
+  state.pendingChunkJump = { ids, text: c.text, ts: Date.now(), fullMode: Boolean(c.fullMode) };
+  if (c.sourceType === "course" && c.courseId && c.unitId) {
+    await openCourseUnit(c.courseId, c.unitId, c.lessonMode || "comprehensive", c.microIndex || 0, c.slideIdx || 0, true);
+  } else if (c.bookId && c.bookId !== "mcgee" && c.microId) {
+    await openBookMicroById(c.bookId, c.microId, c.slideIdx || 0);
+  } else if (c.microId) {
+    await openMicroById(c.microId, c.slideIdx || 0);
+  } else {
+    state.pendingChunkJump = null;
+  }
 }

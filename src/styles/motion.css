@@ -501,6 +501,7 @@ body.theme-dark .seg-glide-pill {
   }
   .modal-backdrop .modal {
     max-width: none;
+    max-height: 88vh;
     max-height: 88dvh;
     border-radius: 20px 20px 0 0;
     padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));

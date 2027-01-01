@@ -79,7 +79,11 @@ export default function QuizView() {
   });
   const [retryTick, setRetryTick] = useState(0);
   const [gotoInput, setGotoInput] = useState("");
-  const [sessionPick, setSessionPick] = useState<{ qId: string; optIdx: number } | null>(null);
+  const [sessionPick, setSessionPick] = useState<{ qId: string; optIdx: number } | null>(() => {
+    // Coming back from a Deep/Flash review of an answered question: restore the answered state
+    const r = state.quizReturn;
+    return r && Date.now() - r.ts < 6 * 3600_000 ? { qId: r.qId, optIdx: r.optIdx } : null;
+  });
   const [chapterFilter, setChapterFilter] = useState<"all" | "unanswered" | "wrong">("all");
   const [failedImgs, setFailedImgs] = useState<Set<string>>(new Set());
   const [showChapterSummary, setShowChapterSummary] = useState(false);
@@ -657,6 +661,7 @@ export default function QuizView() {
   const goIndex = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(activeList.length - 1, nextIdx));
     state.quizIndex = clamped;
+    state.quizReturn = null;
     setSessionPick(null);
     state.quizPaletteOpen = false;
     state.quizShowMeta = false;
@@ -664,6 +669,7 @@ export default function QuizView() {
   };
 
   const backFromQuiz = () => {
+    state.quizReturn = null;
     if (mode === "chapter") {
       state.quizChapterId = null;
       state.quizLessonId = null;
@@ -693,7 +699,56 @@ export default function QuizView() {
       return;
     }
     const hint = buildQuestionJumpHint(q);
+    state.quizReturn = { qId: q.q_id, optIdx: selectedOpt, ts: Date.now() };
     void openCourseLessonById(courseMeta.id, unitId, q.lesson_id || "", lessonMode, 0, hint);
+  };
+
+  const toggleExpChunk = (cid: string, cText: string, el: HTMLElement) => {
+    if (!state.profile) return;
+    window.getSelection()?.removeAllRanges();
+    if (state.profile.savedChunks[cid]) {
+      delete state.profile.savedChunks[cid];
+      state.profile.deletedChunks[cid] = Date.now();
+      el.classList.remove("saved");
+      showToast("از Bank حذف شد");
+    } else {
+      const unitId = q.chapter_id || chapterId || "";
+      const chMeta = state.courseIndexCache.get(courseMeta.id)?.chapters?.find((c) => c.unit_id === unitId);
+      const lessonMeta = (chMeta?.comprehensive_lessons || chMeta?.micro_lessons || []).find(
+        (l) => l.lesson_id === q.lesson_id
+      );
+      const expRoot = el.closest(".quiz-exp-content");
+      const siblings = Array.from(expRoot?.querySelectorAll<HTMLElement>(".info-chunk[data-chunk-id]") || []);
+      const seqPos = siblings.indexOf(el);
+      const optRow = el.closest(".exp-opt-row");
+      const badgeTxt = optRow?.querySelector(".exp-opt-badge")?.textContent?.trim() || "";
+      const headingLabel = optRow?.classList.contains("is-correct")
+        ? "پاسخنامه تست · پاسخ صحیح"
+        : badgeTxt
+          ? `پاسخنامه تست · گزینه ${badgeTxt}`
+          : "پاسخنامه تست";
+      delete state.profile.deletedChunks[cid];
+      state.profile.savedChunks[cid] = {
+        id: cid,
+        text: cText,
+        heading: headingLabel,
+        ...(seqPos >= 0 ? { seq: seqPos, group: `qexp_${q.q_id}` } : {}),
+        sourceType: "course",
+        courseId: courseMeta.id,
+        unitId: unitId || undefined,
+        lessonMode: "comprehensive",
+        chapterId: unitId || undefined,
+        chapterTitle: cleanTitle(chMeta?.title_fa || chMeta?.title || "") || undefined,
+        microTitle: cleanTitle(lessonMeta?.title || "") || undefined,
+        lessonId: q.lesson_id || undefined,
+        qId: q.q_id,
+        savedAt: Date.now()
+      };
+      el.classList.add("saved");
+      showToast("در Bank ذخیره شد");
+    }
+    void saveAndSync(state.profile);
+    forceTick((n) => n + 1);
   };
 
   const totalPalettePages = Math.max(1, Math.ceil(activeList.length / PALETTE_PAGE_SIZE));
@@ -901,19 +956,21 @@ export default function QuizView() {
               <img src="icons/sections/quiz_err.svg?v=84" alt="" width="16" height="16" />
               <span className="tabular">{toFaDigits(qStat.err || 0)}</span>
             </span>
-            <button
-              type="button"
-              className={`quiz-info-btn ${state.quizShowMeta ? "active" : ""}`}
-              title="نمایش مبحث و فصل"
-              aria-label="نمایش مبحث و فصل"
-              aria-expanded={state.quizShowMeta}
-              onClick={() => {
-                state.quizShowMeta = !state.quizShowMeta;
-                forceTick((n) => n + 1);
-              }}
-            >
-              <img src="icons/sections/quiz_info.svg?v=84" alt="" width="18" height="18" />
-            </button>
+            {isAnswered && (
+              <button
+                type="button"
+                className={`quiz-info-btn ${state.quizShowMeta ? "active" : ""}`}
+                title="نمایش مبحث و فصل"
+                aria-label="نمایش مبحث و فصل"
+                aria-expanded={state.quizShowMeta}
+                onClick={() => {
+                  state.quizShowMeta = !state.quizShowMeta;
+                  forceTick((n) => n + 1);
+                }}
+              >
+                <img src="icons/sections/quiz_info.svg?v=84" alt="" width="18" height="18" />
+              </button>
+            )}
             <button
               type="button"
               className={`icon-btn ${isBookmarked ? "has-data" : ""}`}
@@ -926,7 +983,7 @@ export default function QuizView() {
           </div>
         </div>
 
-        {state.quizShowMeta && (
+        {isAnswered && state.quizShowMeta && (
           <div className="quiz-extra-tags">
             {q.chapter_id && (
               <span className="tag-chip">
@@ -1039,7 +1096,7 @@ export default function QuizView() {
                 <span className="quiz-exp-ref-pill">تطبیق‌شده با رفرنس</span>
               ) : null}
             </div>
-            <MarkdownHtml html={expHtml} className="quiz-exp-content" />
+            <MarkdownHtml html={expHtml} className="quiz-exp-content" onChunkDoubleClick={toggleExpChunk} />
             <div className="quiz-jump-bar">
               <button
                 type="button"

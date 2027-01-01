@@ -86,6 +86,7 @@
 .modal {
   width: 100%;
   max-width: 460px;
+  max-height: 90vh;
   max-height: 90dvh;
   overflow-y: auto;
   background: var(--modal-bg);
@@ -196,6 +197,7 @@ body.theme-dark .segmented-ctrl {
 }
 .lightbox-img {
   max-width: min(94vw, 1180px);
+  max-height: 88vh;
   max-height: 88dvh;
   width: auto;
   height: auto;
@@ -246,6 +248,7 @@ body.theme-dark .segmented-ctrl {
   font-family: var(--font-book);
   font-size: 12.5px;
   color: var(--text-muted);
+  max-height: 60vh;
   max-height: 60dvh;
   overflow-y: auto;
 }
@@ -333,6 +336,7 @@ body.theme-dark .stat-chip.timer.timer-running {
 
 /* ECG Pulse Loading States (Screen & Inline Accordion Skeleton) */
 .md-loader-screen {
+  min-height: calc(100vh - 180px);
   min-height: calc(100dvh - 180px);
   display: grid;
   place-items: center;

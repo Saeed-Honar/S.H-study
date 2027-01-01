@@ -19,7 +19,7 @@ export function cleanTitle(str: unknown): string {
 }
 
 export function getActiveLogoSrc(): string {
-  return "icons/icon-192.png?v=89";
+  return "icons/icon-192.png?v=90";
 }
 
 export function estimateMinutes(wordCount: unknown): number {
@@ -537,4 +537,23 @@ export function shuffleArray<T>(arr: readonly T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/** True on iPhone, iPad, or iPod browsers (Safari, Chrome iOS, etc. — all WebKit). */
+export function isIOSBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  // iPadOS 13+ desktop mode reports MacIntel with touch points
+  return navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1;
+}
+
+/** True when launched from Home Screen as an installed standalone PWA. */
+export function isStandalonePWA(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    nav.standalone === true ||
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches)
+  );
 }

@@ -62,6 +62,8 @@ export function markStudyActivity(): void {
 export function isRealStudyActive(): boolean {
   if (!state.isAuthenticated || !state.profile) return false;
   if (state.view === "reader" && state.activeChapter) return true;
+  // Reviewing highlights in the Bank counts as study time
+  if (state.view === "saved") return true;
   if (
     state.view === "quiz" &&
     state.selectedQuizCourseId &&

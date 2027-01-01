@@ -144,8 +144,9 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
     const curDx = e.touches[0].clientX - startX;
     const curDy = e.touches[0].clientY - startY;
     if (!axis) {
-      if (Math.abs(curDx) < 10 && Math.abs(curDy) < 10) return;
-      axis = Math.abs(curDx) > Math.abs(curDy) * 1.15 ? "x" : "y";
+      if (Math.abs(curDx) < 16 && Math.abs(curDy) < 14) return;
+      // Require a clearly horizontal gesture so angled vertical scrolls never get hijacked (especially on iOS)
+      axis = Math.abs(curDx) > Math.abs(curDy) * 1.6 ? "x" : "y";
       if (axis === "y") {
         tracking = false;
         root.style.transition = "";

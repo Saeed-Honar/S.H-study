@@ -118,6 +118,8 @@ export const state: AppState = {
   dailyScoreGoal: readPresetGoal(DAILY_SCORE_GOAL_KEY, DAILY_SCORE_PRESETS, DAILY_SCORE_GOAL),
   dailyMinutesGoal: readPresetGoal(DAILY_MINUTES_GOAL_KEY, DAILY_MINUTES_PRESETS, DAILY_MINUTES_GOAL),
   pendingSearchJump: null,
+  pendingChunkJump: null,
+  quizReturn: null,
   searchQuery: "",
   roadmapFilter: "all",
   savedTab: "chunks",

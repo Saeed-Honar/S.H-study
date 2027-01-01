@@ -28,7 +28,9 @@ const PERSIAN_MONTH_NUM = Object.fromEntries(PERSIAN_MONTHS.map((m, i) => [m, i 
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-const HEADING_RE = /^#{1,4}\s+(.+)$/gm;
+const HEADING_RE = /^#{1,6}\s+(.+)$/gm;
+const BOLD_SUBHEAD_RE = /^(?:[-*+]\s+|\d+\.\s+)?\*\*([^*\n]{2,80})\*\*\s*(?:[:：]|$)/gm;
+const CALLOUT_HEAD_RE = /^>\s*\[![A-Z]+\]\s+(.+)$/gm;
 const TOKEN_RE = /[\p{L}\p{N}]{2,}/gu;
 
 const STOP_WORDS = new Set([
@@ -226,12 +228,21 @@ function stripMarkdownFast(md) {
 function extractHeadings(md) {
   const out = [];
   if (!md) return out;
-  HEADING_RE.lastIndex = 0;
+  const seen = new Set();
+  const push = (raw) => {
+    const clean = cleanTitle(String(raw || "").replace(/[*_`]/g, "").replace(/[:：]\s*$/, "").trim());
+    if (clean && clean.length >= 2 && clean.length <= 120 && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+    }
+  };
   let m;
-  while ((m = HEADING_RE.exec(md)) !== null) {
-    const clean = cleanTitle(m[1].replace(/[*_`]/g, "").trim());
-    if (clean && clean.length >= 2) out.push(clean);
-  }
+  HEADING_RE.lastIndex = 0;
+  while ((m = HEADING_RE.exec(md)) !== null) push(m[1]);
+  CALLOUT_HEAD_RE.lastIndex = 0;
+  while ((m = CALLOUT_HEAD_RE.exec(md)) !== null) push(m[1]);
+  BOLD_SUBHEAD_RE.lastIndex = 0;
+  while ((m = BOLD_SUBHEAD_RE.exec(md)) !== null) push(m[1]);
   return out;
 }
 
@@ -520,12 +531,8 @@ for (const courseId of courseIds) {
     docRows.push([l.chIdx, l.lessonId, l.lessonIdx, l.title]);
     const tSet = new Set();
     extractTokens(`${l.title} ${l.chTitle} ${l.heads.join(" ")}`, tSet);
-    const bSet = new Set();
-    extractTokens(l.plain, bSet);
+    // Index headings/subheadings/topic titles only (exclude full body prose for precise search hits)
     for (const t of tSet) indexPosting("t", t, id);
-    for (const t of bSet) {
-      if (!tSet.has(t)) indexPosting("b", t, id);
-    }
   }
   const end = nextDocId;
   compRanges.push([courseId, start, end]);
@@ -543,12 +550,8 @@ for (const courseId of courseIds) {
     docRows.push([l.chIdx, l.lessonId, l.lessonIdx, l.title]);
     const tSet = new Set();
     extractTokens(`${l.title} ${l.chTitle} ${l.heads.join(" ")}`, tSet);
-    const bSet = new Set();
-    extractTokens(l.plain, bSet);
+    // Index headings/subheadings/topic titles only (exclude full body prose for precise search hits)
     for (const t of tSet) indexPosting("t", t, id);
-    for (const t of bSet) {
-      if (!tSet.has(t)) indexPosting("b", t, id);
-    }
   }
   const end = nextDocId;
   microRanges.push([courseId, start, end]);

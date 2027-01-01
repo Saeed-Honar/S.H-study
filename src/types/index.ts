@@ -67,6 +67,17 @@ export interface SavedChunk {
   text: string;
   tableHeaders?: string[];
   tableCells?: string[];
+  /** Position of the highlighted chunk inside the rendered content (used to merge neighbouring highlights) */
+  seq?: number;
+  /** Rendered-content key the seq belongs to (micro id + slide/full suffix) */
+  group?: string;
+  /** True when the highlight was made in the single-scroll (full) reader mode */
+  fullMode?: boolean;
+  /** Set for highlights saved from a quiz explanation */
+  qId?: string;
+  lessonId?: string;
+  /** Nearest lesson heading above the highlighted text */
+  heading?: string;
   savedAt?: number;
 }
 
@@ -504,6 +515,8 @@ export interface AppState {
   dailyScoreGoal: number;
   dailyMinutesGoal: number;
   pendingSearchJump: JumpHint | null;
+  pendingChunkJump: { ids: string[]; text: string; ts: number; triedSlides?: boolean; fullMode?: boolean } | null;
+  quizReturn: { qId: string; optIdx: number; ts: number } | null;
   searchQuery: string;
   roadmapFilter: string;
   savedTab: SavedTab;

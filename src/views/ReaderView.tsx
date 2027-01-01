@@ -229,6 +229,55 @@ export default function ReaderView() {
     }
   }, [ch?.id, state.activeMicroIndex, sIdx, state.showFullMicro]);
 
+  // Scroll to (and pulse) the exact highlight opened from the Bank
+  useEffect(() => {
+    const job = state.pendingChunkJump;
+    const container = bodyRef.current;
+    if (!job || !container) return;
+    if (Date.now() - job.ts > 15000) {
+      state.pendingChunkJump = null;
+      return;
+    }
+    if (job.fullMode && !state.showFullMicro) {
+      state.lastSlideDir = "";
+      state.showFullMicro = true;
+      hooks.render(false, false);
+      return;
+    }
+    const all = Array.from(container.querySelectorAll<HTMLElement>(".info-chunk[data-chunk-id]"));
+    let targets = all.filter((n) => job.ids.includes(n.dataset.chunkId || ""));
+    if (!targets.length) {
+      const needle = normalizeForMatch(job.text).slice(0, 60);
+      const hit = needle
+        ? all.find((n) => normalizeForMatch(n.dataset.chunkText || n.textContent || "").includes(needle))
+        : undefined;
+      if (hit) targets = [hit];
+    }
+    if (!targets.length && !state.showFullMicro && !job.triedSlides && slides.length > 1) {
+      // Content may live on another slide of this lesson (ids differ): look the text up
+      job.triedSlides = true;
+      const needle = normalizeForMatch(job.text).slice(0, 40);
+      const slideIdx = needle ? slides.findIndex((s) => normalizeForMatch(s).includes(needle)) : -1;
+      if (slideIdx >= 0 && slideIdx !== sIdx) {
+        setActiveMicro(state.activeMicroIndex, slideIdx);
+        hooks.render(false, false);
+        return;
+      }
+    }
+    state.pendingChunkJump = null;
+    if (!targets.length) return;
+    const first = targets[0];
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        targets.forEach((el) => {
+          el.classList.add("is-search-hit");
+          window.setTimeout(() => el.classList.remove("is-search-hit"), 3200);
+        });
+      });
+    });
+  }, [ch?.id, state.activeMicroIndex, sIdx, state.showFullMicro]);
+
   useEffect(() => {
     markStudyActivity();
   }, [ch?.id, state.activeMicroIndex, sIdx]);
@@ -312,9 +361,21 @@ export default function ReaderView() {
       showToast("از Bank حذف شد");
     } else {
       delete state.profile.deletedChunks[cid];
+      const siblings = Array.from(
+        bodyRef.current?.querySelectorAll<HTMLElement>(".info-chunk[data-chunk-id]") || []
+      );
+      const seqPos = siblings.indexOf(el);
+      let nearestHeading = "";
+      const headEls = Array.from(bodyRef.current?.querySelectorAll<HTMLElement>("h1, h2, h3, h4") || []);
+      for (const h of headEls) {
+        if (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) nearestHeading = cleanTitle(h.textContent || "");
+      }
       state.profile.savedChunks[cid] = {
         id: cid,
         text: cText,
+        ...(nearestHeading ? { heading: nearestHeading } : {}),
+        ...(seqPos >= 0 ? { seq: seqPos, group: chunkPrefix } : {}),
+        fullMode: state.showFullMicro,
         ...(meta?.tableHeaders && meta?.tableCells
           ? { tableHeaders: meta.tableHeaders, tableCells: meta.tableCells }
           : {}),
@@ -445,6 +506,19 @@ export default function ReaderView() {
     <>
       <div className="reader-top-strip">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {state.quizReturn && (
+            <button
+              type="button"
+              className="btn btn-sm btn-primary reader-back-quiz"
+              onClick={() => {
+                state.view = "quiz";
+                hooks.render(true, true);
+              }}
+            >
+              <Icon name="arrowRight" className="ico-slot-xs" />
+              <span>بازگشت به تست</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-sm"

@@ -11,6 +11,7 @@ import "./styles/profile-enhancements.css";
 import "./styles/charts-reports.css";
 import "./styles/search.css";
 import "./styles/polish.css";
+import "./styles/ui-v90.css";
 import { recordClientError } from "./core/errorLog";
 import App from "./App";
 

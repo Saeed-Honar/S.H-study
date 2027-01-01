@@ -519,6 +519,7 @@ body.theme-dark .react-screen-loader {
 }
 
 .hub-search-panel .srch-results-shell {
+  max-height: min(58vh, 480px);
   max-height: min(58dvh, 480px);
 }
 
@@ -1365,6 +1366,7 @@ body.theme-dark .react-screen-loader {
 .virtual-list-viewport {
   width: 100%;
   overflow-y: auto;
+  max-height: min(72vh, 720px);
   max-height: min(72dvh, 720px);
   contain: strict;
 }
@@ -2420,6 +2422,7 @@ body.theme-dark .vault-filter-selects select.search-input {
   flex-direction: column;
   width: min(540px, calc(100vw - 36px));
   max-width: 540px;
+  max-height: min(84vh, 680px);
   max-height: min(84dvh, 680px);
   overflow: hidden;
   padding: 18px 20px;
@@ -2444,6 +2447,7 @@ body.theme-dark .vault-filter-selects select.search-input {
   .modal.offline-modal {
     width: 100%;
     max-width: none;
+    max-height: 88vh;
     max-height: 88dvh;
     padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
   }
@@ -2459,6 +2463,7 @@ body.theme-dark .vault-filter-selects select.search-input {
   }
   .modal-backdrop .modal {
     width: min(560px, calc(100vw - 44px));
+    max-height: calc(100vh - 44px);
     max-height: calc(100dvh - 44px);
   }
   .side-rail .rail-expand-btn {
@@ -2518,6 +2523,7 @@ body.theme-dark .vault-filter-selects select.search-input {
     padding-top: 10px;
   }
   .modal-backdrop .modal {
+    max-height: calc(100vh - 30px);
     max-height: calc(100dvh - 30px);
   }
 }

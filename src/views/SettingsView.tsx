@@ -31,7 +31,7 @@ import {
   subscribeOtaStatus,
   type OtaUiStatus
 } from "../core/updater";
-import { enDigitsToFa, formatStudyDurationFa, showToast } from "../core/utils";
+import { enDigitsToFa, formatStudyDurationFa, isIOSBrowser, isStandalonePWA, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 
 export default function SettingsView() {
@@ -40,8 +40,10 @@ export default function SettingsView() {
   const [usageBytes, setUsageBytes] = useState<number | null>(null);
   const [errorCount, setErrorCount] = useState(() => readClientErrors().length);
   const [ota, setOta] = useState<OtaUiStatus>(() => getOtaStatus());
+  const [showIosGuide, setShowIosGuide] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const isDark = ui.theme === "dark";
+  const showIosInstallRow = !isNativeApp() && isIOSBrowser() && !isStandalonePWA();
 
   useEffect(() => subscribeOtaStatus(setOta), []);
 
@@ -381,6 +383,35 @@ export default function SettingsView() {
                 </button>
               )}
             </div>
+
+            {showIosInstallRow && (
+              <div className="settings-row settings-row-stack">
+                <div className="settings-row-top">
+                  <div className="settings-row-info">
+                    <span className="settings-row-ico">
+                      <Icon name="install" />
+                    </span>
+                    <div className="settings-row-title-row">
+                      <span className="settings-row-title">نصب روی آیفون و آیپد</span>
+                      <span className="settings-val-pill">راهنما</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    aria-expanded={showIosGuide}
+                    onClick={() => setShowIosGuide((v) => !v)}
+                  >
+                    {showIosGuide ? "بستن" : "روش نصب"}
+                  </button>
+                </div>
+                {showIosGuide && (
+                  <p className="settings-ios-install-note">
+                    مرورگرهای <bdi dir="ltr">iOS</bdi> (سافاری و کروم) دکمه نصب خودکار ندارند. دکمه <bdi dir="ltr">Share</bdi> (مربع با فلش رو به بالا) را بزنید و گزینه <bdi dir="ltr">Add to Home Screen</bdi> را انتخاب کنید.
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="settings-row">
               <div className="settings-row-info">
