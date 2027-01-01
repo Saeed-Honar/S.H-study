@@ -3,6 +3,12 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decideSwipeAxis, isInEdgeGestureZone, shouldCommitSwipe } from "../src/core/swipe";
 import { AUTO_UPDATE_MAX_BYTES, shouldAutoApplyUpdate } from "../src/core/updater";
+import {
+  getBookSizeLabelFa,
+  getDefaultBookSize,
+  normalizeForMatch,
+  parseBookSizePx
+} from "../src/core/utils";
 import { buildChunkRuns, compareRunsInReadingOrder, type ChunkEntry } from "../src/core/vaultRuns";
 
 const noRow = () => null;
@@ -117,5 +123,37 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(qrCss).toMatch(/body\.reader-mobile-locked\s+\.lesson-body-scroll\s*\{[^}]*overflow-y:\s*auto/s);
     expect(v90Css).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{\s*body\.reader-mobile-locked/s);
     expect(appTsx).toContain("if (lockMobile && !wasLocked");
+  });
+
+  it("applies device-aware default font size and clamps precision ruler values", () => {
+    const origWidth = window.innerWidth;
+    try {
+      Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+      expect(getDefaultBookSize()).toBe("14.5px");
+      Object.defineProperty(window, "innerWidth", { value: 768, configurable: true });
+      expect(getDefaultBookSize()).toBe("16.5px");
+      Object.defineProperty(window, "innerWidth", { value: 1280, configurable: true });
+      expect(getDefaultBookSize()).toBe("16.5px");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { value: origWidth, configurable: true });
+    }
+    expect(parseBookSizePx("10")).toBe(13);
+    expect(parseBookSizePx("30")).toBe(24);
+    expect(parseBookSizePx("15.7")).toBe(15.5);
+    expect(getBookSizeLabelFa(14.5)).toBe("کوچک");
+    expect(getBookSizeLabelFa(16.5)).toBe("عادی");
+    expect(getBookSizeLabelFa(19)).toBe("درشت");
+  });
+
+  it("normalizes Persian and Arabic digits in search matching (Postel's Law)", () => {
+    expect(normalizeForMatch("فصل ۱۲")).toBe(normalizeForMatch("فصل 12"));
+    expect(normalizeForMatch("ویتامین ب١٢")).toBe(normalizeForMatch("ویتامین ب12"));
+  });
+
+  it("keeps overscroll-behavior: contain on modals and scrollable drawers", () => {
+    const v92Css = readFileSync(resolve(process.cwd(), "src/styles/ui-v92.css"), "utf8");
+    expect(v92Css).toContain(".modal-backdrop");
+    expect(v92Css).toContain(".stepper-panel");
+    expect(v92Css).toContain("overscroll-behavior: contain;");
   });
 });

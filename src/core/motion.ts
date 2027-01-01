@@ -59,6 +59,42 @@ export function transitionThemeCircular(originEl: HTMLElement | null, applyFn: (
   });
 }
 
+export function canUseDesktopViewTransition(): boolean {
+  const docWithVT = document as Document & { startViewTransition?: unknown };
+  const isCoarsePointer = Boolean(
+    typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches
+  );
+  return !isCoarsePointer && !prefersReducedMotion() && typeof docWithVT.startViewTransition === "function";
+}
+
+export function transitionView(
+  applyFn: () => void,
+  dir: "forward" | "back" | "fade" = "fade"
+): void {
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => {
+      finished: Promise<void>;
+    };
+  };
+  // Keep touch WebViews instantaneous and honor reduced motion (react-view-transitions recipe)
+  if (!canUseDesktopViewTransition()) {
+    applyFn();
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.add("scrub-vt-active");
+  root.dataset.vtDir = dir;
+  const transition = docWithVT.startViewTransition!(() => {
+    applyFn();
+  });
+  transition.finished.finally(() => {
+    root.classList.remove("scrub-vt-active");
+    delete root.dataset.vtDir;
+  });
+}
+
 export function playLampTap(el: HTMLElement | null): void {
   if (!el || prefersReducedMotion()) return;
   el.classList.remove("is-lamp-tapping");

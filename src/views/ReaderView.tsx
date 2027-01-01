@@ -634,6 +634,11 @@ export default function ReaderView() {
           >
             <span style={{ fontWeight: 600, fontSize: 13, color: "var(--text-bright)" }}>
               مبحث <span className="tabular">{enDigitsToFa(`${micro.index || state.activeMicroIndex + 1} از ${ch.micro_lessons.length}`)}</span>
+              {chDone < ch.micro_lessons.length && (
+                <span className="stepper-rem-lbl">
+                  {" "}· {enDigitsToFa(ch.micro_lessons.length - chDone)} باقی‌مانده
+                </span>
+              )}
             </span>
             {!isDesktop && (
               <Icon

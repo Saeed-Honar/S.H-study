@@ -12,6 +12,7 @@ import "./styles/charts-reports.css";
 import "./styles/search.css";
 import "./styles/polish.css";
 import "./styles/ui-v90.css";
+import "./styles/ui-v92.css";
 import { recordClientError } from "./core/errorLog";
 import App from "./App";
 

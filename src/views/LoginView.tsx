@@ -23,7 +23,7 @@ import {
   supabaseUpsertProfile
 } from "../core/sync";
 import { Icon } from "../components/Icon";
-import { getActiveLogoSrc, showToast } from "../core/utils";
+import { faDigitsToEn, getActiveLogoSrc, showToast } from "../core/utils";
 
 function pushProfileInBackground(profile: Parameters<typeof supabaseUpsertProfile>[0]): void {
   void supabaseUpsertProfile(profile, false).catch((err) => {
@@ -110,7 +110,9 @@ export function LoginView() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const code = username.trim();
+    // Postel's Law: accept Persian/Arabic digits and surrounding whitespace gently
+    const code = faDigitsToEn(username).trim();
+    if (code !== username) setUsername(code);
     state.authDraftUser = code;
     const errs: { user?: string; pass?: string; confirm?: string } = {};
 
@@ -430,6 +432,7 @@ export function LoginView() {
             <input
               className="search-input code-mono"
               id="loginCodeInput"
+              name="username"
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
@@ -455,6 +458,7 @@ export function LoginView() {
               <input
                 className="search-input"
                 id="loginPassInput"
+                name="password"
                 type={showPass ? "text" : "password"}
                 autoComplete={isReg ? "new-password" : "current-password"}
                 dir="ltr"
@@ -490,6 +494,7 @@ export function LoginView() {
               <input
                 className="search-input"
                 id="loginPassConfirmInput"
+                name="confirmPassword"
                 type={showPass ? "text" : "password"}
                 autoComplete="new-password"
                 dir="ltr"
@@ -519,7 +524,7 @@ export function LoginView() {
             style={{ width: "100%", minHeight: 46, fontSize: 14.5, marginTop: 4 }}
             disabled={submitting}
           >
-            {submitting ? "در حال بررسی..." : isReg ? "ساخت حساب و ورود" : "ورود"}
+            {submitting ? "در حال بررسی…" : isReg ? "ساخت حساب و ورود" : "ورود"}
           </button>
 
           {hasPendingLocal && (

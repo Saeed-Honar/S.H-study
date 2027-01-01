@@ -1,8 +1,8 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v91";
-export const APP_APK_VERSION = "1.0.5";
+export const APP_VERSION = "v92";
+export const APP_APK_VERSION = "2.0.0";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -22,6 +22,16 @@ export function isLocalGuest(code?: string | null): boolean {
 }
 export const THEME_KEY = "elitemd_theme_v2";
 export const BOOK_SIZE_KEY = "sh_book_size";
+export const BOOK_SIZE_MIN = 13;
+export const BOOK_SIZE_MAX = 24;
+export const BOOK_SIZE_STEP = 0.5;
+export const BOOK_SIZE_DEFAULT_PHONE = 14.5;
+export const BOOK_SIZE_DEFAULT_LARGE = 16.5;
+
+export function getDefaultBookSize(): string {
+  const isPhone = typeof window !== "undefined" && window.innerWidth <= 640;
+  return `${isPhone ? BOOK_SIZE_DEFAULT_PHONE : BOOK_SIZE_DEFAULT_LARGE}px`;
+}
 export const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 export const OPT_KEYS_FA = ["الف", "ب", "ج", "د"] as const;
 

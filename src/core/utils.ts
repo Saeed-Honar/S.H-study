@@ -19,7 +19,7 @@ export function cleanTitle(str: unknown): string {
 }
 
 export function getActiveLogoSrc(): string {
-  return "icons/icon-192.png?v=91";
+  return "icons/icon-192.png?v=92";
 }
 
 export function estimateMinutes(wordCount: unknown): number {
@@ -306,8 +306,42 @@ export function getDynamicChartMax(rawMax: unknown, isMinutes = false): number {
   return Math.ceil(v / 500) * 500;
 }
 
+import {
+  BOOK_SIZE_DEFAULT_LARGE,
+  BOOK_SIZE_DEFAULT_PHONE,
+  BOOK_SIZE_MAX,
+  BOOK_SIZE_MIN,
+  BOOK_SIZE_STEP,
+  getDefaultBookSize
+} from "./constants";
+export {
+  BOOK_SIZE_DEFAULT_LARGE,
+  BOOK_SIZE_DEFAULT_PHONE,
+  BOOK_SIZE_MAX,
+  BOOK_SIZE_MIN,
+  BOOK_SIZE_STEP,
+  getDefaultBookSize
+};
+
+export function parseBookSizePx(raw?: string | null): number {
+  const fallback = parseFloat(getDefaultBookSize());
+  const num = parseFloat(String(raw ?? ""));
+  if (!Number.isFinite(num)) return fallback;
+  const snapped = Math.round(num / BOOK_SIZE_STEP) * BOOK_SIZE_STEP;
+  return Math.max(BOOK_SIZE_MIN, Math.min(BOOK_SIZE_MAX, snapped));
+}
+
+export function getBookSizeLabelFa(px: number): string {
+  if (px <= 13.5) return "فشرده";
+  if (px <= 15) return "کوچک";
+  if (px <= 17) return "عادی";
+  if (px <= 18.5) return "راحت";
+  if (px <= 20.5) return "درشت";
+  return "خیلی درشت";
+}
+
 export function normalizeForMatch(str: unknown): string {
-  return String(str || "")
+  return faDigitsToEn(String(str || ""))
     .toLowerCase()
     .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
     .replace(/```[\s\S]*?```/g, " ")

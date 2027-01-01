@@ -17,7 +17,7 @@ const APP_SHELL = [
   "./index.html",
   ...BUILT_CORE_ASSETS,
   "./supabase-config.js",
-  "./manifest.json?v=91",
+  "./manifest.json?v=92",
   ...COURSE_INDEX_ASSETS,
   "./icons/sections/comprehensive.svg?v=84",
   "./icons/sections/micro.svg?v=84",
@@ -42,8 +42,8 @@ const APP_SHELL = [
 ];
 
 const STATIC_ASSETS = [
-  "./icons/icon-192.png?v=91",
-  "./icons/favicon-32.png?v=91",
+  "./icons/icon-192.png?v=92",
+  "./icons/favicon-32.png?v=92",
   "./icons/sections/score_diamond.svg?v=84",
   "./icons/sections/search_lens.svg?v=84",
   "./icons/sections/streak_pulse.svg?v=84",

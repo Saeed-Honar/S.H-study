@@ -31,7 +31,19 @@ import {
   subscribeOtaStatus,
   type OtaUiStatus
 } from "../core/updater";
-import { enDigitsToFa, formatStudyDurationFa, isIOSBrowser, isStandalonePWA, showToast } from "../core/utils";
+import {
+  BOOK_SIZE_MAX,
+  BOOK_SIZE_MIN,
+  BOOK_SIZE_STEP,
+  enDigitsToFa,
+  formatStudyDurationFa,
+  getBookSizeLabelFa,
+  getDefaultBookSize,
+  isIOSBrowser,
+  isStandalonePWA,
+  parseBookSizePx,
+  showToast
+} from "../core/utils";
 import { Icon } from "../components/Icon";
 
 export default function SettingsView() {
@@ -56,8 +68,11 @@ export default function SettingsView() {
       if (est && est.usageBytes > 0) setUsageBytes(est.usageBytes);
     });
   }, []);
-  const fontLabel =
-    state.bookSize === "14.5px" ? "کوچک" : state.bookSize === "19px" ? "درشت" : "عادی";
+  const fontPx = parseBookSizePx(state.bookSize);
+  const defaultFontPx = parseBookSizePx(getDefaultBookSize());
+  const fontLabel = getBookSizeLabelFa(fontPx);
+  const fontPct = Math.round(((fontPx - BOOK_SIZE_MIN) / (BOOK_SIZE_MAX - BOOK_SIZE_MIN)) * 100);
+  const isDefaultFont = Math.abs(fontPx - defaultFontPx) < 0.01;
 
   const applyTheme = (mode: "light" | "dark", originEl: HTMLElement | null) => {
     const run = () => {
@@ -74,10 +89,21 @@ export default function SettingsView() {
     transitionThemeCircular(originEl, run);
   };
 
-  const applyFont = (sz: string) => {
+  const applyFontPx = (rawPx: number) => {
+    const px = parseBookSizePx(`${rawPx}`);
+    const sz = `${px}px`;
     state.bookSize = sz;
     lsSet(BOOK_SIZE_KEY, sz);
     document.documentElement.style.setProperty("--book-size", sz);
+    notify();
+  };
+
+  const resetFontToDeviceDefault = () => {
+    lsRemove(BOOK_SIZE_KEY);
+    const sz = getDefaultBookSize();
+    state.bookSize = sz;
+    document.documentElement.style.setProperty("--book-size", sz);
+    showToast(`روی پیش‌فرض دستگاه (${parseBookSizePx(sz)}px) تنظیم شد`);
     notify();
   };
 
@@ -244,36 +270,76 @@ export default function SettingsView() {
                   </span>
                   <div className="settings-row-title-row">
                     <span className="settings-row-title">اندازه متن مطالعه</span>
-                    <span className="settings-val-pill">
-                      {fontLabel} · <bdi dir="ltr">{state.bookSize}</bdi>
+                    <span className="settings-val-pill tabular">
+                      {fontLabel} · <bdi dir="ltr">{fontPx}px</bdi>
                     </span>
                   </div>
                 </div>
-                <div className="segmented-ctrl" role="group" aria-label="اندازه متن">
+                {!isDefaultFont && (
                   <button
                     type="button"
-                    className={`seg-btn ${state.bookSize === "14.5px" ? "active" : ""}`}
-                    onClick={() => applyFont("14.5px")}
+                    className="btn btn-sm font-dial-reset"
+                    onClick={resetFontToDeviceDefault}
                   >
-                    کوچک
+                    پیش‌فرض دستگاه
                   </button>
-                  <button
-                    type="button"
-                    className={`seg-btn ${state.bookSize === "16.5px" ? "active" : ""}`}
-                    onClick={() => applyFont("16.5px")}
-                  >
-                    عادی
-                  </button>
-                  <button
-                    type="button"
-                    className={`seg-btn ${state.bookSize === "19px" ? "active" : ""}`}
-                    onClick={() => applyFont("19px")}
-                  >
-                    درشت
-                  </button>
-                </div>
+                )}
               </div>
-              <div className="settings-font-sample">معاینه دقیق بالینی پایه تشخیص است.</div>
+
+              <div className="font-dial" dir="ltr" role="group" aria-label="تنظیم دقیق اندازه متن">
+                <button
+                  type="button"
+                  className="font-dial-step"
+                  aria-label="کوچک‌تر کردن متن"
+                  disabled={fontPx <= BOOK_SIZE_MIN}
+                  onClick={() => applyFontPx(fontPx - BOOK_SIZE_STEP)}
+                >
+                  <span aria-hidden="true">آ-</span>
+                </button>
+                <div className="font-dial-track-wrap">
+                  <div className="font-dial-bar" aria-hidden="true">
+                    <div className="font-dial-fill" style={{ width: `${fontPct}%` }} />
+                  </div>
+                  <input
+                    type="range"
+                    className="font-dial-range"
+                    min={BOOK_SIZE_MIN}
+                    max={BOOK_SIZE_MAX}
+                    step={BOOK_SIZE_STEP}
+                    value={fontPx}
+                    aria-label="اندازه دقیق فونت به پیکسل"
+                    aria-valuetext={`${fontLabel}، ${fontPx} پیکسل`}
+                    onChange={(e) => applyFontPx(Number(e.target.value))}
+                  />
+                  <div className="font-dial-ticks" aria-hidden="true">
+                    {[13, 14.5, 16.5, 19, 21.5, 24].map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        tabIndex={-1}
+                        className={`font-dial-tick ${Math.abs(fontPx - t) < 0.26 ? "is-near" : ""}`}
+                        onClick={() => applyFontPx(t)}
+                      >
+                        <bdi dir="ltr">{t}</bdi>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="font-dial-step is-lg"
+                  aria-label="بزرگ‌تر کردن متن"
+                  disabled={fontPx >= BOOK_SIZE_MAX}
+                  onClick={() => applyFontPx(fontPx + BOOK_SIZE_STEP)}
+                >
+                  <span aria-hidden="true">آ+</span>
+                </button>
+              </div>
+
+              <div className="settings-font-sample font-dial-preview">
+                <span>معاینه دقیق بالینی پایه تشخیص است</span>
+                <span className="font-dial-preview-en" dir="ltr">Heart failure · ECG</span>
+              </div>
             </div>
           </div>
         </section>
@@ -585,6 +651,8 @@ export default function SettingsView() {
               <div style={{ display: "flex", gap: 8, width: "100%" }}>
                 <input
                   id="settingsDisplayName"
+                  name="displayName"
+                  autoComplete="name"
                   className="search-input"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}

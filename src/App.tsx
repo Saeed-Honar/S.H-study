@@ -8,7 +8,7 @@ import {
   hydrateBootSnapshot,
   saveBootSnapshot
 } from "./core/loader";
-import { playLampTap, transitionThemeCircular } from "./core/motion";
+import { canUseDesktopViewTransition, playLampTap, transitionThemeCircular, transitionView } from "./core/motion";
 import { bindNativeBackButton, isNativeApp, syncNativeStatusBar } from "./core/native";
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
@@ -102,8 +102,17 @@ function getContextLabel(): string {
 
 function LazyFallback() {
   return (
-    <div className="card empty-state" style={{ padding: "36px 16px" }}>
-      در حال آماده‌سازی...
+    <div className="scrub-skeleton-page" role="status" aria-label="در حال آماده‌سازی">
+      <div className="scrub-skeleton sk-title" />
+      <div className="scrub-skeleton-card">
+        <div className="scrub-skeleton sk-line w-80" />
+        <div className="scrub-skeleton sk-line w-60" />
+        <div className="scrub-skeleton sk-block" />
+      </div>
+      <div className="scrub-skeleton-card">
+        <div className="scrub-skeleton sk-line w-70" />
+        <div className="scrub-skeleton sk-line w-90" />
+      </div>
     </div>
   );
 }
@@ -439,7 +448,7 @@ export default function App() {
 
   const navigateRail = (dest: AppView) => {
     if (!state.isAuthenticated) return;
-    setNextTabSlideDir(state.view, dest);
+    const prev = state.view;
     if (dest === "quiz") {
       state.selectedQuizCourseId = null;
       state.quizMode = null;
@@ -456,6 +465,14 @@ export default function App() {
       state.openParts.clear();
       state.openPartsInitialized = false;
     }
+    if (prev !== dest && canUseDesktopViewTransition()) {
+      transitionView(() => {
+        state.view = dest;
+        hooks.render(true, true);
+      }, "fade");
+      return;
+    }
+    setNextTabSlideDir(prev, dest);
     state.view = dest;
     hooks.render(true, true);
   };

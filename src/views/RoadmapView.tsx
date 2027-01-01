@@ -25,7 +25,19 @@ export default function RoadmapView() {
   }, [bookId, bookIdx]);
 
   if (!bookIdx) {
-    return <div className="card empty-state" style={{ padding: 32 }}>در حال بارگذاری فهرست...</div>;
+    return (
+      <div className="scrub-skeleton-page" role="status" aria-label="در حال بارگذاری فهرست">
+        <div className="scrub-skeleton sk-title" />
+        <div className="scrub-skeleton-card">
+          <div className="scrub-skeleton sk-line w-70" />
+          <div className="scrub-skeleton sk-line w-90" />
+        </div>
+        <div className="scrub-skeleton-card">
+          <div className="scrub-skeleton sk-line w-60" />
+          <div className="scrub-skeleton sk-line w-80" />
+        </div>
+      </div>
+    );
   }
 
   const filter = state.roadmapFilter || "all";

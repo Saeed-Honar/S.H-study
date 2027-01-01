@@ -9,7 +9,8 @@ import {
   DAILY_SCORE_GOAL,
   DAILY_SCORE_GOAL_KEY,
   DAILY_SCORE_PRESETS,
-  THEME_KEY
+  THEME_KEY,
+  getDefaultBookSize
 } from "./constants";
 import { lsGet } from "./safeStorage";
 import type {
@@ -139,7 +140,7 @@ export const state: AppState = {
   lastSlideDir: "",
   showFullMicro: false,
   mobileStepperOpen: typeof window !== "undefined" ? window.innerWidth > 1024 : true,
-  bookSize: lsGet(BOOK_SIZE_KEY) || "16.5px",
+  bookSize: lsGet(BOOK_SIZE_KEY) || getDefaultBookSize(),
   timerRunning: true,
   timerPausedByUser: false,
   timerSecondsBuf: 0,

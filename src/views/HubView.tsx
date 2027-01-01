@@ -258,7 +258,15 @@ export function HubView() {
             </div>
             {searchOpen && (
               <div className="hub-search-panel">
-                <Suspense fallback={<div className="srch-empty-guide"><div className="srch-empty-title">در حال آماده‌سازی...</div></div>}>
+                <Suspense
+                  fallback={
+                    <div className="srch-empty-guide scrub-skeleton-search" role="status" aria-label="در حال آماده‌سازی جستجو">
+                      <div className="scrub-skeleton sk-line w-70" />
+                      <div className="scrub-skeleton sk-line w-90" />
+                      <div className="scrub-skeleton sk-line w-60" />
+                    </div>
+                  }
+                >
                   <SearchResultsPanel
                     query={query}
                     onSelectSuggestion={(t) => setQuery(t)}
@@ -286,6 +294,7 @@ export function HubView() {
               className={`hub-sq-tile ${t.key === "saved" ? "is-bank-wide" : ""}`}
               onMouseEnter={prefetchTile}
               onFocus={prefetchTile}
+              onTouchStart={prefetchTile}
               onClick={() => void openSection(t.key)}
             >
               <span className="hub-sq-art">
