@@ -84,7 +84,8 @@ export function getCourseTitleFa(courseId?: string): string {
     nephrology: "کلیه",
     gastroenterology: "گوارش و کبد",
     hematology: "خون",
-    orthopedics: "ارتوپدی"
+    orthopedics: "ارتوپدی",
+    obgyn: "زنان"
   };
   return map[courseId] || courseId;
 }

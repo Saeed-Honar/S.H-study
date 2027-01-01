@@ -28,6 +28,42 @@ function getQuestionGroupTitle(q: SavedQuestion): string {
   return q.courseTitle || getCourseTitleFa(q.courseId) || "سایر دروس";
 }
 
+function extractSavedTableRow(c: SavedChunk): { headers: string[]; cells: string[] } | null {
+  if (
+    Array.isArray(c.tableHeaders) &&
+    Array.isArray(c.tableCells) &&
+    c.tableHeaders.length > 0 &&
+    c.tableHeaders.length === c.tableCells.length
+  ) {
+    return { headers: c.tableHeaders, cells: c.tableCells };
+  }
+  const raw = String(c.text || "").trim();
+  if (!raw) return null;
+  const isLegacyRowId = /_t\d+_r\d+$/.test(String(c.id || ""));
+  const parts = raw.split(/\s*\|\s*/).map((p) => p.trim()).filter(Boolean);
+  if (!parts.length || (!isLegacyRowId && parts.length < 2)) return null;
+
+  const headers: string[] = [];
+  const cells: string[] = [];
+  for (const seg of parts) {
+    const colonIdx = seg.indexOf(": ");
+    if (colonIdx <= 0) return null;
+    const h = seg.slice(0, colonIdx).trim();
+    const v = seg.slice(colonIdx + 2).trim();
+    if (!h || !v || h.length > 64 || (!isLegacyRowId && /[.؟!؛]$/.test(h))) return null;
+    headers.push(h);
+    cells.push(v);
+  }
+  return headers.length > 0 ? { headers, cells } : null;
+}
+
+function formatSavedChunkMd(c: SavedChunk): string {
+  const tr = extractSavedTableRow(c);
+  if (!tr) return c.text;
+  const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n+/g, " ");
+  return `\n\n| ${tr.headers.map(esc).join(" | ")} |\n| ${tr.headers.map(() => "---").join(" | ")} |\n| ${tr.cells.map(esc).join(" | ")} |\n`;
+}
+
 export default function VaultView() {
   const [, forceTick] = useState(0);
   const [courseFilter, setCourseFilter] = useState<string>("all");
@@ -120,14 +156,14 @@ export default function VaultView() {
     if (lessonChunks.length) {
       lines.push("## نکات", "");
       for (const c of lessonChunks) {
-        lines.push(`- **${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${c.text}`);
+        lines.push(`- **${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${formatSavedChunkMd(c)}`);
       }
       lines.push("");
     }
     if (mdChunks.length) {
       lines.push("## M.D", "");
       for (const c of mdChunks) {
-        lines.push(`- **${getChunkGroupTitle(c)} · ${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${c.text}`);
+        lines.push(`- **${getChunkGroupTitle(c)} · ${c.chapterTitle || ""} ${c.microTitle ? `(${c.microTitle})` : ""}:** ${formatSavedChunkMd(c)}`);
       }
       lines.push("");
     }
@@ -186,6 +222,7 @@ export default function VaultView() {
 
   const renderChunkCard = (c: SavedChunk & { id: string }, showGroupHeader: boolean, groupCount?: number) => {
     const groupTitle = getChunkGroupTitle(c);
+    const tableRow = extractSavedTableRow(c);
     return (
       <div key={c.id}>
         {showGroupHeader && (
@@ -208,7 +245,28 @@ export default function VaultView() {
               <Icon name="trash" />
             </button>
           </div>
-          <p style={{ margin: "0 0 10px", lineHeight: 1.75 }}>{c.text}</p>
+          {tableRow ? (
+            <div className="table-wrap vault-table-wrap">
+              <table className="vault-saved-table">
+                <thead>
+                  <tr>
+                    {tableRow.headers.map((h, hi) => (
+                      <th key={hi}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    {tableRow.cells.map((cell, ci) => (
+                      <td key={ci}>{cell}</td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p style={{ margin: "0 0 10px", lineHeight: 1.75 }}>{c.text}</p>
+          )}
           <button
             type="button"
             className="btn btn-sm"

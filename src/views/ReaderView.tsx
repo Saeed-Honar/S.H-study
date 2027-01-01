@@ -26,7 +26,7 @@ import {
   touchStreak
 } from "../core/utils";
 import { Icon } from "../components/Icon";
-import { MarkdownHtml } from "../components/MarkdownHtml";
+import { MarkdownHtml, type ChunkHighlightMeta } from "../components/MarkdownHtml";
 
 export default function ReaderView() {
   const [, forceTick] = useState(0);
@@ -286,7 +286,12 @@ export default function ReaderView() {
     ? scrollPct
     : Math.round(((sIdx + 1) / Math.max(1, slides.length)) * 100);
 
-  const toggleChunkHighlight = (cid: string, cText: string, el: HTMLElement) => {
+  const toggleChunkHighlight = (
+    cid: string,
+    cText: string,
+    el: HTMLElement,
+    meta?: ChunkHighlightMeta
+  ) => {
     if (!state.profile) return;
     window.getSelection()?.removeAllRanges();
     if (state.profile.savedChunks[cid]) {
@@ -299,6 +304,9 @@ export default function ReaderView() {
       state.profile.savedChunks[cid] = {
         id: cid,
         text: cText,
+        ...(meta?.tableHeaders && meta?.tableCells
+          ? { tableHeaders: meta.tableHeaders, tableCells: meta.tableCells }
+          : {}),
         sourceType: state.activeSourceType,
         bookId: state.activeSourceType === "course" ? undefined : ch.bookId || state.activeBookId || "mcgee",
         courseId: ch.courseId || undefined,
@@ -552,7 +560,7 @@ export default function ReaderView() {
           </div>
           {showTapHint && (
             <div className="reader-hint-bar is-slim" role="note">
-              <span>دو بار لمس روی پاراگراف یا خانه جدول (یا نشانک ردیف) برای ذخیره در Bank</span>
+              <span>دو بار لمس روی پاراگراف یا ردیف جدول برای ذخیره در Bank</span>
               <button
                 type="button"
                 className="reader-hint-close"
@@ -602,9 +610,15 @@ export default function ReaderView() {
             className="lesson-body-scroll reader-full-scroll"
             onTouchStart={(e) => {
               if (state.showFullMicro || e.touches.length !== 1) return;
-              const tgt = e.target as HTMLElement | null;
-              if (tgt?.closest?.(".table-wrap, pre, code")) return;
               const sw = swipeStateRef.current;
+              const tgt = e.target as HTMLElement | null;
+              if (tgt?.closest?.(".table-wrap, table, pre, code")) {
+                sw.x = 0;
+                sw.y = 0;
+                sw.dx = 0;
+                sw.axis = "";
+                return;
+              }
               if (sw.timer) {
                 window.clearTimeout(sw.timer);
                 sw.timer = null;

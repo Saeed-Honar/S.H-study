@@ -65,6 +65,8 @@ export interface SavedChunk {
   microIndex?: number;
   slideIdx?: number;
   text: string;
+  tableHeaders?: string[];
+  tableCells?: string[];
   savedAt?: number;
 }
 

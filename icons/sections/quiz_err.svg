@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><polygon points="21,6 43,6 58,21 58,43 43,58 21,58 6,43 6,21" fill="#f2dcd9" stroke="#a83832" stroke-width="3.2" stroke-linejoin="round"/><polygon points="24,12 40,12 52,24 52,40 40,52 24,52 12,40 12,24" fill="#a83832"/><path d="M23 23 L41 41 M41 23 L23 41" fill="none" stroke="#fbfaf7" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>پاسخ نادرست</title>
+  <defs>
+    <linearGradient id="err-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#c44e47"/>
+      <stop offset="100%" stop-color="#912a25"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="26" fill="#f2ddd9"/>
+  <circle cx="32" cy="32" r="21" fill="url(#err-grad)"/>
+  <circle cx="32" cy="32" r="20.2" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.2"/>
+  <path d="M24 24L40 40M40 24L24 40" stroke="#fbfaf7" stroke-width="4.4" stroke-linecap="round"/>
+</svg>

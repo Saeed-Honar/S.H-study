@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none"><rect x="8" y="13" width="48" height="43" rx="10" fill="#fcfaf4" stroke="#1f4d72" stroke-width="3.6" stroke-linejoin="round"/><path d="M8 23 C8 17.5, 12.5 13, 18 13 L46 13 C51.5 13, 56 17.5, 56 23 L56 27 L8 27 Z" fill="#1f4d72"/><rect x="19" y="7" width="6" height="12" rx="3" fill="#c4933b" stroke="#22303c" stroke-width="2.4"/><rect x="39" y="7" width="6" height="12" rx="3" fill="#c4933b" stroke="#22303c" stroke-width="2.4"/><rect x="16" y="34" width="9" height="7" rx="2.5" fill="#2e8a96"/><rect x="28" y="34" width="9" height="7" rx="2.5" fill="#dce7ef"/><rect x="40" y="34" width="9" height="7" rx="2.5" fill="#dce7ef"/><rect x="16" y="44" width="9" height="7" rx="2.5" fill="#dce7ef"/><rect x="28" y="44" width="9" height="7" rx="2.5" fill="#c4933b"/><circle cx="46" cy="46" r="10" fill="#2e8a96" stroke="#fcfaf4" stroke-width="2.4"/><path d="M41.8 46.2 L44.7 49.2 L50.4 43.2" stroke="#fcfaf4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>فیلتر آزمون</title>
+  <defs>
+    <linearGradient id="ef-head" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e658f"/>
+      <stop offset="100%" stop-color="#193e5c"/>
+    </linearGradient>
+    <linearGradient id="ef-badge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#45a1ab"/>
+      <stop offset="100%" stop-color="#216e79"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="13" width="46" height="41" rx="11" fill="#f7f5f0" stroke="#c8d3dc" stroke-width="1.6"/>
+  <path d="M8 24C8 17.9 12.9 13 19 13H43C49.1 13 54 17.9 54 24V26.5H8V24Z" fill="url(#ef-head)"/>
+  <rect x="18.5" y="7.5" width="5.5" height="11" rx="2.75" fill="#c4933b"/>
+  <rect x="38" y="7.5" width="5.5" height="11" rx="2.75" fill="#c4933b"/>
+  <rect x="15.5" y="33" width="8.5" height="6.5" rx="2.2" fill="#2e8a96" opacity="0.88"/>
+  <rect x="26.8" y="33" width="8.5" height="6.5" rx="2.2" fill="#dce6ee"/>
+  <rect x="38.1" y="33" width="8.5" height="6.5" rx="2.2" fill="#dce6ee"/>
+  <rect x="15.5" y="42.5" width="8.5" height="6.5" rx="2.2" fill="#dce6ee"/>
+  <rect x="26.8" y="42.5" width="8.5" height="6.5" rx="2.2" fill="#c4933b" opacity="0.9"/>
+  <circle cx="46.5" cy="46.5" r="10.5" fill="url(#ef-badge)" stroke="#fbfaf7" stroke-width="2.4"/>
+  <path d="M42.3 46.7L45.2 49.6L50.8 43.8" stroke="#fbfaf7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

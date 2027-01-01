@@ -1,24 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="gi-title">
   <title id="gi-title">آیکون درس گوارش و کبد</title>
   <rect width="256" height="256" fill="#fbfaf7"/>
-  <ellipse cx="128" cy="215" rx="70" ry="11" fill="#e6dfd0" opacity="0.72"/>
-  <circle cx="128" cy="126" r="80" fill="#f3eee2" opacity="0.82"/>
-  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/>
-  <!-- Esophagus -->
-  <path d="M134 52 V82" stroke="#1f4d72" stroke-width="14" stroke-linecap="round"/>
-  <path d="M134 52 V82" stroke="#22303c" stroke-width="3.2" stroke-linecap="round" opacity="0.22"/>
-  <!-- J-shaped Stomach on right -->
-  <path d="M126 84 C126 76, 146 72, 162 82 C192 98, 200 138, 178 168 C162 188, 130 190, 114 176 C104 166, 98 152, 102 142 C108 130, 128 138, 138 128 C146 118, 126 104, 126 84 Z" fill="#2e8a96" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/>
-  <path d="M164 96 C180 112, 182 140, 166 158" stroke="#dfeff0" stroke-width="4.6" stroke-linecap="round" opacity="0.75"/>
-  <path d="M120 164 C132 174, 148 174, 158 166" stroke="#81b9bf" stroke-width="4.6" stroke-linecap="round" opacity="0.82"/>
-  <!-- Duodenum exit curve -->
-  <path d="M104 150 C88 154, 82 168, 92 180 C100 188, 116 188, 124 182" stroke="#c4933b" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-  <path d="M104 150 C88 154, 82 168, 92 180 C100 188, 116 188, 124 182" stroke="#22303c" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
-  <!-- Liver overlapping upper left -->
-  <path d="M56 112 C56 80, 92 68, 128 76 C144 80, 150 96, 136 106 C118 118, 96 126, 74 142 C62 150, 56 134, 56 112 Z" fill="#a83832" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/>
-  <path d="M72 102 C82 88, 102 82, 118 85" stroke="#fcfaf4" stroke-width="4.6" stroke-linecap="round" opacity="0.76"/>
-  <path d="M114 82 C110 96, 106 108, 102 120" stroke="#22303c" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>
-  <!-- Tiny gallbladder pearl -->
-  <ellipse cx="94" cy="134" rx="11" ry="8" transform="rotate(-24 94 134)" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
-  <circle cx="91" cy="132" r="2.2" fill="#fcfaf4"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#f3eee2" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Esophagus tube -->
+  <rect x="129" y="48" width="16" height="40" rx="6" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.2"/>
+  <line x1="134" y1="54" x2="134" y2="82" stroke="#7fb0d1" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+  <!-- Graceful anatomical J-stomach -->
+  <path d="M129 84 C129 74, 152 68, 170 82 C198 104, 200 148, 176 174 C158 192, 126 192, 108 176 C96 164, 94 148, 102 138 C110 128, 126 138, 136 126 C146 116, 129 102, 129 84 Z" fill="#2e8a96" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Inner stomach shade & subtle gastric rugae -->
+  <path d="M110 162 C122 178, 150 184, 170 168 C184 156, 188 136, 184 118 C182 142, 168 164, 144 170 C128 174, 118 168, 110 162 Z" fill="#1f636d" opacity="0.52"/>
+  <path d="M164 96 C178 110, 182 132, 172 152" stroke="#b6e2e6" stroke-width="3.4" stroke-linecap="round" opacity="0.78"/>
+  <path d="M136 142 C148 148, 156 146, 164 138" stroke="#dfeff0" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+  <path d="M122 162 C136 170, 152 166, 162 156" stroke="#dfeff0" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+  <!-- Duodenum C-curve -->
+  <path d="M104 148 C84 154, 80 172, 92 184 C102 194, 120 194, 130 186" stroke="#1c2a36" stroke-width="10.5" stroke-linecap="round" fill="none"/>
+  <path d="M104 148 C84 154, 80 172, 92 184 C102 194, 120 194, 130 186" stroke="#e4c686" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+  <!-- Sculpted two-lobe Liver -->
+  <path d="M54 116 C52 80, 90 66, 132 76 C148 80, 152 96, 138 106 C120 118, 96 126, 72 142 C58 150, 56 134, 54 116 Z" fill="#a83832" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M56 122 C58 136, 62 144, 72 140 C94 126, 118 118, 136 105 C144 98, 145 92, 142 88 C118 108, 86 120, 56 122 Z" fill="#7c2520" opacity="0.52"/>
+  <path d="M70 100 C84 86, 102 80, 120 84" stroke="#e49b94" stroke-width="3.4" stroke-linecap="round" opacity="0.78"/>
+  <!-- Falciform ligament -->
+  <path d="M114 78 C110 92, 106 104, 100 120" stroke="#1c2a36" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>
+  <!-- Bile duct & sculpted gallbladder -->
+  <path d="M104 124 L112 138" stroke="#c4933b" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="94" cy="134" rx="12.5" ry="8.5" transform="rotate(-24 94 134)" fill="#c4933b" stroke="#1c2a36" stroke-width="2.8"/>
+  <circle cx="90" cy="131.5" r="2.5" fill="#fff7e2"/>
 </svg>

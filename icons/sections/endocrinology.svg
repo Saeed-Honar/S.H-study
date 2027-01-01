@@ -1,1 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><rect width="256" height="256" fill="#fbfaf7"/><ellipse cx="128" cy="214" rx="70" ry="11" fill="#e6dfd0" opacity="0.72"/><circle cx="128" cy="126" r="80" fill="#f3eee2" opacity="0.82"/><circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/><path d="M98 76 C58 76, 48 118, 62 152 C70 172, 92 182, 114 176" stroke="#1f4d72" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M98 76 C58 76, 48 118, 62 152 C70 172, 92 182, 114 176" stroke="#2e8a96" stroke-width="9" stroke-linecap="round" fill="none"/><g transform="translate(132, 126) rotate(-14)"><path d="M-66 -4 C-68 -24, -46 -34, -28 -24 C-12 -16, 10 -14, 34 -18 C58 -22, 78 -18, 80 -8 C82 2, 62 14, 38 18 C12 22, -10 24, -22 36 C-34 46, -54 44, -60 28 C-64 16, -65 6, -66 -4 Z" fill="#c4933b" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/><path d="M-54 -4 C-52 -16, -38 -20, -24 -14 C-6 -6, 14 -6, 40 -10 C56 -12, 66 -12, 69 -8 C52 -2, 26 2, 0 0 C-22 -2, -40 -2, -54 -4 Z" fill="#f3e5c7" opacity="0.7"/><path d="M-46 18 C-34 6, -24 2, -6 2 C16 2, 42 0, 64 -6" stroke="#fcfaf4" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M-46 18 C-34 6, -24 2, -6 2 C16 2, 42 0, 64 -6" stroke="#2e8a96" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M-12 2 V-10 M12 2 V12 M34 0 V-10" stroke="#fcfaf4" stroke-width="3" stroke-linecap="round"/><circle cx="-38" cy="20" r="8.5" fill="#a83832" stroke="#22303c" stroke-width="2.6"/><circle cx="-40" cy="18" r="2.2" fill="#fcfaf4"/><circle cx="8" cy="-4" r="9.5" fill="#1f4d72" stroke="#22303c" stroke-width="2.6"/><circle cx="6" cy="-6" r="2.4" fill="#dfeff0"/><circle cx="44" cy="-2" r="7.5" fill="#2e8a96" stroke="#22303c" stroke-width="2.6"/><circle cx="42.5" cy="-3.5" r="2" fill="#dfeff0"/></g><circle cx="192" cy="70" r="7" fill="#2e8a96" stroke="#22303c" stroke-width="2.6"/><circle cx="172" cy="54" r="5" fill="#c4933b" stroke="#22303c" stroke-width="2.2"/><circle cx="198" cy="180" r="5.5" fill="#a83832" stroke="#22303c" stroke-width="2.2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="end-title">
+  <title id="end-title">آیکون درس غدد</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#f5eee0" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Sculpted trachea behind butterfly thyroid -->
+  <rect x="116" y="48" width="24" height="148" rx="9" fill="#f7f1e3" stroke="#1c2a36" stroke-width="3.4" stroke-linejoin="round"/>
+  <rect x="116" y="48" width="9" height="148" rx="4" fill="#e6dbc4" opacity="0.7"/>
+  <g stroke="#1c2a36" stroke-width="2" stroke-linecap="round" opacity="0.52">
+    <path d="M119 60 Q128 63 137 60"/><path d="M119 72 Q128 75 137 72"/>
+    <path d="M119 84 Q128 87 137 84"/><path d="M119 144 Q128 147 137 144"/>
+    <path d="M119 156 Q128 159 137 156"/><path d="M119 168 Q128 171 137 168"/>
+    <path d="M119 180 Q128 183 137 180"/>
+  </g>
+  <!-- Subtle hormone orbit arcs -->
+  <path d="M62 110 C62 82, 82 62, 108 60" stroke="#2e8a96" stroke-width="2.2" stroke-dasharray="4 5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M194 142 C194 170, 174 188, 148 190" stroke="#a83832" stroke-width="2.2" stroke-dasharray="4 5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Butterfly thyroid gland -->
+  <!-- Left lobe -->
+  <path d="M116 108 C110 88, 86 78, 76 98 C66 118, 72 152, 88 164 C100 172, 114 162, 118 142 C122 138, 134 138, 138 142 C142 162, 156 172, 168 164 C184 152, 190 118, 180 98 C170 78, 146 88, 140 108 C136 112, 120 112, 116 108 Z" fill="#c4933b" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Shaded inner lower contour -->
+  <path d="M74 132 C76 148, 82 160, 90 164 C101 170, 113 160, 117 141 C122 136, 134 136, 139 141 C143 160, 155 170, 166 164 C174 160, 180 148, 182 132 C164 146, 148 128, 128 130 C108 128, 92 146, 74 132 Z" fill="#a27222" opacity="0.48"/>
+  <!-- Crisp top lobe highlights -->
+  <path d="M84 108 C88 96, 98 92, 108 100" stroke="#fdf4dc" stroke-width="3.4" stroke-linecap="round" opacity="0.82"/>
+  <path d="M172 108 C168 96, 158 92, 148 100" stroke="#fdf4dc" stroke-width="3.4" stroke-linecap="round" opacity="0.82"/>
+  <!-- Tiny crimson/teal vascular branching inside lobes -->
+  <path d="M100 112 C94 126, 92 140, 96 152" stroke="#8f2d27" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+  <path d="M156 112 C162 126, 164 140, 160 152" stroke="#8f2d27" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+  <!-- Central thyroid isthmus badge -->
+  <rect x="118" y="114" width="20" height="22" rx="7" fill="#fcfaf4" stroke="#1c2a36" stroke-width="2.4"/>
+  <circle cx="128" cy="125" r="4.5" fill="#2e8a96"/>
+  <!-- Floating balanced parathyroid / hormone pearls -->
+  <circle cx="94" cy="108" r="5" fill="#fcfaf4" stroke="#1c2a36" stroke-width="2"/>
+  <circle cx="162" cy="108" r="5" fill="#fcfaf4" stroke="#1c2a36" stroke-width="2"/>
+  <circle cx="192" cy="78" r="7" fill="#2e8a96" stroke="#1c2a36" stroke-width="2.6"/>
+  <circle cx="189.5" cy="75.5" r="2" fill="#dfeff0"/>
+  <circle cx="64" cy="172" r="6" fill="#a83832" stroke="#1c2a36" stroke-width="2.4"/>
+  <circle cx="62" cy="170" r="1.8" fill="#fcfaf4"/>
+</svg>

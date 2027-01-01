@@ -376,43 +376,30 @@ export function renderMarkdown(md: string, chunkPrefix = "", enableChunks = fals
           .replace(/\*\*|__|`|~~/g, "")
           .trim();
       const tblId = `${chunkPrefix}_t${blockCounter}`;
+      const plainHeaders = headers.map((h) => stripMd(h));
       let tbl = '<div class="table-wrap"><table><thead><tr>';
       for (const h of headers) tbl += `<th>${formatInline(h)}</th>`;
-      if (enableChunks) tbl += '<th class="tbl-pin-head" aria-label="ذخیره ردیف"></th>';
       tbl += "</tr></thead><tbody>";
       rows.forEach((r, rIdx) => {
         const rowCid = `${tblId}_r${rIdx + 1}`;
         const rowSaved = enableChunks && Boolean(state.profile?.savedChunks?.[rowCid]);
-        const rowLabel = stripMd(r[0] || "");
+        const plainCells = headers.map((_, ci) => stripMd(r[ci] || ""));
+        const hasRowContent = plainCells.some(Boolean);
         const rowSummary = headers
-          .map((h, ci) => {
-            const val = stripMd(r[ci] || "");
-            const hd = stripMd(h);
+          .map((_, ci) => {
+            const val = plainCells[ci];
+            const hd = plainHeaders[ci];
             return val ? (hd ? `${hd}: ${val}` : val) : "";
           })
           .filter(Boolean)
           .join(" | ");
-        tbl += `<tr class="${rowSaved ? "tbl-row-saved" : ""}">`;
-        for (let c = 0; c < headers.length; c += 1) {
-          const rawCell = r[c] || "";
-          if (enableChunks && stripMd(rawCell)) {
-            const cellCid = `${rowCid}_c${c + 1}`;
-            const cellSaved = Boolean(state.profile?.savedChunks?.[cellCid]);
-            const hd = stripMd(headers[c]);
-            const cleanCell = stripMd(rawCell);
-            const ctxPreview =
-              c > 0 && rowLabel
-                ? `${rowLabel} — ${hd ? `${hd}: ` : ""}${cleanCell}`
-                : hd
-                  ? `${hd}: ${cleanCell}`
-                  : cleanCell;
-            tbl += `<td class="info-chunk table-chunk ${cellSaved ? "saved" : ""}" data-chunk-id="${cellCid}" data-chunk-text="${escapeHtml(ctxPreview)}">${formatInline(rawCell)}</td>`;
-          } else {
-            tbl += `<td>${formatInline(rawCell)}</td>`;
-          }
+        if (enableChunks && hasRowContent) {
+          tbl += `<tr class="info-chunk table-row-chunk ${rowSaved ? "saved" : ""}" data-chunk-id="${rowCid}" data-chunk-text="${escapeHtml(rowSummary)}" data-row-headers="${escapeHtml(JSON.stringify(plainHeaders))}" data-row-cells="${escapeHtml(JSON.stringify(plainCells))}">`;
+        } else {
+          tbl += "<tr>";
         }
-        if (enableChunks) {
-          tbl += `<td class="tbl-pin-cell"><button type="button" class="tbl-row-save-btn ${rowSaved ? "saved" : ""}" data-row-chunk-id="${rowCid}" data-row-chunk-text="${escapeHtml(rowSummary)}" aria-label="${rowSaved ? "حذف ردیف از Bank" : "ذخیره کل ردیف در Bank"}" title="${rowSaved ? "ذخیره شده در Bank" : "ذخیره کل ردیف"}"><svg viewBox="0 0 24 24" width="14" height="14" fill="${rowSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button></td>`;
+        for (let c = 0; c < headers.length; c += 1) {
+          tbl += `<td>${formatInline(r[c] || "")}</td>`;
         }
         tbl += "</tr>";
       });

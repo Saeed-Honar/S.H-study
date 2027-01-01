@@ -1,7 +1,7 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v83";
+export const APP_VERSION = "v84";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -20,27 +20,28 @@ export const RAIL_EXPANDED_KEY = "elitemd_rail_expanded";
 export const OPT_KEYS_FA = ["الف", "ب", "ج", "د"] as const;
 
 export const SECTION_ART = {
-  comprehensive: "icons/sections/comprehensive.svg?v=60",
-  micro: "icons/sections/micro.svg?v=60",
-  quiz: "icons/sections/quiz.svg?v=60",
-  practice: "icons/sections/practice.svg?v=60",
-  highlights: "icons/sections/highlights.svg?v=60",
-  psychiatry: "icons/sections/psychiatry.svg?v=60",
-  dermatology: "icons/sections/dermatology.svg?v=60",
-  cardiology: "icons/sections/cardiology.svg?v=60",
-  pediatrics: "icons/sections/pediatrics.svg?v=60",
-  pulmonology: "icons/sections/pulmonology.svg?v=60",
-  rheumatology: "icons/sections/rheumatology.svg?v=60",
-  endocrinology: "icons/sections/endocrinology.svg?v=66",
-  pharmacology: "icons/sections/pharmacology.svg?v=66",
-  nephrology: "icons/sections/nephrology.svg?v=79",
-  gastroenterology: "icons/sections/gastroenterology.svg?v=81",
-  hematology: "icons/sections/hematology.svg?v=81",
-  orthopedics: "icons/sections/orthopedics.svg?v=81",
-  quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=51",
-  searchLens: "icons/sections/search_lens.svg?v=60",
-  mcgee: "icons/sections/mcgee.svg?v=60",
-  bates: "icons/sections/bates.svg?v=60"
+  comprehensive: "icons/sections/comprehensive.svg?v=84",
+  micro: "icons/sections/micro.svg?v=84",
+  quiz: "icons/sections/quiz.svg?v=84",
+  practice: "icons/sections/practice.svg?v=84",
+  highlights: "icons/sections/highlights.svg?v=84",
+  psychiatry: "icons/sections/psychiatry.svg?v=84",
+  dermatology: "icons/sections/dermatology.svg?v=84",
+  cardiology: "icons/sections/cardiology.svg?v=84",
+  pediatrics: "icons/sections/pediatrics.svg?v=84",
+  pulmonology: "icons/sections/pulmonology.svg?v=84",
+  rheumatology: "icons/sections/rheumatology.svg?v=84",
+  endocrinology: "icons/sections/endocrinology.svg?v=84",
+  pharmacology: "icons/sections/pharmacology.svg?v=84",
+  nephrology: "icons/sections/nephrology.svg?v=84",
+  gastroenterology: "icons/sections/gastroenterology.svg?v=84",
+  hematology: "icons/sections/hematology.svg?v=84",
+  orthopedics: "icons/sections/orthopedics.svg?v=84",
+  obgyn: "icons/sections/obgyn.svg?v=84",
+  quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=84",
+  searchLens: "icons/sections/search_lens.svg?v=84",
+  mcgee: "icons/sections/mcgee.svg?v=84",
+  bates: "icons/sections/bates.svg?v=84"
 } as const;
 
 export const COURSE_DISPLAY_ORDER = [
@@ -269,6 +270,18 @@ const RAW_AVAILABLE_COURSES: CourseCatalogItem[] = [
     questionsUrl: "data/courses/orthopedics/questions.json",
     chapterUrl: (unitId) => `data/courses/orthopedics/chapters/${unitId}.json`,
     accent: "oklch(0.49 0.068 250)"
+  },
+  {
+    id: "obgyn",
+    qPrefix: "obg_",
+    titleFa: "زنان",
+    titleEn: "OB/GYN",
+    art: SECTION_ART.obgyn,
+    indexUrl: "data/courses/obgyn/course_index.json",
+    chartIndexUrl: "data/courses/obgyn/chart_index.json",
+    questionsUrl: "data/courses/obgyn/questions.json",
+    chapterUrl: (unitId) => `data/courses/obgyn/chapters/${unitId}.json`,
+    accent: "oklch(0.51 0.095 16)"
   }
 ];
 

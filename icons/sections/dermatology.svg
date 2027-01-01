@@ -1,1 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><rect width="256" height="256" fill="#fbfaf7"/><ellipse cx="128" cy="214" rx="74" ry="12" fill="#e6dfd0" opacity="0.72"/><g transform="translate(0, 4)"><rect x="44" y="128" width="168" height="72" rx="22" fill="#f3e5c7" stroke="#22303c" stroke-width="4.5"/><path d="M44 136 C44 123, 55 114, 68 114 L188 114 C201 114, 212 123, 212 136 L212 152 C190 160, 168 144, 144 152 C120 160, 96 144, 72 152 C58 156, 48 154, 44 152 Z" fill="#e4c6aa" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/><path d="M44 118 C44 104, 56 94, 70 94 L186 94 C200 94, 212 104, 212 118 L212 126 C188 135, 166 118, 140 127 C114 136, 92 118, 68 127 C56 131, 48 129, 44 126 Z" fill="#f7e6d6" stroke="#22303c" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="176" r="10" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/><circle cx="110" cy="180" r="8" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/><circle cx="176" cy="175" r="9.5" fill="#e7cfa0" stroke="#c4933b" stroke-width="2.5"/><path d="M144 168 C144 148, 148 134, 148 106" stroke="#1f4d72" stroke-width="4.2" stroke-linecap="round"/><path d="M148 106 C148 86, 158 72, 174 68 C172 86, 162 98, 148 106 Z" fill="#2e8a96" stroke="#22303c" stroke-width="3.6" stroke-linejoin="round"/><path d="M148 110 C134 104, 124 94, 122 80 C136 84, 145 94, 148 110 Z" fill="#81b9bf" stroke="#22303c" stroke-width="3.4" stroke-linejoin="round"/><path d="M68 158 C78 148, 92 152, 98 160" stroke="#a83832" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/><path d="M160 156 C170 148, 184 150, 192 158" stroke="#1f4d72" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/></g><g transform="translate(114, 90) rotate(-26)"><rect x="-12" y="34" width="24" height="58" rx="10" fill="#1f4d72" stroke="#22303c" stroke-width="4.2"/><rect x="-12" y="42" width="24" height="10" fill="#c4933b" stroke="#22303c" stroke-width="3"/><line x1="-4" y1="62" x2="-4" y2="82" stroke="#2e8a96" stroke-width="3" stroke-linecap="round"/><line x1="4" y1="62" x2="4" y2="82" stroke="#2e8a96" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-6" r="44" fill="#c4933b" stroke="#22303c" stroke-width="4.5"/><circle cx="0" cy="-6" r="35" fill="#1f4d72" stroke="#22303c" stroke-width="3"/><circle cx="0" cy="-6" r="29" fill="#d8eff1" stroke="#2e8a96" stroke-width="2.6"/><circle cx="0" cy="-6" r="14" fill="none" stroke="#1f4d72" stroke-width="2.2" stroke-dasharray="4 4" opacity="0.7"/><path d="M-16 -18 C-11 -26, -1 -28, 8 -25" stroke="#fbfaf7" stroke-width="5.5" stroke-linecap="round"/><circle cx="-18" cy="-8" r="3.5" fill="#fbfaf7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="der-title">
+  <title id="der-title">آیکون درس پوست</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="70" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#f5eee3" opacity="0.88"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Anatomical skin cross-section layers -->
+  <g transform="translate(0, 6)">
+    <!-- Subcutaneous hypodermis -->
+    <rect x="48" y="130" width="160" height="66" rx="18" fill="#f3e5c7" stroke="#1c2a36" stroke-width="3.5"/>
+    <path d="M48 172 H208 V178 A18 18 0 0 1 190 196 H66 A18 18 0 0 1 48 178 Z" fill="#e5d0a6" opacity="0.58"/>
+    <!-- Dermis wave layer -->
+    <path d="M48 134 C48 122, 58 114, 70 114 H186 C198 114, 208 122, 208 134 V152 C186 160, 166 144, 142 152 C118 160, 96 144, 72 152 C60 156, 52 154, 48 152 Z" fill="#e8c7ae" stroke="#1c2a36" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Epidermis top layer -->
+    <path d="M48 118 C48 105, 59 96, 72 96 H184 C197 96, 208 105, 208 118 V126 C184 134, 164 118, 138 126 C112 134, 92 118, 68 126 C58 130, 52 128, 48 126 Z" fill="#f7e7d8" stroke="#1c2a36" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="66" y1="103" x2="188" y2="103" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+    <!-- Adipose lobules -->
+    <g fill="#e5c88c" stroke="#c4933b" stroke-width="2">
+      <circle cx="80" cy="174" r="9"/><circle cx="108" cy="178" r="7.5"/>
+      <circle cx="176" cy="174" r="9"/><circle cx="150" cy="179" r="6.5"/>
+    </g>
+    <!-- Dermal capillary loops -->
+    <path d="M68 158 C76 146, 90 148, 96 158" stroke="#a83832" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
+    <path d="M162 156 C170 146, 184 148, 190 156" stroke="#1f4d72" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
+    <!-- Graceful hair follicle & botanical leaves accent -->
+    <path d="M146 168 C146 148, 149 132, 149 102" stroke="#1c2a36" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M149 104 C150 84, 160 72, 174 68 C172 86, 162 98, 149 104 Z" fill="#2e8a96" stroke="#1c2a36" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M149 108 C136 102, 127 92, 125 80 C138 84, 146 94, 149 108 Z" fill="#7cb8bf" stroke="#1c2a36" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+  <!-- Sleek clinical dermatoscope lens -->
+  <g transform="translate(114, 92) rotate(-26)">
+    <rect x="-11" y="34" width="22" height="54" rx="9" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.4"/>
+    <rect x="-11" y="42" width="22" height="9" fill="#c4933b" stroke="#1c2a36" stroke-width="2.4"/>
+    <line x1="-4" y1="60" x2="-4" y2="78" stroke="#68b6bf" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="4" y1="60" x2="4" y2="78" stroke="#68b6bf" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="0" cy="-6" r="42" fill="#c4933b" stroke="#1c2a36" stroke-width="3.5"/>
+    <circle cx="0" cy="-6" r="34" fill="#1f4d72" stroke="#1c2a36" stroke-width="2.6"/>
+    <circle cx="0" cy="-6" r="28" fill="#d9eef0" stroke="#2e8a96" stroke-width="2.2"/>
+    <circle cx="0" cy="-6" r="14" stroke="#1f4d72" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.72"/>
+    <path d="M-16 -18 C-10 -25, -1 -27, 8 -24" stroke="#fcfaf4" stroke-width="4.4" stroke-linecap="round"/>
+    <circle cx="-18" cy="-8" r="3" fill="#fcfaf4"/>
+  </g>
+</svg>

@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="M12 18 C12 14, 15 11, 19 11 L35 11 C37 11, 39 12, 40.5 13.5 L52 25 C55 28, 55 32, 52 35 L35 52 C32 55, 28 55, 25 52 L13.5 40.5 C12 39, 11 37, 11 35 Z" fill="#f3e5c7" stroke="#1b2836" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="4.2" fill="#fbfaf7" stroke="#1f4d72" stroke-width="2.8"/><path d="M30 34 L41 45 M37 27 L46 36" stroke="#1f4d72" stroke-width="3.2" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>جزئیات سؤال</title>
+  <defs>
+    <linearGradient id="info-bg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#f7ebd0"/>
+      <stop offset="100%" stop-color="#e5cc99"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="48" height="48" rx="15" fill="url(#info-bg)"/>
+  <rect x="8.8" y="8.8" width="46.4" height="46.4" rx="14.2" stroke="#c4933b" stroke-opacity="0.45" stroke-width="1.4"/>
+  <circle cx="32" cy="21.5" r="3.4" fill="#1f4d72"/>
+  <path d="M32 30.5V43.5" stroke="#1f4d72" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M27 30.5H32M27.5 43.5H36.5" stroke="#1f4d72" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+</svg>

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="26" fill="#d9eae1" stroke="#2d7a55" stroke-width="3.2"/><circle cx="32" cy="32" r="20" fill="#2d7a55"/><path d="M21 32.5 L28.5 40 L43.5 24" fill="none" stroke="#fbfaf7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>پاسخ صحیح</title>
+  <defs>
+    <linearGradient id="ok-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#3c996c"/>
+      <stop offset="100%" stop-color="#226645"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="26" fill="#dcece3"/>
+  <circle cx="32" cy="32" r="21" fill="url(#ok-grad)"/>
+  <circle cx="32" cy="32" r="20.2" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.2"/>
+  <path d="M22.5 32.5L29 39L42 25.2" stroke="#fbfaf7" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

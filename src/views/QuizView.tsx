@@ -786,7 +786,7 @@ export default function QuizView() {
               forceTick((n) => n + 1);
             }}
           >
-            <img src="icons/sections/quiz_list.svg" alt="" width="18" height="18" />
+            <img src="icons/sections/quiz_list.svg?v=84" alt="" width="18" height="18" />
             <span>{state.quizPaletteOpen ? "بستن لیست تست‌ها" : "لیست تست‌ها"}</span>
           </button>
 
@@ -891,11 +891,11 @@ export default function QuizView() {
           </div>
           <div className="quiz-head-tools">
             <span className="quiz-stat-pill is-ok" title="دفعات پاسخ صحیح">
-              <img src="icons/sections/quiz_ok.svg" alt="" width="16" height="16" />
+              <img src="icons/sections/quiz_ok.svg?v=84" alt="" width="16" height="16" />
               <span className="tabular">{toFaDigits(qStat.ok || 0)}</span>
             </span>
             <span className="quiz-stat-pill is-err" title="دفعات پاسخ غلط">
-              <img src="icons/sections/quiz_err.svg" alt="" width="16" height="16" />
+              <img src="icons/sections/quiz_err.svg?v=84" alt="" width="16" height="16" />
               <span className="tabular">{toFaDigits(qStat.err || 0)}</span>
             </span>
             <button
@@ -909,7 +909,7 @@ export default function QuizView() {
                 forceTick((n) => n + 1);
               }}
             >
-              <img src="icons/sections/quiz_info.svg" alt="" width="18" height="18" />
+              <img src="icons/sections/quiz_info.svg?v=84" alt="" width="18" height="18" />
             </button>
             <button
               type="button"

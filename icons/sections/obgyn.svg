@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="obg-title">
+  <title id="obg-title">آیکون درس زنان و زایمان</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#f5e9e6" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Option 8 style: dignified expectant mother silhouette (NO stethoscope, WITH fetus inside womb) -->
+  <!-- Neat hair bun -->
+  <circle cx="94" cy="68" r="13" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.4"/>
+  <path d="M88 64 C90 60, 95 58, 99 61" stroke="#6ea2c7" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+  <!-- Graceful head profile facing right -->
+  <circle cx="118" cy="74" r="19" fill="#f5e2cc" stroke="#1c2a36" stroke-width="3.4"/>
+  <path d="M99 73 C101 55, 124 51, 135 64 C124 60, 110 64, 99 73 Z" fill="#1f4d72" stroke="#1c2a36" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M124 75 Q128 78 132 75" stroke="#1c2a36" stroke-width="2.1" stroke-linecap="round"/>
+  <!-- Dignified Prussian-blue maternity coat -->
+  <path d="M104 98 C92 108, 88 130, 90 156 C90 172, 88 186, 84 196 H150 C156 184, 174 168, 174 144 C174 120, 156 104, 136 98 C126 94, 114 94, 104 98 Z" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Shaded inner coat drape -->
+  <path d="M92 152 C92 170, 90 184, 86 194 H116 C110 178, 104 158, 104 134 C104 118, 106 108, 108 100 C96 110, 92 130, 92 152 Z" fill="#153752" opacity="0.58"/>
+  <!-- Soft teal shoulder collar highlight -->
+  <path d="M108 100 C116 104, 128 104, 136 100" stroke="#2e8a96" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Warm illuminated ivory womb panel -->
+  <path d="M134 114 C156 114, 171 129, 171 148 C171 168, 155 184, 132 184 C113 184, 104 170, 106 150 C108 129, 118 114, 134 114 Z" fill="#fcfaf4" stroke="#c4933b" stroke-width="2.8"/>
+  <!-- Delicate dashed amniotic arc inside womb -->
+  <path d="M119 131 C132 120, 154 124, 161 140 C167 154, 158 172, 140 177" stroke="#d9b26f" stroke-width="1.8" stroke-dasharray="3.5 4" stroke-linecap="round" opacity="0.72"/>
+  <!-- Serene curled fetus silhouette (clean Scrub ink style, zero cartoon face) -->
+  <g transform="translate(138, 150)">
+    <!-- Curved fetal back & curled body -->
+    <path d="M-4 12 C-16 8, -20 -6, -12 -16 C-6 -24, 8 -24, 14 -14 C20 -4, 16 8, 6 12 C2 14, -2 13, -4 12 Z" fill="#e9b9a6" stroke="#1c2a36" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Head -->
+    <circle cx="5" cy="14" r="9.5" fill="#f3d2c3" stroke="#1c2a36" stroke-width="2.4"/>
+    <!-- Serene eye curve -->
+    <path d="M7 14 Q9.5 16 11.5 14" stroke="#1c2a36" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Tiny folded arm highlight -->
+    <path d="M-2 -4 C4 -4, 9 0, 10 5" stroke="#1c2a36" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+    <path d="M-11 -12 C-14 -4, -12 4, -5 8" stroke="#fcfaf4" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <!-- Subtle teal umbilical cord & ochre placenta dot -->
+    <path d="M-4 2 C-14 4, -20 -4, -18 -14" stroke="#2e8a96" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Tender cradling hand hugging belly -->
+  <path d="M100 132 C94 152, 102 178, 128 184" stroke="#f5e2cc" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M100 132 C94 152, 102 178, 128 184" stroke="#1c2a36" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <!-- Small gold spark top right -->
+  <circle cx="178" cy="84" r="5" fill="#c4933b" stroke="#1c2a36" stroke-width="1.8"/>
+  <circle cx="190" cy="98" r="3" fill="#2e8a96"/>
+</svg>

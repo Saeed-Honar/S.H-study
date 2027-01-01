@@ -1,17 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="hem-title">
   <title id="hem-title">آیکون درس خون و انکولوژی</title>
   <rect width="256" height="256" fill="#fbfaf7"/>
-  <ellipse cx="128" cy="215" rx="68" ry="11" fill="#e6dfd0" opacity="0.72"/>
-  <circle cx="128" cy="126" r="80" fill="#f7ecea" opacity="0.82"/>
-  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/>
-  <!-- Transfusion blood bag -->
-  <rect x="114" y="48" width="28" height="18" rx="6" fill="#1f4d72" stroke="#22303c" stroke-width="3.2"/>
-  <rect x="82" y="64" width="92" height="120" rx="22" fill="#fcfaf4" stroke="#22303c" stroke-width="4.6"/>
-  <path d="M86 112 C104 104, 152 122, 170 112 V162 A18 18 0 0 1 152 180 H104 A18 18 0 0 1 86 162 Z" fill="#a83832"/>
-  <path d="M86 112 C104 104, 152 122, 170 112" stroke="#c95b54" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M128 184 V198 C128 205, 138 207, 148 203" stroke="#a83832" stroke-width="4.6" stroke-linecap="round" fill="none"/>
-  <rect x="108" y="84" width="40" height="40" rx="10" fill="#fcfaf4" stroke="#22303c" stroke-width="3.2"/>
-  <path d="M128 94 V114 M118 104 H138" stroke="#a83832" stroke-width="4.6" stroke-linecap="round"/>
-  <circle cx="104" cy="152" r="5" fill="#fcfaf4" opacity="0.65"/>
-  <circle cx="116" cy="162" r="3.2" fill="#fcfaf4" opacity="0.65"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#f7ecea" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Hanging eyelet loop -->
+  <path d="M118 52 C118 44, 138 44, 138 52" stroke="#1c2a36" stroke-width="3" stroke-linecap="round"/>
+  <!-- Top transfusion ports -->
+  <rect x="98" y="54" width="14" height="12" rx="4" fill="#2e8a96" stroke="#1c2a36" stroke-width="2.6"/>
+  <rect x="144" y="54" width="14" height="12" rx="4" fill="#c4933b" stroke="#1c2a36" stroke-width="2.6"/>
+  <rect x="118" y="50" width="20" height="16" rx="5" fill="#1f4d72" stroke="#1c2a36" stroke-width="2.8"/>
+  <!-- Tubing below bag -->
+  <path d="M128 182 V198 C128 206, 140 208, 152 203 C162 199, 166 190, 166 184" stroke="#1c2a36" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+  <path d="M128 182 V198 C128 206, 140 208, 152 203 C162 199, 166 190, 166 184" stroke="#a83832" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  <!-- Drip collar -->
+  <rect x="122" y="180" width="12" height="10" rx="3" fill="#c4933b" stroke="#1c2a36" stroke-width="2.4"/>
+  <!-- Main blood bag body -->
+  <rect x="82" y="64" width="92" height="118" rx="22" fill="#fcfaf4" stroke="#1c2a36" stroke-width="3.5"/>
+  <!-- Inner translucent plastic rim -->
+  <rect x="86" y="68" width="84" height="110" rx="18" stroke="#dce5ea" stroke-width="2"/>
+  <!-- Layered crimson blood level -->
+  <path d="M85.5 110 C104 102, 152 120, 170.5 110 V162 A18 18 0 0 1 152.5 178.5 H103.5 A18 18 0 0 1 85.5 162 Z" fill="#a83832"/>
+  <path d="M85.5 142 C108 134, 148 150, 170.5 140 V162 A18 18 0 0 1 152.5 178.5 H103.5 A18 18 0 0 1 85.5 162 Z" fill="#812621" opacity="0.62"/>
+  <path d="M86 110 C104 102, 152 120, 170 110" stroke="#dc7c74" stroke-width="3" stroke-linecap="round"/>
+  <!-- Subtle erythrocyte discs suspended inside -->
+  <ellipse cx="106" cy="148" rx="8" ry="5.5" transform="rotate(-18 106 148)" fill="#c95b54" stroke="#fcfaf4" stroke-width="1.3" opacity="0.88"/>
+  <ellipse cx="106" cy="148" rx="3.2" ry="1.8" transform="rotate(-18 106 148)" fill="#812621" opacity="0.65"/>
+  <ellipse cx="148" cy="158" rx="7" ry="4.8" transform="rotate(14 148 158)" fill="#c95b54" stroke="#fcfaf4" stroke-width="1.3" opacity="0.88"/>
+  <circle cx="127" cy="162" r="3" fill="#fcfaf4" opacity="0.7"/>
+  <!-- Side volume ticks -->
+  <g stroke="#fcfaf4" stroke-width="2" stroke-linecap="round" opacity="0.72">
+    <line x1="154" y1="126" x2="164" y2="126"/><line x1="158" y1="138" x2="164" y2="138"/>
+    <line x1="154" y1="150" x2="164" y2="150"/>
+  </g>
+  <!-- Crisp clinical label badge -->
+  <rect x="106" y="79" width="44" height="42" rx="10" fill="#fcfaf4" stroke="#1c2a36" stroke-width="2.6"/>
+  <path d="M128 89 V111 M117 100 H139" stroke="#a83832" stroke-width="4.6" stroke-linecap="round"/>
+  <!-- Specular glass sheen -->
+  <path d="M92 84 V144" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.58"/>
+  <!-- Floating RBC accent top right -->
+  <g transform="translate(194 82) rotate(18)">
+    <ellipse cx="0" cy="0" rx="12" ry="8.5" fill="#a83832" stroke="#1c2a36" stroke-width="2.6"/>
+    <ellipse cx="0" cy="0" rx="5" ry="2.8" fill="#7c231e"/>
+  </g>
 </svg>

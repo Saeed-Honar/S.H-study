@@ -15,6 +15,7 @@ import RoadmapView from "../src/views/RoadmapView";
 import { HubView } from "../src/views/HubView";
 import { LoginView } from "../src/views/LoginView";
 import { runHybridQuickSearch } from "../src/core/hybridSearch";
+import { renderMarkdown } from "../src/core/markdown";
 import { formatJalaliDate, formatPersianNumber } from "../src/core/utils";
 
 const ROOT = process.cwd();
@@ -346,5 +347,49 @@ describe("Full real-data React view integration", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(formatPersianNumber(10164)).toContain("۱۰");
     expect(formatJalaliDate("2026-12-29")).toMatch(/\d|[۰-۹]/);
+  });
+
+  it("highlights whole table rows without pin button and renders saved rows as tables in VaultView", () => {
+    const md = "| اصطلاح بالینی | معنی کوتاه |\n| --- | --- |\n| شبه‌دمانس | افت برگشت‌پذیر شناختی |";
+    const html = renderMarkdown(md, "m1_s1", true);
+    expect(html).not.toContain("tbl-row-save-btn");
+    expect(html).not.toContain("tbl-pin-head");
+    expect(html).toContain('class="info-chunk table-row-chunk');
+    expect(html).toContain("data-row-headers=");
+    expect(html).toContain("data-row-cells=");
+    expect(html).not.toContain("table-chunk");
+
+    state.savedTab = "chunks";
+    state.savedSearch = "";
+    state.profile = {
+      ...defaultProfile("qa_local"),
+      savedChunks: {
+        r_new: {
+          id: "r_new",
+          sourceType: "course",
+          courseId: "psychiatry",
+          chapterTitle: "علائم بالینی",
+          text: "اصطلاح: دلیریوم | ویژگی: شروع حاد",
+          tableHeaders: ["اصطلاح", "ویژگی"],
+          tableCells: ["دلیریوم", "شروع حاد"],
+          savedAt: 200
+        },
+        psy_t1_r2: {
+          id: "psy_t1_r2",
+          sourceType: "course",
+          courseId: "psychiatry",
+          chapterTitle: "علائم و نشانه‌های روانپزشکی",
+          text: "اصطلاح بالینی: شبه‌دمانس (Pseudodementia) | معنی کوتاه و فرقش: افت ظاهری و برگشت‌پذیر شناختی",
+          savedAt: 100
+        }
+      }
+    };
+    render(<VaultView />);
+    expect(screen.getByRole("columnheader", { name: "اصطلاح" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "دلیریوم" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "اصطلاح بالینی" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "معنی کوتاه و فرقش" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "شبه‌دمانس (Pseudodementia)" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "افت ظاهری و برگشت‌پذیر شناختی" })).toBeInTheDocument();
   });
 });

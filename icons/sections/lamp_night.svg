@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="29" fill="#1b3f60" stroke="#c4933b" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="#234f77"/><path d="M38.5 16 A15.5 15.5 0 1 0 47.5 41.5 A12.5 12.5 0 1 1 38.5 16 Z" fill="#f7cf73" stroke="#fff8e3" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>ایده ۱ — چراغ مطالعه شب</title>
+  <defs>
+    <linearGradient id="dn-shade" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#2e658f"/>
+      <stop offset="100%" stop-color="#173854"/>
+    </linearGradient>
+  </defs>
+  <!-- Calm night lamp + glowing crescent -->
+  <rect x="19" y="51" width="26" height="5" rx="2.5" fill="#1f4d72"/>
+  <path d="M32 26 V51" stroke="#1f4d72" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M21 12 H43 L48 27 H16 Z" fill="url(#dn-shade)"/>
+  <rect x="27" y="9" width="10" height="4" rx="2" fill="#c4933b"/>
+  <ellipse cx="32" cy="27" rx="9" ry="2.4" fill="#f2cf78"/>
+  <!-- Soft floating crescent & star beside lamp -->
+  <path d="M48 33 A7.5 7.5 0 1 0 53 45 A6 6 0 1 1 48 33 Z" fill="#c4933b"/>
+  <circle cx="15" cy="36" r="1.8" fill="#2e8a96"/>
+  <circle cx="52" cy="18" r="1.6" fill="#c4933b"/>
+</svg>

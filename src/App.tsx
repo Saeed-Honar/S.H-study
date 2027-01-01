@@ -138,7 +138,7 @@ function TopStatsChips({
       <div className="stat-chip streak" title="روزهای پیوسته مطالعه">
         <img
           className="badge-art-img"
-          src="icons/sections/streak_pulse.svg?v=40"
+          src="icons/sections/streak_pulse.svg?v=84"
           alt=""
           width="24"
           height="24"
@@ -148,7 +148,7 @@ function TopStatsChips({
       <div className="stat-chip puzzle" title="امتیاز امروز (روزانه ریست می‌شود)">
         <img
           className="badge-art-img"
-          src="icons/sections/score_diamond.svg?v=41"
+          src="icons/sections/score_diamond.svg?v=84"
           alt=""
           width="24"
           height="24"
@@ -173,7 +173,7 @@ function TopStatsChips({
         onClick={(e) => onToggleTheme(e.currentTarget)}
       >
         <img
-          src={isDark ? "icons/sections/lamp_light.svg?v=40" : "icons/sections/lamp_night.svg?v=40"}
+          src={isDark ? "icons/sections/lamp_light.svg?v=84" : "icons/sections/lamp_night.svg?v=84"}
           alt=""
           width="32"
           height="32"

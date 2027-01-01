@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><rect width="256" height="256" fill="#fbfaf7"/><ellipse cx="128" cy="215" rx="70" ry="11" fill="#e6dfd0" opacity="0.72"/><circle cx="128" cy="126" r="80" fill="#e8f0f0" opacity="0.78"/><circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.5"/><g transform="translate(154, 128) rotate(12)"><path d="M-40 -48 C-40 -54, 40 -54, 40 -48 V4 C40 34, 18 54, 0 58 C-18 54, -40 34, -40 4 Z" fill="#1f4d72" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/><path d="M-24 -6 Q-14 2 -4 -6" stroke="#f3e5c7" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M4 -6 Q14 2 24 -6" stroke="#f3e5c7" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M0 -34 A7 7 0 1 0 7 -26 A5.2 5.2 0 1 1 0 -34 Z" fill="#c4933b"/><path d="M-12 24 Q0 18 12 24" stroke="#dfeff0" stroke-width="3.8" stroke-linecap="round" fill="none"/></g><g transform="translate(102, 124) rotate(-10)"><path d="M-42 -50 C-42 -56, 42 -56, 42 -50 V4 C42 36, 20 56, 0 60 C-20 56, -42 36, -42 4 Z" fill="#fcfaf4" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/><path d="M-41 -36 C-16 -24, 16 -24, 41 -36 V-50 C41 -55, -41 -55, -41 -50 Z" fill="#2e8a96" stroke="#22303c" stroke-width="3.4"/><circle cx="0" cy="-38" r="5" fill="#c4933b"/><path d="M-24 -4 Q-14 -14 -4 -4" stroke="#1f4d72" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M4 -4 Q14 -14 24 -4" stroke="#1f4d72" stroke-width="4.2" stroke-linecap="round" fill="none"/><ellipse cx="-24" cy="10" rx="7" ry="4" fill="#e4948d" opacity="0.58"/><ellipse cx="24" cy="10" rx="7" ry="4" fill="#e4948d" opacity="0.58"/><path d="M-16 20 Q0 36 16 20" stroke="#1f4d72" stroke-width="4.4" stroke-linecap="round" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="psy-title">
+  <title id="psy-title">آیکون درس روانپزشکی</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#e6efee" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Polished signature Scrub twin theatrical psychiatry masks -->
+  <!-- Dark contemplative mask (back right) -->
+  <g transform="translate(154, 128) rotate(12)">
+    <path d="M-40 -48 C-40 -54, 40 -54, 40 -48 V4 C40 34, 18 54, 0 58 C-18 54, -40 34, -40 4 Z" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Deep inner contour shade -->
+    <path d="M24 -50 H38 V4 C38 30, 19 49, 2 55 C14 40, 22 20, 24 -50 Z" fill="#153752" opacity="0.62"/>
+    <path d="M-28 -42 H10" stroke="#7fb0d1" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+    <!-- Brass crescent emblem on forehead -->
+    <path d="M4 -36 A8 8 0 1 0 11 -24 A6.2 6.2 0 1 1 4 -36 Z" fill="#c4933b"/>
+    <circle cx="13" cy="-32" r="1.8" fill="#f7e4b2"/>
+    <path d="M-24 -6 Q-14 3 -4 -6" stroke="#f5e7ca" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+    <path d="M4 -6 Q14 3 24 -6" stroke="#f5e7ca" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+    <path d="M-13 24 Q0 16 13 24" stroke="#dfeff0" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Soft light serene mask (front left) -->
+  <g transform="translate(102, 124) rotate(-10)">
+    <path d="M-42 -50 C-42 -56, 42 -56, 42 -50 V4 C42 36, 20 56, 0 60 C-20 56, -42 36, -42 4 Z" fill="#fcfaf4" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Delicate lower cream shading -->
+    <path d="M-40 6 C-34 32, -16 50, 0 58 C18 52, 36 34, 40 6 C22 30, -22 30, -40 6 Z" fill="#ece2ce" opacity="0.58"/>
+    <!-- Teal crown band -->
+    <path d="M-41 -36 C-16 -24, 16 -24, 41 -36 V-50 C41 -55, -41 -55, -41 -50 Z" fill="#2e8a96" stroke="#1c2a36" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M-30 -44 C-12 -39, 12 -39, 30 -44" stroke="#9cd4d9" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+    <circle cx="0" cy="-38" r="5.5" fill="#c4933b" stroke="#1c2a36" stroke-width="1.8"/>
+    <circle cx="0" cy="-38" r="2" fill="#fff7e2"/>
+    <path d="M-24 -3 Q-14 -13 -4 -3" stroke="#1f4d72" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+    <path d="M4 -3 Q14 -13 24 -3" stroke="#1f4d72" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="-24" cy="10" rx="6.8" ry="3.8" fill="#e4948d" opacity="0.5"/>
+    <ellipse cx="24" cy="10" rx="6.8" ry="3.8" fill="#e4948d" opacity="0.5"/>
+    <path d="M-16 20 Q0 35 16 20" stroke="#1f4d72" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

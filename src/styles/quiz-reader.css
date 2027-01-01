@@ -272,7 +272,7 @@
   color: var(--text-muted);
   border: 1px solid var(--border);
 }
-.quiz-stem, .quiz-options, .quiz-opt-btn, .quiz-explanation-box, .quiz-exp-content, .exp-options-list, .info-chunk {
+.quiz-stem, .quiz-options, .quiz-opt-btn, .quiz-explanation-box, .quiz-exp-content, .exp-options-list, .info-chunk:not(.table-row-chunk) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -740,7 +740,7 @@ body.theme-dark .quiz-ref-warning {
   touch-action: pan-y;
 }
 .lesson-card.full-scroll-mode .book-body,
-.lesson-card.full-scroll-mode .info-chunk {
+.lesson-card.full-scroll-mode .info-chunk:not(.table-row-chunk) {
   touch-action: pan-y;
 }
 
@@ -1303,6 +1303,15 @@ body.theme-dark .quiz-ref-warning {
   margin: 0 -1px;
   transition: background var(--dur-fast) ease;
   touch-action: manipulation;
+}
+.info-chunk.table-row-chunk {
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x pan-y;
 }
 .info-chunk.saved { background: var(--hl-bg); box-shadow: inset 0 -1px 0 var(--hl-line); }
 

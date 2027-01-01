@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80"><path d="M40 7 L68 18 V41 C68 57.5 55.5 68.5 40 74 C24.5 68.5 12 57.5 12 41 V18 Z" fill="#c4933b" stroke="#22303c" stroke-width="3.2" stroke-linejoin="round"/><path d="M40 13 L62 21.5 V40.5 C62 53.5 52 62.8 40 67.6 C28 62.8 18 53.5 18 40.5 V21.5 Z" fill="#1f4d72" stroke="#f6ebd2" stroke-width="2" stroke-linejoin="round"/><path d="M40 16.5 L58.5 23.8 V39.5 C58.5 50 51 58.2 40 62.8 Z" fill="#2e8a96" opacity="0.42"/><rect x="33.5" y="23.5" width="13" height="32" rx="4" fill="#fffaf0"/><rect x="24" y="33" width="32" height="13" rx="4" fill="#fffaf0"/><path d="M27.5 39.5 H33.8 L36.6 33.8 L41.2 45.2 L44.4 39.5 H52.5" fill="none" stroke="#c4933b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53.5" cy="24.5" r="2.6" fill="#fffaf0"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" fill="none">
+  <title>نشان امتیاز</title>
+  <defs>
+    <linearGradient id="sd-rim" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#ebd091"/>
+      <stop offset="50%" stop-color="#c4933b"/>
+      <stop offset="100%" stop-color="#8f631d"/>
+    </linearGradient>
+    <linearGradient id="sd-body" x1="15%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#2c638c"/>
+      <stop offset="55%" stop-color="#1b4668"/>
+      <stop offset="100%" stop-color="#112f48"/>
+    </linearGradient>
+    <linearGradient id="sd-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ba7b2" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#1b4668" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 7L67 17.5V40C67 56.5 55.2 68 40 73.5C24.8 68 13 56.5 13 40V17.5L40 7Z" fill="url(#sd-rim)"/>
+  <path d="M40 12.2L61.6 20.6V39.6C61.6 52.8 51.8 62.2 40 67.2C28.2 62.2 18.4 52.8 18.4 39.6V20.6L40 12.2Z" fill="url(#sd-body)"/>
+  <path d="M40 14.5L59.4 22.2V38.8C59.4 49.5 51.6 57.6 40 62.6V14.5Z" fill="url(#sd-sheen)"/>
+  <path d="M40 12.2L61.6 20.6V39.6C61.6 52.8 51.8 62.2 40 67.2C28.2 62.2 18.4 52.8 18.4 39.6V20.6L40 12.2Z" stroke="#fff7e2" stroke-opacity="0.4" stroke-width="1.2"/>
+  <rect x="34.2" y="24.5" width="11.6" height="30" rx="3.8" fill="#fbfaf7"/>
+  <rect x="25" y="33.7" width="30" height="11.6" rx="3.8" fill="#fbfaf7"/>
+  <path d="M27.8 39.5H33.6L36.4 34L40.8 45L44 39.5H52.2" stroke="#c4933b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

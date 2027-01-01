@@ -1,1 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><rect width="256" height="256" fill="#fbfaf7"/><ellipse cx="128" cy="215" rx="68" ry="11" fill="#e6dfd0" opacity="0.72"/><circle cx="128" cy="126" r="80" fill="#e8f0f0" opacity="0.78"/><circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/><g stroke="#22303c" stroke-width="4.4" stroke-linejoin="round"><circle cx="82" cy="70" r="21" fill="#e4c6aa"/><circle cx="174" cy="70" r="21" fill="#e4c6aa"/></g><circle cx="82" cy="70" r="11" fill="#c99f7b"/><circle cx="174" cy="70" r="11" fill="#c99f7b"/><path d="M84 156 C80 128, 100 116, 128 116 C156 116, 176 128, 172 156 C170 184, 154 202, 128 202 C102 202, 86 184, 84 156 Z" fill="#f3e5c7" stroke="#22303c" stroke-width="4.5" stroke-linejoin="round"/><path d="M88 156 C88 136, 104 126, 128 126 C152 126, 168 136, 168 156 C168 176, 156 196, 128 196 C100 196, 88 176, 88 156 Z" fill="#fcfaf4" opacity="0.55"/><ellipse cx="128" cy="166" rx="28" ry="26" fill="#dfeff0" stroke="#2e8a96" stroke-width="2.6"/><path d="M84 142 C66 146, 62 168, 76 178 C84 184, 94 176, 94 166" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 142 C190 146, 194 168, 180 178 C172 184, 162 176, 162 166" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="98" cy="199" rx="18" ry="11.5" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2"/><ellipse cx="98" cy="199" rx="9" ry="5.5" fill="#c99f7b"/><ellipse cx="158" cy="199" rx="18" ry="11.5" fill="#e4c6aa" stroke="#22303c" stroke-width="4.2"/><ellipse cx="158" cy="199" rx="9" ry="5.5" fill="#c99f7b"/><path d="M96 126 Q128 140 160 126" stroke="#2e8a96" stroke-width="11" stroke-linecap="round"/><path d="M96 126 Q128 140 160 126" stroke="#22303c" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.28"/><path d="M102 128 C98 152, 108 164, 128 164 C148 164, 158 152, 154 128" stroke="#1f4d72" stroke-width="5.2" stroke-linecap="round" fill="none"/><path d="M128 164 L128 176" stroke="#1f4d72" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="178" r="10.5" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/><circle cx="128" cy="178" r="4.8" fill="#fcfaf4" stroke="#22303c" stroke-width="2"/><ellipse cx="128" cy="96" rx="50" ry="44" fill="#f3e5c7" stroke="#22303c" stroke-width="4.6"/><path d="M94 74 C104 61, 120 58, 134 60" stroke="#fcfaf4" stroke-width="5" stroke-linecap="round" opacity="0.88"/><ellipse cx="128" cy="108" rx="22" ry="17" fill="#fcfaf4" stroke="#d9c6a5" stroke-width="2.4"/><circle cx="109" cy="92" r="5" fill="#22303c"/><circle cx="107.4" cy="90.2" r="1.6" fill="#fcfaf4"/><circle cx="147" cy="92" r="5" fill="#22303c"/><circle cx="145.4" cy="90.2" r="1.6" fill="#fcfaf4"/><ellipse cx="97" cy="103" rx="7.5" ry="4.5" fill="#e4948d" opacity="0.5"/><ellipse cx="159" cy="103" rx="7.5" ry="4.5" fill="#e4948d" opacity="0.5"/><path d="M120 100 C120 96, 136 96, 136 100 C136 105, 131 108, 128 108 C125 108, 120 105, 120 100 Z" fill="#1f4d72"/><ellipse cx="126" cy="99.5" rx="3" ry="1.4" fill="#7ea3bf" opacity="0.85"/><path d="M128 108 L128 113 M120 113 C123 118, 128 116, 128 113 C128 116, 133 118, 136 113" stroke="#22303c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(206, 56) scale(0.94)"><path d="M0 11 C0 11, -11 4, -11 -3 C-11 -8, -6 -11, -2.5 -8.5 C-1 -7.5, 0 -6, 0 -5 C0 -6, 1 -7.5, 2.5 -8.5 C6 -11, 11 -8, 11 -3 C11 4, 0 11, 0 11 Z" fill="#a83832" stroke="#22303c" stroke-width="2.8" stroke-linejoin="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="ped-title">
+  <title id="ped-title">آیکون درس اطفال</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#e6efee" opacity="0.9"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Polished signature Scrub Teddy Bear with Stethoscope -->
+  <!-- Ears -->
+  <circle cx="82" cy="70" r="20.5" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4"/>
+  <circle cx="82" cy="70" r="10.8" fill="#c79b74"/>
+  <circle cx="174" cy="70" r="20.5" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4"/>
+  <circle cx="174" cy="70" r="10.8" fill="#c79b74"/>
+  <!-- Body -->
+  <path d="M84 156 C80 128, 100 116, 128 116 C156 116, 176 128, 172 156 C170 184, 154 202, 128 202 C102 202, 86 184, 84 156 Z" fill="#f5e7ca" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Two-tone soft plush shadow along lower torso -->
+  <path d="M86 164 C90 188, 106 200, 128 200 C150 200, 166 188, 170 164 C156 184, 100 184, 86 164 Z" fill="#e3cfa8" opacity="0.62"/>
+  <ellipse cx="128" cy="166" rx="28" ry="25.5" fill="#e1f0f1" stroke="#2e8a96" stroke-width="2.4"/>
+  <path d="M112 154 C118 148, 134 147, 142 152" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+  <!-- Arms -->
+  <path d="M84 142 C66 146, 62 168, 76 178 C84 184, 94 176, 94 166" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M172 142 C190 146, 194 168, 180 178 C172 184, 162 176, 162 166" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Feet -->
+  <ellipse cx="98" cy="199" rx="18" ry="11.2" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4"/>
+  <ellipse cx="98" cy="199" rx="8.8" ry="5.2" fill="#c79b74"/>
+  <ellipse cx="158" cy="199" rx="18" ry="11.2" fill="#e4c6aa" stroke="#1c2a36" stroke-width="3.4"/>
+  <ellipse cx="158" cy="199" rx="8.8" ry="5.2" fill="#c79b74"/>
+  <!-- Teal clinical scarf/collar -->
+  <path d="M96 126 Q128 140 160 126" stroke="#1c2a36" stroke-width="13.5" stroke-linecap="round" fill="none"/>
+  <path d="M96 126 Q128 140 160 126" stroke="#2e8a96" stroke-width="8.8" stroke-linecap="round" fill="none"/>
+  <path d="M104 127 Q128 136 152 127" stroke="#8ecfd6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.72"/>
+  <!-- Stethoscope tubing & brass bell -->
+  <path d="M102 128 C98 152, 108 164, 128 164 C148 164, 158 152, 154 128" stroke="#1c2a36" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+  <path d="M102 128 C98 152, 108 164, 128 164 C148 164, 158 152, 154 128" stroke="#1f4d72" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+  <path d="M128 164 V176" stroke="#1f4d72" stroke-width="4.4" stroke-linecap="round"/>
+  <circle cx="128" cy="178" r="10.5" fill="#c4933b" stroke="#1c2a36" stroke-width="2.8"/>
+  <circle cx="128" cy="178" r="4.8" fill="#fcfaf4" stroke="#1c2a36" stroke-width="1.8"/>
+  <!-- Head -->
+  <ellipse cx="128" cy="96" rx="49.5" ry="43.5" fill="#f5e7ca" stroke="#1c2a36" stroke-width="3.5"/>
+  <path d="M84 114 C94 130, 110 138, 128 138 C146 138, 162 130, 172 114 C156 128, 100 128, 84 114 Z" fill="#e3cfa8" opacity="0.58"/>
+  <path d="M94 74 C104 62, 120 58, 134 60" stroke="#fcfaf4" stroke-width="4.4" stroke-linecap="round" opacity="0.9"/>
+  <!-- Muzzle & expressive features -->
+  <ellipse cx="128" cy="108" rx="22" ry="16.8" fill="#fcfaf4" stroke="#d8c3a0" stroke-width="2"/>
+  <circle cx="109" cy="92" r="4.8" fill="#1c2a36"/>
+  <circle cx="107.4" cy="90.2" r="1.6" fill="#fcfaf4"/>
+  <circle cx="147" cy="92" r="4.8" fill="#1c2a36"/>
+  <circle cx="145.4" cy="90.2" r="1.6" fill="#fcfaf4"/>
+  <ellipse cx="97" cy="103" rx="7.2" ry="4.2" fill="#e4948d" opacity="0.44"/>
+  <ellipse cx="159" cy="103" rx="7.2" ry="4.2" fill="#e4948d" opacity="0.44"/>
+  <path d="M120 100 C120 96, 136 96, 136 100 C136 105, 131 108, 128 108 C125 108, 120 105, 120 100 Z" fill="#1f4d72"/>
+  <ellipse cx="126" cy="99.5" rx="3" ry="1.4" fill="#89b5d4" opacity="0.88"/>
+  <path d="M128 108 V113 M120.5 113 C123 117.5, 128 115.8, 128 113 C128 115.8, 133 117.5, 135.5 113" stroke="#1c2a36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Little crimson heart -->
+  <g transform="translate(204, 58) scale(0.95)">
+    <path d="M0 11 C0 11, -11 4, -11 -3 C-11 -8, -6 -11, -2.5 -8.5 C-1 -7.5, 0 -6, 0 -5 C0 -6, 1 -7.5, 2.5 -8.5 C6 -11, 11 -8, 11 -3 C11 4, 0 11, 0 11 Z" fill="#a83832" stroke="#1c2a36" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M-6 -4 C-6 -6, -4 -7, -2.5 -6" stroke="#f0a8a2" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

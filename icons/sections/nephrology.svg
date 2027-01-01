@@ -1,33 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="nep-title">
   <title id="nep-title">آیکون درس کلیه</title>
   <rect width="256" height="256" fill="#fbfaf7"/>
-  <ellipse cx="128" cy="215" rx="70" ry="11" fill="#e6dfd0" opacity="0.72"/>
-  <circle cx="128" cy="126" r="80" fill="#e8f0f4" opacity="0.78"/>
-  <circle cx="128" cy="126" r="69" fill="none" stroke="#c4933b" stroke-width="2" stroke-dasharray="6 7" opacity="0.52"/>
-  <!-- Graduated fluid/electrolyte cylinder on left -->
-  <g transform="translate(88, 128)">
-    <rect x="-32" y="64" width="64" height="10" rx="5" fill="#1f4d72" stroke="#22303c" stroke-width="3.2"/>
-    <rect x="-24" y="-66" width="48" height="130" rx="10" fill="#fcfaf4" stroke="#22303c" stroke-width="4.6"/>
-    <!-- Liquid inside cylinder -->
-    <path d="M-21 0 C-10 -8, 10 8, 21 0 V58 A7 7 0 0 1 14 65 H-14 A7 7 0 0 1 -21 58 Z" fill="#2e8a96"/>
-    <path d="M-21 0 C-10 -8, 10 8, 21 0" stroke="#81b9bf" stroke-width="4.6" stroke-linecap="round"/>
-    <!-- Graduation marks -->
-    <path d="M-18 -40 H-4 M-18 -20 H4 M-18 0 H-4 M-18 20 H4 M-18 40 H-4" stroke="#22303c" stroke-width="3.2" stroke-linecap="round" opacity="0.75"/>
-    <!-- Bubbles -->
-    <circle cx="8" cy="30" r="4.5" fill="#dfeff0"/>
-    <circle cx="2" cy="14" r="3" fill="#dfeff0"/>
-    <!-- Rim -->
-    <rect x="-29" y="-72" width="58" height="10" rx="5" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#e6eff2" opacity="0.88"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
   </g>
-  <!-- Connecting flow tube from kidney to cylinder -->
-  <path d="M138 148 C138 166, 122 174, 112 162" stroke="#c4933b" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+  <!-- Connecting ureter/flow tube behind -->
+  <path d="M148 134 C144 166, 126 178, 108 164" stroke="#1c2a36" stroke-width="8.4" stroke-linecap="round" fill="none"/>
+  <path d="M148 134 C144 166, 126 178, 108 164" stroke="#c4933b" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- Graduated electrolyte cylinder on left -->
+  <g transform="translate(88, 128)">
+    <rect x="-32" y="64" width="64" height="10" rx="5" fill="#1f4d72" stroke="#1c2a36" stroke-width="2.8"/>
+    <rect x="-24" y="-64" width="48" height="128" rx="9" fill="#fcfaf4" stroke="#1c2a36" stroke-width="3.5"/>
+    <!-- Liquid with subtle depth -->
+    <path d="M-21.5 -2 C-10 -9, 10 7, 21.5 -2 V56 A6.5 6.5 0 0 1 15 62.5 H-15 A6.5 6.5 0 0 1 -21.5 56 Z" fill="#2e8a96"/>
+    <path d="M-21.5 28 C-8 22, 8 34, 21.5 28 V56 A6.5 6.5 0 0 1 15 62.5 H-15 A6.5 6.5 0 0 1 -21.5 56 Z" fill="#1f636d" opacity="0.52"/>
+    <path d="M-21 -2 C-10 -9, 10 7, 21 -2" stroke="#a6dce0" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Crisp calibration ticks -->
+    <g stroke="#1c2a36" stroke-width="2" stroke-linecap="round" opacity="0.65">
+      <line x1="-18" y1="-44" x2="-7" y2="-44"/><line x1="-18" y1="-26" x2="-2" y2="-26"/>
+      <line x1="-18" y1="-8" x2="-7" y2="-8"/><line x1="-18" y1="10" x2="-2" y2="10"/>
+      <line x1="-18" y1="28" x2="-7" y2="28"/><line x1="-18" y1="46" x2="-2" y2="46"/>
+    </g>
+    <!-- Glass highlight -->
+    <line x1="12" y1="-50" x2="12" y2="48" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="5" cy="24" r="3.6" fill="#e5f4f5"/><circle cx="-2" cy="40" r="2.4" fill="#e5f4f5"/>
+    <!-- Brass rim cap -->
+    <rect x="-29" y="-70" width="58" height="10" rx="5" fill="#c4933b" stroke="#1c2a36" stroke-width="2.8"/>
+  </g>
   <!-- Prominent anatomical kidney on right -->
-  <path d="M140 94 C148 64, 184 58, 202 82 C220 106, 218 152, 194 172 C176 186, 146 178, 140 152 C136 138, 152 134, 152 120 C152 106, 136 106, 140 94 Z" fill="#a83832" stroke="#22303c" stroke-width="4.6" stroke-linejoin="round"/>
-  <path d="M192 94 C202 114, 202 142, 188 158" stroke="#fcfaf4" stroke-width="4.6" stroke-linecap="round" opacity="0.76"/>
-  <path d="M164 80 C176 78, 184 82, 188 88" stroke="#c95b54" stroke-width="4.6" stroke-linecap="round"/>
-  <!-- Hilum dot -->
-  <circle cx="148" cy="120" r="7" fill="#c4933b" stroke="#22303c" stroke-width="3.2"/>
-  <circle cx="148" cy="120" r="2.8" fill="#fcfaf4"/>
-  <!-- Small floating sparkle drop -->
-  <path d="M132 64 C132 64, 123 75, 123 82 A9 9 0 0 0 141 82 C141 75, 132 64, 132 64 Z" fill="#2e8a96" stroke="#22303c" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M140 94 C150 62, 184 58, 202 82 C220 106, 218 152, 194 172 C176 186, 146 178, 140 152 C136 138, 152 134, 152 120 C152 106, 136 106, 140 94 Z" fill="#a83832" stroke="#1c2a36" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Shaded inner rim -->
+  <path d="M144 150 C150 174, 176 182, 193 170 C208 158, 214 136, 212 114 C208 140, 196 164, 176 168 C162 170, 150 162, 144 150 Z" fill="#7c2520" opacity="0.52"/>
+  <!-- Subtle calyx cutaway arc -->
+  <path d="M162 96 C174 96, 182 106, 182 122 C182 138, 174 148, 162 148" stroke="#f7e2d8" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
+  <path d="M162 114 H174 M162 130 H174" stroke="#f7e2d8" stroke-width="2.2" stroke-linecap="round" opacity="0.62"/>
+  <!-- Highlight curve -->
+  <path d="M192 92 C202 112, 202 136, 192 152" stroke="#e89f97" stroke-width="3.4" stroke-linecap="round" opacity="0.75"/>
+  <!-- Renal vein & artery stubs -->
+  <path d="M138 112 H152" stroke="#1f4d72" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M138 124 H152" stroke="#c95b54" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="151" cy="120" r="6.8" fill="#c4933b" stroke="#1c2a36" stroke-width="2.6"/>
+  <circle cx="151" cy="120" r="2.6" fill="#fcfaf4"/>
+  <!-- Clean water droplet accent -->
+  <path d="M130 62 C130 62, 121 73, 121 80 A9 9 0 0 0 139 80 C139 73, 130 62, 130 62 Z" fill="#2e8a96" stroke="#1c2a36" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M126 78 C126 75, 128 72, 129 71" stroke="#fcfaf4" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
 </svg>

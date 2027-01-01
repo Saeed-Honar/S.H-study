@@ -1,10 +1,28 @@
 import { type MouseEvent, type TouchEvent, useRef } from "react";
 import { modalState, notify } from "../core/store";
 
+export interface ChunkHighlightMeta {
+  tableHeaders?: string[];
+  tableCells?: string[];
+}
+
 interface MarkdownHtmlProps {
   html: string;
   className?: string;
-  onChunkDoubleClick?: (chunkId: string, chunkText: string, el: HTMLElement) => void;
+  onChunkDoubleClick?: (chunkId: string, chunkText: string, el: HTMLElement, meta?: ChunkHighlightMeta) => void;
+}
+
+function parseJsonStringArray(raw?: string): string[] | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every((x) => typeof x === "string")) {
+      return parsed;
+    }
+  } catch {
+    /* ignore malformed attribute */
+  }
+  return undefined;
 }
 
 export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: MarkdownHtmlProps) {
@@ -21,29 +39,19 @@ export function MarkdownHtml({ html, className = "", onChunkDoubleClick }: Markd
     const text = chunk.dataset.chunkText || chunk.textContent || "";
     if (cid && text.trim()) {
       lastToggleAtRef.current = now;
-      onChunkDoubleClick(cid, text.trim(), chunk);
+      const tableHeaders = parseJsonStringArray(chunk.dataset.rowHeaders);
+      const tableCells = parseJsonStringArray(chunk.dataset.rowCells);
+      const meta =
+        tableHeaders && tableCells && tableHeaders.length > 0 && tableHeaders.length === tableCells.length
+          ? { tableHeaders, tableCells }
+          : undefined;
+      onChunkDoubleClick(cid, text.trim(), chunk, meta);
     }
   };
 
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
-    const rowBtn = target.closest(".tbl-row-save-btn") as HTMLButtonElement | null;
-    if (rowBtn && onChunkDoubleClick) {
-      e.preventDefault();
-      e.stopPropagation();
-      const cid = rowBtn.dataset.rowChunkId || "";
-      const text = rowBtn.dataset.rowChunkText || "";
-      if (cid && text.trim()) {
-        onChunkDoubleClick(cid, text.trim(), rowBtn);
-        const tr = rowBtn.closest("tr");
-        const isNowSaved = rowBtn.classList.contains("saved");
-        tr?.classList.toggle("tbl-row-saved", isNowSaved);
-        const svg = rowBtn.querySelector("svg");
-        if (svg) svg.setAttribute("fill", isNowSaved ? "currentColor" : "none");
-      }
-      return;
-    }
     const zoomImg = target.closest("[data-zoom]") as HTMLImageElement | null;
     if (zoomImg) {
       const src = zoomImg.getAttribute("data-zoom") || zoomImg.getAttribute("src");

@@ -98,13 +98,50 @@ body.theme-dark ::-webkit-scrollbar-thumb {
   contain-intrinsic-size: 64px;
 }
 
-/* Responsive horizontal scroll for markdown tables on narrow phones */
-.book-body table,
-.quiz-exp-content table {
+/* Responsive horizontal scroll for markdown tables on narrow phones (single scroll wrapper) */
+.book-body > table,
+.quiz-exp-content > table {
   display: block;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   max-width: 100%;
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+.table-wrap > table {
+  display: table;
+  overflow: visible;
+  width: 100%;
+  min-width: 100%;
+}
+
+.table-wrap,
+.table-wrap table,
+.table-wrap thead,
+.table-wrap tbody,
+.table-wrap tr,
+.table-wrap th,
+.table-wrap td,
+.lesson-card.full-scroll-mode .table-wrap,
+.lesson-card.full-scroll-mode .table-wrap * {
+  touch-action: pan-x pan-y;
+}
+
+@media (max-width: 640px) {
+  .book-body .table-wrap > table,
+  .quiz-exp-content .table-wrap > table {
+    min-width: max-content;
+  }
 }
 
 /* Guarantee comfortable minimum touch targets on mobile without bloating desktop density */
@@ -2344,79 +2381,96 @@ body.theme-dark .vault-filter-selects select.search-input {
   }
 }
 
-/* 3. Highlightable clinical table cells & single-tap row bookmark pin */
-.book-body td.table-chunk {
+/* 3. Double-tap whole-row table highlight (no extra pin button column) & Bank saved table view */
+.book-body tr.table-row-chunk {
   cursor: pointer;
+}
+
+.book-body tr.table-row-chunk > td {
   transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
-.book-body td.table-chunk:hover {
-  background: color-mix(in oklch, var(--hl-bg) 48%, transparent);
+@media (hover: hover) {
+  .book-body tr.table-row-chunk:hover > td {
+    background: color-mix(in oklch, var(--hl-bg) 48%, transparent);
+  }
 }
 
-.book-body td.table-chunk.saved {
+.book-body tr.table-row-chunk.saved > td {
   background: var(--hl-bg);
   box-shadow: inset 0 -2px 0 var(--hl-line);
   color: var(--text-bright);
   font-weight: 500;
 }
 
-.book-body tr.tbl-row-saved > td:not(.tbl-pin-cell) {
-  background: color-mix(in oklch, var(--hl-bg) 82%, transparent);
-  box-shadow: inset 0 -1px 0 var(--hl-line);
+.book-body tr.table-row-chunk.saved > td:first-child {
+  box-shadow: inset -3px 0 0 var(--ochre), inset 0 -2px 0 var(--hl-line);
 }
 
-.book-body th.tbl-pin-head,
-.book-body td.tbl-pin-cell {
-  width: 34px;
-  min-width: 34px;
-  max-width: 34px;
-  padding: 4px;
-  text-align: center;
-  vertical-align: middle;
-  border-inline-start: 1px solid var(--border);
+.book-body:not(.rtl-body) tr.table-row-chunk.saved > td:first-child {
+  box-shadow: inset 3px 0 0 var(--ochre), inset 0 -2px 0 var(--hl-line);
 }
 
-.tbl-row-save-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  opacity: 0.45;
-  padding: 0;
-  transition: opacity 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+.vault-table-wrap {
+  margin: 4px 0 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  direction: rtl;
+  scrollbar-width: thin;
 }
 
-.book-body tr:hover .tbl-row-save-btn,
-.tbl-row-save-btn:focus-visible,
-.tbl-row-save-btn.saved {
-  opacity: 1;
+.vault-saved-table {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
 }
 
-.tbl-row-save-btn:hover {
-  background: var(--bg);
-  border-color: var(--border-strong);
-  color: var(--ochre);
+.vault-saved-table th,
+.vault-saved-table td {
+  padding: 8px 12px;
+  min-width: 112px;
+  border-bottom: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.tbl-row-save-btn.saved {
-  color: var(--ochre);
-  background: var(--ochre-soft);
-  border-color: color-mix(in oklch, var(--ochre) 42%, transparent);
+.vault-saved-table th:last-child,
+.vault-saved-table td:last-child {
+  border-inline-end: none;
 }
 
-.tbl-row-save-btn:active {
-  transform: scale(0.92);
+.vault-saved-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-@media (hover: none) {
-  .tbl-row-save-btn {
-    opacity: 0.72;
+.vault-saved-table th {
+  background: color-mix(in oklch, var(--accent-soft) 72%, var(--bg-elev));
+  color: var(--text-bright);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.vault-saved-table tbody td {
+  background: color-mix(in oklch, var(--hl-bg) 36%, var(--card));
+  color: var(--text-bright);
+}
+
+@media (max-width: 640px) {
+  .vault-saved-table {
+    min-width: max-content;
+    font-size: 13px;
+  }
+  .vault-saved-table th,
+  .vault-saved-table td {
+    min-width: 124px;
+    max-width: 240px;
+    padding: 7px 10px;
   }
 }
 

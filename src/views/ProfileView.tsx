@@ -219,7 +219,7 @@ export default function ProfileView() {
         <div className="profile-kpi-grid">
           <div className="profile-kpi-tile is-score">
             <span className="profile-kpi-ico is-art" aria-hidden="true">
-              <img src="icons/sections/score_diamond.svg?v=41" alt="" width="24" height="24" />
+              <img src="icons/sections/score_diamond.svg?v=84" alt="" width="24" height="24" />
             </span>
             <div className="profile-kpi-copy">
               <span className="profile-kpi-label">امتیاز امروز</span>
@@ -268,7 +268,7 @@ export default function ProfileView() {
           <div className={`profile-streak-banner ${streak > 0 ? "is-active" : ""}`}>
             <div className="profile-streak-start">
               <span className="profile-streak-ico" aria-hidden="true">
-                <img src="icons/sections/streak_pulse.svg?v=40" alt="" width="28" height="28" />
+                <img src="icons/sections/streak_pulse.svg?v=84" alt="" width="28" height="28" />
               </span>
               <div className="profile-streak-copy">
                 <span className="profile-streak-title">روزهای پیوسته مطالعه</span>
@@ -379,7 +379,7 @@ export default function ProfileView() {
             </div>
             <div className="profile-day-stats">
               <span className="profile-day-chip">
-                <img src="icons/sections/score_diamond.svg?v=41" alt="" width="15" height="15" />
+                <img src="icons/sections/score_diamond.svg?v=84" alt="" width="15" height="15" />
                 <span className="profile-day-chip-lbl">امتیاز</span>
                 <span className="tabular">{toFaDigits(selected.puzzles)}</span>
               </span>
