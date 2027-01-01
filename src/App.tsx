@@ -230,7 +230,11 @@ export default function App() {
     document.documentElement.classList.toggle("theme-dark-boot", isDark);
     document.documentElement.style.setProperty("--book-size", curBookSize);
     const lockMobile = curView === "reader" && !curShowFull && curAuth;
+    const wasLocked = document.body.classList.contains("reader-mobile-locked");
     document.body.classList.toggle("reader-mobile-locked", lockMobile);
+    if (lockMobile && !wasLocked && typeof window !== "undefined" && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
     if (typeof document !== "undefined") {
       const ctx = curAuth ? getContextLabel() : "ورود";
       const nextTitle = ctx && ctx !== "Scrub" ? `${ctx} | Scrub` : "Scrub: دستیار مطالعه بالینی";

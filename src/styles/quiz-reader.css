@@ -762,34 +762,55 @@ body.theme-dark .quiz-ref-warning {
   .lesson-card { min-height: calc(100dvh - 150px); padding: 14px 16px 12px; }
 }
 
-/* Lock outer page height in mobile slide mode so Next/Prev stay pinned with zero page scroll */
+/* Lock outer page height in mobile slide mode so Next/Prev stay pinned & inner body ALWAYS scrolls */
 @media (max-width: 640px) {
   body.reader-mobile-locked {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
+  body.reader-mobile-locked #root {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
   body.reader-mobile-locked .app-shell,
   body.reader-mobile-locked .main-column {
+    flex: 1 1 0%;
     height: 100vh;
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
   }
+  body.reader-mobile-locked .context-bar,
+  body.reader-mobile-locked .network-status-banner {
+    flex-shrink: 0;
+  }
   body.reader-mobile-locked .container.reader-container {
-    flex: 1;
+    flex: 1 1 0%;
     min-height: 0;
     display: flex;
     flex-direction: column;
     padding: 8px 10px 8px;
     overflow: hidden;
   }
+  /* Bridge App.tsx view wrapper (.view-enter / .md-tab-slide-*) so height constraint never breaks */
+  body.reader-mobile-locked .container.reader-container > div {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
   body.reader-mobile-locked .reader-layout {
-    flex: 1;
+    flex: 1 1 0%;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    overflow: hidden;
   }
   body.reader-mobile-locked .stepper-panel {
     flex-shrink: 0;
@@ -798,11 +819,28 @@ body.theme-dark .quiz-ref-warning {
     overflow-y: auto;
   }
   body.reader-mobile-locked .lesson-card {
-    flex: 1;
+    flex: 1 1 0%;
     min-height: 0;
+    overflow: hidden;
     padding: 12px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   }
+  body.reader-mobile-locked .reader-progress-track,
+  body.reader-mobile-locked .reader-hint-bar,
+  body.reader-mobile-locked .lesson-header-row,
+  body.reader-mobile-locked .reader-thumb-tools {
+    flex-shrink: 0;
+  }
+  body.reader-mobile-locked .lesson-body-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
+  }
   body.reader-mobile-locked .paged-nav-row {
+    flex-shrink: 0;
     margin-top: 8px;
     padding-top: 10px;
   }

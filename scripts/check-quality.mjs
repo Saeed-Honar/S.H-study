@@ -73,7 +73,33 @@ if (manifestStale.length > 0) {
   fail(`manifest.json has stale icon query strings: ${[...new Set(manifestStale)].join(", ")} (expected ?v=${expectedVerNum})`);
 }
 
-// 3) Built dist/ bundle & asset hygiene budgets
+// 3) Mobile portrait slide-mode scroll-chain regression lock (iOS/Safari + Android)
+const qrCss = fs.readFileSync(path.join(ROOT, "src", "styles", "quiz-reader.css"), "utf8");
+const v90Css = fs.readFileSync(path.join(ROOT, "src", "styles", "ui-v90.css"), "utf8");
+const requiredLockedSelectors = [
+  "body.reader-mobile-locked #root",
+  "body.reader-mobile-locked .container.reader-container",
+  "body.reader-mobile-locked .container.reader-container > div",
+  "body.reader-mobile-locked .reader-layout",
+  "body.reader-mobile-locked .lesson-card",
+  "body.reader-mobile-locked .lesson-body-scroll"
+];
+for (const sel of requiredLockedSelectors) {
+  if (!qrCss.includes(sel)) {
+    fail(`Missing mobile slide-mode scroll-chain rule in src/styles/quiz-reader.css: ${sel}`);
+  }
+}
+if (!/body\.reader-mobile-locked\s+\.lesson-body-scroll\s*\{[^}]*overflow-y:\s*auto/s.test(qrCss)) {
+  fail("body.reader-mobile-locked .lesson-body-scroll must keep overflow-y: auto");
+}
+if (!/body\.reader-mobile-locked\s+\.container\.reader-container\s*>\s*div\s*\{[^}]*min-height:\s*0/s.test(qrCss)) {
+  fail("body.reader-mobile-locked .container.reader-container > div must keep min-height: 0 so flex height chain never breaks");
+}
+if (!/@media\s*\(max-width:\s*640px\)\s*\{\s*body\.reader-mobile-locked/s.test(v90Css)) {
+  fail("ui-v90.css must scope body.reader-mobile-locked inside @media (max-width: 640px)");
+}
+
+// 4) Built dist/ bundle & asset hygiene budgets
 const distDir = path.join(ROOT, "dist");
 const assetsDir = path.join(distDir, "assets");
 if (!fs.existsSync(assetsDir)) {

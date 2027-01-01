@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decideSwipeAxis, isInEdgeGestureZone, shouldCommitSwipe } from "../src/core/swipe";
 import { AUTO_UPDATE_MAX_BYTES, shouldAutoApplyUpdate } from "../src/core/updater";
@@ -102,5 +104,18 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(shouldCommitSwipe(45, 90)).toBe(true); // crisp flick
     expect(shouldCommitSwipe(45, 650)).toBe(false); // slow drift
     expect(shouldCommitSwipe(25, 80)).toBe(false); // too short
+  });
+
+  it("preserves unbroken mobile portrait slide-mode flex scroll chain in CSS", () => {
+    const qrCss = readFileSync(resolve(process.cwd(), "src/styles/quiz-reader.css"), "utf8");
+    const v90Css = readFileSync(resolve(process.cwd(), "src/styles/ui-v90.css"), "utf8");
+    const appTsx = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+
+    expect(qrCss).toContain("body.reader-mobile-locked #root");
+    expect(qrCss).toContain("body.reader-mobile-locked .container.reader-container > div");
+    expect(qrCss).toMatch(/body\.reader-mobile-locked\s+\.container\.reader-container\s*>\s*div\s*\{[^}]*min-height:\s*0/s);
+    expect(qrCss).toMatch(/body\.reader-mobile-locked\s+\.lesson-body-scroll\s*\{[^}]*overflow-y:\s*auto/s);
+    expect(v90Css).toMatch(/@media\s*\(max-width:\s*640px\)\s*\{\s*body\.reader-mobile-locked/s);
+    expect(appTsx).toContain("if (lockMobile && !wasLocked");
   });
 });

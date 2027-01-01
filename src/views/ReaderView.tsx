@@ -978,7 +978,11 @@ export default function ReaderView() {
               aria-label={state.showFullMicro ? "بازگشت به صفحه‌به‌صفحه" : "نمایش یکجا"}
               onClick={() => {
                 state.lastSlideDir = "";
-                state.showFullMicro = !state.showFullMicro;
+                const nextFull = !state.showFullMicro;
+                state.showFullMicro = nextFull;
+                if (!nextFull && typeof window !== "undefined" && window.scrollY > 0) {
+                  window.scrollTo({ top: 0, behavior: "auto" });
+                }
                 hooks.render(false, false);
               }}
             >

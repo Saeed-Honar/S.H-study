@@ -21,13 +21,15 @@ html {
     overflow-x: clip;
   }
 
-  /* Keep slide-mode lock clean on iOS dynamic address bar without trapping full-scroll pages */
-  body.reader-mobile-locked,
-  body.reader-mobile-locked .app-shell,
-  body.reader-mobile-locked .main-column {
-    height: -webkit-fill-available;
-    height: 100dvh;
-    overscroll-behavior: none;
+  /* Keep slide-mode lock clean on iOS dynamic address bar ONLY on mobile portrait (<= 640px) */
+  @media (max-width: 640px) {
+    body.reader-mobile-locked,
+    body.reader-mobile-locked .app-shell,
+    body.reader-mobile-locked .main-column {
+      height: -webkit-fill-available;
+      height: 100dvh;
+      overscroll-behavior: none;
+    }
   }
 
   /* content-visibility: auto causes scroll jumps, blank gaps & stuck momentum scroll on WebKit */
