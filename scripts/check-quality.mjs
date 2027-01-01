@@ -9,12 +9,18 @@ function fail(msg) {
   errors.push(msg);
 }
 
-// 1) Version consistency: version.json == src/core/constants.ts APP_VERSION == package.json major
+// 1) Version consistency: version.json == src/core/constants.ts APP_VERSION == package.json major == android/apk-version.json
 const versionJson = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
+const apkVersionPath = path.join(ROOT, "android", "apk-version.json");
+const apkVersionJson = fs.existsSync(apkVersionPath)
+  ? JSON.parse(fs.readFileSync(apkVersionPath, "utf8"))
+  : null;
 const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const constantsSrc = fs.readFileSync(path.join(ROOT, "src", "core", "constants.ts"), "utf8");
 const appVerMatch = constantsSrc.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+const appApkMatch = constantsSrc.match(/APP_APK_VERSION\s*=\s*"([^"]+)"/);
 const appVer = appVerMatch ? appVerMatch[1] : "";
+const appApkVer = appApkMatch ? appApkMatch[1] : "";
 const vJson = String(versionJson.version || "");
 const expectedPkgPrefix = vJson.replace(/^v/, "") + ".";
 
@@ -22,6 +28,14 @@ if (!vJson) fail("version.json is missing version field");
 if (appVer !== vJson) fail(`Version mismatch: constants.ts APP_VERSION (${appVer}) != version.json (${vJson})`);
 if (!String(pkgJson.version || "").startsWith(expectedPkgPrefix)) {
   fail(`Version mismatch: package.json (${pkgJson.version}) does not match version.json (${vJson})`);
+}
+if (apkVersionJson) {
+  if (appApkVer !== String(apkVersionJson.version || "")) {
+    fail(`APK version mismatch: constants.ts APP_APK_VERSION (${appApkVer}) != android/apk-version.json (${apkVersionJson.version})`);
+  }
+  if (String(versionJson.apkVersion || "") !== String(apkVersionJson.version || "")) {
+    fail(`APK version mismatch: version.json apkVersion (${versionJson.apkVersion}) != android/apk-version.json (${apkVersionJson.version})`);
+  }
 }
 
 // 2) Built dist/ bundle & asset hygiene budgets
@@ -63,6 +77,12 @@ if (!fs.existsSync(assetsDir)) {
 
   if (!fs.existsSync(path.join(distDir, "404.html"))) fail("dist/404.html SPA fallback is missing");
   if (!fs.existsSync(path.join(distDir, "sw.js"))) fail("dist/sw.js is missing");
+  if (!fs.existsSync(path.join(distDir, "ota-manifest.json"))) fail("dist/ota-manifest.json is missing");
+  const distVerPath = path.join(distDir, "version.json");
+  if (fs.existsSync(distVerPath)) {
+    const dv = JSON.parse(fs.readFileSync(distVerPath, "utf8"));
+    if (!dv.otaHash || !dv.apkVersion) fail("dist/version.json is missing otaHash or apkVersion");
+  }
   console.log(
     `[check-quality] version=${vJson} pkg=${pkgJson.version} | initialJS=${(initialJsGzip / 1024).toFixed(1)}KB gz | css=${(totalCssGzip / 1024).toFixed(1)}KB gz`
   );

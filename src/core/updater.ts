@@ -1,6 +1,16 @@
-/* Updater: reliable PWA update detection (SW lifecycle + version.json) and clean one-tap upgrade */
-import { APP_VERSION } from "./constants";
-import { isNativeApp, openExternalUrl } from "./native";
+/* Updater: silent incremental OTA overlay (Android APK) + major-only popup policy */
+import { APP_APK_VERSION, APP_VERSION } from "./constants";
+import {
+  addNativeOtaProgressListener,
+  applyNativeOtaDelta,
+  getNativeOtaInfo,
+  getNativeOtaLocalHashes,
+  isNativeApp,
+  notifyNativeOtaAppReady,
+  openExternalUrl,
+  reloadNativeApp,
+  type OtaDeltaFile
+} from "./native";
 import { ssGet, ssRemove, ssSet } from "./safeStorage";
 import { modalState, notify, state } from "./store";
 import { pushProfileNow } from "./sync";
@@ -8,13 +18,100 @@ import { showToast } from "./utils";
 
 const CHECK_THROTTLE_MS = 60 * 1000;
 const VERSION_URL = "version.json";
-const DEFAULT_REMOTE_VERSION_URL = "https://saeed-honar.github.io/S.H-study/version.json";
-const DEFAULT_REMOTE_DOWNLOAD_URL = "https://saeed-honar.github.io/S.H-study/";
+const DEFAULT_OTA_MIRRORS = [
+  "https://saeed-honar.github.io/S.H-study/",
+  "https://scrub-study.saeedantigravity1.workers.dev/"
+];
+const DEFAULT_REMOTE_DOWNLOAD_URL = "https://github.com/Saeed-Honar/S.H-study/releases/latest";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
+export const SILENT_OTA_MAX_BYTES = 2 * 1024 * 1024; // 2 MB auto-apply limit on app entry
+
+export interface RemoteVersionPayload {
+  version?: string;
+  apkVersion?: string;
+  minApkVersion?: string;
+  otaHash?: string;
+  otaCodeHash?: string;
+}
+
+export interface RemoteOtaManifest {
+  schema?: number;
+  webVersion?: string;
+  apkVersion?: string;
+  minApkVersion?: string;
+  otaHash?: string;
+  otaCodeHash?: string;
+  files?: Record<string, [string, number, "c" | "d"]>;
+}
+
+export interface OtaUiStatus {
+  phase:
+    | "idle"
+    | "checking"
+    | "available"
+    | "downloading"
+    | "ready_reload"
+    | "major_required"
+    | "up_to_date"
+    | "offline";
+  pendingBytes: number;
+  pendingFileCount: number;
+  doneFiles: number;
+  totalFiles: number;
+  installedApkVersion: string;
+  appliedWebVersion: string;
+  remoteApkVersion: string;
+  remoteWebVersion: string;
+  rolledBack: boolean;
+}
+
+const otaStatus: OtaUiStatus = {
+  phase: "idle",
+  pendingBytes: 0,
+  pendingFileCount: 0,
+  doneFiles: 0,
+  totalFiles: 0,
+  installedApkVersion: APP_APK_VERSION,
+  appliedWebVersion: APP_VERSION,
+  remoteApkVersion: "",
+  remoteWebVersion: "",
+  rolledBack: false
+};
+const otaListeners = new Set<(s: OtaUiStatus) => void>();
+
+export function getOtaStatus(): OtaUiStatus {
+  return { ...otaStatus };
+}
+
+export function subscribeOtaStatus(cb: (s: OtaUiStatus) => void): () => void {
+  otaListeners.add(cb);
+  cb(getOtaStatus());
+  return () => {
+    otaListeners.delete(cb);
+  };
+}
+
+function updateOtaStatus(patch: Partial<OtaUiStatus>): void {
+  Object.assign(otaStatus, patch);
+  const snap = getOtaStatus();
+  otaListeners.forEach((cb) => cb(snap));
+}
+
+function getOtaMirrors(): string[] {
+  const custom = typeof window !== "undefined" ? window.SH_APP_CONFIG?.otaBaseUrl?.trim() : "";
+  const list: string[] = [];
+  if (custom && /^https:\/\//i.test(custom)) {
+    list.push(custom.endsWith("/") ? custom : `${custom}/`);
+  }
+  for (const m of DEFAULT_OTA_MIRRORS) {
+    if (!list.includes(m)) list.push(m);
+  }
+  return list;
+}
 
 function getRemoteVersionUrl(): string {
   const custom = typeof window !== "undefined" ? window.SH_APP_CONFIG?.versionUrl?.trim() : "";
-  return custom || DEFAULT_REMOTE_VERSION_URL;
+  return custom || `${getOtaMirrors()[0]}version.json`;
 }
 
 function getRemoteDownloadUrl(): string {
@@ -28,6 +125,33 @@ let availableVersion = "";
 let dismissedVersion = ssGet(DISMISSED_VER_KEY) || "";
 let lastCheckAt = 0;
 let initialized = false;
+let checkInFlight: Promise<boolean> | null = null;
+
+export function parseSemver(ver?: string | null): [number, number, number] | null {
+  if (!ver) return null;
+  const clean = String(ver).trim().replace(/^v/i, "");
+  const m = clean.match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+export function isMajorVersionBump(remoteApkVer?: string | null, localApkVer?: string | null): boolean {
+  const r = parseSemver(remoteApkVer);
+  const l = parseSemver(localApkVer);
+  if (!r || !l) return false;
+  return r[0] > l[0];
+}
+
+export function isApkVersionLower(localVer?: string | null, minRequiredVer?: string | null): boolean {
+  const l = parseSemver(localVer);
+  const m = parseSemver(minRequiredVer);
+  if (!l || !m) return false;
+  for (let i = 0; i < 3; i += 1) {
+    if (l[i] < m[i]) return true;
+    if (l[i] > m[i]) return false;
+  }
+  return false;
+}
 
 function parseVersionNum(ver: string): number {
   const m = String(ver || "").match(/(\d+)/);
@@ -40,6 +164,71 @@ export function isRemoteVersionNewer(remoteVer: string, localVer: string): boole
   const l = parseVersionNum(localVer);
   if (Number.isFinite(r) && Number.isFinite(l)) return r > l;
   return remoteVer !== localVer;
+}
+
+function isIndexLikePath(rel: string): boolean {
+  return (
+    rel.endsWith("_index.json") ||
+    rel.endsWith("/_ch_map.json") ||
+    rel === "data/index.json" ||
+    rel === "data/search/meta.json"
+  );
+}
+
+export function computeOtaDelta(
+  remoteManifest: RemoteOtaManifest,
+  baseFiles: Record<string, [string, number, "c" | "d"]>,
+  codeHashes: Record<string, string>,
+  contentHashes: Record<string, string>,
+  allowCode = true
+): {
+  files: OtaDeltaFile[];
+  keepCodePaths: string[];
+  totalBytes: number;
+  codeCount: number;
+  contentCount: number;
+} {
+  const remoteFiles = remoteManifest.files || {};
+  const contentRegular: OtaDeltaFile[] = [];
+  const contentIndexes: OtaDeltaFile[] = [];
+  const codeItems: OtaDeltaFile[] = [];
+  const keepCodePaths: string[] = [];
+
+  for (const [relPath, entry] of Object.entries(remoteFiles)) {
+    if (!Array.isArray(entry) || entry.length < 3) continue;
+    const [sha, size, kind] = entry;
+    if (!sha || (kind !== "c" && kind !== "d")) continue;
+    const baseEntry = baseFiles[relPath];
+    const baseSha = Array.isArray(baseEntry) ? baseEntry[0] : "";
+    const activeSha = kind === "c" ? codeHashes[relPath] || baseSha : contentHashes[relPath] || baseSha;
+
+    if (kind === "c") {
+      if (activeSha === sha) {
+        if (codeHashes[relPath] && codeHashes[relPath] !== baseSha) {
+          keepCodePaths.push(relPath);
+        }
+        continue;
+      }
+      if (!allowCode) continue;
+      codeItems.push({ path: relPath, sha256: sha, size: Number(size) || 0, kind: "c" });
+    } else {
+      if (activeSha === sha) continue;
+      const item: OtaDeltaFile = { path: relPath, sha256: sha, size: Number(size) || 0, kind: "d" };
+      if (isIndexLikePath(relPath)) contentIndexes.push(item);
+      else contentRegular.push(item);
+    }
+  }
+
+  // Always commit content files before index files, and code files last
+  const files = [...contentRegular, ...contentIndexes, ...codeItems];
+  const totalBytes = files.reduce((s, f) => s + f.size, 0);
+  return {
+    files,
+    keepCodePaths,
+    totalBytes,
+    codeCount: codeItems.length,
+    contentCount: contentRegular.length + contentIndexes.length
+  };
 }
 
 function setDismissedVersion(val: string): void {
@@ -59,19 +248,16 @@ function isSwSupported(): boolean {
   );
 }
 
-async function fetchRemoteVersion(): Promise<string | null> {
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
-  const baseUrl = isNativeApp() ? getRemoteVersionUrl() : VERSION_URL;
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs: number): Promise<T | null> {
   const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
-    const resp = await fetch(`${baseUrl}?t=${Date.now()}`, {
+    const resp = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, {
       cache: "no-store",
       signal: ctrl?.signal
     });
     if (!resp.ok) return null;
-    const data = (await resp.json()) as { version?: string };
-    return data && typeof data.version === "string" ? data.version.trim() : null;
+    return (await resp.json()) as T;
   } catch {
     return null;
   } finally {
@@ -79,66 +265,344 @@ async function fetchRemoteVersion(): Promise<string | null> {
   }
 }
 
+async function fetchRemoteVersion(): Promise<{ data: RemoteVersionPayload; baseUrl: string } | null> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  if (!isNativeApp()) {
+    const data = await fetchJsonWithTimeout<RemoteVersionPayload>(VERSION_URL, 6000);
+    return data && typeof data === "object" ? { data, baseUrl: "./" } : null;
+  }
+
+  const customVer = typeof window !== "undefined" ? window.SH_APP_CONFIG?.versionUrl?.trim() : "";
+  const mirrors = getOtaMirrors();
+  for (let i = 0; i < mirrors.length; i += 1) {
+    const base = mirrors[i];
+    const verUrl = i === 0 && customVer ? customVer : `${base}version.json`;
+    const data = await fetchJsonWithTimeout<RemoteVersionPayload>(verUrl, 5000);
+    if (data && typeof data === "object" && (data.version || data.apkVersion || data.otaHash)) {
+      return { data, baseUrl: base };
+    }
+  }
+  // Fallback if custom versionUrl was set but mirrors failed
+  if (customVer) {
+    const data = await fetchJsonWithTimeout<RemoteVersionPayload>(getRemoteVersionUrl(), 5000);
+    if (data && typeof data === "object") return { data, baseUrl: mirrors[0] };
+  }
+  return null;
+}
+
 function showPopup(ver: string): void {
-  const key = ver || "waiting-sw";
+  const key = ver || "major-update";
   if (key === dismissedVersion && !modalState.updateApplying) return;
-  modalState.updateAvailableVersion = ver || APP_VERSION;
+  modalState.updateAvailableVersion = ver;
   notify();
 }
 
 export function dismissUpdatePopup(): void {
-  const key = modalState.updateAvailableVersion || availableVersion || "waiting-sw";
+  const key = modalState.updateAvailableVersion || availableVersion || "major-update";
   setDismissedVersion(key);
   modalState.updateAvailableVersion = null;
   notify();
 }
 
-async function handleWaitingWorker(worker: ServiceWorker | null, versionHint = ""): Promise<void> {
+async function handleWaitingWorker(worker: ServiceWorker | null): Promise<void> {
   if (!worker || !navigator.serviceWorker.controller) return;
   waitingWorker = worker;
-  if (versionHint) availableVersion = versionHint;
-  const remoteVer = await fetchRemoteVersion();
-  if (remoteVer && !isRemoteVersionNewer(remoteVer, APP_VERSION)) {
-    try {
-      worker.postMessage({ type: "SKIP_WAITING" });
-    } catch {
-      // ignore
-    }
-    modalState.updateAvailableVersion = null;
-    notify();
+  // Never pop up automatically for same-major web updates; only pop up on major APK/app jumps
+  const res = await fetchRemoteVersion();
+  const remoteApk = res?.data?.apkVersion || "";
+  if (remoteApk && isMajorVersionBump(remoteApk, APP_APK_VERSION)) {
+    availableVersion = `v${remoteApk}`;
+    showPopup(availableVersion);
     return;
   }
-  if (remoteVer) availableVersion = remoteVer;
-  showPopup(availableVersion);
+  // Non-major web update stays quietly ready until user reloads or taps «بررسی بروزرسانی» in Settings
+  updateOtaStatus({
+    phase: "available",
+    remoteApkVersion: remoteApk,
+    remoteWebVersion: res?.data?.version || ""
+  });
+}
+
+async function runNativeOtaCheck(manual: boolean): Promise<boolean> {
+  const info = await getNativeOtaInfo();
+  if (!info) {
+    // Fallback when native plugin isn't registered (tests / older binary)
+    const res = await fetchRemoteVersion();
+    const remoteApk = res?.data?.apkVersion || "";
+    if (remoteApk && isMajorVersionBump(remoteApk, APP_APK_VERSION)) {
+      availableVersion = `v${remoteApk}`;
+      if (manual) setDismissedVersion("");
+      updateOtaStatus({ phase: "major_required", remoteApkVersion: remoteApk });
+      showPopup(availableVersion);
+      return true;
+    }
+    if (manual) {
+      showToast(res ? "شما آخرین نسخه را دارید" : "سرور آپدیت در دسترس نیست؛ نسخه آفلاین فعال است");
+    }
+    return false;
+  }
+
+  updateOtaStatus({
+    installedApkVersion: info.versionName,
+    appliedWebVersion: info.appliedWebVersion || APP_VERSION,
+    rolledBack: info.rolledBack
+  });
+
+  if (info.pendingVerify) {
+    // Let App.tsx boot timer call notifyNativeOtaAppReady() once UI settles safely
+  }
+
+  if (manual && otaStatus.phase === "ready_reload") {
+    showToast("در حال اعمال بروزرسانی...");
+    if (state.isAuthenticated && state.profile) {
+      await Promise.race([pushProfileNow(true), new Promise((r) => setTimeout(r, 1200))]);
+    }
+    await reloadNativeApp();
+    return true;
+  }
+
+  if (manual) updateOtaStatus({ phase: "checking" });
+  const verRes = await fetchRemoteVersion();
+  if (!verRes) {
+    updateOtaStatus({ phase: "offline" });
+    if (manual) showToast("سرور آپدیت در دسترس نیست؛ نسخه آفلاین فعال است");
+    return false;
+  }
+
+  const remote = verRes.data;
+  const remoteApkVer = String(remote.apkVersion || info.versionName);
+  const remoteMinApk = String(remote.minApkVersion || "1.0.0");
+  const remoteWebVer = String(remote.version || "");
+
+  // Major bump (e.g. 1.x.y -> 2.0.0) or mandatory minApkVersion requires installing a new APK
+  if (
+    isMajorVersionBump(remoteApkVer, info.versionName) ||
+    isApkVersionLower(info.versionName, remoteMinApk)
+  ) {
+    availableVersion = `v${remoteApkVer}`;
+    if (manual) setDismissedVersion("");
+    updateOtaStatus({
+      phase: "major_required",
+      remoteApkVersion: remoteApkVer,
+      remoteWebVersion: remoteWebVer
+    });
+    showPopup(availableVersion);
+    return true;
+  }
+
+  // Same major: NEVER pop up automatically; check tiny OTA delta silently
+  const localEffectiveOtaHash = info.appliedOtaHash || info.baseOtaHash;
+  if (remote.otaHash && localEffectiveOtaHash && remote.otaHash === localEffectiveOtaHash) {
+    updateOtaStatus({
+      phase: "up_to_date",
+      pendingBytes: 0,
+      pendingFileCount: 0,
+      remoteApkVersion: remoteApkVer,
+      remoteWebVersion: remoteWebVer
+    });
+    if (manual) showToast("شما آخرین نسخه را دارید");
+    return false;
+  }
+
+  // Skip silently if this exact code hash previously crashed twice and rolled back
+  if (!manual && remote.otaCodeHash && info.badCodeHash && remote.otaCodeHash === info.badCodeHash) {
+    updateOtaStatus({ phase: "up_to_date", remoteApkVersion: remoteApkVer, remoteWebVersion: remoteWebVer });
+    return false;
+  }
+
+  const manifest = await fetchJsonWithTimeout<RemoteOtaManifest>(`${verRes.baseUrl}ota-manifest.json`, 10000);
+  if (!manifest || !manifest.files || !manifest.otaHash) {
+    updateOtaStatus({ phase: "idle" });
+    if (manual) showToast("شما آخرین نسخه را دارید");
+    return false;
+  }
+
+  if (
+    isMajorVersionBump(manifest.apkVersion, info.versionName) ||
+    isApkVersionLower(info.versionName, manifest.minApkVersion)
+  ) {
+    availableVersion = `v${manifest.apkVersion || remoteApkVer}`;
+    if (manual) setDismissedVersion("");
+    updateOtaStatus({ phase: "major_required", remoteApkVersion: String(manifest.apkVersion || remoteApkVer) });
+    showPopup(availableVersion);
+    return true;
+  }
+
+  const localHashes = await getNativeOtaLocalHashes();
+  if (!localHashes) {
+    updateOtaStatus({ phase: "idle" });
+    if (manual) showToast("بررسی فایل‌های داخلی اپ انجام نشد");
+    return false;
+  }
+
+  const delta = computeOtaDelta(
+    manifest,
+    localHashes.baseFiles || {},
+    localHashes.codeHashes || {},
+    localHashes.contentHashes || {},
+    info.documentStartSupported
+  );
+
+  if (delta.files.length === 0) {
+    updateOtaStatus({
+      phase: "up_to_date",
+      pendingBytes: 0,
+      pendingFileCount: 0,
+      remoteApkVersion: remoteApkVer,
+      remoteWebVersion: String(manifest.webVersion || remoteWebVer)
+    });
+    if (manual) showToast("شما آخرین نسخه را دارید");
+    return false;
+  }
+
+  // Auto entry check: silently download small deltas (<= 2 MB); larger deltas wait for manual check in Settings
+  if (!manual && delta.totalBytes > SILENT_OTA_MAX_BYTES) {
+    updateOtaStatus({
+      phase: "available",
+      pendingBytes: delta.totalBytes,
+      pendingFileCount: delta.files.length,
+      remoteApkVersion: remoteApkVer,
+      remoteWebVersion: String(manifest.webVersion || remoteWebVer)
+    });
+    return true;
+  }
+
+  updateOtaStatus({
+    phase: "downloading",
+    pendingBytes: delta.totalBytes,
+    pendingFileCount: delta.files.length,
+    doneFiles: 0,
+    totalFiles: delta.files.length,
+    remoteApkVersion: remoteApkVer,
+    remoteWebVersion: String(manifest.webVersion || remoteWebVer)
+  });
+
+  const removeListener = await addNativeOtaProgressListener((ev) => {
+    updateOtaStatus({
+      phase: "downloading",
+      doneFiles: ev.done,
+      totalFiles: ev.total
+    });
+  });
+
+  try {
+    const res = await applyNativeOtaDelta({
+      baseUrl: verRes.baseUrl,
+      otaHash: manifest.otaHash,
+      otaCodeHash: String(manifest.otaCodeHash || ""),
+      webVersion: String(manifest.webVersion || remoteWebVer),
+      files: delta.files,
+      keepCodePaths: delta.keepCodePaths
+    });
+    if (!res?.ok) {
+      updateOtaStatus({ phase: "available" });
+      if (manual) showToast("دریافت بروزرسانی انجام نشد؛ دوباره تلاش کنید");
+      return false;
+    }
+
+    if (manual) {
+      showToast("بروزرسانی دریافت شد؛ برنامه در حال بازنشانی است");
+      if (state.isAuthenticated && state.profile) {
+        await Promise.race([pushProfileNow(true), new Promise((r) => setTimeout(r, 1200))]);
+      }
+      setTimeout(() => {
+        void reloadNativeApp();
+      }, 450);
+    } else {
+      // Silent update finished: no popup or interruption; applies seamlessly on next app open
+      updateOtaStatus({
+        phase: res.codeUpdated ? "ready_reload" : "up_to_date",
+        pendingBytes: 0,
+        pendingFileCount: 0,
+        appliedWebVersion: String(manifest.webVersion || remoteWebVer)
+      });
+    }
+    return true;
+  } catch {
+    updateOtaStatus({
+      phase: "available",
+      pendingBytes: delta.totalBytes,
+      pendingFileCount: delta.files.length
+    });
+    if (manual) showToast("دریافت بروزرسانی متوقف شد؛ دوباره تلاش کنید");
+    return false;
+  } finally {
+    if (removeListener) await removeListener();
+  }
 }
 
 export async function checkForAppUpdate(manual = false): Promise<boolean> {
+  if (checkInFlight) return checkInFlight;
   const now = Date.now();
   if (!manual && now - lastCheckAt < CHECK_THROTTLE_MS) return false;
   lastCheckAt = now;
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    updateOtaStatus({ phase: "offline" });
     if (manual) showToast("آفلاین هستید");
     return false;
   }
-  const remoteVer = await fetchRemoteVersion();
-  if (!isNativeApp() && swReg) {
-    try {
-      await swReg.update();
-    } catch {
-      // ignore
+
+  checkInFlight = (async () => {
+    if (isNativeApp()) {
+      return runNativeOtaCheck(manual);
     }
-  }
-  if (remoteVer && isRemoteVersionNewer(remoteVer, APP_VERSION)) {
-    availableVersion = remoteVer;
-    if (manual) setDismissedVersion("");
-    showPopup(remoteVer);
-    return true;
-  }
-  if (manual) {
-    if (isNativeApp() && !remoteVer) showToast("سرور آپدیت در دسترس نیست؛ نسخه آفلاین فعال است");
-    else showToast("شما آخرین نسخه را دارید");
-  }
-  return false;
+
+    if (manual) updateOtaStatus({ phase: "checking" });
+    const verRes = await fetchRemoteVersion();
+    if (swReg) {
+      try {
+        await swReg.update();
+      } catch {
+        // ignore
+      }
+    }
+    const remote = verRes?.data;
+    const remoteApk = String(remote?.apkVersion || "");
+    const remoteWeb = String(remote?.version || "");
+
+    // Popup ONLY on major version bump (e.g. v1 -> v2)
+    if (remoteApk && isMajorVersionBump(remoteApk, APP_APK_VERSION)) {
+      availableVersion = `v${remoteApk}`;
+      if (manual) setDismissedVersion("");
+      updateOtaStatus({
+        phase: "major_required",
+        remoteApkVersion: remoteApk,
+        remoteWebVersion: remoteWeb
+      });
+      showPopup(availableVersion);
+      return true;
+    }
+
+    const hasWebUpdate =
+      Boolean(waitingWorker) || Boolean(remoteWeb && isRemoteVersionNewer(remoteWeb, APP_VERSION));
+
+    if (hasWebUpdate) {
+      if (manual) {
+        showToast("در حال دریافت آخرین تغییرات...");
+        await applyAppUpdate();
+        return true;
+      }
+      // Same-major update: stay silent (no popup); user can update manually from Settings or next full reload
+      updateOtaStatus({
+        phase: "available",
+        remoteApkVersion: remoteApk,
+        remoteWebVersion: remoteWeb
+      });
+      return true;
+    }
+
+    updateOtaStatus({
+      phase: "up_to_date",
+      remoteApkVersion: remoteApk,
+      remoteWebVersion: remoteWeb
+    });
+    if (manual) showToast("شما آخرین نسخه را دارید");
+    return false;
+  })().finally(() => {
+    checkInFlight = null;
+  });
+
+  return checkInFlight;
 }
 
 function waitForControllerChange(timeoutMs = 1200): Promise<void> {
@@ -159,8 +623,12 @@ function waitForControllerChange(timeoutMs = 1200): Promise<void> {
 export async function applyAppUpdate(): Promise<void> {
   if (modalState.updateApplying) return;
   if (isNativeApp()) {
-    openExternalUrl(getRemoteDownloadUrl());
-    dismissUpdatePopup();
+    if (otaStatus.phase === "major_required") {
+      openExternalUrl(getRemoteDownloadUrl());
+      dismissUpdatePopup();
+      return;
+    }
+    await checkForAppUpdate(true);
     return;
   }
   modalState.updateApplying = true;
@@ -169,8 +637,6 @@ export async function applyAppUpdate(): Promise<void> {
     if (state.isAuthenticated && state.profile) {
       await Promise.race([pushProfileNow(true), new Promise((r) => setTimeout(r, 1500))]);
     }
-    // Let the waiting SW activate and prune old caches safely inside its `activate` handler
-    // instead of wiping the active cache before reload completes.
     if (waitingWorker) {
       const waitChange = waitForControllerChange(1200);
       try {
@@ -221,6 +687,13 @@ export function initAppUpdater(): void {
         });
       })
       .catch(() => {});
+  }
+
+  // Mark native OTA overlay as healthy once React stays alive briefly without crashing
+  if (isNativeApp()) {
+    window.setTimeout(() => {
+      void notifyNativeOtaAppReady();
+    }, 2000);
   }
 
   // Check once on every site/app entry (no periodic polling interval per user preference)

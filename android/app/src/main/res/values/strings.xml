@@ -4,4 +4,5 @@
     <string name="title_activity_main">Scrub</string>
     <string name="package_name">ir.scrub.study</string>
     <string name="custom_url_scheme">ir.scrub.study</string>
+    <string name="scrub_mirror_host"></string>
 </resources>

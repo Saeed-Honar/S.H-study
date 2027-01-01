@@ -24,7 +24,13 @@ import {
   pushProfileNow,
   supabaseAuthSignOut
 } from "../core/sync";
-import { checkForAppUpdate } from "../core/updater";
+import {
+  applyAppUpdate,
+  checkForAppUpdate,
+  getOtaStatus,
+  subscribeOtaStatus,
+  type OtaUiStatus
+} from "../core/updater";
 import { enDigitsToFa, formatStudyDurationFa, showToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 
@@ -33,8 +39,11 @@ export default function SettingsView() {
   const [nameInput, setNameInput] = useState(p?.displayName || p?.code || "");
   const [usageBytes, setUsageBytes] = useState<number | null>(null);
   const [errorCount, setErrorCount] = useState(() => readClientErrors().length);
+  const [ota, setOta] = useState<OtaUiStatus>(() => getOtaStatus());
   const fileRef = useRef<HTMLInputElement | null>(null);
   const isDark = ui.theme === "dark";
+
+  useEffect(() => subscribeOtaStatus(setOta), []);
 
   useEffect(() => {
     setNameInput(p?.displayName || p?.code || "");
@@ -409,16 +418,47 @@ export default function SettingsView() {
                 <div className="settings-row-title-row">
                   <span className="settings-row-title">نسخه برنامه</span>
                   <span className="settings-val-pill">
-                    <bdi dir="ltr">{APP_VERSION}</bdi>
+                    <bdi dir="ltr">
+                      {isNativeApp()
+                        ? `v${ota.installedApkVersion}`
+                        : APP_VERSION}
+                    </bdi>
                   </span>
+                  {ota.phase === "available" && ota.pendingBytes > 0 && (
+                    <span className="settings-val-pill">
+                      آپدیت <bdi dir="ltr">{formatMB(ota.pendingBytes)}</bdi>
+                    </span>
+                  )}
+                  {ota.phase === "downloading" && (
+                    <span className="settings-val-pill">
+                      {enDigitsToFa(ota.doneFiles)}/{enDigitsToFa(ota.totalFiles)}
+                    </span>
+                  )}
+                  {ota.phase === "ready_reload" && (
+                    <span className="settings-val-pill">آماده اعمال</span>
+                  )}
                 </div>
               </div>
               <button
                 type="button"
                 className="btn btn-sm"
-                onClick={() => void checkForAppUpdate(true)}
+                disabled={ota.phase === "checking" || ota.phase === "downloading"}
+                onClick={() => {
+                  if (ota.phase === "major_required") void applyAppUpdate();
+                  else void checkForAppUpdate(true);
+                }}
               >
-                بررسی آپدیت
+                {ota.phase === "checking"
+                  ? "در حال بررسی..."
+                  : ota.phase === "downloading"
+                    ? "در حال دریافت..."
+                    : ota.phase === "major_required"
+                      ? "دریافت نسخه جدید"
+                      : ota.phase === "ready_reload"
+                        ? "اعمال آپدیت"
+                        : ota.phase === "available"
+                          ? "دریافت آپدیت"
+                          : "بررسی بروزرسانی"}
               </button>
             </div>
 

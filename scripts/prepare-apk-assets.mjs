@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ensureChMaps } from "./ota-utils.mjs";
 
 const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, "dist");
@@ -15,14 +16,14 @@ const SKIP_ROOT_ENTRIES = new Set([
   "sw.js",
   "_headers",
   ".nojekyll",
-  "404.html"
+  "404.html",
+  "ota-manifest.json"
 ]);
 
 let fileCount = 0;
 let totalBytes = 0;
 let skippedBytes = 0;
 let skippedExamBytes = 0;
-let mapBytes = 0;
 
 function shouldSkip(relPosix) {
   const top = relPosix.split("/")[0];
@@ -57,9 +58,8 @@ function copyTree(srcDir, destDir, base = "") {
   }
 }
 
-// Sanity-check every course and prepare tiny q/_ch_map.json lookup so exam_desc assembles pages from ch_*.json accurately
+// Sanity-check every course before copying
 const coursesDir = path.join(SRC_DIR, "data", "courses");
-const chMaps = new Map();
 if (fs.existsSync(coursesDir)) {
   for (const d of fs.readdirSync(coursesDir, { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
@@ -82,34 +82,28 @@ if (fs.existsSync(coursesDir)) {
       console.error(`[prepare-apk-assets] Missing exam_index.json for ${d.name}`);
       process.exit(1);
     }
-    const qToCh = {};
-    for (const qf of fs.readdirSync(qDir).filter((f) => /^ch_.*\.json$/.test(f)).sort()) {
-      const chId = qf.slice(0, -5);
-      const pack = JSON.parse(fs.readFileSync(path.join(qDir, qf), "utf8"));
-      for (const q of pack.questions || []) {
-        if (q && q.q_id) qToCh[q.q_id] = chId;
-      }
-    }
-    chMaps.set(d.name, qToCh);
   }
 }
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 copyTree(SRC_DIR, OUT_DIR);
 
-// Write compact q/_ch_map.json per course (replaces ~28 MB of duplicated res_*/pre_* slices)
-for (const [courseId, qToCh] of chMaps.entries()) {
-  const mapPath = path.join(OUT_DIR, "data", "courses", courseId, "q", "_ch_map.json");
-  const json = JSON.stringify(qToCh);
-  fs.writeFileSync(mapPath, json, "utf8");
-  const sz = Buffer.byteLength(json, "utf8");
-  fileCount += 1;
-  totalBytes += sz;
-  mapBytes += sz;
+// Ensure q/_ch_map.json exists in dist-apk (also already built into dist by vite.config.ts)
+const { bytes: mapBytes } = ensureChMaps(OUT_DIR);
+
+// Copy dist/ota-manifest.json -> dist-apk/ota-base.json so native APK knows its exact built-in SHA-256 baseline
+const otaManifestSrc = path.join(SRC_DIR, "ota-manifest.json");
+if (!fs.existsSync(otaManifestSrc)) {
+  console.error("[prepare-apk-assets] dist/ota-manifest.json missing. Run `npm run build` first.");
+  process.exit(1);
 }
+const otaBaseDest = path.join(OUT_DIR, "ota-base.json");
+fs.copyFileSync(otaManifestSrc, otaBaseDest);
+fileCount += 1;
+totalBytes += fs.statSync(otaBaseDest).size;
 
 // Verify required files made it into dist-apk
-for (const reqFile of ["index.html", "supabase-config.js", "version.json", "manifest.json"]) {
+for (const reqFile of ["index.html", "supabase-config.js", "version.json", "manifest.json", "ota-base.json"]) {
   if (!fs.existsSync(path.join(OUT_DIR, reqFile))) {
     console.error(`[prepare-apk-assets] Required file missing in dist-apk: ${reqFile}`);
     process.exit(1);
@@ -121,5 +115,5 @@ const skippedMb = (skippedBytes / (1024 * 1024)).toFixed(1);
 const examMb = (skippedExamBytes / (1024 * 1024)).toFixed(1);
 const mapKb = (mapBytes / 1024).toFixed(0);
 console.log(
-  `[prepare-apk-assets] Ready: ${fileCount} files | raw=${rawMb} MB (skipped ${skippedMb} MB incl. ${examMb} MB dup exam slices, added ${mapKb} KB _ch_map.json)`
+  `[prepare-apk-assets] Ready: ${fileCount} files | raw=${rawMb} MB (skipped ${skippedMb} MB incl. ${examMb} MB dup exam slices, _ch_map.json=${mapKb} KB, ota-base.json included)`
 );

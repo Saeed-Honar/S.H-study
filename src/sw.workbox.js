@@ -179,9 +179,12 @@ function offlineFallbackPlugin(isJson) {
   };
 }
 
-// 1) Version check: always fresh (only runs on entry per app policy)
+// 1) Version & OTA manifest checks: always fresh (only runs on entry per app policy)
 registerRoute(
-  ({ url, request }) => request.method === "GET" && url.origin === self.location.origin && url.pathname.endsWith("/version.json"),
+  ({ url, request }) =>
+    request.method === "GET" &&
+    url.origin === self.location.origin &&
+    (url.pathname.endsWith("/version.json") || url.pathname.endsWith("/ota-manifest.json")),
   new NetworkOnly()
 );
 

@@ -1,8 +1,142 @@
 /* Native Capacitor bridge — zero static @capacitor/* imports so web bundle stays lean */
 
+export interface OtaInfo {
+  versionName: string;
+  versionCode: number;
+  baseApkVersion: string;
+  baseOtaHash: string;
+  baseCodeHash: string;
+  appliedOtaHash: string;
+  appliedCodeHash: string;
+  appliedWebVersion: string;
+  badCodeHash: string;
+  hasCodeOverlay: boolean;
+  hasContentOverlay: boolean;
+  pendingVerify: boolean;
+  rolledBack: boolean;
+  documentStartSupported: boolean;
+}
+
+export interface OtaLocalHashes {
+  baseOtaHash: string;
+  baseCodeHash: string;
+  baseApkVersion: string;
+  baseFiles: Record<string, [string, number, "c" | "d"]>;
+  codeHashes: Record<string, string>;
+  contentHashes: Record<string, string>;
+}
+
+export interface OtaDeltaFile {
+  path: string;
+  sha256: string;
+  size: number;
+  kind: "c" | "d";
+}
+
+export interface OtaProgressEvent {
+  done: number;
+  total: number;
+  bytesDone: number;
+  totalBytes: number;
+  path: string;
+}
+
+interface ScrubOtaNativePlugin {
+  getInfo: () => Promise<OtaInfo>;
+  notifyAppReady: () => Promise<{ ok: boolean }>;
+  getLocalHashes: () => Promise<OtaLocalHashes>;
+  applyDelta: (opts: {
+    baseUrl: string;
+    otaHash: string;
+    otaCodeHash: string;
+    webVersion: string;
+    files: OtaDeltaFile[];
+    keepCodePaths: string[];
+  }) => Promise<{ ok: boolean; downloaded: number; codeUpdated: boolean; bytesDownloaded?: number }>;
+  reloadApp: () => Promise<{ ok: boolean }>;
+  clearOverlay: () => Promise<{ ok: boolean }>;
+  addListener?: (
+    eventName: "otaProgress",
+    listener: (ev: OtaProgressEvent) => void
+  ) => Promise<{ remove: () => Promise<void> }>;
+}
+
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   getPlatform?: () => string;
+  Plugins?: { ScrubOta?: ScrubOtaNativePlugin };
+}
+
+function getScrubOtaPlugin(): ScrubOtaNativePlugin | undefined {
+  if (!isNativeApp()) return undefined;
+  return getCapacitor()?.Plugins?.ScrubOta;
+}
+
+export async function getNativeOtaInfo(): Promise<OtaInfo | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin) return null;
+  try {
+    return await plugin.getInfo();
+  } catch {
+    return null;
+  }
+}
+
+export async function notifyNativeOtaAppReady(): Promise<void> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin) return;
+  try {
+    await plugin.notifyAppReady();
+  } catch {
+    // ignore if unavailable
+  }
+}
+
+export async function getNativeOtaLocalHashes(): Promise<OtaLocalHashes | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin) return null;
+  try {
+    return await plugin.getLocalHashes();
+  } catch {
+    return null;
+  }
+}
+
+export async function applyNativeOtaDelta(opts: {
+  baseUrl: string;
+  otaHash: string;
+  otaCodeHash: string;
+  webVersion: string;
+  files: OtaDeltaFile[];
+  keepCodePaths: string[];
+}): Promise<{ ok: boolean; downloaded: number; codeUpdated: boolean; bytesDownloaded?: number } | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin) return null;
+  return plugin.applyDelta(opts);
+}
+
+export async function reloadNativeApp(): Promise<boolean> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin) return false;
+  try {
+    await plugin.reloadApp();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function addNativeOtaProgressListener(
+  onProgress: (ev: OtaProgressEvent) => void
+): Promise<(() => Promise<void>) | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.addListener) return null;
+  try {
+    const handle = await plugin.addListener("otaProgress", onProgress);
+    return () => handle.remove();
+  } catch {
+    return null;
+  }
 }
 
 function getCapacitor(): CapacitorGlobal | undefined {

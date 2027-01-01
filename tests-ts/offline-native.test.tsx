@@ -17,6 +17,13 @@ import {
   supabaseAuthSignUp
 } from "../src/core/sync";
 import { LoginView } from "../src/views/LoginView";
+import { modalState } from "../src/core/store";
+import {
+  computeOtaDelta,
+  isApkVersionLower,
+  isMajorVersionBump,
+  parseSemver
+} from "../src/core/updater";
 
 describe("Offline / National Intranet auth fallback & native bridge", () => {
   const origOnLine = navigator.onLine;
@@ -341,5 +348,180 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
 
     state.quizExamGroup = "residency";
     expect(isRealStudyActive()).toBe(true);
+  });
+
+  it("parses SemVer and pops update only on major bumps or lower minApkVersion", () => {
+    expect(parseSemver("v1.2.3")).toEqual([1, 2, 3]);
+    expect(parseSemver("2.0.0")).toEqual([2, 0, 0]);
+    expect(parseSemver("bad")).toBeNull();
+
+    expect(isMajorVersionBump("1.0.1", "1.0.0")).toBe(false);
+    expect(isMajorVersionBump("1.9.9", "1.0.0")).toBe(false);
+    expect(isMajorVersionBump("2.0.0", "1.0.0")).toBe(true);
+    expect(isMajorVersionBump("2.0.0", "1.9.9")).toBe(true);
+
+    expect(isApkVersionLower("1.0.0", "1.0.0")).toBe(false);
+    expect(isApkVersionLower("1.1.0", "1.0.5")).toBe(false);
+    expect(isApkVersionLower("1.0.0", "1.0.1")).toBe(true);
+    expect(isApkVersionLower("1.0.9", "1.1.0")).toBe(true);
+  });
+
+  it("computeOtaDelta returns only changed files, puts indexes before code, and prunes stale code paths", () => {
+    const h = (c: string) => c.repeat(64);
+    const delta = computeOtaDelta(
+      {
+        files: {
+          "index.html": [h("2"), 2000, "c"],
+          "assets/unchanged-overlaid.js": [h("3"), 5000, "c"],
+          "assets/base-same.js": [h("4"), 8000, "c"],
+          "data/courses/cardio/course_index.json": [h("5"), 3000, "d"],
+          "data/courses/cardio/chapters/ch_01.json": [h("6"), 10000, "d"],
+          "data/courses/cardio/chapters/ch_02.json": [h("7"), 9000, "d"]
+        }
+      },
+      {
+        "index.html": [h("1"), 1900, "c"],
+        "assets/unchanged-overlaid.js": [h("0"), 4900, "c"],
+        "assets/base-same.js": [h("4"), 8000, "c"],
+        "data/courses/cardio/course_index.json": [h("8"), 2900, "d"],
+        "data/courses/cardio/chapters/ch_01.json": [h("6"), 10000, "d"]
+      },
+      {
+        "assets/unchanged-overlaid.js": h("3"),
+        "assets/dead-old.js": h("f")
+      },
+      {}
+    );
+
+    expect(delta.codeCount).toBe(1);
+    expect(delta.contentCount).toBe(2);
+    expect(delta.totalBytes).toBe(2000 + 3000 + 9000);
+    expect(delta.keepCodePaths).toEqual(["assets/unchanged-overlaid.js"]);
+    // Regular content first, index last among content, code very last
+    expect(delta.files.map((f) => f.path)).toEqual([
+      "data/courses/cardio/chapters/ch_02.json",
+      "data/courses/cardio/course_index.json",
+      "index.html"
+    ]);
+  });
+
+  it("silently applies small native OTA deltas without popup, defers large ones, and pops only on v2", async () => {
+    vi.resetModules();
+    sessionStorage.clear();
+    modalState.updateAvailableVersion = null;
+    const h = (c: string) => c.repeat(64);
+    const applyMock = vi.fn().mockResolvedValue({ ok: true, downloaded: 1, codeUpdated: true });
+    (window as { Capacitor?: unknown }).Capacitor = {
+      isNativePlatform: () => true,
+      getPlatform: () => "android",
+      Plugins: {
+        ScrubOta: {
+          getInfo: vi.fn().mockResolvedValue({
+            versionName: "1.0.0",
+            versionCode: 10000,
+            baseApkVersion: "1.0.0",
+            baseOtaHash: "basehash1111",
+            baseCodeHash: "basecode1111",
+            appliedOtaHash: "",
+            appliedCodeHash: "",
+            appliedWebVersion: "",
+            badCodeHash: "",
+            hasCodeOverlay: false,
+            hasContentOverlay: false,
+            pendingVerify: false,
+            rolledBack: false,
+            documentStartSupported: true
+          }),
+          notifyAppReady: vi.fn().mockResolvedValue({ ok: true }),
+          getLocalHashes: vi.fn().mockResolvedValue({
+            baseOtaHash: "basehash1111",
+            baseCodeHash: "basecode1111",
+            baseApkVersion: "1.0.0",
+            baseFiles: { "index.html": [h("1"), 1900, "c"] },
+            codeHashes: {},
+            contentHashes: {}
+          }),
+          applyDelta: applyMock,
+          reloadApp: vi.fn().mockResolvedValue({ ok: true }),
+          clearOverlay: vi.fn().mockResolvedValue({ ok: true })
+        }
+      }
+    };
+
+    // 1) Small delta (<= 2 MB) on same major 1.0.0 -> silent apply, NO popup
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("version.json")) {
+        return new Response(
+          JSON.stringify({ version: "v86", apkVersion: "1.0.0", minApkVersion: "1.0.0", otaHash: "newhash22222", otaCodeHash: "newcode22222" }),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          schema: 1,
+          webVersion: "v86",
+          apkVersion: "1.0.0",
+          minApkVersion: "1.0.0",
+          otaHash: "newhash22222",
+          otaCodeHash: "newcode22222",
+          files: { "index.html": [h("2"), 2000, "c"] }
+        }),
+        { status: 200 }
+      );
+    }) as typeof fetch;
+
+    const mod1 = await import("../src/core/updater");
+    await mod1.checkForAppUpdate(false);
+    expect(applyMock).toHaveBeenCalledTimes(1);
+    expect(modalState.updateAvailableVersion).toBeNull();
+    expect(mod1.getOtaStatus().phase).toBe("ready_reload");
+
+    // 2) Major bump 1.0.0 -> 2.0.0 -> MUST pop update and NOT call applyDelta
+    vi.resetModules();
+    applyMock.mockClear();
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ version: "v99", apkVersion: "2.0.0", minApkVersion: "2.0.0", otaHash: "majhash33333" }),
+        { status: 200 }
+      )
+    ) as typeof fetch;
+    const mod2 = await import("../src/core/updater");
+    const store2 = await import("../src/core/store");
+    await mod2.checkForAppUpdate(false);
+    expect(applyMock).not.toHaveBeenCalled();
+    expect(store2.modalState.updateAvailableVersion).toBe("v2.0.0");
+    expect(mod2.getOtaStatus().phase).toBe("major_required");
+    store2.modalState.updateAvailableVersion = null;
+
+    // 3) Large delta (> 2 MB) on same major 1.0.0 -> deferred silently (no popup, no auto download)
+    vi.resetModules();
+    applyMock.mockClear();
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("version.json")) {
+        return new Response(
+          JSON.stringify({ version: "v87", apkVersion: "1.0.0", minApkVersion: "1.0.0", otaHash: "bighash44444", otaCodeHash: "basecode1111" }),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          schema: 1,
+          webVersion: "v87",
+          apkVersion: "1.0.0",
+          minApkVersion: "1.0.0",
+          otaHash: "bighash44444",
+          otaCodeHash: "basecode1111",
+          files: { "data/courses/surgery/chapters/ch_01.json": [h("9"), 3 * 1024 * 1024, "d"] }
+        }),
+        { status: 200 }
+      );
+    }) as typeof fetch;
+    const mod3 = await import("../src/core/updater");
+    const store3 = await import("../src/core/store");
+    await mod3.checkForAppUpdate(false);
+    expect(applyMock).not.toHaveBeenCalled();
+    expect(store3.modalState.updateAvailableVersion).toBeNull();
+    expect(mod3.getOtaStatus().phase).toBe("available");
+    expect(mod3.getOtaStatus().pendingBytes).toBe(3 * 1024 * 1024);
   });
 });

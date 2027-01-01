@@ -3,6 +3,7 @@ import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { buildSync } from "esbuild";
+import { ensureChMaps, generateOtaManifest } from "./scripts/ota-utils.mjs";
 
 const ROOT = process.cwd();
 
@@ -219,6 +220,10 @@ function scrubStaticAssetsPlugin(): Plugin {
         });
         fs.writeFileSync(path.join(distDir, "sw.js"), res.outputFiles[0].text, "utf8");
       }
+
+      // Generate compact q/_ch_map.json per course + dist/ota-manifest.json + hashed dist/version.json
+      ensureChMaps(distDir);
+      generateOtaManifest(distDir, ROOT);
     }
   };
 }
