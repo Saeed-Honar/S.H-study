@@ -180,6 +180,65 @@ jobs:
           } > release-notes.md
           cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Generate binary delta patches & apk-update.json
+        if: steps.meta.outputs.should_publish == 'true' && steps.meta.outputs.mode == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.meta.outputs.tag_name }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          OUT_APK: ${{ steps.build.outputs.apk_path }}
+          APK_SHA256: ${{ steps.build.outputs.sha256 }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p release-assets
+          cp "$OUT_APK" "release-assets/$OUT_APK"
+          APK_SIZE=$(stat -c%s "$OUT_APK")
+          PREV_TAGS=$(gh release list --exclude-drafts --exclude-pre-releases --limit 5 --json tagName -q '.[].tagName' | grep -vx "$TAG_NAME" | head -n 2 || true)
+          PATCH_JSON="{}"
+          for PTAG in $PREV_TAGS; do
+            PVER="${PTAG#v}"
+            PAPK="Scrub-${PTAG}.apk"
+            if gh release download "$PTAG" -p "$PAPK" -D /tmp/prev-apk --clobber 2>/dev/null; then
+              PATCH_FILE="Scrub-patch-${PVER}-to-${VERSION_NAME}.spatch"
+              PATCH_PATH="release-assets/${PATCH_FILE}"
+              if node scripts/build-apk-patch.mjs "/tmp/prev-apk/${PAPK}" "$OUT_APK" "$PATCH_PATH" > /tmp/patch-info.json; then
+                PATCH_URL="https://github.com/${REPO}/releases/download/${TAG_NAME}/${PATCH_FILE}"
+                PATCH_JSON=$(node -e '
+                  const fs = require("fs");
+                  const cur = JSON.parse(process.argv[1]);
+                  const info = JSON.parse(fs.readFileSync("/tmp/patch-info.json", "utf8"));
+                  cur[process.argv[2]] = {
+                    file: process.argv[3],
+                    size: info.patchSize,
+                    sha256: info.patchSha256,
+                    savedPct: info.savedPct,
+                    url: process.argv[4]
+                  };
+                  console.log(JSON.stringify(cur));
+                ' "$PATCH_JSON" "$PVER" "$PATCH_FILE" "$PATCH_URL")
+                echo "Generated delta patch: $PATCH_FILE"
+              fi
+              rm -rf /tmp/prev-apk
+            fi
+          done
+          node -e '
+            const fs = require("fs");
+            const apkCfg = JSON.parse(fs.readFileSync("android/apk-version.json", "utf8"));
+            const meta = {
+              version: process.env.VERSION_NAME,
+              versionCode: Number(process.env.VERSION_CODE),
+              minApkVersion: apkCfg.minApkVersion || "1.0.0",
+              apkFile: process.env.OUT_APK,
+              apkSize: Number(process.argv[1]),
+              apkSha256: process.env.APK_SHA256,
+              apkUrl: `https://github.com/${process.env.REPO}/releases/download/${process.env.TAG_NAME}/${process.env.OUT_APK}`,
+              patches: JSON.parse(process.argv[2])
+            };
+            fs.writeFileSync("release-assets/apk-update.json", JSON.stringify(meta, null, 2));
+          ' "$APK_SIZE" "$PATCH_JSON"
+          cat release-assets/apk-update.json
+
       - name: Cleanup decoded keystore
         if: always()
         run: rm -f android/app/scrub-release.jks
@@ -201,4 +260,7 @@ jobs:
           body_path: release-notes.md
           prerelease: ${{ steps.meta.outputs.mode == 'debug' }}
           make_latest: ${{ steps.meta.outputs.mode == 'release' && 'true' || 'false' }}
-          files: ${{ steps.build.outputs.apk_path }}
+          files: |
+            ${{ steps.build.outputs.apk_path }}
+            release-assets/*.spatch
+            release-assets/apk-update.json

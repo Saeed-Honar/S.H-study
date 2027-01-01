@@ -50,6 +50,16 @@ final class ScrubOtaStore {
     private static final Set<String> TRUSTED_HOSTS = new HashSet<>(
         Arrays.asList("saeed-honar.github.io", "scrub-study.saeedantigravity1.workers.dev")
     );
+    private static final Set<String> TRUSTED_APK_HOSTS = new HashSet<>(
+        Arrays.asList(
+            "saeed-honar.github.io",
+            "scrub-study.saeedantigravity1.workers.dev",
+            "github.com",
+            "api.github.com",
+            "release-assets.githubusercontent.com",
+            "objects.githubusercontent.com"
+        )
+    );
 
     // In-memory fast-path overlay index so WebView shouldInterceptRequest avoids locking,
     // SharedPreferences reads, and canonical-path syscalls on every asset request.
@@ -229,6 +239,7 @@ final class ScrubOtaStore {
             long storedVc = p.getLong(KEY_BASE_VERSION_CODE, -1L);
             if (storedVc != currentVc) {
                 deleteRecursive(rootDir(ctx));
+                deleteRecursive(new File(ctx.getApplicationContext().getCacheDir(), "apk_updates"));
                 p.edit()
                     .clear()
                     .putLong(KEY_BASE_VERSION_CODE, currentVc)
@@ -294,14 +305,22 @@ final class ScrubOtaStore {
     }
 
     static boolean isTrustedHttpsBaseUrl(Context ctx, String rawBaseUrl) {
-        if (rawBaseUrl == null || rawBaseUrl.trim().isEmpty()) return false;
+        return isTrustedHost(ctx, rawBaseUrl, TRUSTED_HOSTS);
+    }
+
+    static boolean isTrustedApkDownloadUrl(Context ctx, String rawUrl) {
+        return isTrustedHost(ctx, rawUrl, TRUSTED_APK_HOSTS);
+    }
+
+    private static boolean isTrustedHost(Context ctx, String rawUrl, Set<String> allowSet) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
         try {
-            URI uri = URI.create(rawBaseUrl.trim());
+            URI uri = URI.create(rawUrl.trim());
             if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
             String host = uri.getHost();
             if (host == null || host.isEmpty()) return false;
             host = host.toLowerCase();
-            if (TRUSTED_HOSTS.contains(host)) return true;
+            if (allowSet.contains(host)) return true;
             int resId = ctx.getResources().getIdentifier("scrub_mirror_host", "string", ctx.getPackageName());
             if (resId != 0) {
                 String customHost = ctx.getString(resId).trim().toLowerCase();

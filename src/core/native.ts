@@ -41,6 +41,27 @@ export interface OtaProgressEvent {
   path: string;
 }
 
+export interface ApkInstallInfo {
+  versionName: string;
+  versionCode: number;
+  canInstallUnknownApps: boolean;
+  baseApkSize: number;
+}
+
+export interface ApkInstallProgressEvent {
+  stage: "downloading" | "patching" | "installing";
+  done: number;
+  total: number;
+  pct: number;
+  isPatch: boolean;
+}
+
+export interface ApkInstallResult {
+  ok: boolean;
+  needsPermission?: boolean;
+  usedPatch?: boolean;
+}
+
 interface ScrubOtaNativePlugin {
   getInfo: () => Promise<OtaInfo>;
   notifyAppReady: () => Promise<{ ok: boolean }>;
@@ -55,10 +76,25 @@ interface ScrubOtaNativePlugin {
   }) => Promise<{ ok: boolean; downloaded: number; codeUpdated: boolean; bytesDownloaded?: number }>;
   reloadApp: () => Promise<{ ok: boolean }>;
   clearOverlay: () => Promise<{ ok: boolean }>;
-  addListener?: (
-    eventName: "otaProgress",
-    listener: (ev: OtaProgressEvent) => void
-  ) => Promise<{ remove: () => Promise<void> }>;
+  getApkInstallInfo?: () => Promise<ApkInstallInfo>;
+  openInstallPermissionSettings?: () => Promise<{ ok: boolean }>;
+  downloadAndInstallApk?: (opts: {
+    mode: "patch" | "full";
+    url: string;
+    patchSha256?: string;
+    apkSha256: string;
+    fallbackUrl?: string;
+  }) => Promise<ApkInstallResult>;
+  addListener?: {
+    (
+      eventName: "otaProgress",
+      listener: (ev: OtaProgressEvent) => void
+    ): Promise<{ remove: () => Promise<void> }>;
+    (
+      eventName: "apkProgress",
+      listener: (ev: ApkInstallProgressEvent) => void
+    ): Promise<{ remove: () => Promise<void> }>;
+  };
 }
 
 interface CapacitorGlobal {
@@ -133,6 +169,52 @@ export async function addNativeOtaProgressListener(
   if (!plugin?.addListener) return null;
   try {
     const handle = await plugin.addListener("otaProgress", onProgress);
+    return () => handle.remove();
+  } catch {
+    return null;
+  }
+}
+
+export async function getNativeApkInstallInfo(): Promise<ApkInstallInfo | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.getApkInstallInfo) return null;
+  try {
+    return await plugin.getApkInstallInfo();
+  } catch {
+    return null;
+  }
+}
+
+export async function openNativeInstallPermissionSettings(): Promise<boolean> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.openInstallPermissionSettings) return false;
+  try {
+    await plugin.openInstallPermissionSettings();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function downloadAndInstallNativeApk(opts: {
+  mode: "patch" | "full";
+  url: string;
+  patchSha256?: string;
+  apkSha256: string;
+  fallbackUrl?: string;
+}): Promise<ApkInstallResult | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.downloadAndInstallApk) return null;
+  return plugin.downloadAndInstallApk(opts);
+}
+
+export async function addNativeApkProgressListener(
+  onProgress: (ev: ApkInstallProgressEvent) => void
+): Promise<(() => Promise<void>) | null> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.addListener) return null;
+  try {
+    const handle = await plugin.addListener("apkProgress", onProgress);
     return () => handle.remove();
   } catch {
     return null;

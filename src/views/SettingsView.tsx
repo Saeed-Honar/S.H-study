@@ -420,7 +420,7 @@ export default function SettingsView() {
                   <span className="settings-val-pill">
                     <bdi dir="ltr">
                       {isNativeApp()
-                        ? `v${ota.installedApkVersion}`
+                        ? `v${ota.installedApkVersion} · ${ota.appliedWebVersion || APP_VERSION}`
                         : APP_VERSION}
                     </bdi>
                   </span>
@@ -429,10 +429,23 @@ export default function SettingsView() {
                       آپدیت <bdi dir="ltr">{formatMB(ota.pendingBytes)}</bdi>
                     </span>
                   )}
-                  {ota.phase === "downloading" && (
+                  {ota.phase === "downloading" && ota.totalFiles > 0 && (
                     <span className="settings-val-pill">
                       {enDigitsToFa(ota.doneFiles)}/{enDigitsToFa(ota.totalFiles)}
                     </span>
+                  )}
+                  {ota.phase === "downloading" && ota.totalFiles === 0 && (
+                    <span className="settings-val-pill">
+                      {enDigitsToFa(ota.apkPct)}٪
+                    </span>
+                  )}
+                  {ota.phase === "patching" && (
+                    <span className="settings-val-pill">
+                      ساخت بسته {enDigitsToFa(ota.apkPct)}٪
+                    </span>
+                  )}
+                  {ota.phase === "installing" && (
+                    <span className="settings-val-pill">آماده نصب</span>
                   )}
                   {ota.phase === "ready_reload" && (
                     <span className="settings-val-pill">آماده اعمال</span>
@@ -442,7 +455,7 @@ export default function SettingsView() {
               <button
                 type="button"
                 className="btn btn-sm"
-                disabled={ota.phase === "checking" || ota.phase === "downloading"}
+                disabled={ota.phase === "checking" || ota.phase === "downloading" || ota.phase === "patching"}
                 onClick={() => {
                   if (ota.phase === "major_required") void applyAppUpdate();
                   else void checkForAppUpdate(true);
@@ -452,13 +465,17 @@ export default function SettingsView() {
                   ? "در حال بررسی..."
                   : ota.phase === "downloading"
                     ? "در حال دریافت..."
-                    : ota.phase === "major_required"
-                      ? "دریافت نسخه جدید"
-                      : ota.phase === "ready_reload"
-                        ? "اعمال آپدیت"
-                        : ota.phase === "available"
-                          ? "دریافت آپدیت"
-                          : "بررسی بروزرسانی"}
+                    : ota.phase === "patching"
+                      ? "در حال ساخت..."
+                      : ota.phase === "installing"
+                        ? "نصب نسخه جدید"
+                        : ota.phase === "major_required"
+                          ? "دریافت نسخه جدید"
+                          : ota.phase === "ready_reload"
+                            ? "اعمال آپدیت"
+                            : ota.phase === "available"
+                              ? "دریافت آپدیت"
+                              : "بررسی بروزرسانی"}
               </button>
             </div>
 

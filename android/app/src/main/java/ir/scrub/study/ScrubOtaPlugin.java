@@ -1,7 +1,12 @@
 package ir.scrub.study;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -32,6 +37,9 @@ public class ScrubOtaPlugin extends Plugin {
 
     private static final long MAX_SINGLE_FILE_BYTES = 25L * 1024L * 1024L;
     private static final long MAX_TOTAL_DELTA_BYTES = 80L * 1024L * 1024L;
+    private static final long MAX_PATCH_BYTES = 45L * 1024L * 1024L;
+    private static final long MAX_FULL_APK_BYTES = 160L * 1024L * 1024L;
+    private static final int MAX_APK_REDIRECTS = 4;
     private static final int CONNECT_TIMEOUT_MS = 12000;
     private static final int READ_TIMEOUT_MS = 30000;
 
@@ -340,6 +348,235 @@ public class ScrubOtaPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("ok", true);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getApkInstallInfo(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        boolean canInstall = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            canInstall = ctx.getPackageManager().canRequestPackageInstalls();
+        }
+        File sourceApk = new File(ctx.getApplicationInfo().sourceDir);
+        JSObject ret = new JSObject();
+        ret.put("versionName", ScrubOtaStore.getApkVersionName(ctx));
+        ret.put("versionCode", ScrubOtaStore.getApkVersionCode(ctx));
+        ret.put("canInstallUnknownApps", canInstall);
+        ret.put("baseApkSize", sourceApk.isFile() ? sourceApk.length() : 0L);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openInstallPermissionSettings(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                intent.setData(Uri.parse("package:" + ctx.getPackageName()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(intent);
+            }
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("cannot_open_install_settings", e);
+        }
+    }
+
+    @PluginMethod
+    public void downloadAndInstallApk(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.getPackageManager().canRequestPackageInstalls()) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            ret.put("needsPermission", true);
+            call.resolve(ret);
+            return;
+        }
+        String mode = call.getString("mode", "full");
+        String primaryUrl = call.getString("url", "");
+        String expectedPatchSha = call.getString("patchSha256", "");
+        String expectedApkSha = call.getString("apkSha256", "");
+        String fallbackApkUrl = call.getString("fallbackUrl", "");
+        if (primaryUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, primaryUrl)) {
+            call.reject("untrusted_apk_url");
+            return;
+        }
+        if (expectedApkSha == null || !expectedApkSha.matches("^[0-9a-fA-F]{64}$")) {
+            call.reject("missing_apk_sha256");
+            return;
+        }
+        if (!applyBusy.compareAndSet(false, true)) {
+            call.reject("ota_busy");
+            return;
+        }
+
+        executor.execute(() -> {
+            File updateDir = new File(ctx.getCacheDir(), "apk_updates");
+            File outApk = new File(updateDir, "Scrub-update.apk");
+            File patchFile = new File(updateDir, "Scrub-update.spatch");
+            try {
+                if (!updateDir.exists()) updateDir.mkdirs();
+                boolean ready = false;
+                boolean usedPatch = false;
+
+                if ("patch".equals(mode)) {
+                    try {
+                        emitApkProgress("downloading", 0L, 0L, 0, true);
+                        downloadTrustedRedirectable(ctx, primaryUrl, patchFile, MAX_PATCH_BYTES, expectedPatchSha, (done, total) -> {
+                            int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                            emitApkProgress("downloading", done, total, pct, true);
+                        });
+                        emitApkProgress("patching", 0L, 0L, 0, true);
+                        File sourceApk = new File(ctx.getApplicationInfo().sourceDir);
+                        ScrubApkPatcher.applyPatch(sourceApk, patchFile, outApk, expectedApkSha, (done, total) -> {
+                            int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                            emitApkProgress("patching", done, total, pct, true);
+                        });
+                        patchFile.delete();
+                        ready = true;
+                        usedPatch = true;
+                    } catch (Exception patchErr) {
+                        patchFile.delete();
+                        outApk.delete();
+                        if (fallbackApkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, fallbackApkUrl)) {
+                            throw patchErr;
+                        }
+                    }
+                }
+
+                if (!ready) {
+                    String apkUrl = "patch".equals(mode) ? fallbackApkUrl : primaryUrl;
+                    if (apkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, apkUrl)) {
+                        throw new IOException("Untrusted fallback APK URL");
+                    }
+                    emitApkProgress("downloading", 0L, 0L, 0, false);
+                    downloadTrustedRedirectable(ctx, apkUrl, outApk, MAX_FULL_APK_BYTES, expectedApkSha, (done, total) -> {
+                        int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                        emitApkProgress("downloading", done, total, pct, false);
+                    });
+                }
+
+                emitApkProgress("installing", outApk.length(), outApk.length(), 100, usedPatch);
+                Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", outApk);
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(installIntent);
+
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("usedPatch", usedPatch);
+                call.resolve(ret);
+            } catch (Exception e) {
+                patchFile.delete();
+                call.reject("apk_install_failed", e);
+            } finally {
+                applyBusy.set(false);
+            }
+        });
+    }
+
+    private interface ByteProgress {
+        void onBytes(long done, long total);
+    }
+
+    private void emitApkProgress(String stage, long done, long total, int pct, boolean isPatch) {
+        JSObject ev = new JSObject();
+        ev.put("stage", stage);
+        ev.put("done", done);
+        ev.put("total", total);
+        ev.put("pct", pct);
+        ev.put("isPatch", isPatch);
+        notifyListeners("apkProgress", ev);
+    }
+
+    private static void downloadTrustedRedirectable(
+        Context ctx,
+        String startUrl,
+        File dst,
+        long maxBytes,
+        String expectedSha256Hex,
+        ByteProgress progress
+    ) throws Exception {
+        String currentUrl = startUrl;
+        HttpURLConnection conn = null;
+        for (int hops = 0; hops <= MAX_APK_REDIRECTS; hops++) {
+            if (!ScrubOtaStore.isTrustedApkDownloadUrl(ctx, currentUrl)) {
+                throw new IOException("Untrusted redirect host");
+            }
+            conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept", "application/octet-stream");
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM || code == HttpURLConnection.HTTP_MOVED_TEMP || code == HttpURLConnection.HTTP_SEE_OTHER || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) throw new IOException("Redirect without Location");
+                currentUrl = new URL(new URL(currentUrl), loc).toString();
+                continue;
+            }
+            if (code != HttpURLConnection.HTTP_OK) {
+                conn.disconnect();
+                throw new IOException("HTTP " + code);
+            }
+            break;
+        }
+        if (conn == null) throw new IOException("No connection");
+
+        long contentLen = conn.getContentLengthLong();
+        if (contentLen > maxBytes) {
+            conn.disconnect();
+            throw new IOException("Download exceeds limit");
+        }
+        File parent = dst.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        File tmp = new File(parent, dst.getName() + ".part");
+        if (tmp.exists()) tmp.delete();
+
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        long written = 0L;
+        long lastEmit = 0L;
+        try (
+            InputStream in = new BufferedInputStream(conn.getInputStream(), 32768);
+            BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(tmp), 32768)
+        ) {
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                written += n;
+                if (written > maxBytes) throw new IOException("Stream exceeds limit");
+                md.update(buf, 0, n);
+                out.write(buf, 0, n);
+                if (progress != null && (written - lastEmit >= 131072L || (contentLen > 0 && written == contentLen))) {
+                    lastEmit = written;
+                    progress.onBytes(written, contentLen);
+                }
+            }
+            out.flush();
+        } catch (Exception e) {
+            tmp.delete();
+            throw e;
+        } finally {
+            conn.disconnect();
+        }
+
+        if (expectedSha256Hex != null && !expectedSha256Hex.isEmpty()) {
+            String actualSha = ScrubOtaStore.toHex(md.digest());
+            if (!actualSha.equalsIgnoreCase(expectedSha256Hex)) {
+                tmp.delete();
+                throw new IOException("SHA-256 mismatch");
+            }
+        }
+        if (dst.exists()) dst.delete();
+        if (!tmp.renameTo(dst)) {
+            tmp.delete();
+            throw new IOException("Failed to finalize download");
+        }
     }
 
     private void emitProgress(int done, int total, long bytesDone, long totalBytes, String path) {

@@ -1,13 +1,17 @@
 /* Updater: silent incremental OTA overlay (Android APK) + major-only popup policy */
 import { APP_APK_VERSION, APP_VERSION } from "./constants";
 import {
+  addNativeApkProgressListener,
   addNativeOtaProgressListener,
   applyNativeOtaDelta,
+  downloadAndInstallNativeApk,
+  getNativeApkInstallInfo,
   getNativeOtaInfo,
   getNativeOtaLocalHashes,
   isNativeApp,
   notifyNativeOtaAppReady,
   openExternalUrl,
+  openNativeInstallPermissionSettings,
   reloadNativeApp,
   type OtaDeltaFile
 } from "./native";
@@ -23,8 +27,24 @@ const DEFAULT_OTA_MIRRORS = [
   "https://scrub-study.saeedantigravity1.workers.dev/"
 ];
 const DEFAULT_REMOTE_DOWNLOAD_URL = "https://github.com/Saeed-Honar/S.H-study/releases/latest";
+const DEFAULT_APK_UPDATE_META_URL =
+  "https://github.com/Saeed-Honar/S.H-study/releases/latest/download/apk-update.json";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
 export const SILENT_OTA_MAX_BYTES = 2 * 1024 * 1024; // 2 MB auto-apply limit on app entry
+
+export interface ApkUpdateManifest {
+  version: string;
+  versionCode?: number;
+  minApkVersion?: string;
+  apkFile: string;
+  apkSize: number;
+  apkSha256: string;
+  apkUrl: string;
+  patches?: Record<
+    string,
+    { file: string; size: number; sha256: string; url: string }
+  >;
+}
 
 export interface RemoteVersionPayload {
   version?: string;
@@ -50,6 +70,8 @@ export interface OtaUiStatus {
     | "checking"
     | "available"
     | "downloading"
+    | "patching"
+    | "installing"
     | "ready_reload"
     | "major_required"
     | "up_to_date"
@@ -58,6 +80,8 @@ export interface OtaUiStatus {
   pendingFileCount: number;
   doneFiles: number;
   totalFiles: number;
+  apkPct: number;
+  apkIsPatch: boolean;
   installedApkVersion: string;
   appliedWebVersion: string;
   remoteApkVersion: string;
@@ -71,6 +95,8 @@ const otaStatus: OtaUiStatus = {
   pendingFileCount: 0,
   doneFiles: 0,
   totalFiles: 0,
+  apkPct: 0,
+  apkIsPatch: false,
   installedApkVersion: APP_APK_VERSION,
   appliedWebVersion: APP_VERSION,
   remoteApkVersion: "",
@@ -620,12 +646,91 @@ function waitForControllerChange(timeoutMs = 1200): Promise<void> {
   });
 }
 
+async function performInAppApkUpgrade(): Promise<void> {
+  const installInfo = await getNativeApkInstallInfo();
+  if (!installInfo) {
+    // Older installed APK (v1.0.0 / v1.0.1) without native installer plugin: fall back to release page
+    openExternalUrl(getRemoteDownloadUrl());
+    dismissUpdatePopup();
+    return;
+  }
+  if (!installInfo.canInstallUnknownApps) {
+    showToast("برای نصب داخل اپ، اجازه «نصب برنامه‌های ناشناس» را برای Scrub فعال کنید");
+    await openNativeInstallPermissionSettings();
+    return;
+  }
+
+  modalState.updateApplying = true;
+  notify();
+  updateOtaStatus({ phase: "checking", apkPct: 0, apkIsPatch: false });
+
+  const meta = await fetchJsonWithTimeout<ApkUpdateManifest>(DEFAULT_APK_UPDATE_META_URL, 10000);
+  if (!meta || !meta.apkUrl || !meta.apkSha256) {
+    modalState.updateApplying = false;
+    updateOtaStatus({ phase: "major_required" });
+    notify();
+    showToast("اطلاعات نسخه جدید در دسترس نیست؛ دوباره تلاش کنید");
+    return;
+  }
+
+  const patch = meta.patches?.[installInfo.versionName];
+  const usePatch = Boolean(patch && patch.url && patch.sha256);
+
+  const removeListener = await addNativeApkProgressListener((ev) => {
+    updateOtaStatus({
+      phase:
+        ev.stage === "patching"
+          ? "patching"
+          : ev.stage === "installing"
+            ? "installing"
+            : "downloading",
+      apkPct: ev.pct,
+      apkIsPatch: ev.isPatch
+    });
+  });
+
+  try {
+    updateOtaStatus({ phase: "downloading", apkPct: 0, apkIsPatch: usePatch });
+    const res = await downloadAndInstallNativeApk({
+      mode: usePatch ? "patch" : "full",
+      url: usePatch ? patch!.url : meta.apkUrl,
+      patchSha256: usePatch ? patch!.sha256 : undefined,
+      apkSha256: meta.apkSha256,
+      fallbackUrl: meta.apkUrl
+    });
+    if (res?.needsPermission) {
+      showToast("برای نصب داخل اپ، اجازه نصب را برای Scrub فعال کنید");
+      await openNativeInstallPermissionSettings();
+      updateOtaStatus({ phase: "major_required" });
+      return;
+    }
+    if (!res?.ok) {
+      updateOtaStatus({ phase: "major_required" });
+      showToast("دریافت یا ساخت نسخه جدید انجام نشد؛ دوباره تلاش کنید");
+      return;
+    }
+    dismissUpdatePopup();
+    updateOtaStatus({ phase: "installing", apkPct: 100, apkIsPatch: Boolean(res.usedPatch) });
+    showToast(
+      res.usedPatch
+        ? "بسته کم‌حجم ساخته شد؛ دکمه بروزرسانی را بزنید"
+        : "فایل آماده نصب شد؛ دکمه بروزرسانی را بزنید"
+    );
+  } catch {
+    updateOtaStatus({ phase: "major_required" });
+    showToast("دریافت نسخه جدید متوقف شد؛ دوباره تلاش کنید");
+  } finally {
+    if (removeListener) await removeListener();
+    modalState.updateApplying = false;
+    notify();
+  }
+}
+
 export async function applyAppUpdate(): Promise<void> {
   if (modalState.updateApplying) return;
   if (isNativeApp()) {
     if (otaStatus.phase === "major_required") {
-      openExternalUrl(getRemoteDownloadUrl());
-      dismissUpdatePopup();
+      await performInAppApkUpgrade();
       return;
     }
     await checkForAppUpdate(true);
