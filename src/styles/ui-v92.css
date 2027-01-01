@@ -76,6 +76,7 @@ input.search-input,
 textarea.search-input,
 .login-input,
 #settingsDisplayName {
+  border-color: var(--border-strong);
   border-color: color-mix(in oklch, var(--text) 28%, var(--border-strong));
 }
 
@@ -146,6 +147,7 @@ body.theme-dark #settingsDisplayName {
 
 .scrub-skeleton {
   border-radius: 8px;
+  background: var(--bg-elev);
   background: linear-gradient(
     90deg,
     color-mix(in oklch, var(--text) 7%, var(--card)) 25%,
@@ -184,6 +186,7 @@ body.theme-dark #settingsDisplayName {
   min-height: 32px;
   font-size: 12px;
   color: var(--accent-text);
+  border-color: var(--accent);
   border-color: color-mix(in oklch, var(--accent) 32%, transparent);
   background: var(--accent-soft);
 }
@@ -200,6 +203,7 @@ body.theme-dark #settingsDisplayName {
   width: 44px;
   height: 40px;
   border-radius: 12px;
+  border: 1px solid var(--border-strong);
   border: 1px solid color-mix(in oklch, var(--text) 14%, transparent);
   background: var(--bg-elev);
   color: var(--text-bright);
@@ -241,6 +245,7 @@ body.theme-dark #settingsDisplayName {
   position: relative;
   height: 8px;
   border-radius: 999px;
+  background: var(--border-strong);
   background: color-mix(in oklch, var(--text) 11%, var(--bg-elev));
   overflow: hidden;
   pointer-events: none;
@@ -459,19 +464,20 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   }
 }
 
-/* ---------- 9. Justified Prose Alignment (Cross-Browser Word-Style RTL/LTR) ---------- */
-/* Let justified prose span the full reading card width so lines never stop short of dividers/tables */
+/* ---------- 9. Safe Cross-Browser Justified Prose Alignment ---------- */
+/* Let reading prose span the full reading card width so lines never stop short of dividers/tables */
 .book-body > :is(p, ul, ol, blockquote, h2, h3, h4, hr) {
   max-width: none;
 }
 
-/* Remove horizontal padding/negative-margin jitter on inline highlight chunks so edges stay razor-straight */
+/* Keep inline highlight chunks flat with zero horizontal padding or negative margins
+   so HarfBuzz/CoreText never breaks Persian cursive shaping across wrapped lines */
 .book-body .info-chunk:not(.table-row-chunk),
 .quiz-exp-content .info-chunk:not(.table-row-chunk) {
-  padding: 1px 0;
+  padding: 0;
   margin: 0;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  letter-spacing: 0;
+  word-spacing: normal;
 }
 
 /* Force Persian lessons to keep RTL direction even when a paragraph starts with an English acronym */
@@ -479,7 +485,7 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   direction: rtl;
 }
 
-/* Apply Word-style justify strictly to block prose (never headings, tables, buttons, badges, or captions) */
+/* Safe baseline for all engines (Safari/iPadOS/older WebViews): never break Persian letter joins */
 .book-body p,
 .book-body li,
 .book-body blockquote,
@@ -494,11 +500,57 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
 .exp-opt-text,
 .exp-core-para,
 .vault-hl-card > p {
-  text-align: justify;
-  text-align-last: start;
+  text-align: start;
+  letter-spacing: 0;
+  word-spacing: normal;
+  font-feature-settings: "liga" 1, "kern" 1;
   overflow-wrap: break-word;
   word-break: normal;
   hyphens: none;
+}
+
+/* Enable Word-style inter-word justify ONLY on engines that explicitly support text-justify: inter-word
+   (Chrome/Edge 145+, Firefox 55+) so spaces expand strictly between words, never inside Persian words */
+@supports (text-justify: inter-word) {
+  .book-body p,
+  .book-body li,
+  .book-body blockquote,
+  .book-body.rtl-body p,
+  .book-body.rtl-body li,
+  .book-body.rtl-body blockquote,
+  .clinical-callout p,
+  .clinical-callout li,
+  .quiz-stem,
+  .quiz-exp-content p,
+  .quiz-exp-content li,
+  .exp-opt-text,
+  .exp-core-para,
+  .vault-hl-card > p {
+    text-align: justify;
+    text-justify: inter-word;
+    text-align-last: start;
+  }
+}
+
+/* Explicit iOS/iPadOS WebKit lock: prevent CoreText from ever splitting Persian letters during justification */
+@supports (-webkit-touch-callout: none) {
+  .book-body p,
+  .book-body li,
+  .book-body blockquote,
+  .book-body.rtl-body p,
+  .book-body.rtl-body li,
+  .book-body.rtl-body blockquote,
+  .clinical-callout p,
+  .clinical-callout li,
+  .quiz-stem,
+  .quiz-exp-content p,
+  .quiz-exp-content li,
+  .exp-opt-text,
+  .exp-core-para,
+  .vault-hl-card > p {
+    text-align: start !important;
+    text-align-last: auto !important;
+  }
 }
 
 .exp-opt-text {
@@ -672,6 +724,7 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
 .site-guide-progress {
   height: 4px;
   border-radius: 999px;
+  background: var(--border-strong);
   background: color-mix(in oklch, var(--text) 10%, var(--bg-elev));
   overflow: hidden;
 }
@@ -712,12 +765,14 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   padding: 0;
   border: none;
   border-radius: 999px;
+  background: rgba(128, 128, 128, 0.28);
   background: color-mix(in oklch, var(--text) 18%, transparent);
   cursor: pointer;
   transition: width 160ms ease, background-color 160ms ease;
 }
 
 .site-guide-dot.is-done {
+  background: rgba(31, 77, 114, 0.48);
   background: color-mix(in oklch, var(--accent) 48%, transparent);
 }
 

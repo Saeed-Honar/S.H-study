@@ -32,10 +32,18 @@ function findStepTarget(selectors: string[]): HTMLElement | null {
   return null;
 }
 
+function getViewportSize(): { vw: number; vh: number } {
+  if (typeof window === "undefined") return { vw: 390, vh: 760 };
+  const vv = window.visualViewport;
+  return {
+    vw: Math.round(vv?.width || window.innerWidth),
+    vh: Math.round(vv?.height || window.innerHeight)
+  };
+}
+
 function measureRect(el: HTMLElement): TargetRect {
   const r = el.getBoundingClientRect();
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const { vw, vh } = getViewportSize();
   const left = Math.max(4, r.left - PAD);
   const top = Math.max(4, r.top - PAD);
   const right = Math.min(vw - 4, r.right + PAD);
@@ -104,7 +112,7 @@ export function SiteGuideWelcomeModal() {
           آشنایی سریع با <bdi dir="ltr">Scrub</bdi>
         </h2>
         <p className="site-guide-welcome-desc" id="siteGuideWelcomeDesc">
-          اگر می‌خواهید در کمتر از یک دقیقه با بخش‌های اصلی برنامه آشنا شوید، راهنمای تعاملی هر قسمت را روی صفحه واقعی به شما نشان می‌دهد. این راهنما همیشه از تنظیمات هم در دسترس است.
+          چهار نکته کاربردی برای استفاده سریع‌تر از برنامه را در حدود ۲۰ ثانیه روی صفحه واقعی می‌بینید. هر زمان هم می‌توانید آن را از تنظیمات دوباره باز کنید.
         </p>
         <div className="site-guide-welcome-actions">
           <button type="button" className="btn btn-primary" onClick={begin}>
@@ -204,10 +212,14 @@ export function SiteGuideTour() {
     window.addEventListener("resize", sync);
     window.addEventListener("scroll", sync, { passive: true, capture: true });
     window.addEventListener("orientationchange", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("scroll", sync);
     return () => {
       window.removeEventListener("resize", sync);
       window.removeEventListener("scroll", sync, { capture: true });
       window.removeEventListener("orientationchange", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("scroll", sync);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, [isOpen, updateTarget]);
@@ -241,8 +253,7 @@ export function SiteGuideTour() {
 
   if (!isOpen) return null;
 
-  const vw = typeof window !== "undefined" ? window.innerWidth : 390;
-  const vh = typeof window !== "undefined" ? window.innerHeight : 760;
+  const { vw, vh } = getViewportSize();
   const cardWidth = Math.min(360, Math.max(260, vw - VIEWPORT_MARGIN * 2));
 
   let topPx = Math.max(VIEWPORT_MARGIN, Math.round((vh - popoverH) / 2));

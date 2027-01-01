@@ -183,7 +183,7 @@ function scrubStaticAssetsPlugin(): Plugin {
             allowOverwrite: true,
             minify: true,
             bundle: false,
-            target: "es2022",
+            target: "es2020",
             logLevel: "silent"
           });
         }

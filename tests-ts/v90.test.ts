@@ -170,21 +170,26 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(syncTs).toContain("mergedUiFlags");
   });
 
-  it("uses clean cross-browser justified prose without inline padding jitter or 68ch cutoff", () => {
+  it("protects Persian cursive shaping across Chrome, Firefox, Safari and older WebViews", () => {
     const v92Css = readFileSync(resolve(process.cwd(), "src/styles/ui-v92.css"), "utf8");
+    const viteCfg = readFileSync(resolve(process.cwd(), "vite.config.ts"), "utf8");
     expect(v92Css).toContain(".book-body > :is(p, ul, ol, blockquote, h2, h3, h4, hr)");
     expect(v92Css).toContain("max-width: none;");
-    expect(v92Css).toContain("box-decoration-break: clone;");
-    expect(v92Css).not.toContain("text-justify: inter-word;");
+    expect(v92Css).not.toMatch(/box-decoration-break\s*:/);
+    expect(v92Css).toContain("@supports (text-justify: inter-word)");
+    expect(v92Css).toContain("@supports (-webkit-touch-callout: none)");
+    expect(v92Css).toContain("text-justify: inter-word;");
     expect(v92Css).toContain(".book-body.rtl-body :is(p, li, blockquote)");
+    expect(viteCfg).toContain('target: "es2020"');
   });
 
-  it("wires interactive site guide tour, welcome modal, and Settings trigger", () => {
+  it("keeps interactive site guide concise (4 practical steps) with Settings trigger", () => {
     const guideTs = readFileSync(resolve(process.cwd(), "src/core/siteGuide.ts"), "utf8");
     const settingsTsx = readFileSync(resolve(process.cwd(), "src/views/SettingsView.tsx"), "utf8");
     const appTsx = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+    const stepMatches = guideTs.match(/id:\s*"[^"]+"/g) || [];
 
-    expect(guideTs).toContain("SITE_GUIDE_STEPS");
+    expect(stepMatches).toHaveLength(4);
     expect(guideTs).toContain("siteGuidePromptSeen");
     expect(settingsTsx).toContain("راهنمای سایت");
     expect(settingsTsx).toContain("startSiteGuide(\"settings\")");
