@@ -15,7 +15,13 @@ export function transitionThemeCircular(originEl: HTMLElement | null, applyFn: (
       finished: Promise<void>;
     };
   };
-  if (prefersReducedMotion() || typeof docWithVT.startViewTransition !== "function") {
+  const isCoarsePointer = Boolean(
+    typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches
+  );
+  // Skip full-screen GPU bitmap view transition on mobile/touch WebViews to avoid a visible frame stall
+  if (isCoarsePointer || prefersReducedMotion() || typeof docWithVT.startViewTransition !== "function") {
     applyFn();
     return;
   }

@@ -2,7 +2,7 @@
    hub -> learning -> quiz -> profile -> settings */
 import { ensureAllCourseIndexes } from "./loader";
 import { prefersReducedMotion } from "./motion";
-import { hooks, state } from "./store";
+import { hooks, modalState, state } from "./store";
 import type { AppView } from "../types";
 
 export const PRIMARY_TABS: readonly AppView[] = ["hub", "learning", "quiz", "profile", "settings"];
@@ -31,7 +31,16 @@ function hasScrollableHorizontalAncestor(el: HTMLElement | null): boolean {
 function canSwipeFromEvent(e: TouchEvent): boolean {
   if (!state.isAuthenticated || !state.profile) return false;
   if (getCurrentTabIndex() < 0) return false;
-  if (document.querySelector(".modal-backdrop.open, .modal-backdrop")) return false;
+  if (
+    modalState.noteTarget ||
+    modalState.refsOpen ||
+    modalState.searchOpen ||
+    modalState.qchartTarget ||
+    modalState.offlineOpen ||
+    modalState.lightboxSrc
+  ) {
+    return false;
+  }
   const target = e.target as HTMLElement | null;
   if (!target || typeof target.closest !== "function") return false;
   if (
@@ -69,8 +78,24 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
   let tracking = false;
   let axis: "" | "x" | "y" = "";
   let resetTimer: ReturnType<typeof setTimeout> | null = null;
+  let moveRafId = 0;
+  let pendingTransform = "";
+  let pendingOpacity = "";
+
+  const flushMoveFrame = () => {
+    moveRafId = 0;
+    if (!tracking) return;
+    if (pendingTransform) root.style.transform = pendingTransform;
+    if (pendingOpacity) root.style.opacity = pendingOpacity;
+  };
 
   const clearInlineTransform = () => {
+    if (moveRafId) {
+      cancelAnimationFrame(moveRafId);
+      moveRafId = 0;
+    }
+    pendingTransform = "";
+    pendingOpacity = "";
     root.style.transition = "";
     root.style.transform = "";
     root.style.opacity = "";
@@ -143,9 +168,10 @@ export function bindTabSwipe(shell: HTMLElement, root: HTMLElement): () => void 
     const resisted = blocked ? dx * 0.16 : dx * 0.52;
     const clamped = Math.max(-110, Math.min(110, resisted));
     if (!prefersReducedMotion()) {
-      root.style.transform = `translate3d(${Math.round(clamped)}px, 0, 0)`;
+      pendingTransform = `translate3d(${Math.round(clamped)}px, 0, 0)`;
       const fade = blocked ? 0.03 : Math.min(0.2, Math.abs(clamped) / 460);
-      root.style.opacity = (1 - fade).toFixed(3);
+      pendingOpacity = (1 - fade).toFixed(3);
+      if (!moveRafId) moveRafId = requestAnimationFrame(flushMoveFrame);
     }
   };
 

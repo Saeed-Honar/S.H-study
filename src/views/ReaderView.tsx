@@ -38,12 +38,22 @@ export default function ReaderView() {
   const [showBackTop, setShowBackTop] = useState(false);
   const [showTapHint, setShowTapHint] = useState(() => !lsGet("elitemd_tip_doubletap_v1"));
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const swipeStateRef = useRef<{ x: number; y: number; dx: number; axis: "" | "x" | "y"; timer: number | null }>({
+  const swipeStateRef = useRef<{
+    x: number;
+    y: number;
+    dx: number;
+    axis: "" | "x" | "y";
+    timer: number | null;
+    rafId: number;
+    pendingTx: number;
+  }>({
     x: 0,
     y: 0,
     dx: 0,
     axis: "",
-    timer: null
+    timer: null,
+    rafId: 0,
+    pendingTx: 0
   });
 
   useEffect(() => {
@@ -655,11 +665,23 @@ export default function ReaderView() {
               const canGoPrev = sIdx > 0 || state.activeMicroIndex > 0;
               const goNextGesture = curDx > 0;
               const resisted = (goNextGesture && !canGoNext) || (!goNextGesture && !canGoPrev) ? curDx * 0.22 : curDx * 0.6;
-              el.style.transform = `translate3d(${Math.round(Math.max(-96, Math.min(96, resisted)))}px, 0, 0)`;
+              sw.pendingTx = Math.round(Math.max(-96, Math.min(96, resisted)));
+              if (!sw.rafId) {
+                sw.rafId = window.requestAnimationFrame(() => {
+                  sw.rafId = 0;
+                  if (sw.axis === "x" && bodyRef.current) {
+                    bodyRef.current.style.transform = `translate3d(${sw.pendingTx}px, 0, 0)`;
+                  }
+                });
+              }
             }}
             onTouchEnd={() => {
               const sw = swipeStateRef.current;
               const el = bodyRef.current;
+              if (sw.rafId) {
+                window.cancelAnimationFrame(sw.rafId);
+                sw.rafId = 0;
+              }
               const wasX = sw.axis === "x";
               const dx = sw.dx;
               sw.x = 0;
@@ -689,6 +711,10 @@ export default function ReaderView() {
             onTouchCancel={() => {
               const sw = swipeStateRef.current;
               const el = bodyRef.current;
+              if (sw.rafId) {
+                window.cancelAnimationFrame(sw.rafId);
+                sw.rafId = 0;
+              }
               sw.x = 0;
               sw.y = 0;
               sw.dx = 0;

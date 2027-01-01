@@ -152,24 +152,52 @@ export interface JalaliParts {
   fullLabel: string;
 }
 
+let cachedPersianDtf: Intl.DateTimeFormat | null | undefined;
+const jalaliPartsCache = new Map<string, JalaliParts>();
+const JALALI_CACHE_MAX = 400;
+
+function getPersianDtf(): Intl.DateTimeFormat | null {
+  if (cachedPersianDtf !== undefined) return cachedPersianDtf;
+  try {
+    cachedPersianDtf = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    });
+  } catch {
+    cachedPersianDtf = null;
+  }
+  return cachedPersianDtf;
+}
+
 export function toJalaliParts(dateInput: Date | string = new Date()): JalaliParts {
   const d = typeof dateInput === "string" ? parseDateKey(dateInput) : dateInput;
+  const cacheKey = `${dateKey(d)}`;
+  const hit = jalaliPartsCache.get(cacheKey);
+  if (hit) return hit;
   const weekdayIdx = d.getDay();
   let jy = 1400;
   let jm = 1;
   let jd = 1;
-  try {
-    const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
-    }).formatToParts(d);
-    const get = (t: string) => Number(faDigitsToEn(parts.find((p) => p.type === t)?.value || "0"));
-    jy = get("year");
-    jm = get("month");
-    jd = get("day");
-  } catch {
-    // use fallback below
+  const dtf = getPersianDtf();
+  if (dtf) {
+    try {
+      const parts = dtf.formatToParts(d);
+      let rawY = 0;
+      let rawM = 0;
+      let rawD = 0;
+      for (let i = 0; i < parts.length; i += 1) {
+        const pt = parts[i];
+        if (pt.type === "year") rawY = Number(faDigitsToEn(pt.value));
+        else if (pt.type === "month") rawM = Number(faDigitsToEn(pt.value));
+        else if (pt.type === "day") rawD = Number(faDigitsToEn(pt.value));
+      }
+      jy = rawY;
+      jm = rawM;
+      jd = rawD;
+    } catch {
+      // use fallback below
+    }
   }
   if (!jy || !jm || !jd) {
     const gy = d.getFullYear();
@@ -204,7 +232,7 @@ export function toJalaliParts(dateInput: Date | string = new Date()): JalaliPart
   const monthName = FA_PERSIAN_MONTHS[jm] || "";
   const weekdayShort = FA_WEEKDAYS_SHORT[weekdayIdx] || "";
   const weekdayFull = FA_WEEKDAYS_FULL[weekdayIdx] || "";
-  return {
+  const result: JalaliParts = {
     year: jy,
     month: jm,
     day: jd,
@@ -214,6 +242,12 @@ export function toJalaliParts(dateInput: Date | string = new Date()): JalaliPart
     shortLabel: `${jd} ${monthName}`,
     fullLabel: `${weekdayFull} ${jd} ${monthName} ${jy}`
   };
+  if (jalaliPartsCache.size >= JALALI_CACHE_MAX) {
+    const oldest = jalaliPartsCache.keys().next().value;
+    if (oldest) jalaliPartsCache.delete(oldest);
+  }
+  jalaliPartsCache.set(cacheKey, result);
+  return result;
 }
 
 export function getDayLog(profile: Profile | null | undefined, key = todayKey()): DailyLogEntry {

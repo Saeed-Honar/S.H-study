@@ -11,7 +11,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (this.bridge != null) {
             this.bridge.setWebViewClient(new ScrubOtaWebViewClient(this.bridge));
-            if (ScrubOtaStore.shouldUseCodeOverlay(this) || ScrubOtaStore.hasContentOverlay(this)) {
+            if (ScrubOtaStore.hasAnyOverlayFast(this)) {
                 this.bridge.getWebView().stopLoading();
                 this.bridge.getWebView().loadUrl(this.bridge.getAppUrl());
             }

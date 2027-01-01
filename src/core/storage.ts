@@ -142,6 +142,7 @@ export async function loadLocalProfile(code: string): Promise<Profile> {
 }
 
 const pendingLsWrites = new Map<string, { profile: Profile; idbOk: boolean }>();
+const oversizedMirrorCodes = new Set<string>();
 let lsFlushTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function writeProfileMirror(code: string, profile: Profile, idbOk: boolean): boolean {
@@ -155,9 +156,11 @@ export function writeProfileMirror(code: string, profile: Profile, idbOk: boolea
   // If IndexedDB persisted successfully and the profile grew large, drop the redundant
   // localStorage mirror to protect the ~5MB quota and avoid main-thread write stalls.
   if (idbOk && serialized.length > LS_PROFILE_MIRROR_MAX_BYTES) {
+    oversizedMirrorCodes.add(code);
     lsRemove(key);
     return false;
   }
+  oversizedMirrorCodes.delete(code);
   return lsSet(key, serialized);
 }
 
@@ -199,17 +202,20 @@ export async function saveLocalOnly(profile: Profile | null | undefined): Promis
   }
   if (!idbOk) {
     // Flush immediately when IndexedDB is unavailable or failed so subsequent reads never miss writes
+    oversizedMirrorCodes.delete(profile.code);
     pendingLsWrites.delete(profile.code);
     writeProfileMirror(profile.code, profile, false);
     return;
   }
+  if (oversizedMirrorCodes.has(profile.code)) return;
   pendingLsWrites.set(profile.code, { profile, idbOk });
-  if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 350);
+  if (!lsFlushTimer) lsFlushTimer = setTimeout(flushLocalStorageMirror, 800);
 }
 
 export async function deleteLocalProfile(code: string): Promise<void> {
   if (!code) return;
   pendingLsWrites.delete(code);
+  oversizedMirrorCodes.delete(code);
   lsRemove(`mcgee_profile_${code}`);
   const db = await openDB();
   if (db) {

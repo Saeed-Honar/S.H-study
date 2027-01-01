@@ -62,19 +62,23 @@ export default function LibraryView({ mode }: LibraryViewProps) {
   const modeLabel = mode === "micro" ? "Flash" : "Deep";
   const selectedCourseId = state.selectedCourseId;
 
-  // Load course indexes immediately, then hydrate chart_index files gently in small batches of 2
-  // so opening Deep/Flash never floods mobile connections with 8× (~492 KB) parallel requests.
+  // Load course indexes immediately. Only hydrate chart_index files in the background
+  // when the user actually has completed lessons to display progress bars for, and batch
+  // into a single re-render instead of flooding the UI with 7× consecutive re-renders.
   useEffect(() => {
     let alive = true;
     void ensureAllCourseIndexes().then(async () => {
       if (!alive) return;
       forceTick((n) => n + 1);
+      const hasCompleted = Boolean(state.profile?.completed && Object.keys(state.profile.completed).length > 0);
+      if (!hasCompleted) return;
       const pending = AVAILABLE_COURSES.filter((c) => !state.courseChartIndexCache.has(c.id));
+      if (!pending.length) return;
       for (let i = 0; i < pending.length && alive; i += 2) {
         const batch = pending.slice(i, i + 2);
         await Promise.all(batch.map((c) => fetchCourseChartIndex(c.id)));
-        if (alive) forceTick((n) => n + 1);
       }
+      if (alive) forceTick((n) => n + 1);
     });
     return () => {
       alive = false;

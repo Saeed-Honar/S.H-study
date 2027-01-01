@@ -1,8 +1,8 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v85";
-export const APP_APK_VERSION = "1.0.0";
+export const APP_VERSION = "v86";
+export const APP_APK_VERSION = "1.0.1";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;

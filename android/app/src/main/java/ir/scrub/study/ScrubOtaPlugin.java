@@ -189,6 +189,7 @@ public class ScrubOtaPlugin extends Plugin {
                     synchronized (ScrubOtaStore.OVERLAY_LOCK) {
                         contentHashes.put(item.path, item.sha256);
                         ScrubOtaStore.writeJsonFileAtomic(ScrubOtaStore.contentHashesFile(ctx), contentHashes);
+                        ScrubOtaStore.addContentPathFast(item.path);
                     }
                     emitProgress(doneCount, totalCount, bytesDone, totalBytes, item.path);
                 }
@@ -283,6 +284,7 @@ public class ScrubOtaPlugin extends Plugin {
                             .putString(ScrubOtaStore.KEY_APPLIED_CODE_HASH, targetCodeHash)
                             .putString(ScrubOtaStore.KEY_BAD_CODE_HASH, "")
                             .apply();
+                        ScrubOtaStore.refreshOverlayIndexLocked(ctx);
                     }
                     codeUpdated = true;
                 }
@@ -333,6 +335,7 @@ public class ScrubOtaPlugin extends Plugin {
                 .clear()
                 .putLong(ScrubOtaStore.KEY_BASE_VERSION_CODE, ScrubOtaStore.getApkVersionCode(ctx))
                 .apply();
+            ScrubOtaStore.resetOverlayIndexLocked();
         }
         JSObject ret = new JSObject();
         ret.put("ok", true);

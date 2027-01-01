@@ -17,9 +17,11 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONObject;
 
 final class ScrubOtaStore {
@@ -48,6 +50,18 @@ final class ScrubOtaStore {
     private static final Set<String> TRUSTED_HOSTS = new HashSet<>(
         Arrays.asList("saeed-honar.github.io", "scrub-study.saeedantigravity1.workers.dev")
     );
+
+    // In-memory fast-path overlay index so WebView shouldInterceptRequest avoids locking,
+    // SharedPreferences reads, and canonical-path syscalls on every asset request.
+    private static volatile boolean sIndexInitialized = false;
+    private static volatile boolean sCodeEnabled = false;
+    private static volatile Set<String> sCodePaths = Collections.emptySet();
+    private static volatile Set<String> sContentPaths = Collections.emptySet();
+    private static volatile File sCodeDir = null;
+    private static volatile File sContentDir = null;
+    private static volatile String sCodeCanonical = null;
+    private static volatile String sContentCanonical = null;
+    private static volatile Boolean sDocStartSupported = null;
 
     private ScrubOtaStore() {}
 
@@ -84,11 +98,107 @@ final class ScrubOtaStore {
     }
 
     static boolean isDocumentStartSupported() {
+        Boolean cached = sDocStartSupported;
+        if (cached != null) return cached;
+        boolean ok;
         try {
-            return WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
+            ok = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
         } catch (Throwable t) {
-            return false;
+            ok = false;
         }
+        sDocStartSupported = ok;
+        return ok;
+    }
+
+    static void ensureIndexInitialized(Context ctx) {
+        if (sIndexInitialized) return;
+        synchronized (OVERLAY_LOCK) {
+            if (!sIndexInitialized) {
+                refreshOverlayIndexLocked(ctx);
+            }
+        }
+    }
+
+    static void refreshOverlayIndexLocked(Context ctx) {
+        File cDir = codeDir(ctx);
+        File dDir = contentDir(ctx);
+        sCodeDir = cDir;
+        sContentDir = dDir;
+        try {
+            sCodeCanonical = cDir.getCanonicalPath() + File.separator;
+        } catch (IOException e) {
+            sCodeCanonical = null;
+        }
+        try {
+            sContentCanonical = dDir.getCanonicalPath() + File.separator;
+        } catch (IOException e) {
+            sContentCanonical = null;
+        }
+
+        SharedPreferences p = prefs(ctx);
+        boolean codeEnabled = isDocumentStartSupported()
+            && p.getBoolean(KEY_CODE_ENABLED, false)
+            && new File(cDir, "index.html").isFile();
+        sCodeEnabled = codeEnabled;
+
+        if (codeEnabled) {
+            Set<String> cSet = ConcurrentHashMap.newKeySet();
+            collectRelPaths(cDir, "", cSet);
+            sCodePaths = cSet;
+        } else {
+            sCodePaths = Collections.emptySet();
+        }
+
+        if (dDir.isDirectory()) {
+            Set<String> dSet = ConcurrentHashMap.newKeySet();
+            collectRelPaths(dDir, "", dSet);
+            sContentPaths = dSet;
+        } else {
+            sContentPaths = Collections.emptySet();
+        }
+        sIndexInitialized = true;
+    }
+
+    private static void collectRelPaths(File dir, String base, Set<String> out) {
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            String rel = base.isEmpty() ? child.getName() : base + "/" + child.getName();
+            if (child.isDirectory()) {
+                collectRelPaths(child, rel, out);
+            } else if (child.isFile()) {
+                out.add(rel);
+            }
+        }
+    }
+
+    static boolean hasAnyOverlayFast(Context ctx) {
+        ensureIndexInitialized(ctx);
+        return !sCodePaths.isEmpty() || !sContentPaths.isEmpty();
+    }
+
+    static boolean mayHaveOverlayForPath(Context ctx, String relPath) {
+        ensureIndexInitialized(ctx);
+        return (sCodeEnabled && sCodePaths.contains(relPath)) || sContentPaths.contains(relPath);
+    }
+
+    static void addContentPathFast(String relPath) {
+        if (!sIndexInitialized || relPath == null) return;
+        Set<String> cur = sContentPaths;
+        if (cur == Collections.<String>emptySet()) {
+            Set<String> next = ConcurrentHashMap.newKeySet();
+            next.add(relPath);
+            sContentPaths = next;
+        } else {
+            cur.add(relPath);
+        }
+    }
+
+    static void resetOverlayIndexLocked() {
+        sCodeEnabled = false;
+        sCodePaths = Collections.emptySet();
+        sContentPaths = Collections.emptySet();
+        sIndexInitialized = true;
     }
 
     static long getApkVersionCode(Context ctx) {
@@ -123,6 +233,7 @@ final class ScrubOtaStore {
                     .clear()
                     .putLong(KEY_BASE_VERSION_CODE, currentVc)
                     .apply();
+                refreshOverlayIndexLocked(ctx);
                 return;
             }
 
@@ -139,6 +250,7 @@ final class ScrubOtaStore {
                     p.edit().putInt(KEY_BOOT_ATTEMPTS, attempts).apply();
                 }
             }
+            refreshOverlayIndexLocked(ctx);
         }
     }
 
@@ -167,6 +279,7 @@ final class ScrubOtaStore {
             deleteRecursive(codeHashesFile(ctx));
         }
         ed.apply();
+        refreshOverlayIndexLocked(ctx);
     }
 
     static boolean shouldUseCodeOverlay(Context ctx) {
@@ -239,13 +352,30 @@ final class ScrubOtaStore {
     static File getEffectiveOverlayFile(Context ctx, String rawRelPath, boolean allowCodeOverlay) {
         String rel = sanitizeRelPath(rawRelPath);
         if (rel == null) return null;
+        ensureIndexInitialized(ctx);
+        boolean checkCode = allowCodeOverlay && sCodeEnabled && sCodePaths.contains(rel);
+        boolean checkContent = sContentPaths.contains(rel);
+        if (!checkCode && !checkContent) return null;
         synchronized (OVERLAY_LOCK) {
-            if (allowCodeOverlay && shouldUseCodeOverlay(ctx)) {
-                File cf = resolveSafeChild(codeDir(ctx), rel);
+            if (checkCode && sCodeDir != null && sCodeCanonical != null) {
+                File cf = resolveSafeChildWithCanonical(sCodeDir, sCodeCanonical, rel);
                 if (cf != null && cf.isFile()) return cf;
             }
-            File df = resolveSafeChild(contentDir(ctx), rel);
-            if (df != null && df.isFile()) return df;
+            if (checkContent && sContentDir != null && sContentCanonical != null) {
+                File df = resolveSafeChildWithCanonical(sContentDir, sContentCanonical, rel);
+                if (df != null && df.isFile()) return df;
+            }
+            return null;
+        }
+    }
+
+    private static File resolveSafeChildWithCanonical(File baseDir, String baseCanonicalPrefix, String cleanRel) {
+        try {
+            File target = new File(baseDir, cleanRel);
+            String targetCanonical = target.getCanonicalPath();
+            if (!targetCanonical.startsWith(baseCanonicalPrefix)) return null;
+            return target;
+        } catch (IOException e) {
             return null;
         }
     }

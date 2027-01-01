@@ -129,21 +129,29 @@ export default function ProfileView() {
   }, []);
 
   const p = state.profile;
+  const qaMap = p?.quizAnswers;
+  const qaCount = useMemo(() => (qaMap ? Object.keys(qaMap).length : 0), [qaMap, p?.updatedAt]);
   const answeredByCourse = useMemo(() => {
     const out: Record<string, number> = {};
-    const qa = p?.quizAnswers || {};
-    for (const c of AVAILABLE_COURSES) out[c.id] = 0;
-    for (const [qid, ans] of Object.entries(qa)) {
-      if (typeof ans?.selectedIndex !== "number") continue;
-      for (const c of AVAILABLE_COURSES) {
-        if (qid.startsWith(c.qPrefix)) {
-          out[c.id] += 1;
+    const prefixPairs = AVAILABLE_COURSES.map((c) => [c.id, c.qPrefix] as const);
+    for (let i = 0; i < prefixPairs.length; i += 1) out[prefixPairs[i][0]] = 0;
+    if (!qaMap) return out;
+    for (const qid in qaMap) {
+      if (typeof qaMap[qid]?.selectedIndex !== "number") continue;
+      for (let i = 0; i < prefixPairs.length; i += 1) {
+        if (qid.startsWith(prefixPairs[i][1])) {
+          out[prefixPairs[i][0]] += 1;
           break;
         }
       }
     }
     return out;
-  }, [p?.quizAnswers, Object.keys(p?.quizAnswers || {}).length]);
+  }, [qaMap, qaCount]);
+
+  const buckets = useMemo(
+    () => buildBuckets(state.profileChartRange),
+    [state.profileChartRange, p?.dailyLog, p?.updatedAt]
+  );
 
   if (!p) return null;
 
@@ -155,7 +163,6 @@ export default function ProfileView() {
   const totalScore = Number(p.puzzles) || 0;
   const streak = p.streak?.count || 0;
 
-  const buckets = buildBuckets(state.profileChartRange);
   const metric = state.profileChartMetric;
   const values = buckets.map((b) => (metric === "minutes" ? b.minutes : b.puzzles));
   const maxVal = getDynamicChartMax(Math.max(0, ...values), metric === "minutes");

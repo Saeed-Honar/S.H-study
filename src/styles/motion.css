@@ -27,7 +27,7 @@ html.theme-vt-active *::after {
 .chapter-acc-head,
 .filter-pill,
 .mnav-btn {
-  transition: transform 220ms var(--ease-spring), background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+  transition: transform 200ms var(--ease-spring), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 .btn:active:not(:disabled),
 .hub-sq-tile:active,

@@ -212,22 +212,30 @@ export default function App() {
     hooks.updateChrome = () => notify("chrome");
   }, []);
 
-  // Sync theme / reader lock classes to body and update document.title per view
+  // Sync theme / reader lock classes to body and update document.title only when relevant values change
+  const curTheme = ui.theme;
+  const curBookSize = state.bookSize;
+  const curView = state.view;
+  const curAuth = state.isAuthenticated;
+  const curShowFull = state.showFullMicro;
+  const curActiveChapterTitle = state.activeChapter?.title_fa || state.activeChapter?.title || "";
+  const curSelectedCourse = state.selectedCourseId || "";
+  const curQuizCourse = state.selectedQuizCourseId || "";
+  const curBookId = state.activeBookId || "";
+
   useEffect(() => {
-    const isDark = ui.theme === "dark";
+    const isDark = curTheme === "dark";
     document.body.classList.toggle("theme-dark", isDark);
     document.documentElement.classList.toggle("theme-dark-boot", isDark);
-    document.documentElement.style.setProperty("--book-size", state.bookSize);
-    const lockMobile = state.view === "reader" && !state.showFullMicro && state.isAuthenticated;
+    document.documentElement.style.setProperty("--book-size", curBookSize);
+    const lockMobile = curView === "reader" && !curShowFull && curAuth;
     document.body.classList.toggle("reader-mobile-locked", lockMobile);
     if (typeof document !== "undefined") {
-      const ctx = state.isAuthenticated ? getContextLabel() : "ورود";
-      document.title =
-        ctx && ctx !== "Scrub"
-          ? `${ctx} | Scrub`
-          : "Scrub: دستیار مطالعه بالینی";
+      const ctx = curAuth ? getContextLabel() : "ورود";
+      const nextTitle = ctx && ctx !== "Scrub" ? `${ctx} | Scrub` : "Scrub: دستیار مطالعه بالینی";
+      if (document.title !== nextTitle) document.title = nextTitle;
     }
-  });
+  }, [curTheme, curBookSize, curView, curAuth, curShowFull, curActiveChapterTitle, curSelectedCourse, curQuizCourse, curBookId]);
 
   // Boot lifecycle once
   useEffect(() => {

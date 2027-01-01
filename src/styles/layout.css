@@ -91,7 +91,7 @@
   touch-action: pan-y;
 }
 
-/* Sticky warm translucent context header */
+/* Sticky warm solid elevated context header (avoids expensive per-frame backdrop-filter blur on mobile WebView) */
 .context-bar {
   position: sticky;
   top: 0;
@@ -99,13 +99,6 @@
   padding-top: env(safe-area-inset-top, 0px);
   background: color-mix(in oklch, var(--bg-elev) 96%, var(--card));
   border-bottom: 1px solid var(--border);
-}
-@supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
-  .context-bar {
-    background: color-mix(in oklch, var(--bg-elev) 82%, transparent);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-  }
 }
 .context-inner {
   max-width: 1040px;
