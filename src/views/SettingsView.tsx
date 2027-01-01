@@ -14,6 +14,7 @@ import { buildDiagnosticReport, clearClientErrors, readClientErrors } from "../c
 import { transitionThemeCircular } from "../core/motion";
 import { isNativeApp, saveOrShareTextFile, syncNativeStatusBar } from "../core/native";
 import { formatMB, getStorageEstimate } from "../core/offlineLogic";
+import { startSiteGuide } from "../core/siteGuide";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
 import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
 import {
@@ -635,6 +636,32 @@ export default function SettingsView() {
                   </button>
                 )}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="settings-group" aria-labelledby="sgGuide">
+          <h2 className="settings-group-label" id="sgGuide">
+            راهنما
+          </h2>
+          <div className="settings-list">
+            <div className="settings-row settings-guide-row">
+              <div className="settings-row-info">
+                <span className="settings-row-ico">
+                  <Icon name="compass" />
+                </span>
+                <div className="settings-row-title-row">
+                  <span className="settings-row-title">راهنمای سایت</span>
+                  <span className="settings-val-pill">تور تعاملی</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => startSiteGuide("settings")}
+              >
+                شروع راهنما
+              </button>
             </div>
           </div>
         </section>

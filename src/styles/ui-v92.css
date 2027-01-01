@@ -459,8 +459,27 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
   }
 }
 
-/* ---------- 9. Justified Prose Alignment (Word-style clean dual margins) ---------- */
-/* Apply strictly to reading prose (never headings, tables, buttons, badges, or captions) */
+/* ---------- 9. Justified Prose Alignment (Cross-Browser Word-Style RTL/LTR) ---------- */
+/* Let justified prose span the full reading card width so lines never stop short of dividers/tables */
+.book-body > :is(p, ul, ol, blockquote, h2, h3, h4, hr) {
+  max-width: none;
+}
+
+/* Remove horizontal padding/negative-margin jitter on inline highlight chunks so edges stay razor-straight */
+.book-body .info-chunk:not(.table-row-chunk),
+.quiz-exp-content .info-chunk:not(.table-row-chunk) {
+  padding: 1px 0;
+  margin: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Force Persian lessons to keep RTL direction even when a paragraph starts with an English acronym */
+.book-body.rtl-body :is(p, li, blockquote) {
+  direction: rtl;
+}
+
+/* Apply Word-style justify strictly to block prose (never headings, tables, buttons, badges, or captions) */
 .book-body p,
 .book-body li,
 .book-body blockquote,
@@ -473,11 +492,25 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
 .quiz-exp-content p,
 .quiz-exp-content li,
 .exp-opt-text,
+.exp-core-para,
 .vault-hl-card > p {
   text-align: justify;
-  text-justify: inter-word;
   text-align-last: start;
   overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.exp-opt-text {
+  display: block;
+}
+
+.exp-core-para {
+  margin: 0 0 0.45em;
+}
+
+.exp-core-para:last-child {
+  margin-bottom: 0;
 }
 
 /* Keep table cells, captions, headings & code cleanly natural inside justified containers */
@@ -495,4 +528,231 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
 .quiz-exp-content .figure-caption,
 .quiz-exp-content .figure-zoom-hint {
   text-align: center;
+}
+
+/* Keep very narrow mobile bullet rows clean without wide spacing rivers */
+@media (max-width: 420px) {
+  .exp-opt-row.is-wrong .exp-opt-text {
+    text-align: start;
+    text-align-last: auto;
+  }
+}
+
+/* ---------- 10. Interactive Site Guide Spotlight Tour & First-Time Welcome Modal ---------- */
+.site-guide-welcome-backdrop {
+  z-index: calc(var(--z-modal) + 12);
+}
+
+.site-guide-welcome-card {
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: start;
+  padding: 24px;
+}
+
+.site-guide-welcome-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+}
+
+.site-guide-welcome-ico svg {
+  width: 24px;
+  height: 24px;
+}
+
+.site-guide-welcome-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-bright);
+}
+
+.site-guide-welcome-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.site-guide-welcome-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.site-guide-welcome-actions .btn {
+  flex: 1;
+  min-height: 44px;
+}
+
+.site-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 20);
+  pointer-events: none;
+}
+
+.site-guide-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 18, 24, 0.62);
+  pointer-events: auto;
+}
+
+.site-guide-spotlight {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 9999px rgba(14, 18, 24, 0.62);
+  transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.site-guide-popover {
+  position: fixed;
+  z-index: 2;
+  background: var(--modal-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  transition: top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.site-guide-counter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+
+.site-guide-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.site-guide-close:hover {
+  background: var(--bg-elev);
+  color: var(--text-bright);
+}
+
+.site-guide-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--text) 10%, var(--bg-elev));
+  overflow: hidden;
+}
+
+.site-guide-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-guide-title {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-bright);
+}
+
+.site-guide-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.site-guide-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.site-guide-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--text) 18%, transparent);
+  cursor: pointer;
+  transition: width 160ms ease, background-color 160ms ease;
+}
+
+.site-guide-dot.is-done {
+  background: color-mix(in oklch, var(--accent) 48%, transparent);
+}
+
+.site-guide-dot.is-active {
+  width: 20px;
+  background: var(--accent);
+}
+
+.site-guide-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.site-guide-actions .btn {
+  min-width: 88px;
+  min-height: 40px;
+}
+
+@media (max-width: 640px) {
+  .site-guide-actions .btn {
+    min-height: 44px;
+  }
+  .site-guide-close {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-guide-spotlight,
+  .site-guide-popover,
+  .site-guide-progress-fill,
+  .site-guide-dot {
+    transition: none !important;
+  }
 }

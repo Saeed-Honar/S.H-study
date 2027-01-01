@@ -595,6 +595,16 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
     }
   }
 
+  const mergedUiFlags: Record<string, boolean | number> = {
+    ...(localP.uiFlags || {}),
+    ...(remoteP.uiFlags || {})
+  };
+  for (const [k, v] of Object.entries(localP.uiFlags || {})) {
+    const rv = remoteP.uiFlags?.[k];
+    if (v === true || rv === true) mergedUiFlags[k] = true;
+    else if (typeof v === "number" && typeof rv === "number") mergedUiFlags[k] = Math.max(v, rv);
+  }
+
   return {
     ...newer,
     code: localP.code,
@@ -618,6 +628,7 @@ export function mergeProfiles(localP: Profile, remoteData: Partial<Profile> | nu
     slideProgress: mergedSlideProg,
     totalMinutes: Math.max(localP.totalMinutes || 0, remoteP.totalMinutes || 0),
     streak: (remoteP.streak?.count || 0) >= (localP.streak?.count || 0) ? remoteP.streak : localP.streak,
+    uiFlags: mergedUiFlags,
     updatedAt: new Date(Math.max(localTime, remoteTime)).toISOString()
   };
 }

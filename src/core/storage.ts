@@ -68,6 +68,7 @@ export function defaultProfile(code: string): Profile {
     totalMinutes: 0,
     lastPosition: null,
     streak: { count: 0, lastDate: null },
+    uiFlags: {},
     updatedAt: new Date().toISOString()
   };
 }
@@ -88,6 +89,7 @@ export function normalizeProfile(raw: Partial<Profile> | null | undefined, code:
   if (!p.deletedBookmarks) p.deletedBookmarks = {};
   if (!p.notes) p.notes = {};
   if (!p.streak) p.streak = { count: 0, lastDate: null };
+  if (!p.uiFlags || typeof p.uiFlags !== "object") p.uiFlags = {};
   if (typeof p.resetEpoch !== "number") p.resetEpoch = 0;
   if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;
   if (typeof p.puzzles !== "number") {

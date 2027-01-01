@@ -70,7 +70,10 @@ export const modalState: ModalState = {
   lightboxAlt: "",
   screenLoaderMsg: null,
   updateAvailableVersion: null,
-  updateApplying: false
+  updateApplying: false,
+  siteGuideOpen: false,
+  siteGuideStep: 0,
+  siteGuideReturnView: null
 };
 
 let nextToastId = 1;

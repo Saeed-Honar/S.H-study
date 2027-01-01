@@ -19,7 +19,7 @@ export function cleanTitle(str: unknown): string {
 }
 
 export function getActiveLogoSrc(): string {
-  return "icons/icon-192.png?v=92";
+  return "icons/icon-192.png?v=93";
 }
 
 export function estimateMinutes(wordCount: unknown): number {

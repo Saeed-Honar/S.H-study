@@ -44,7 +44,17 @@ export default function ReaderView() {
   );
   const [scrollPct, setScrollPct] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
-  const [showTapHint, setShowTapHint] = useState(() => !lsGet("elitemd_tip_doubletap_v1"));
+  const [showTapHint, setShowTapHint] = useState(false);
+  const tipCode = state.userCode || state.profile?.code || "";
+  const tipDismissedInProfile = Boolean(state.profile?.uiFlags?.doubleTapTipDismissed);
+  useEffect(() => {
+    if (!tipCode) {
+      setShowTapHint(false);
+      return;
+    }
+    const dismissed = tipDismissedInProfile || Boolean(lsGet(`elitemd_tip_doubletap_v1:${tipCode}`));
+    setShowTapHint(!dismissed);
+  }, [tipCode, tipDismissedInProfile]);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const swipeStateRef = useRef<{
     active: boolean;
@@ -378,8 +388,6 @@ export default function ReaderView() {
   const nextBookChapterId =
     !isCourse ? findNextChapterId(ch.id, ch.bookId || state.activeBookId || "mcgee") : null;
   const hasNextChapter = isCourse ? Boolean(nextCourseChapter) : Boolean(nextBookChapterId);
-  const microWords = (micro.markdown || "").split(/\s+/).filter(Boolean).length;
-  const estReadMins = Math.max(1, Math.round(microWords / 165));
   const cachedQBundle = isCourse && ch.courseId ? state.courseQuestionsCache.get(ch.courseId) : null;
   const chapterQCount = isCourse
     ? cachedQBundle
@@ -704,7 +712,15 @@ export default function ReaderView() {
                 aria-label="بستن راهنما"
                 onClick={() => {
                   setShowTapHint(false);
-                  lsSet("elitemd_tip_doubletap_v1", "1");
+                  const code = state.userCode || state.profile?.code || "";
+                  if (code) lsSet(`elitemd_tip_doubletap_v1:${code}`, "1");
+                  if (state.profile) {
+                    state.profile.uiFlags = {
+                      ...(state.profile.uiFlags || {}),
+                      doubleTapTipDismissed: true
+                    };
+                    void saveAndSync(state.profile);
+                  }
                 }}
               >
                 <Icon name="close" className="ico-slot-xs" />
@@ -732,7 +748,6 @@ export default function ReaderView() {
                     ? `${ch.courseTitle || ""} · فصل ${enDigitsToFa(ch.number || 1)}`
                     : `${activeBookMeta?.titleFa || "McGee"} · فصل ${enDigitsToFa(ch.number || 1)}`}
                 </span>
-                <span className="lesson-read-est">~{enDigitsToFa(estReadMins)} دقیقه مطالعه</span>
               </div>
               <h1 className="lesson-h1">{cleanTitle(micro.title)}</h1>
               {isDone && (

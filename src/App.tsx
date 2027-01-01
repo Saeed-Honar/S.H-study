@@ -33,6 +33,7 @@ import {
 import { toFaDigits } from "./core/quizLogic";
 import type { AppView, BeforeInstallPromptEvent } from "./types";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { closeSiteGuide } from "./core/siteGuide";
 import { Icon } from "./components/Icon";
 import {
   ImageLightbox,
@@ -42,6 +43,7 @@ import {
   ToastContainer,
   UpdatePopup
 } from "./components/modals/GlobalOverlays";
+import { SiteGuideTour, SiteGuideWelcomeModal } from "./components/modals/SiteGuideTour";
 import { HubView } from "./views/HubView";
 import { LearningHubView } from "./views/LearningHubView";
 import { PracticeHubView } from "./views/PracticeHubView";
@@ -262,6 +264,10 @@ export default function App() {
     void syncNativeStatusBar(ui.theme === "dark");
 
     const unbindNativeBack = bindNativeBackButton(() => {
+      if (modalState.siteGuideOpen) {
+        closeSiteGuide(true);
+        return true;
+      }
       if (modalState.lightboxSrc) {
         modalState.lightboxSrc = null;
         modalState.lightboxAlt = "";
@@ -336,6 +342,10 @@ export default function App() {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (modalState.siteGuideOpen) {
+          closeSiteGuide(true);
+          return;
+        }
         modalState.noteTarget = null;
         modalState.refsOpen = false;
         modalState.searchOpen = false;
@@ -866,6 +876,8 @@ export default function App() {
       <RefsModal />
       <ImageLightbox />
       <UpdatePopup />
+      <SiteGuideWelcomeModal />
+      <SiteGuideTour />
       <ScreenLoader />
       <ToastContainer />
 

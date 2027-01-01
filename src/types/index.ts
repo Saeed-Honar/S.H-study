@@ -161,6 +161,7 @@ export interface Profile {
   totalMinutes: number;
   lastPosition: LastPosition | null;
   streak: StreakInfo;
+  uiFlags?: Record<string, boolean | number>;
   updatedAt: string;
 }
 
@@ -556,6 +557,9 @@ export interface ModalState {
   screenLoaderMsg: string | null;
   updateAvailableVersion: string | null;
   updateApplying: boolean;
+  siteGuideOpen: boolean;
+  siteGuideStep: number;
+  siteGuideReturnView: AppView | null;
 }
 
 declare global {

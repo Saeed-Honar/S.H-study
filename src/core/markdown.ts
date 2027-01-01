@@ -599,9 +599,14 @@ export function renderRichExplanation(
       if (/^!\[[^\]]*\]\([^)]+\)$/.test(ln)) imgLines.push(ln);
       else coreTextLines.push(ln);
     }
-    const coreHtml = coreTextLines
-      .map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : ""))
-      .join("<br>");
+    const coreHtml =
+      coreTextLines.length > 1
+        ? coreTextLines
+            .map((l, i) => `<p class="exp-core-para">${renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : "")}</p>`)
+            .join("")
+        : coreTextLines
+            .map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : ""))
+            .join("");
 
     const wrongRows: Array<{ badge: string; body: string; idx: number }> = [];
     for (let i = 0; i < 4; i += 1) {
@@ -692,10 +697,18 @@ export function renderRichExplanation(
   if (coreLines.length || filteredOpts.length) {
     html += '<div class="exp-options-list exp-four-cards">';
     if (coreLines.length) {
+      const legacyCoreHtml =
+        coreLines.length > 1
+          ? coreLines
+              .map((l, i) => `<p class="exp-core-para">${renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : "")}</p>`)
+              .join("")
+          : coreLines
+              .map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : ""))
+              .join("");
       html += `
         <div class="exp-opt-row is-correct">
           <span class="exp-opt-badge is-correct">${escapeHtml(correctBadge)}</span>
-          <span class="exp-opt-text">${coreLines.map((l, i) => renderExpInline(l, qPrefix ? `${qPrefix}_c${i}` : "")).join("<br>")}</span>
+          <span class="exp-opt-text">${legacyCoreHtml}</span>
         </div>
       `;
     }

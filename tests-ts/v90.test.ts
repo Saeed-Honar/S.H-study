@@ -156,4 +156,39 @@ describe("auto-update under 10 MB & deterministic swipe guards", () => {
     expect(v92Css).toContain(".stepper-panel");
     expect(v92Css).toContain("overscroll-behavior: contain;");
   });
+
+  it("removes approximate reading-time badge and scopes double-tap tip per account", () => {
+    const readerTsx = readFileSync(resolve(process.cwd(), "src/views/ReaderView.tsx"), "utf8");
+    const polishCss = readFileSync(resolve(process.cwd(), "src/styles/polish.css"), "utf8");
+    const syncTs = readFileSync(resolve(process.cwd(), "src/core/sync.ts"), "utf8");
+
+    expect(readerTsx).not.toContain("lesson-read-est");
+    expect(readerTsx).not.toContain("دقیقه مطالعه");
+    expect(polishCss).not.toContain(".lesson-read-est");
+    expect(readerTsx).toContain("doubleTapTipDismissed");
+    expect(readerTsx).toContain("elitemd_tip_doubletap_v1:${code}");
+    expect(syncTs).toContain("mergedUiFlags");
+  });
+
+  it("uses clean cross-browser justified prose without inline padding jitter or 68ch cutoff", () => {
+    const v92Css = readFileSync(resolve(process.cwd(), "src/styles/ui-v92.css"), "utf8");
+    expect(v92Css).toContain(".book-body > :is(p, ul, ol, blockquote, h2, h3, h4, hr)");
+    expect(v92Css).toContain("max-width: none;");
+    expect(v92Css).toContain("box-decoration-break: clone;");
+    expect(v92Css).not.toContain("text-justify: inter-word;");
+    expect(v92Css).toContain(".book-body.rtl-body :is(p, li, blockquote)");
+  });
+
+  it("wires interactive site guide tour, welcome modal, and Settings trigger", () => {
+    const guideTs = readFileSync(resolve(process.cwd(), "src/core/siteGuide.ts"), "utf8");
+    const settingsTsx = readFileSync(resolve(process.cwd(), "src/views/SettingsView.tsx"), "utf8");
+    const appTsx = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+
+    expect(guideTs).toContain("SITE_GUIDE_STEPS");
+    expect(guideTs).toContain("siteGuidePromptSeen");
+    expect(settingsTsx).toContain("راهنمای سایت");
+    expect(settingsTsx).toContain("startSiteGuide(\"settings\")");
+    expect(appTsx).toContain("<SiteGuideWelcomeModal />");
+    expect(appTsx).toContain("<SiteGuideTour />");
+  });
 });
