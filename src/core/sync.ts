@@ -533,7 +533,34 @@ export const OFFLINE_RETRY_DELAYS_SEC = [60, 120, 300, 900] as const;
 let syncInFlight = false;
 let pushRunning = false;
 let pushDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+let lastPushedDigest = "";
 let retryAttempt = 0;
+
+function computeProfileDigest(p: Profile): string {
+  return JSON.stringify({
+    code: p.code,
+    dn: p.displayName,
+    re: p.resetEpoch || 0,
+    c: p.completed || {},
+    s: Object.entries(p.savedChunks || {}).map(([k, v]) => [k, v.savedAt || 0, v.text?.length || 0, (v.tags || []).join(",")]),
+    dc: p.deletedChunks || {},
+    sq: Object.entries(p.savedQuestions || {}).map(([k, v]) => [k, v.savedAt || 0]),
+    dq: p.deletedQuestions || {},
+    qa: Object.entries(p.quizAnswers || {}).map(([k, v]) => [k, v.selectedIndex ?? -1, v.answeredAt || 0]),
+    qs: p.quizStats || {},
+    qp: p.quizProgress || {},
+    bm: p.bookmarks || {},
+    dbm: p.deletedBookmarks || {},
+    dl: p.dailyLog || {},
+    sp: p.slideProgress || {},
+    lp: p.lastPosition || null,
+    st: p.streak || null,
+    uf: p.uiFlags || {},
+    p: p.puzzles,
+    m: p.totalMinutes,
+    n: p.notes || {}
+  });
+}
 let retryExhausted = false;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1030,27 +1057,16 @@ export async function pullAndMerge(
     const row = await supabaseFetchProfile(state.profile.code);
     let changed = false;
     if (row && row.data) {
-      const snap = (p: Profile) =>
-        JSON.stringify({
-          dn: p.displayName,
-          c: p.completed || {},
-          s: Object.entries(p.savedChunks || {}).map(([k, v]) => [k, v.savedAt || 0, v.text?.length || 0]),
-          sq: Object.entries(p.savedQuestions || {}).map(([k, v]) => [k, v.savedAt || 0]),
-          qa: Object.entries(p.quizAnswers || {}).map(([k, v]) => [k, v.selectedIndex ?? -1, v.answeredAt || 0]),
-          qp: p.quizProgress || {},
-          bm: p.bookmarks || {},
-          dl: p.dailyLog || {},
-          p: p.puzzles,
-          m: p.totalMinutes,
-          n: p.notes || {}
-        });
-      const beforeStr = snap(state.profile);
+      const beforeStr = computeProfileDigest(state.profile);
       state.profile = mergeProfiles(state.profile, row.data);
       syncMeta.lastKnownRemoteUpdatedAt = row.updated_at || state.profile.updatedAt;
       await saveLocalOnly(state.profile);
-      changed = beforeStr !== snap(state.profile);
+      const afterStr = computeProfileDigest(state.profile);
+      changed = beforeStr !== afterStr;
+      lastPushedDigest = afterStr;
     } else {
       await supabaseUpsertProfile(state.profile, false);
+      lastPushedDigest = computeProfileDigest(state.profile);
     }
 
     syncMeta.state = "synced";
@@ -1146,11 +1162,16 @@ export async function pushProfileNow(useKeepalive = false, allowOfflineProbe = f
   try {
     while (syncMeta.pushDirty && state.profile) {
       syncMeta.pushDirty = false;
+      const digest = computeProfileDigest(state.profile);
+      if (digest === lastPushedDigest && syncMeta.state === "synced") {
+        break;
+      }
       if (!allowOfflineProbe) {
         syncMeta.state = "syncing";
         hooks.updateChrome();
       }
       await supabaseUpsertProfile(state.profile, useKeepalive);
+      lastPushedDigest = digest;
     }
     syncMeta.state = "synced";
     recordSyncedNow();

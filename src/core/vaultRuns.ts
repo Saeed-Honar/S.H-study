@@ -6,6 +6,7 @@ export type ChunkEntry = SavedChunk & { id: string };
 export interface ChunkRun {
   key: string;
   ids: string[];
+  items: ChunkEntry[];
   first: ChunkEntry;
   text: string;
   table: { headers: string[]; rows: string[][] } | null;
@@ -68,6 +69,7 @@ export function buildChunkRuns(
     return {
       key: items.map((i) => i.id).join("+"),
       ids: items.map((i) => i.id),
+      items,
       first,
       text: items.map((i) => String(i.text || "").trim()).join(" "),
       table: allTable

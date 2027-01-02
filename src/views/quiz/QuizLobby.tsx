@@ -1,5 +1,6 @@
+import { useMemo, useState } from "react";
 import type { CourseCatalogItem, QuizExamGroup } from "../../types";
-import { AVAILABLE_COURSES } from "../../core/constants";
+import { AVAILABLE_COURSES, type CourseGroupId, groupCoursesBySection } from "../../core/constants";
 import {
   fetchCourseChartIndex,
   fetchCourseExamIndex,
@@ -18,6 +19,16 @@ export function QuizSubjectPicker({
   goHub: () => void;
   onClearPick: () => void;
 }) {
+  const [groupFilter, setGroupFilter] = useState<"all" | CourseGroupId>("all");
+  const courseGroups = useMemo(() => groupCoursesBySection(AVAILABLE_COURSES), []);
+  const visibleCourses = useMemo(
+    () =>
+      groupFilter === "all"
+        ? AVAILABLE_COURSES
+        : courseGroups.find((g) => g.id === groupFilter)?.items || AVAILABLE_COURSES,
+    [courseGroups, groupFilter]
+  );
+
   return (
     <>
       <div className="breadcrumb-row">
@@ -40,8 +51,33 @@ export function QuizSubjectPicker({
           </h1>
         </div>
       </div>
+      {courseGroups.length > 1 && (
+        <div className="roadmap-filter-bar course-group-bar" role="tablist" aria-label="دسته‌بندی دروس">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={groupFilter === "all"}
+            className={`filter-pill ${groupFilter === "all" ? "active" : ""}`}
+            onClick={() => setGroupFilter("all")}
+          >
+            همه ({toFaDigits(AVAILABLE_COURSES.length)})
+          </button>
+          {courseGroups.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              aria-selected={groupFilter === g.id}
+              className={`filter-pill ${groupFilter === g.id ? "active" : ""}`}
+              onClick={() => setGroupFilter(g.id)}
+            >
+              {g.titleFa} ({toFaDigits(g.items.length)})
+            </button>
+          ))}
+        </div>
+      )}
       <div className="subject-grid">
-        {AVAILABLE_COURSES.map((c) => {
+        {visibleCourses.map((c) => {
           const idx = state.courseIndexCache.get(c.id);
           const qTotal =
             idx?.total_questions ||
@@ -55,6 +91,10 @@ export function QuizSubjectPicker({
                 type="button"
                 className="subject-card"
                 style={{ ["--course-accent" as string]: c.accent }}
+                onMouseEnter={() => {
+                  void fetchCourseChartIndex(c.id);
+                  void fetchCourseExamIndex(c.id);
+                }}
                 onClick={() => {
                   state.selectedQuizCourseId = c.id;
                   state.quizMode = null;

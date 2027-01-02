@@ -30,6 +30,7 @@ import {
   getCustomUpdateMirrorUrl,
   getOtaStatus,
   getPreferIranMirror,
+  openDirectApkDownload,
   setCustomUpdateMirrorUrl,
   setPreferIranMirror,
   subscribeOtaStatus,
@@ -590,7 +591,7 @@ export default function SettingsView() {
                     : ota.phase === "patching"
                       ? "در حال ساخت..."
                       : ota.phase === "installing" || ota.phase === "apk_available"
-                        ? "نصب نسخه جدید"
+                        ? "دریافت نسخه جدید"
                         : ota.phase === "major_required"
                           ? "دریافت نسخه جدید"
                           : ota.phase === "ready_reload"
@@ -601,6 +602,36 @@ export default function SettingsView() {
               </button>
             </div>
 
+            {isNativeApp() && (
+              <div className="settings-row">
+                <div className="settings-row-info">
+                  <span className="settings-row-ico">
+                    <Icon name="install" />
+                  </span>
+                  <div className="settings-row-title-row">
+                    <span className="settings-row-title">دانلود فایل نصب (APK)</span>
+                    <span className="settings-val-pill">
+                      {ota.remoteApkVersion ? (
+                        <bdi dir="ltr">v{ota.remoteApkVersion}</bdi>
+                      ) : (
+                        "نصب از مرورگر"
+                      )}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    openDirectApkDownload();
+                    showToast("لینک دانلود APK در مرورگر باز شد");
+                  }}
+                >
+                  دریافت APK
+                </button>
+              </div>
+            )}
+
             <div className="settings-row settings-row-stack">
               <div className="settings-row-top">
                 <div className="settings-row-info">
@@ -610,7 +641,7 @@ export default function SettingsView() {
                   <div className="settings-row-title-row">
                     <span className="settings-row-title">منبع پشتیبان آپدیت (ایران)</span>
                     <span className="settings-val-pill">
-                      {savedMirror ? "می‌رور فعال" : "پیش‌فرض"}
+                      {savedMirror ? "منبع فعال" : "پیش‌فرض"}
                     </span>
                   </div>
                 </div>

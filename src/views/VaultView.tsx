@@ -1,16 +1,18 @@
 import { useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import type { Question, SavedChunk, SavedQuestion } from "../types";
+import type { Question, SavedChunk, SavedQuestion, VaultTagKey } from "../types";
 import { AVAILABLE_COURSES, OPT_KEYS_FA, PRACTICE_RESOURCES, getCourseOrderRank } from "../core/constants";
 import { openCourseLessonById, openSavedChunk } from "../core/loader";
 import { type ChunkEntry, type ChunkRun, buildChunkRuns, compareRunsInReadingOrder } from "../core/vaultRuns";
+import { VAULT_TAGS, VAULT_TAG_MAP, getRunTags, printOrExportVaultPdf } from "../core/vaultTags";
 import { renderRichExplanation } from "../core/markdown";
 import { saveOrShareTextFile } from "../core/native";
 import { hooks, state } from "../core/store";
 import { saveAndSync } from "../core/storage";
-import { buildQuestionJumpHint, cleanTitle, getCourseTitleFa, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
+import { buildQuestionJumpHint, cleanTitle, enDigitsToFa, getCourseTitleFa, normalizeForMatch, showToast, showUndoToast } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml } from "../components/MarkdownHtml";
+import { VaultReviewModal } from "../components/vault/VaultReviewModal";
 
 const VIRTUAL_THRESHOLD = 24;
 
@@ -70,17 +72,22 @@ function formatRunMd(run: ChunkRun): string {
 export default function VaultView() {
   const [, forceTick] = useState(0);
   const [courseFilter, setCourseFilter] = useState<string>("all");
+  const [tagFilter, setTagFilter] = useState<"all" | VaultTagKey>("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "course">("course");
+  const [openTagPickerKey, setOpenTagPickerKey] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [tagRev, setTagRev] = useState(0);
   const listParentRef = useRef<HTMLDivElement | null>(null);
   const tab = state.savedTab;
   const searchNorm = normalizeForMatch(state.savedSearch);
 
-  const { lessonChunks, mdChunks } = useMemo(() => {
+  const { lessonChunks, mdChunks, tagCounts } = useMemo(() => {
     const lessons: ChunkEntry[] = [];
     const md: ChunkEntry[] = [];
     for (const [id, item] of Object.entries(state.profile?.savedChunks || {})) {
       const c = { ...item, id };
-      const hay = () => normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""} ${c.heading || ""}`);
+      const tagLabels = (c.tags || []).map((t) => VAULT_TAG_MAP.get(t)?.label || "").join(" ");
+      const hay = () => normalizeForMatch(`${c.text} ${c.microTitle || ""} ${c.chapterTitle || ""} ${c.heading || ""} ${tagLabels}`);
       if (isMdChunk(c)) {
         if (courseFilter !== "all" && !courseFilter.startsWith("book:") && tab !== "practice") continue;
         if (courseFilter.startsWith("book:") && (c.bookId || "mcgee") !== courseFilter.slice(5)) continue;
@@ -106,11 +113,21 @@ export default function VaultView() {
       }
       return runs.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
     };
+    const allLessonRuns = sortRuns(buildChunkRuns(lessons, extractSavedTableRow));
+    const allMdRuns = sortRuns(buildChunkRuns(md, extractSavedTableRow));
+    const activeAll = tab === "practice" ? allMdRuns : allLessonRuns;
+    const counts: Record<VaultTagKey, number> = { memorize: 0, dose: 0, trap: 0, gold: 0 };
+    for (const run of activeAll) {
+      for (const tk of getRunTags(run)) counts[tk] = (counts[tk] || 0) + 1;
+    }
+    const filterByTag = (runs: ChunkRun[]) =>
+      tagFilter === "all" ? runs : runs.filter((r) => getRunTags(r).includes(tagFilter));
     return {
-      lessonChunks: sortRuns(buildChunkRuns(lessons, extractSavedTableRow)),
-      mdChunks: sortRuns(buildChunkRuns(md, extractSavedTableRow))
+      lessonChunks: filterByTag(allLessonRuns),
+      mdChunks: filterByTag(allMdRuns),
+      tagCounts: counts
     };
-  }, [state.profile?.savedChunks, courseFilter, sortBy, searchNorm, tab]);
+  }, [state.profile?.savedChunks, courseFilter, sortBy, searchNorm, tab, tagFilter, tagRev]);
   const savedQs = useMemo(() => {
     const list = Object.entries(state.profile?.savedQuestions || {})
       .map(([id, item]) => ({ ...item, q_id: id }))
@@ -178,6 +195,44 @@ export default function VaultView() {
       else if (res === "downloaded") showToast("فایل خروجی Markdown ذخیره شد");
       else if (res === "failed") showToast("ذخیره فایل خروجی انجام نشد");
     });
+  };
+
+  const handlePrintPdf = () => {
+    const activeCourseLabel =
+      courseFilter === "all"
+        ? "همه دروس و منابع"
+        : courseFilter.startsWith("book:")
+          ? PRACTICE_RESOURCES.find((b) => b.id === courseFilter.slice(5))?.titleFa || ""
+          : getCourseTitleFa(courseFilter);
+    const activeTagLabel = tagFilter !== "all" ? VAULT_TAG_MAP.get(tagFilter)?.label : "";
+    const subtitle = [activeCourseLabel, activeTagLabel ? `برچسب: ${activeTagLabel}` : ""].filter(Boolean).join(" · ");
+    void printOrExportVaultPdf({
+      title: "بانک نکات و تست‌های Scrub",
+      subtitle,
+      lessonRuns: lessonChunks,
+      mdRuns: mdChunks,
+      questions: savedQs,
+      getGroupTitle: (r) => getChunkGroupTitle(r.first)
+    }).then((res) => {
+      if (res === "shared") showToast("نسخه آماده چاپ برای اشتراک/ذخیره آماده شد");
+      else if (res === "downloaded") showToast("فایل آماده چاپ ذخیره شد");
+      else if (res === "failed") showToast("آماده‌سازی نسخه چاپی انجام نشد");
+    });
+  };
+
+  const toggleRunTag = (run: ChunkRun, tag: VaultTagKey) => {
+    if (!state.profile) return;
+    const current = getRunTags(run);
+    const has = current.includes(tag);
+    const nextTags = has ? current.filter((t) => t !== tag) : [...current, tag];
+    for (const id of run.ids) {
+      const entry = state.profile.savedChunks[id];
+      if (!entry) continue;
+      if (nextTags.length) entry.tags = [...nextTags];
+      else delete entry.tags;
+    }
+    setTagRev((v) => v + 1);
+    void saveAndSync(state.profile);
   };
 
   const deleteChunk = (ids: string[]) => {
@@ -253,27 +308,30 @@ export default function VaultView() {
     const crumb = [hierarchical ? "" : groupTitle, hierarchical ? "" : chapterTitle, hierarchical ? "" : topicTitle, cleanTitle(c.heading || "")]
       .filter(Boolean)
       .join(" · ");
-    const hue = runHues[idx] ?? VAULT_HUES[0];
+    const tags = getRunTags(run);
+    const primaryTagHue = tags.length ? VAULT_TAG_MAP.get(tags[0])?.hue : undefined;
+    const hue = primaryTagHue ?? runHues[idx] ?? VAULT_HUES[0];
+    const pickerOpen = openTagPickerKey === run.key;
     return (
       <div key={run.key}>
         {showCourse && (
           <div className="vault-group-head">
             <span>{groupTitle}</span>
             {typeof chunkGroupCounts.get(groupTitle) === "number" && (
-              <span className="vault-group-count">{chunkGroupCounts.get(groupTitle)}</span>
+              <span className="vault-group-count">{enDigitsToFa(chunkGroupCounts.get(groupTitle) || 0)}</span>
             )}
           </div>
         )}
         {showChapter && <div className="vault-chapter-head">{chapterTitle}</div>}
         {showTopic && <div className="vault-topic-head">{topicTitle}</div>}
         <div
-          className="card saved-chunk-card vault-hl-card"
+          className={`card saved-chunk-card vault-hl-card ${tags.length ? "has-tags" : ""}`}
           style={{ padding: 14, ["--vault-hue" as string]: hue } as React.CSSProperties}
         >
           <div className="vault-hl-top">
             <span className="vault-hl-crumb">
               {hierarchical ? cleanTitle(c.heading || "") || (topicTitle ? "" : chapterTitle) : crumb}
-              {run.ids.length > 1 && <span className="vault-hl-merged">{run.ids.length} مورد پیوسته</span>}
+              {run.ids.length > 1 && <span className="vault-hl-merged">{enDigitsToFa(run.ids.length)} مورد پیوسته</span>}
               {c.qId && <span className="vault-hl-merged">از تست</span>}
             </span>
             <button
@@ -285,6 +343,23 @@ export default function VaultView() {
               <Icon name="trash" />
             </button>
           </div>
+          {tags.length > 0 && (
+            <div className="vault-card-tags">
+              {tags.map((tk) => {
+                const def = VAULT_TAG_MAP.get(tk);
+                if (!def) return null;
+                return (
+                  <span
+                    key={tk}
+                    className="vault-tag-badge"
+                    style={{ ["--tag-hue" as string]: def.hue } as React.CSSProperties}
+                  >
+                    {def.label}
+                  </span>
+                );
+              })}
+            </div>
+          )}
           {run.table ? (
             <div className="table-wrap vault-table-wrap">
               <table className="vault-saved-table">
@@ -309,9 +384,40 @@ export default function VaultView() {
           ) : (
             <p style={{ margin: "0 0 10px", lineHeight: 1.75 }}>{run.text}</p>
           )}
-          <button type="button" className="btn btn-sm" onClick={() => void openSavedChunk(run.ids, c)}>
-            مشاهده در درسنامه
-          </button>
+          <div className="vault-card-foot">
+            <button type="button" className="btn btn-sm" onClick={() => void openSavedChunk(run.ids, c)}>
+              مشاهده در درسنامه
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm vault-tag-trigger ${pickerOpen ? "is-open" : ""}`}
+              aria-expanded={pickerOpen}
+              onClick={() => setOpenTagPickerKey(pickerOpen ? null : run.key)}
+            >
+              <Icon name="tag" className="ico-slot-xs" />
+              <span>{tags.length ? "برچسب‌ها" : "برچسب"}</span>
+            </button>
+          </div>
+          {pickerOpen && (
+            <div className="vault-tag-picker" role="group" aria-label="انتخاب برچسب نکته">
+              {VAULT_TAGS.map((tg) => {
+                const active = tags.includes(tg.key);
+                return (
+                  <button
+                    key={tg.key}
+                    type="button"
+                    className={`vault-tag-pill ${active ? "is-active" : ""}`}
+                    style={{ ["--tag-hue" as string]: tg.hue } as React.CSSProperties}
+                    aria-pressed={active}
+                    onClick={() => toggleRunTag(run, tg.key)}
+                  >
+                    {active && <Icon name="check" className="ico-slot-xs" />}
+                    <span>{tg.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -449,11 +555,27 @@ export default function VaultView() {
             Bank
           </h1>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          {(lessonChunks.length > 0 || mdChunks.length > 0 || savedQs.length > 0) && (
-            <button type="button" className="btn btn-sm" onClick={exportMarkdown}>
-              خروجی MD
+        <div className="vault-header-actions">
+          {activeCount > 0 && (
+            <button
+              type="button"
+              className="btn btn-sm btn-primary vault-review-btn"
+              onClick={() => setReviewOpen(true)}
+            >
+              <Icon name="cards" className="ico-slot-xs" />
+              <span>مرور کارتی</span>
             </button>
+          )}
+          {(lessonChunks.length > 0 || mdChunks.length > 0 || savedQs.length > 0) && (
+            <>
+              <button type="button" className="btn btn-sm" onClick={handlePrintPdf}>
+                <Icon name="printer" className="ico-slot-xs" />
+                <span>چاپ / PDF</span>
+              </button>
+              <button type="button" className="btn btn-sm" onClick={exportMarkdown}>
+                خروجی MD
+              </button>
+            </>
           )}
           <div className="segmented-ctrl" role="tablist" aria-label="بخش‌های Bank">
             <button
@@ -540,6 +662,33 @@ export default function VaultView() {
         </div>
       </div>
 
+      {tab !== "questions" && (
+        <div className="vault-tag-filter-strip" role="group" aria-label="فیلتر برچسب‌های بالینی">
+          <button
+            type="button"
+            className={`vault-tag-chip ${tagFilter === "all" ? "is-active" : ""}`}
+            onClick={() => setTagFilter("all")}
+          >
+            همه
+          </button>
+          {VAULT_TAGS.map((tg) => (
+            <button
+              key={tg.key}
+              type="button"
+              className={`vault-tag-chip ${tagFilter === tg.key ? "is-active" : ""}`}
+              style={{ ["--tag-hue" as string]: tg.hue } as React.CSSProperties}
+              onClick={() => setTagFilter(tagFilter === tg.key ? "all" : tg.key)}
+            >
+              <span className="vault-tag-dot" aria-hidden="true" />
+              <span>{tg.label}</span>
+              {tagCounts[tg.key] > 0 && (
+                <span className="vault-tag-cnt tabular">{enDigitsToFa(tagCounts[tg.key])}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
       {activeCount === 0 ? (
         <div className="card empty-state" style={{ padding: 32 }}>
           <Icon name="emptySavedScene" className="empty-scene-svg" />
@@ -592,6 +741,22 @@ export default function VaultView() {
             : activeChunkList.map((run, i) => renderChunkCard(run, i))}
         </div>
       )}
+      <VaultReviewModal
+        open={reviewOpen}
+        mode={tab === "questions" ? "questions" : "chunks"}
+        runs={activeChunkList}
+        questions={savedQs}
+        getChunkGroup={(r) => getChunkGroupTitle(r.first)}
+        onToggleTag={toggleRunTag}
+        onOpenChunk={(r) => void openSavedChunk(r.ids, r.first)}
+        onOpenQuestionLesson={(q) => {
+          const chId = q.chapterId || q.chapter_id || "";
+          if (!q.courseId || !chId) return;
+          const hint = buildQuestionJumpHint(q as unknown as Partial<Question>);
+          void openCourseLessonById(q.courseId, chId, q.lessonId || q.lesson_id || "", "comprehensive", 0, hint);
+        }}
+        onClose={() => setReviewOpen(false)}
+      />
     </>
   );
 }

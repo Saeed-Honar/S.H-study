@@ -2,9 +2,9 @@
   "course_id": "surgery",
   "title_fa": "جراحی",
   "title_en": "Surgery",
-  "version": "1.8.0",
-  "total_chapters": 8,
-  "total_questions": 539,
+  "version": "1.14.0",
+  "total_chapters": 14,
+  "total_questions": 1044,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -61,6 +61,48 @@
       "title_fa": "فصل 8: تروما",
       "lesson_count": 10,
       "question_count": 148
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "فصل 9: سوختگی",
+      "lesson_count": 7,
+      "question_count": 52
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "فصل 10: مراقبت از بیماران بدحال در جراحی",
+      "lesson_count": 6,
+      "question_count": 30
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "فصل 11: فتق",
+      "lesson_count": 7,
+      "question_count": 76
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "فصل 12: مری",
+      "lesson_count": 10,
+      "question_count": 86
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "فصل 13: معده و دئودنوم",
+      "lesson_count": 11,
+      "question_count": 117
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "فصل 14: روده کوچک و آپاندیس",
+      "lesson_count": 10,
+      "question_count": 144
     }
   ]
 }

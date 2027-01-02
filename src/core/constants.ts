@@ -1,8 +1,8 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v97";
-export const APP_APK_VERSION = "2.5.0";
+export const APP_VERSION = "v98";
+export const APP_APK_VERSION = "2.6.0";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -55,6 +55,7 @@ export const SECTION_ART = {
   orthopedics: "icons/sections/orthopedics.svg?v=84",
   obgyn: "icons/sections/obgyn.svg?v=84",
   surgery: "icons/sections/surgery.svg?v=84",
+  ent: "icons/sections/ent.svg?v=84",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=84",
   searchLens: "icons/sections/search_lens.svg?v=84",
   mcgee: "icons/sections/mcgee.svg?v=84",
@@ -311,6 +312,18 @@ const RAW_AVAILABLE_COURSES: CourseCatalogItem[] = [
     questionsUrl: "data/courses/surgery/questions.json",
     chapterUrl: (unitId) => `data/courses/surgery/chapters/${unitId}.json`,
     accent: "oklch(0.46 0.090 218)"
+  },
+  {
+    id: "ent",
+    qPrefix: "ent_",
+    titleFa: "گوش، حلق و بینی",
+    titleEn: "ENT",
+    art: SECTION_ART.ent,
+    indexUrl: "data/courses/ent/course_index.json",
+    chartIndexUrl: "data/courses/ent/chart_index.json",
+    questionsUrl: "data/courses/ent/questions.json",
+    chapterUrl: (unitId) => `data/courses/ent/chapters/${unitId}.json`,
+    accent: "oklch(0.48 0.088 228)"
   }
 ];
 

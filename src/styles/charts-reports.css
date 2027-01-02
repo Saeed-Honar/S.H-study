@@ -54,42 +54,39 @@
   flex-shrink: 0;
   width: 38px;
   height: 38px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--accent) 28%, transparent);
-  background: color-mix(in oklch, var(--accent) 10%, var(--card));
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
   color: var(--accent-text);
   display: grid;
   place-items: center;
-  box-shadow: 0 0 0 4px color-mix(in oklch, var(--accent) 8%, transparent), 0 2px 8px color-mix(in oklch, var(--accent) 14%, transparent);
-  transition: transform 180ms var(--ease-out), background 180ms ease, box-shadow 200ms ease, color 180ms ease, border-color 180ms ease;
+  box-shadow: var(--shadow-sm);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 .chart-halo-btn svg {
   width: 18px;
   height: 18px;
 }
 .chart-halo-btn:hover {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 5px color-mix(in oklch, var(--accent) 16%, transparent), 0 4px 14px color-mix(in oklch, var(--accent) 28%, transparent);
-  transform: translateY(-1px);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: color-mix(in oklch, var(--accent) 36%, transparent);
 }
 .chart-halo-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
 .chart-halo-btn.is-drawer {
   width: 34px;
   height: 34px;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 8%, transparent);
+  border-radius: 9px;
 }
 body.theme-dark .chart-halo-btn {
-  background: color-mix(in oklch, var(--accent) 20%, var(--card));
-  border-color: color-mix(in oklch, var(--accent) 44%, transparent);
-  box-shadow: none;
+  background: var(--card);
+  border-color: var(--border-strong);
 }
 body.theme-dark .chart-halo-btn:hover {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .chapter-acc-drawer-bar {
   display: flex;

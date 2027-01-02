@@ -39,7 +39,7 @@
     </application>
 
     <!-- Permissions -->
-
+    <!-- REQUEST_INSTALL_PACKAGES is intentionally paused to avoid Google Play Protect dropper warnings;
+         Delta OTA web/content updates apply silently inside the app, and APK reinstalls open in the browser. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

@@ -33,7 +33,7 @@ export const hooks = {
     notify();
   },
   updateChrome: () => {
-    notify();
+    notify("chrome");
   }
 };
 

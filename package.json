@@ -1,7 +1,7 @@
 {
   "name": "scrub-webapp",
   "private": true,
-  "version": "97.0.0",
+  "version": "98.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,7 +24,6 @@
     "@capacitor/share": "^8.0.4",
     "@capacitor/status-bar": "^8.0.6",
     "@tanstack/react-virtual": "^3.15.5",
-    "flexsearch": "^0.8.212",
     "minisearch": "^7.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

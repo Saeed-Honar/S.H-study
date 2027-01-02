@@ -17,6 +17,9 @@ import { clearClientErrors, readClientErrors } from "../src/core/errorLog";
 import { hydrateBootSnapshot, saveBootSnapshot } from "../src/core/loaderSnapshot";
 import { APP_VERSION, AVAILABLE_COURSES, getCourseOrderRank } from "../src/core/constants";
 import { defaultProfile } from "../src/core/storage";
+import { extractLessonToc } from "../src/components/reader/ReaderTocSheet";
+import { getRunTags } from "../src/core/vaultTags";
+import type { ChunkRun } from "../src/core/vaultRuns";
 
 describe("Phase 5 core & a11y tests", () => {
   beforeEach(() => {
@@ -112,7 +115,39 @@ describe("Phase 5 core & a11y tests", () => {
     const giHits = runHybridQuickSearch("گوارش", 5);
     expect(giHits.some((h) => h.kind === "course" && h.courseId === "gastroenterology")).toBe(true);
 
+    const entHits = runHybridQuickSearch("گوش", 5);
+    expect(entHits.some((h) => h.kind === "course" && h.courseId === "ent")).toBe(true);
+
     expect(runHybridQuickSearch("ا", 5)).toEqual([]);
+  });
+
+  it("extractLessonToc parses h2-h4 headings across slides and ignores fenced code", () => {
+    const slides = [
+      "## علائم بالینی\nمتن نمونه\n```md\n## نباید حساب شود\n```\n### نشانه‌های خطر",
+      "#### درمان خط اول\nادامه متن"
+    ];
+    const items = extractLessonToc(slides, slides.join("\n"), false);
+    expect(items.map((x) => [x.level, x.text, x.slideIdx])).toEqual([
+      [2, "علائم بالینی", 0],
+      [3, "نشانه‌های خطر", 0],
+      [4, "درمان خط اول", 1]
+    ]);
+  });
+
+  it("getRunTags deduplicates valid clinical tags across merged chunks", () => {
+    const run: ChunkRun = {
+      key: "c1+c2",
+      ids: ["c1", "c2"],
+      items: [
+        { id: "c1", text: "نکته اول", tags: ["trap", "dose"] },
+        { id: "c2", text: "نکته دوم", tags: ["dose", "gold"] }
+      ],
+      first: { id: "c1", text: "نکته اول", tags: ["trap", "dose"] },
+      text: "نکته اول نکته دوم",
+      table: null,
+      savedAt: 1
+    };
+    expect(getRunTags(run)).toEqual(["trap", "dose", "gold"]);
   });
 
   it("hydrateBootSnapshot rejects stale appVersion snapshots and keeps matching ones", () => {
@@ -204,6 +239,7 @@ describe("Phase 5 core & a11y tests", () => {
       "psychiatry",
       "dermatology",
       "orthopedics",
+      "ent",
       "pharmacology"
     ]);
     expect(getCourseOrderRank("hematology")).toBeGreaterThan(getCourseOrderRank("endocrinology"));

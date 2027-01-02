@@ -307,7 +307,7 @@ export function HubView() {
                   width="112"
                   height="112"
                   decoding="async"
-                  fetchPriority={idx < 4 ? "high" : "auto"}
+                  fetchPriority={idx < 2 ? "high" : "auto"}
                 />
               </span>
               <span className="hub-sq-title" dir="ltr">

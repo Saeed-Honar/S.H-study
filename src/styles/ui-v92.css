@@ -1995,3 +1995,474 @@ html.scrub-vt-active[data-vt-dir="back"]::view-transition-new(root) {
     width: 196px;
   }
 }
+
+/* ---------- 12. Visual Craft: Course Filter Strip, Dark-Mode Surface Depth & Focus Rings ---------- */
+.course-group-bar {
+  margin-bottom: 18px;
+  gap: 8px;
+}
+
+.course-group-bar .filter-pill {
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.course-group-bar .filter-pill.active {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .course-group-bar {
+    margin-inline: -4px;
+    padding-inline: 4px 18px;
+    -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(270deg, #000 calc(100% - 22px), transparent);
+  }
+}
+
+/* Dark-mode surface depth via crisp top-edge hairline highlight instead of muddy shadows */
+body.theme-dark .hub-sq-tile,
+body.theme-dark .subject-card,
+body.theme-dark .quiz-mode-card,
+body.theme-dark .unified-chapter-card,
+body.theme-dark .login-card,
+body.theme-dark .login-desk-frame {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 0 0 1px var(--border);
+}
+
+/* Accessible keyboard focus rings across primary interactive tiles & controls */
+.hub-sq-tile:focus-visible,
+.subject-card:focus-visible,
+.quiz-mode-card:focus-visible,
+.unified-chapter-card:focus-visible,
+.filter-pill:focus-visible,
+.rail-icon-btn:focus-visible,
+.mnav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-sq-tile,
+  .subject-card,
+  .quiz-mode-card,
+  .mnav-btn .ico-slot,
+  .vault-review-card,
+  .vault-tag-pill,
+  .vault-tag-chip {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* Priority 3: Bank Clinical Tags, Filter Strip & Card-by-Card Flash Review Deck */
+.vault-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.vault-tag-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 10px;
+  margin-bottom: 6px;
+  -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent);
+}
+.vault-tag-filter-strip::-webkit-scrollbar { display: none; }
+.vault-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--ease-out);
+}
+.vault-tag-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-bright);
+}
+.vault-tag-chip:active { transform: scale(0.96); }
+.vault-tag-chip.is-active {
+  background: oklch(0.94 0.045 var(--tag-hue, 240));
+  border-color: oklch(0.62 0.11 var(--tag-hue, 240) / 0.48);
+  color: oklch(0.32 0.09 var(--tag-hue, 240));
+  font-weight: 600;
+}
+body.theme-dark .vault-tag-chip.is-active {
+  background: oklch(0.28 0.055 var(--tag-hue, 240));
+  border-color: oklch(0.68 0.11 var(--tag-hue, 240) / 0.45);
+  color: oklch(0.88 0.07 var(--tag-hue, 240));
+}
+.vault-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: oklch(0.58 0.14 var(--tag-hue, 240));
+  flex-shrink: 0;
+}
+.vault-tag-cnt {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+.vault-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.vault-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: oklch(0.94 0.04 var(--tag-hue, 240));
+  color: oklch(0.36 0.1 var(--tag-hue, 240));
+  border: 1px solid oklch(0.66 0.1 var(--tag-hue, 240) / 0.35);
+}
+body.theme-dark .vault-tag-badge {
+  background: oklch(0.27 0.05 var(--tag-hue, 240));
+  color: oklch(0.87 0.07 var(--tag-hue, 240));
+  border-color: oklch(0.65 0.1 var(--tag-hue, 240) / 0.35);
+}
+.vault-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vault-tag-trigger {
+  gap: 5px;
+  color: var(--text-muted);
+}
+.vault-tag-trigger.is-open {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.vault-tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  animation: tocFadeIn 160ms ease-out both;
+}
+.vault-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: transform 140ms var(--ease-out), background 140ms ease, border-color 140ms ease;
+}
+.vault-tag-pill:active { transform: scale(0.95); }
+.vault-tag-pill.is-active {
+  background: oklch(0.93 0.05 var(--tag-hue, 240));
+  border-color: oklch(0.58 0.13 var(--tag-hue, 240) / 0.55);
+  color: oklch(0.32 0.11 var(--tag-hue, 240));
+  font-weight: 700;
+}
+body.theme-dark .vault-tag-pill.is-active {
+  background: oklch(0.30 0.06 var(--tag-hue, 240));
+  border-color: oklch(0.70 0.12 var(--tag-hue, 240) / 0.55);
+  color: oklch(0.90 0.07 var(--tag-hue, 240));
+}
+
+/* Vault Card-by-Card Flash Review Modal */
+.vault-review-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.vault-review-shell {
+  width: min(640px, 100%);
+  max-height: min(88dvh, 760px);
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: tocSheetIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vault-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.vault-review-head-start,
+.vault-review-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vault-review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.vault-review-counter {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.vault-review-done-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ok-text);
+  background: var(--ok-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.vault-review-progress {
+  height: 3px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.vault-review-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transform-origin: right center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vault-review-card {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vault-review-card.slide-next {
+  animation: vrSlideNext 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vault-review-card.slide-prev {
+  animation: vrSlidePrev 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vrSlideNext {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes vrSlidePrev {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.vault-review-crumb {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.vault-review-crumb strong { color: var(--accent-text); }
+.vault-review-heading {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-bright);
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--accent);
+}
+.vault-review-body {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.vault-review-text {
+  margin: 0;
+  font-family: var(--font-fa-book);
+  font-size: calc(var(--book-size) * 1.02);
+  line-height: 1.9;
+  color: var(--text-bright);
+  white-space: pre-line;
+}
+.vault-review-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vault-review-extra {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vault-review-qstem {
+  margin: 0;
+  font-family: var(--font-fa-book);
+  font-size: var(--book-size);
+  font-weight: 600;
+  line-height: 1.85;
+  color: var(--text-bright);
+}
+.vault-review-qopts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.vault-review-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text-bright);
+  text-align: start;
+  font-size: 13.5px;
+  line-height: 1.6;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms var(--ease-out);
+}
+.vault-review-opt:active { transform: scale(0.99); }
+.vault-review-opt.is-ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok-text);
+  font-weight: 600;
+}
+.vault-review-opt.is-bad {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err-text);
+}
+.vault-review-opt-key {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.vault-review-exp {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.vault-review-foot {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.vault-review-foot .btn { min-height: 44px; }
+.vault-review-ok-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.vault-review-finish {
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.vault-review-finish-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--ok-soft);
+  color: var(--ok-text);
+  display: grid;
+  place-items: center;
+}
+.vault-review-finish h3 { margin: 4px 0 0; font-size: 17px; color: var(--text-bright); }
+.vault-review-finish p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+.vault-review-finish-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+
+/* Priority 4: Crafted tactile micro-interactions, masked horizontal rails & comfortable mobile tap targets */
+.roadmap-filter-bar,
+.srch-filter-row {
+  -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(270deg, #000 calc(100% - 16px), transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hub-sq-tile,
+  .subject-card,
+  .unified-chapter-card,
+  .quiz-mode-card,
+  .lesson-row-btn,
+  .vault-hl-card {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      box-shadow 200ms ease,
+      background-color 180ms ease;
+  }
+  .hub-sq-tile:hover,
+  .subject-card:hover,
+  .quiz-mode-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -14px rgba(18, 72, 107, 0.22);
+  }
+  .unified-chapter-card:hover,
+  .lesson-row-btn:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklch, var(--accent) 34%, var(--border));
+  }
+  .vault-hl-card:hover {
+    border-color: color-mix(in oklch, var(--accent) 28%, var(--border-strong));
+  }
+}
+
+.hub-sq-tile:active,
+.subject-card:active,
+.quiz-mode-card:active,
+.unified-chapter-card:active,
+.lesson-row-btn:active {
+  transform: scale(0.985);
+}
+
+@media (max-width: 640px) {
+  .filter-pill,
+  .thumb-tool-btn,
+  .vault-tag-chip {
+    min-height: 42px;
+  }
+}

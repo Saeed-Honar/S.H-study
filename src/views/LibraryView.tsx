@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CourseChapterMeta, LessonMode } from "../types";
-import { AVAILABLE_COURSES } from "../core/constants";
+import { AVAILABLE_COURSES, type CourseGroupId, groupCoursesBySection } from "../core/constants";
 import {
   ensureAllCourseIndexes,
   fetchCourseChapter,
@@ -59,8 +59,39 @@ function getChapterCounts(courseId: string, ch: CourseChapterMeta, mode: LessonM
 export default function LibraryView({ mode }: LibraryViewProps) {
   const [, forceTick] = useState(0);
   const [unitError, setUnitError] = useState<string | null>(null);
+  const [groupFilter, setGroupFilter] = useState<"all" | CourseGroupId>("all");
   const modeLabel = mode === "micro" ? "Flash" : "Deep";
   const selectedCourseId = state.selectedCourseId;
+  const courseGroups = useMemo(() => groupCoursesBySection(AVAILABLE_COURSES), []);
+  const visibleCourses = useMemo(
+    () =>
+      groupFilter === "all"
+        ? AVAILABLE_COURSES
+        : courseGroups.find((g) => g.id === groupFilter)?.items || AVAILABLE_COURSES,
+    [courseGroups, groupFilter]
+  );
+  const completedCount = Object.keys(state.profile?.completed || {}).length;
+  const courseSummaryMap = useMemo(() => {
+    const map = new Map<string, { chCount: number; totalLessons: number; doneLessons: number; pct: number }>();
+    for (const course of AVAILABLE_COURSES) {
+      const idx = state.courseIndexCache.get(course.id);
+      const chapters = idx?.chapters || [];
+      let totalLessons = 0;
+      let doneLessons = 0;
+      for (const ch of chapters) {
+        const c = getChapterCounts(course.id, ch, mode);
+        totalLessons += c.total;
+        doneLessons += c.done;
+      }
+      map.set(course.id, {
+        chCount: chapters.length,
+        totalLessons,
+        doneLessons,
+        pct: totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0
+      });
+    }
+    return map;
+  }, [mode, completedCount, state.courseIndexCache.size, state.courseChartIndexCache.size, state.courseChapterCache.size]);
 
   // Load course indexes immediately. Only hydrate chart_index files in the background
   // when the user actually has completed lessons to display progress bars for, and batch
@@ -156,19 +187,41 @@ export default function LibraryView({ mode }: LibraryViewProps) {
           </div>
         </div>
 
+        {courseGroups.length > 1 && (
+          <div className="roadmap-filter-bar course-group-bar" role="tablist" aria-label="دسته‌بندی دروس">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={groupFilter === "all"}
+              className={`filter-pill ${groupFilter === "all" ? "active" : ""}`}
+              onClick={() => setGroupFilter("all")}
+            >
+              همه ({toFaDigits(AVAILABLE_COURSES.length)})
+            </button>
+            {courseGroups.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={groupFilter === g.id}
+                className={`filter-pill ${groupFilter === g.id ? "active" : ""}`}
+                onClick={() => setGroupFilter(g.id)}
+              >
+                {g.titleFa} ({toFaDigits(g.items.length)})
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="subject-grid">
-          {AVAILABLE_COURSES.map((course) => {
-            const idx = state.courseIndexCache.get(course.id);
-            const chapters = idx?.chapters || [];
-            const chCount = chapters.length;
-            let totalLessons = 0;
-            let doneLessons = 0;
-            for (const ch of chapters) {
-              const c = getChapterCounts(course.id, ch, mode);
-              totalLessons += c.total;
-              doneLessons += c.done;
-            }
-            const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
+          {visibleCourses.map((course) => {
+            const summary = courseSummaryMap.get(course.id) || {
+              chCount: 0,
+              totalLessons: 0,
+              doneLessons: 0,
+              pct: 0
+            };
+            const { chCount, totalLessons, doneLessons, pct } = summary;
 
             return (
               <div key={course.id} className="subject-card-shell">
@@ -176,6 +229,9 @@ export default function LibraryView({ mode }: LibraryViewProps) {
                   type="button"
                   className="subject-card"
                   style={{ ["--course-accent" as string]: course.accent }}
+                  onMouseEnter={() => {
+                    void fetchCourseChartIndex(course.id);
+                  }}
                   onClick={() => {
                     state.selectedCourseId = course.id;
                     state.expandedUnitId = null;

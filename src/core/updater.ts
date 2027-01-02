@@ -928,10 +928,15 @@ async function loadApkUpdateManifest(): Promise<ApkUpdateManifest | null> {
   return isValidMeta(direct) ? direct : null;
 }
 
+/* Temporarily paused so the APK does not declare REQUEST_INSTALL_PACKAGES
+ * (which triggers Google Play Protect "Harmful app blocked" on sideloaded builds).
+ * Delta OTA web/content updates still apply silently in-app; APK reinstalls open in browser. */
+export const DIRECT_APK_INSTALL_ENABLED = false;
+
 let apkStageInFlight = false;
 
 async function tryAutoStageSmallApkPatch(localApkVersion: string): Promise<void> {
-  if (apkStageInFlight || modalState.updateApplying) return;
+  if (!DIRECT_APK_INSTALL_ENABLED || apkStageInFlight || modalState.updateApplying) return;
   const installInfo = await getNativeApkInstallInfo();
   // Never run against older native shells that always pop up the Android installer immediately
   if (!installInfo?.supportsSilentStage || !installInfo.canInstallUnknownApps) return;
@@ -967,7 +972,24 @@ async function tryAutoStageSmallApkPatch(localApkVersion: string): Promise<void>
   }
 }
 
+export function openDirectApkDownload(): void {
+  const remoteVer = otaStatus.remoteApkVersion;
+  const fallbackUrl = getRemoteDownloadUrl();
+  const apkFile = remoteVer && parseSemver(remoteVer) ? `Scrub-v${remoteVer}.apk` : "";
+  const directUrl = apkFile
+    ? `https://github.com/Saeed-Honar/S.H-study/releases/download/v${remoteVer}/${apkFile}`
+    : fallbackUrl;
+  const target = apkFile ? buildMirrorCandidateUrls(directUrl, apkFile).primary : fallbackUrl;
+  openExternalUrl(target);
+}
+
 async function performInAppApkUpgrade(isMajor = otaStatus.phase === "major_required"): Promise<void> {
+  if (!DIRECT_APK_INSTALL_ENABLED) {
+    openDirectApkDownload();
+    dismissUpdatePopup();
+    showToast("لینک دانلود فایل APK در مرورگر باز شد");
+    return;
+  }
   const restorePhase: OtaUiStatus["phase"] = isMajor ? "major_required" : "apk_available";
   const installInfo = await getNativeApkInstallInfo();
   if (!installInfo) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "../../core/constants";
 import { runHybridQuickSearch, type HybridSearchHit } from "../../core/hybridSearch";
 import {
@@ -6,8 +6,10 @@ import {
   openBookChapter,
   openBookMicroById,
   openCourseLessonById,
-  openCourseUnit
+  openCourseUnit,
+  openSavedChunk
 } from "../../core/loader";
+import { lsGet, lsSet } from "../../core/safeStorage";
 import {
   SEARCH_TABS,
   loadBookGroupChapters,
@@ -22,9 +24,115 @@ import {
   type ShardedSearchResult
 } from "../../core/searchEngine";
 import { hooks, modalState, notify, state } from "../../core/store";
-import { cleanTitle } from "../../core/utils";
+import { cleanTitle, enDigitsToFa, getCourseTitleFa, normalizeForMatch } from "../../core/utils";
 import { useModalA11y } from "../../hooks/useModalA11y";
 import { Icon } from "../Icon";
+
+const RECENT_SEARCH_KEY = "elitemd_recent_searches_v1";
+const MAX_RECENT_SEARCHES = 5;
+const QUICK_START_EXAMPLES = ["سکته مغزی", "پنومونی", "پره اکلامپسی", "آپاندیسیت", "نارسایی قلبی"];
+
+function readRecentSearches(): string[] {
+  try {
+    const raw = lsGet(RECENT_SEARCH_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((x) => String(x || "").trim())
+      .filter((x) => x.length >= 2)
+      .slice(0, MAX_RECENT_SEARCHES);
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentSearch(term: string): string[] {
+  const clean = term.trim().replace(/\s+/g, " ");
+  if (clean.length < 2) return readRecentSearches();
+  const prev = readRecentSearches().filter((x) => normalizeForMatch(x) !== normalizeForMatch(clean));
+  const next = [clean, ...prev].slice(0, MAX_RECENT_SEARCHES);
+  lsSet(RECENT_SEARCH_KEY, JSON.stringify(next));
+  return next;
+}
+
+function removeRecentSearch(term: string): string[] {
+  const next = readRecentSearches().filter((x) => x !== term);
+  lsSet(RECENT_SEARCH_KEY, JSON.stringify(next));
+  return next;
+}
+
+function clearRecentSearches(): void {
+  lsSet(RECENT_SEARCH_KEY, "[]");
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }): ReactNode {
+  const raw = String(text || "");
+  const qNorm = normalizeForMatch(query);
+  if (!raw || qNorm.length < 2) return raw;
+  const tokens = Array.from(new Set(qNorm.split(" ").filter((t) => t.length >= 2)));
+  if (!tokens.length) return raw;
+
+  // Build normalized-to-original character index map for Persian ی/ک/ا/ه tolerance
+  const normChars: string[] = [];
+  const origIdx: number[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const mapped = ch
+      .toLowerCase()
+      .replace(/[يیى]/g, "ی")
+      .replace(/[كک]/g, "ک")
+      .replace(/[ةهۀ]/g, "ه")
+      .replace(/[أإآا]/g, "ا")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ی");
+    normChars.push(mapped);
+    origIdx.push(i);
+  }
+  const normStr = normChars.join("");
+  const ranges: Array<[number, number]> = [];
+  for (const tk of tokens) {
+    let pos = normStr.indexOf(tk);
+    while (pos !== -1) {
+      const start = origIdx[pos];
+      const end = (origIdx[pos + tk.length - 1] ?? start) + 1;
+      ranges.push([start, end]);
+      pos = normStr.indexOf(tk, pos + tk.length);
+    }
+  }
+  if (!ranges.length) return raw;
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const r of ranges) {
+    const prev = merged[merged.length - 1];
+    if (prev && r[0] <= prev[1]) prev[1] = Math.max(prev[1], r[1]);
+    else merged.push([...r]);
+  }
+  const out: ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach(([s, e], i) => {
+    if (s > cursor) out.push(raw.slice(cursor, s));
+    out.push(
+      <mark key={i} className="srch-mark">
+        {raw.slice(s, e)}
+      </mark>
+    );
+    cursor = e;
+  });
+  if (cursor < raw.length) out.push(raw.slice(cursor));
+  return out;
+}
+
+type ExtendedSearchTab = SearchTabKey | "bank";
+
+interface BankSearchHit {
+  id: string;
+  kind: "chunk" | "question";
+  title: string;
+  subtitle: string;
+  chunkId?: string;
+  qId?: string;
+}
 
 const courseById = new Map(AVAILABLE_COURSES.map((c) => [c.id, c]));
 const bookById = new Map(PRACTICE_RESOURCES.map((b) => [b.id, b]));
@@ -38,7 +146,8 @@ export interface SearchPanelProps {
 export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: SearchPanelProps) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ShardedSearchResult | null>(null);
-  const [activeTab, setActiveTab] = useState<SearchTabKey>("comp");
+  const [activeTab, setActiveTab] = useState<ExtendedSearchTab>("comp");
+  const [recentTerms, setRecentTerms] = useState<string[]>(() => readRecentSearches());
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
   const [chapterLimits, setChapterLimits] = useState<Record<string, number>>({});
@@ -46,6 +155,48 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
   const [quizCache, setQuizCache] = useState<Record<string, { chapters: SearchQuizChapterGroup[]; shown: number; total: number }>>({});
   const [bookCache, setBookCache] = useState<Record<string, SearchBookChapterGroup[]>>({});
   const seqRef = useRef(0);
+
+  const bankHits = useMemo<BankSearchHit[]>(() => {
+    const qNorm = normalizeForMatch(query);
+    if (qNorm.length < 2 || !state.profile) return [];
+    const tokens = qNorm.split(" ").filter(Boolean);
+    const matchesAll = (hay: string) => tokens.every((tk) => hay.includes(tk));
+    const hits: BankSearchHit[] = [];
+
+    for (const [id, c] of Object.entries(state.profile.savedChunks || {})) {
+      const hay = normalizeForMatch(`${c.text} ${c.heading || ""} ${c.microTitle || ""} ${c.chapterTitle || ""}`);
+      if (!matchesAll(hay)) continue;
+      const src = c.courseId ? getCourseTitleFa(c.courseId) : "M.D";
+      hits.push({
+        id: `bc:${id}`,
+        kind: "chunk",
+        title: c.text.length > 120 ? `${c.text.slice(0, 120)}…` : c.text,
+        subtitle: [src, cleanTitle(c.chapterTitle || ""), cleanTitle(c.heading || "")].filter(Boolean).join(" · "),
+        chunkId: id
+      });
+      if (hits.length >= 25) break;
+    }
+
+    for (const [qId, q] of Object.entries(state.profile.savedQuestions || {})) {
+      const hay = normalizeForMatch(`${q.stem} ${q.courseTitle || ""} ${q.exam_label || ""}`);
+      if (!matchesAll(hay)) continue;
+      hits.push({
+        id: `bq:${qId}`,
+        kind: "question",
+        title: q.stem.length > 120 ? `${q.stem.slice(0, 120)}…` : q.stem,
+        subtitle: ["تست ذخیره‌شده", q.courseTitle || getCourseTitleFa(q.courseId), q.exam_label || ""].filter(Boolean).join(" · "),
+        qId
+      });
+      if (hits.length >= 40) break;
+    }
+    return hits;
+  }, [query, state.profile?.savedChunks, state.profile?.savedQuestions]);
+
+  const commitNavigate = () => {
+    const trimmed = query.trim();
+    if (trimmed.length >= 2) setRecentTerms(saveRecentSearch(trimmed));
+    onNavigate?.();
+  };
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -70,16 +221,17 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
         if (res) {
           const firstWithHits = SEARCH_TABS.find((t) => res.counts[t.key] > 0);
           if (firstWithHits) setActiveTab(firstWithHits.key);
+          else if (bankHits.length > 0) setActiveTab("bank");
         }
       });
-    }, 180);
+    }, 170);
     return () => window.clearTimeout(timer);
   }, [query]);
 
   const quickHits = useMemo(() => runHybridQuickSearch(query, 6), [query]);
 
   const openQuickHit = (hit: HybridSearchHit) => {
-    onNavigate?.();
+    commitNavigate();
     if (hit.kind === "course" && hit.courseId) {
       state.selectedCourseId = hit.courseId;
       state.expandedUnitId = null;
@@ -98,23 +250,94 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
     }
   };
 
+  const openBankHit = (hit: BankSearchHit) => {
+    commitNavigate();
+    if (hit.kind === "chunk" && hit.chunkId && state.profile?.savedChunks?.[hit.chunkId]) {
+      void openSavedChunk([hit.chunkId], state.profile.savedChunks[hit.chunkId]);
+      return;
+    }
+    state.savedTab = hit.kind === "question" ? "questions" : "chunks";
+    state.savedSearch = query.trim();
+    state.view = "saved";
+    hooks.render(true, true);
+  };
+
   if (query.trim().length < 2) {
     return (
-      <div className="srch-empty-guide">
-        <div className="srch-empty-title">حداقل ۲ حرف بنویسید</div>
+      <div className="srch-empty-guide srch-idle-panel">
+        {recentTerms.length > 0 ? (
+          <div className="srch-recent-block">
+            <div className="srch-recent-head">
+              <span className="srch-recent-label">
+                <Icon name="clock" className="ico-slot-xs" />
+                <span>جستجوهای اخیر</span>
+              </span>
+              <button
+                type="button"
+                className="srch-recent-clear"
+                onClick={() => {
+                  clearRecentSearches();
+                  setRecentTerms([]);
+                }}
+              >
+                پاک کردن
+              </button>
+            </div>
+            <div className="srch-chips-row">
+              {recentTerms.map((term) => (
+                <span key={term} className="srch-recent-pill">
+                  <button
+                    type="button"
+                    className="srch-recent-pill-btn"
+                    onClick={() => onSelectSuggestion(term)}
+                  >
+                    {term}
+                  </button>
+                  <button
+                    type="button"
+                    className="srch-recent-pill-x"
+                    aria-label={`حذف ${term}`}
+                    onClick={() => setRecentTerms(removeRecentSearch(term))}
+                  >
+                    <Icon name="close" className="ico-slot-xs" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="srch-recent-block">
+            <div className="srch-empty-title" style={{ marginBottom: 10 }}>
+              نام بیماری، نشانه، دارو یا سرفصل را بنویسید
+            </div>
+            <div className="srch-chips-row" style={{ justifyContent: "center" }}>
+              {QUICK_START_EXAMPLES.map((ex) => (
+                <button
+                  key={ex}
+                  type="button"
+                  className="srch-chip"
+                  onClick={() => onSelectSuggestion(ex)}
+                >
+                  {ex}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
-  if (loading && !result && quickHits.length === 0) {
+  if (loading && !result && quickHits.length === 0 && bankHits.length === 0) {
     return (
       <div className="srch-empty-guide">
-        <div className="srch-empty-title">در حال جستجو...</div>
+        <span className="srch-warm-line" aria-hidden="true" />
+        <div className="srch-empty-title" style={{ marginTop: 12 }}>در حال جستجو...</div>
       </div>
     );
   }
 
-  if ((!result || result.total === 0) && quickHits.length === 0) {
+  if ((!result || result.total === 0) && quickHits.length === 0 && bankHits.length === 0) {
     return (
       <div className="srch-empty-guide">
         <div className="srch-empty-title">نتیجه‌ای پیدا نشد</div>
@@ -168,7 +391,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
 
   const openLesson = (courseId: string, unitId: string, lessonId: string, tab: "comp" | "micro") => {
     state.pendingSearchJump = { query: query.trim(), mode: "search", ts: Date.now() };
-    onNavigate?.();
+    commitNavigate();
     void openCourseLessonById(
       courseId,
       unitId,
@@ -180,7 +403,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
   };
 
   const openQuizLeaf = async (courseId: string, unitId: string, qId: string) => {
-    onNavigate?.();
+    commitNavigate();
     const pack = await fetchCourseChapterQuestions(courseId, unitId);
     const qs = pack?.questions || [];
     const idx = Math.max(0, qs.findIndex((q) => q.q_id === qId));
@@ -199,15 +422,18 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
 
   const openBookLeaf = (bookId: string, chId: string, mid?: string) => {
     state.pendingSearchJump = { query: query.trim(), mode: "search", ts: Date.now() };
-    onNavigate?.();
+    commitNavigate();
     if (mid) void openBookMicroById(bookId, mid, 0);
     else void openBookChapter(bookId, chId, 0, 0, true);
   };
 
-  const groups = result?.groups[activeTab] || [];
+  const groups = activeTab === "bank" ? [] : result?.groups[activeTab] || [];
+  const hasAnyTabbedResults = Boolean((result && result.total > 0) || bankHits.length > 0);
 
   return (
     <div className="srch-results-shell">
+      {loading && <span className="srch-warm-line" aria-hidden="true" />}
+
       {quickHits.length > 0 && (
         <div className="srch-quick-hits" style={{ marginBottom: 8 }}>
           <div style={{ fontSize: 11.5, color: "var(--text-muted)", paddingInline: 6, marginBottom: 4 }}>
@@ -224,7 +450,9 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                 <bdi dir="ltr">{hit.num ? hit.num : "•"}</bdi>
               </span>
               <span className="srch-leaf-copy">
-                <span className="srch-leaf-title">{hit.title}</span>
+                <span className="srch-leaf-title">
+                  <HighlightMatch text={hit.title} query={query} />
+                </span>
                 <span className="srch-leaf-meta">{hit.subtitle}</span>
               </span>
             </button>
@@ -232,7 +460,7 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
         </div>
       )}
 
-      {result && result.total > 0 && (
+      {hasAnyTabbedResults && (
         <div className="srch-filter-row" role="tablist">
           {SEARCH_TABS.map((t) => (
             <button
@@ -245,15 +473,56 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
             >
               <span dir="ltr">{t.label}</span>
               <span className="srch-ftab-cnt">
-                <bdi dir="ltr">{result.counts[t.key]}</bdi>
+                <bdi dir="ltr">{result?.counts[t.key] ?? 0}</bdi>
               </span>
             </button>
           ))}
+          {bankHits.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "bank"}
+              className={`srch-ftab ${activeTab === "bank" ? "active" : ""}`}
+              onClick={() => setActiveTab("bank")}
+            >
+              <span dir="ltr">Bank</span>
+              <span className="srch-ftab-cnt">
+                <bdi dir="ltr">{enDigitsToFa(bankHits.length)}</bdi>
+              </span>
+            </button>
+          )}
         </div>
       )}
 
       <div className="srch-tree-wrap">
-        {!result || result.total === 0 ? null : groups.length === 0 ? (
+        {activeTab === "bank" ? (
+          bankHits.length === 0 ? (
+            <div className="srch-empty-guide">
+              <div className="srch-empty-title">در ذخیره‌های Bank موردی پیدا نشد</div>
+            </div>
+          ) : (
+            <div className="srch-bank-list">
+              {bankHits.map((bh) => (
+                <button
+                  key={bh.id}
+                  type="button"
+                  className="srch-leaf-btn"
+                  onClick={() => openBankHit(bh)}
+                >
+                  <span className="srch-leaf-num">
+                    <Icon name={bh.kind === "question" ? "quiz" : "bookmark"} className="ico-slot-xs" />
+                  </span>
+                  <span className="srch-leaf-copy">
+                    <span className="srch-leaf-title">
+                      <HighlightMatch text={bh.title} query={query} />
+                    </span>
+                    <span className="srch-leaf-meta">{bh.subtitle}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )
+        ) : !result || result.total === 0 ? null : groups.length === 0 ? (
           <div className="srch-empty-guide">
             <div className="srch-empty-title">در این تب موردی نیست</div>
           </div>
@@ -328,7 +597,9 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                         <bdi dir="ltr">{it.lessonIdx}</bdi>
                                       </span>
                                       <span className="srch-leaf-copy">
-                                        <span className="srch-leaf-title">{cleanTitle(it.title)}</span>
+                                        <span className="srch-leaf-title">
+                                          <HighlightMatch text={cleanTitle(it.title)} query={query} />
+                                        </span>
                                       </span>
                                     </button>
                                   ))}
@@ -383,7 +654,9 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                         onClick={() => void openQuizLeaf(group.id, ch.unitId, item.qId)}
                                       >
                                         <span className="srch-leaf-copy">
-                                          <span className="srch-leaf-title">{item.stem}</span>
+                                          <span className="srch-leaf-title">
+                                            <HighlightMatch text={item.stem} query={query} />
+                                          </span>
                                           {item.examLabel && (
                                             <span className="srch-leaf-meta">{item.examLabel}</span>
                                           )}
@@ -436,7 +709,9 @@ export function SearchResultsPanel({ query, onSelectSuggestion, onNavigate }: Se
                                   <bdi dir="ltr">{m.microIndex || "•"}</bdi>
                                 </span>
                                 <span className="srch-leaf-copy">
-                                  <span className="srch-leaf-title">{cleanTitle(m.title)}</span>
+                                  <span className="srch-leaf-title">
+                                    <HighlightMatch text={cleanTitle(m.title)} query={query} />
+                                  </span>
                                 </span>
                               </button>
                             ))}
@@ -549,6 +824,10 @@ export function SearchModal() {
             onSelectSuggestion={(term) => setQuery(term)}
             onNavigate={close}
           />
+        </div>
+        <div className="srch-modal-foot" aria-hidden="true">
+          <span>کلیدهای ↑↓ برای حرکت بین نتایج</span>
+          <span><kbd dir="ltr">Esc</kbd> بستن</span>
         </div>
       </div>
     </div>

@@ -1,5 +1,4 @@
-/* Hybrid client-side search: MiniSearch (fuzzy + prefix + field boosts) + FlexSearch (fast token index) */
-import { Index as FlexIndex } from "flexsearch";
+/* Client-side instant catalog search powered by MiniSearch (fuzzy + prefix + field boosts) + fast substring match */
 import MiniSearch from "minisearch";
 import { AVAILABLE_COURSES, PRACTICE_RESOURCES } from "./constants";
 import { state } from "./store";
@@ -22,7 +21,7 @@ export interface HybridSearchDoc {
 
 export interface HybridSearchHit extends HybridSearchDoc {
   score: number;
-  source: "minisearch" | "flexsearch" | "hybrid";
+  source: "minisearch" | "exact" | "hybrid";
 }
 
 function normalizeFa(str: unknown): string {
@@ -41,8 +40,8 @@ function normalizeFa(str: unknown): string {
 
 let cachedSignature = "";
 let miniInstance: MiniSearch<HybridSearchDoc> | null = null;
-let flexInstance: FlexIndex | null = null;
 let docMap = new Map<string, HybridSearchDoc>();
+let normIndex: Array<{ id: string; hay: string }> = [];
 
 function collectCatalogDocs(): { docs: HybridSearchDoc[]; sig: string } {
   const docs: HybridSearchDoc[] = [];
@@ -103,9 +102,9 @@ function collectCatalogDocs(): { docs: HybridSearchDoc[]; sig: string } {
   return { docs, sig: `${docs.length}:${countSig}` };
 }
 
-function ensureHybridIndexes(): void {
+function ensureCatalogIndex(): void {
   const { docs, sig } = collectCatalogDocs();
-  if (miniInstance && flexInstance && sig === cachedSignature) return;
+  if (miniInstance && sig === cachedSignature) return;
 
   const mini = new MiniSearch<HybridSearchDoc>({
     fields: ["title", "subtitle", "tags"],
@@ -119,34 +118,31 @@ function ensureHybridIndexes(): void {
   });
   mini.addAll(docs);
 
-  const flex = new FlexIndex({
-    tokenize: "forward",
-    cache: 100
-  });
   const map = new Map<string, HybridSearchDoc>();
+  const normalized: Array<{ id: string; hay: string }> = [];
   docs.forEach((d) => {
     map.set(d.id, d);
-    flex.add(d.id, normalizeFa(`${d.title} ${d.subtitle} ${d.tags}`));
+    normalized.push({ id: d.id, hay: normalizeFa(`${d.title} ${d.subtitle} ${d.tags}`) });
   });
 
   miniInstance = mini;
-  flexInstance = flex;
   docMap = map;
+  normIndex = normalized;
   cachedSignature = sig;
 }
 
 export function resetHybridSearchCache(): void {
   cachedSignature = "";
   miniInstance = null;
-  flexInstance = null;
   docMap.clear();
+  normIndex = [];
 }
 
 export function runHybridQuickSearch(rawQuery: string, limit = 8): HybridSearchHit[] {
   const norm = normalizeFa(rawQuery);
   if (norm.length < 2) return [];
-  ensureHybridIndexes();
-  if (!miniInstance || !flexInstance) return [];
+  ensureCatalogIndex();
+  if (!miniInstance) return [];
 
   const merged = new Map<string, HybridSearchHit>();
 
@@ -161,18 +157,21 @@ export function runHybridQuickSearch(rawQuery: string, limit = 8): HybridSearchH
     });
   }
 
-  // 2) FlexSearch fast forward-token match
-  const flexIds = flexInstance.search(norm, { limit: limit * 2 });
-  for (const fid of flexIds) {
-    const key = String(fid);
-    const doc = docMap.get(key);
+  // 2) Fast normalized substring boost for exact Persian phrases & partial stems
+  const tokens = norm.split(" ").filter(Boolean);
+  let exactAdded = 0;
+  for (const row of normIndex) {
+    if (!tokens.every((tk) => row.hay.includes(tk))) continue;
+    const doc = docMap.get(row.id);
     if (!doc) continue;
-    const prev = merged.get(key);
+    const prev = merged.get(row.id);
     if (prev) {
       prev.score += 1.5;
       prev.source = "hybrid";
     } else {
-      merged.set(key, { ...doc, score: 1.5, source: "flexsearch" });
+      merged.set(row.id, { ...doc, score: 1.5, source: "exact" });
+      exactAdded += 1;
+      if (exactAdded >= limit * 2) break;
     }
   }
 

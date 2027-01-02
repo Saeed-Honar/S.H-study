@@ -25,6 +25,35 @@ if (typeof window !== "undefined") {
   });
 }
 
+const bootStartedAt = typeof performance !== "undefined" ? performance.now() : 0;
+
+function dismissBootSplash(): void {
+  if (typeof document === "undefined") return;
+  const splash = document.getElementById("scrubBootSplash");
+  if (!splash) return;
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const elapsed = typeof performance !== "undefined" ? performance.now() - bootStartedAt : 500;
+  const minBeatMs = reduced ? 0 : 380;
+  const waitMs = Math.max(0, minBeatMs - elapsed);
+
+  const finish = () => {
+    splash.classList.add("is-done");
+    const cleanup = () => {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    };
+    splash.addEventListener("transitionend", cleanup, { once: true });
+    window.setTimeout(cleanup, 420);
+  };
+
+  if (waitMs <= 16) {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(finish));
+  } else {
+    window.setTimeout(() => window.requestAnimationFrame(finish), waitMs);
+  }
+}
+
 const rootEl = document.getElementById("root");
 if (rootEl) {
   createRoot(rootEl).render(
@@ -32,4 +61,5 @@ if (rootEl) {
       <App />
     </StrictMode>
   );
+  dismissBootSplash();
 }

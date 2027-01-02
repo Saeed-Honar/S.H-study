@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="ent-title">
+  <title id="ent-title">آیکون درس گوش، حلق و بینی</title>
+  <rect width="256" height="256" fill="#fbfaf7"/>
+  <ellipse cx="128" cy="216" rx="66" ry="9.5" fill="#e5ddd0" opacity="0.72"/>
+  <circle cx="128" cy="126" r="78" fill="#efeae0" opacity="0.88"/>
+  <circle cx="128" cy="126" r="84" stroke="#c4933b" stroke-width="1.6" stroke-dasharray="5 7" opacity="0.58"/>
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+    <line x1="128" y1="36" x2="128" y2="41"/><line x1="128" y1="211" x2="128" y2="216"/>
+    <line x1="38" y1="126" x2="43" y2="126"/><line x1="213" y1="126" x2="218" y2="126"/>
+  </g>
+  <!-- Headband strap behind head mirror -->
+  <path d="M84 96 C84 78, 102 70, 128 70 C154 70, 172 78, 172 96 C172 106, 158 112, 128 112 C98 112, 84 106, 84 96 Z" fill="#c4933b" stroke="#1c2a36" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M89 95 C89 82, 104 75, 128 75 C152 75, 167 82, 167 95 C167 101, 154 106, 128 106 C102 106, 89 101, 89 95 Z" fill="#9c7227" opacity="0.48"/>
+  <!-- Soft warm spotlight beam radiating down from head mirror -->
+  <path d="M110 100 L72 182 C98 196, 158 196, 184 182 L146 100 Z" fill="#fcfaf4" opacity="0.88"/>
+  <path d="M116 104 L92 180 C110 189, 146 189, 164 180 L140 104 Z" fill="#e6eff2" opacity="0.58"/>
+  <!-- Delicate concentric acoustic ripple arcs inside beam -->
+  <g stroke="#c4933b" stroke-width="1.8" stroke-linecap="round" opacity="0.62">
+    <path d="M119 124 Q128 130 137 124"/>
+    <path d="M112 135 Q128 144 144 135"/>
+    <path d="M106 146 Q128 157 150 146" opacity="0.5"/>
+  </g>
+  <!-- Subtle brass pivot bracket accents flanking lower center -->
+  <g stroke="#c4933b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
+    <path d="M82 178 H108"/>
+    <path d="M148 178 H174"/>
+    <path d="M82 178 L72 162"/>
+    <path d="M174 178 L184 162"/>
+  </g>
+  <g fill="#fcfaf4" stroke="#1c2a36" stroke-width="2">
+    <circle cx="72" cy="162" r="3.4"/>
+    <circle cx="184" cy="162" r="3.4"/>
+  </g>
+  <!-- Crossed Brass Tuning Fork (back right, angled up-right) -->
+  <g transform="translate(136 154) rotate(44)">
+    <!-- Handle & pommel -->
+    <rect x="-4.5" y="14" width="9" height="58" rx="4.5" fill="#c4933b" stroke="#1c2a36" stroke-width="3"/>
+    <circle cx="0" cy="74" r="7.5" fill="#c4933b" stroke="#1c2a36" stroke-width="2.8"/>
+    <path d="M-2.5 71 A3.2 3.2 0 0 1 2 70" stroke="#fff7e2" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Tapered U-prongs -->
+    <path d="M-14 -56 V-4 C-14 10, -5 18, 0 18 C5 18, 14 10, 14 -4 V-56" stroke="#1c2a36" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-14 -56 V-4 C-14 10, -5 18, 0 18 C5 18, 14 10, 14 -4 V-56" stroke="#d8ab54" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-15.5 -50 V-8" stroke="#fff7e2" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+    <path d="M12.5 -50 V-8" stroke="#fff7e2" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+  </g>
+  <!-- Precision Clinical Otoscope (foreground left, angled up-left) -->
+  <g transform="translate(116 156) rotate(-42)">
+    <!-- Handle body -->
+    <rect x="-13" y="-6" width="26" height="68" rx="8" fill="#1f4d72" stroke="#1c2a36" stroke-width="3.4"/>
+    <rect x="-11.5" y="-3" width="9" height="62" rx="4.5" fill="#153752" opacity="0.56"/>
+    <!-- Handle specular highlight -->
+    <line x1="6.5" y1="2" x2="6.5" y2="46" stroke="#6ea2c7" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+    <!-- Grip knurling ticks -->
+    <g stroke="#0f283d" stroke-width="2" stroke-linecap="round" opacity="0.55">
+      <line x1="-8" y1="12" x2="4" y2="12"/><line x1="-8" y1="22" x2="4" y2="22"/>
+      <line x1="-8" y1="32" x2="4" y2="32"/><line x1="-8" y1="42" x2="4" y2="42"/>
+    </g>
+    <!-- Bottom brass cap -->
+    <rect x="-11.5" y="53" width="23" height="10" rx="4" fill="#c4933b" stroke="#1c2a36" stroke-width="2.6"/>
+    <!-- Neck brass collar -->
+    <rect x="-11" y="-20" width="22" height="14" rx="3.5" fill="#c4933b" stroke="#1c2a36" stroke-width="2.8"/>
+    <line x1="-6" y1="-13" x2="6" y2="-13" stroke="#fff7e2" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+    <!-- Otoscope head housing -->
+    <path d="M-16 -20 H16 L21 -44 H-16 Z" fill="#2e8a96" stroke="#1c2a36" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M-12 -39 H15" stroke="#a6dce0" stroke-width="2" stroke-linecap="round" opacity="0.78"/>
+    <!-- Rear magnifying lens -->
+    <circle cx="17" cy="-32" r="10.5" fill="#fcfaf4" stroke="#1c2a36" stroke-width="2.6"/>
+    <circle cx="17" cy="-32" r="6" fill="#dfeff0" stroke="#2e8a96" stroke-width="1.8"/>
+    <!-- Tapered dark speculum cone (pointing left/up-left) -->
+    <path d="M-16 -44 L-50 -35 C-52.5 -34, -52.5 -29, -50 -28 L-16 -20 Z" fill="#1c2a36" stroke="#1c2a36" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M-18 -40 L-46 -32.5" stroke="#6ea2c7" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+    <!-- Power switch accent dot -->
+    <circle cx="0" cy="2" r="3.4" fill="#a83832" stroke="#1c2a36" stroke-width="1.6"/>
+  </g>
+  <!-- Head mirror hinge mount -->
+  <rect x="122" y="96" width="12" height="10" rx="3" fill="#c4933b" stroke="#1c2a36" stroke-width="2.4"/>
+  <!-- Classic Concave Head Mirror Disk (top-center foreground) -->
+  <circle cx="128" cy="76" r="29" fill="#fcfaf4" stroke="#1c2a36" stroke-width="3.5"/>
+  <circle cx="128" cy="76" r="23" fill="#dfeff0" stroke="#2e8a96" stroke-width="2.1"/>
+  <!-- Mirror sheen bands -->
+  <path d="M111 67 L123 55 M109 78 L134 54 M120 96 L146 70" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.86"/>
+  <path d="M128 99 A23 23 0 0 0 151 76" stroke="#1f4d72" stroke-width="2.4" stroke-linecap="round" opacity="0.22"/>
+  <!-- Central viewing aperture & warm brass rim -->
+  <circle cx="128" cy="76" r="7.5" fill="#c4933b" stroke="#1c2a36" stroke-width="2.4"/>
+  <circle cx="128" cy="76" r="3.2" fill="#fff7e2"/>
+  <!-- Tiny framing accent dots -->
+  <circle cx="188" cy="96" r="3" fill="#2e8a96"/>
+  <circle cx="68" cy="100" r="3" fill="#c4933b"/>
+</svg>

@@ -35,6 +35,7 @@ import {
 } from "../core/utils";
 import { Icon } from "../components/Icon";
 import { MarkdownHtml, type ChunkHighlightMeta } from "../components/MarkdownHtml";
+import { ReaderTocSheet, extractLessonToc, type TocHeadingItem } from "../components/reader/ReaderTocSheet";
 
 export default function ReaderView() {
   const [, forceTick] = useState(0);
@@ -43,8 +44,19 @@ export default function ReaderView() {
     typeof window !== "undefined" ? window.innerWidth > 1024 : true
   );
   const [scrollPct, setScrollPct] = useState(0);
+  const [innerScrollPct, setInnerScrollPct] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
   const [showTapHint, setShowTapHint] = useState(false);
+  const scrollWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    document.body.classList.toggle("reader-zen-mode", zenMode);
+    return () => {
+      document.body.classList.remove("reader-zen-mode");
+    };
+  }, [zenMode]);
   const tipCode = state.userCode || state.profile?.code || "";
   const tipDismissedInProfile = Boolean(state.profile?.uiFlags?.doubleTapTipDismissed);
   useEffect(() => {
@@ -203,6 +215,15 @@ export default function ReaderView() {
           e.preventDefault();
           prevBtn.click();
         }
+      } else if (e.key === "Escape" && zenMode) {
+        e.preventDefault();
+        setZenMode(false);
+      } else if (e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        setZenMode((prev) => !prev);
+      } else if (e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        setTocOpen((prev) => !prev);
       } else if (e.key.toLowerCase() === "f") {
         e.preventDefault();
         state.lastSlideDir = "";
@@ -218,7 +239,7 @@ export default function ReaderView() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [zenMode]);
 
   // Scroll & pulse-highlight exact searched phrase or quiz concept inside rendered body
   useEffect(() => {
@@ -336,20 +357,29 @@ export default function ReaderView() {
 
   useEffect(() => {
     markStudyActivity();
+    setInnerScrollPct(0);
+    if (scrollWrapRef.current) scrollWrapRef.current.scrollTop = 0;
   }, [ch?.id, state.activeMicroIndex, sIdx]);
 
   const isCourse = state.activeSourceType === "course";
+  const fullMarkdownForToc = !ch || !micro
+    ? ""
+    : isCourse
+      ? micro.markdown || ""
+      : stripDecorativeChapterBanner(micro.markdown || "", state.activeMicroIndex === 0);
   const contentToRender = !ch || !micro
     ? ""
     : state.showFullMicro
-      ? (isCourse
-          ? micro.markdown || ""
-          : stripDecorativeChapterBanner(micro.markdown || "", state.activeMicroIndex === 0))
+      ? fullMarkdownForToc
       : slides[sIdx];
   const chunkPrefix = micro ? (state.showFullMicro ? `${micro.id}_full` : `${micro.id}_s${sIdx + 1}`) : "";
   const html = useMemo(
     () => (contentToRender ? renderMarkdown(contentToRender, chunkPrefix, true) : ""),
     [contentToRender, chunkPrefix, state.profile?.savedChunks, highlightRev]
+  );
+  const tocItems = useMemo(
+    () => extractLessonToc(slides, fullMarkdownForToc, state.showFullMicro),
+    [slides, fullMarkdownForToc, state.showFullMicro]
   );
 
   if (!ch || !micro) {
@@ -398,7 +428,32 @@ export default function ReaderView() {
   const hasRefs = Boolean(ch.references_md || (Array.isArray(ch.references) && ch.references.length > 0));
   const slideProgressPct = state.showFullMicro
     ? scrollPct
-    : Math.round(((sIdx + 1) / Math.max(1, slides.length)) * 100);
+    : Math.min(
+        100,
+        Math.round(((sIdx + Math.max(0.18, innerScrollPct / 100)) / Math.max(1, slides.length)) * 100)
+      );
+
+  const jumpToTocHeading = (item: TocHeadingItem) => {
+    if (!state.showFullMicro && item.slideIdx !== sIdx) {
+      state.pendingSearchJump = { query: item.text, mode: "search", ts: Date.now() };
+      setActiveMicro(state.activeMicroIndex, item.slideIdx);
+      void saveAndSync(state.profile);
+      hooks.render(false, false);
+      return;
+    }
+    const container = bodyRef.current;
+    if (!container) return;
+    const targetNorm = normalizeForMatch(item.text);
+    const headings = Array.from(container.querySelectorAll<HTMLElement>("h2, h3, h4"));
+    const match =
+      headings.find((h) => normalizeForMatch(cleanTitle(h.textContent || "")) === targetNorm) ||
+      headings.find((h) => normalizeForMatch(h.textContent || "").includes(targetNorm));
+    if (match) {
+      match.scrollIntoView({ behavior: "smooth", block: "center" });
+      match.classList.add("is-search-hit");
+      window.setTimeout(() => match.classList.remove("is-search-hit"), 2400);
+    }
+  };
 
   const toggleChunkHighlight = (
     cid: string,
@@ -558,6 +613,38 @@ export default function ReaderView() {
 
   return (
     <>
+      <div className="reader-chapter-ribbon" aria-hidden="true">
+        <div
+          className="reader-chapter-ribbon-fill"
+          style={{
+            transform: `scaleX(${Math.max(0.02, Math.min(1, slideProgressPct / 100)).toFixed(4)})`
+          }}
+        />
+      </div>
+
+      {zenMode && (
+        <div className="reader-zen-bar">
+          {tocItems.length > 0 && (
+            <button
+              type="button"
+              className="reader-zen-pill"
+              onClick={() => setTocOpen(true)}
+            >
+              <Icon name="toc" className="ico-slot-xs" />
+              <span>سرفصل‌ها</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="reader-zen-pill is-exit"
+            onClick={() => setZenMode(false)}
+          >
+            <Icon name="focusExit" className="ico-slot-xs" />
+            <span>خروج از تمرکز</span>
+          </button>
+        </div>
+      )}
+
       <div className="reader-top-strip">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {state.quizReturn && (
@@ -622,8 +709,21 @@ export default function ReaderView() {
             </button>
           )}
         </div>
-        <div className="pill-sm tabular">
-          {enDigitsToFa(`${chDone}/${ch.micro_lessons.length}`)}
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <button
+            type="button"
+            className={`btn btn-sm reader-zen-toggle ${zenMode ? "is-active" : ""}`}
+            title="حالت مطالعه متمرکز (کلید Z)"
+            aria-label="حالت مطالعه متمرکز"
+            aria-pressed={zenMode}
+            onClick={() => setZenMode((prev) => !prev)}
+          >
+            <Icon name={zenMode ? "focusExit" : "focus"} className="ico-slot-xs" />
+            <span>تمرکز</span>
+          </button>
+          <div className="pill-sm tabular">
+            {enDigitsToFa(`${chDone}/${ch.micro_lessons.length}`)}
+          </div>
         </div>
       </div>
 
@@ -759,10 +859,16 @@ export default function ReaderView() {
           </div>
 
           <div
+            ref={scrollWrapRef}
             className="lesson-body-scroll reader-full-scroll"
             onScroll={(e) => {
               const sw = swipeStateRef.current;
               sw.lastScrollAt = Date.now();
+              if (!state.showFullMicro) {
+                const max = e.currentTarget.scrollHeight - e.currentTarget.clientHeight;
+                const nextPct = max > 24 ? Math.min(100, Math.round((e.currentTarget.scrollTop / max) * 100)) : 100;
+                setInnerScrollPct((prev) => (Math.abs(prev - nextPct) >= 3 || nextPct === 100 ? nextPct : prev));
+              }
               if (
                 sw.active &&
                 Math.abs(e.currentTarget.scrollTop - sw.startScrollTop) > SWIPE_SCROLL_CANCEL_PX
@@ -977,19 +1083,32 @@ export default function ReaderView() {
               <span>یادداشت</span>
             </button>
 
-            {hasRefs ? (
-              <button
-                type="button"
-                className="thumb-tool-btn"
-                title="منابع فصل"
-                aria-label="منابع فصل"
-                onClick={openRefs}
-              >
-                <Icon name="refs" />
-              </button>
-            ) : (
-              <span />
-            )}
+            <div className="reader-thumb-mid">
+              {tocItems.length > 0 && (
+                <button
+                  type="button"
+                  className={`thumb-tool-btn ${tocOpen ? "is-active-mode" : ""}`}
+                  title="فهرست سرفصل‌ها (کلید O)"
+                  aria-label="فهرست سرفصل‌ها"
+                  onClick={() => setTocOpen(true)}
+                >
+                  <Icon name="toc" className="ico-slot-xs" />
+                  <span>سرفصل‌ها</span>
+                  <span className="thumb-tool-badge tabular">{enDigitsToFa(tocItems.length)}</span>
+                </button>
+              )}
+              {hasRefs && (
+                <button
+                  type="button"
+                  className="thumb-tool-btn"
+                  title="منابع فصل"
+                  aria-label="منابع فصل"
+                  onClick={openRefs}
+                >
+                  <Icon name="refs" />
+                </button>
+              )}
+            </div>
 
             <button
               type="button"
@@ -1105,6 +1224,15 @@ export default function ReaderView() {
           بالا ↑
         </button>
       )}
+      <ReaderTocSheet
+        open={tocOpen}
+        items={tocItems}
+        currentSlideIdx={sIdx}
+        showFull={state.showFullMicro}
+        lessonTitle={micro.title}
+        onClose={() => setTocOpen(false)}
+        onJump={jumpToTocHeading}
+      />
     </>
   );
 }

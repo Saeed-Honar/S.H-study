@@ -10,15 +10,7 @@
   gap: 18px;
   padding: max(16px, env(safe-area-inset-top, 0px)) 20px max(24px, env(safe-area-inset-bottom, 0px));
   background-color: var(--bg);
-  background-image:
-    radial-gradient(64% 48% at 14% 8%, rgba(31, 77, 114, 0.065), transparent 72%),
-    radial-gradient(50% 42% at 88% 92%, rgba(196, 147, 59, 0.07), transparent 74%);
   box-sizing: border-box;
-}
-body.theme-dark .login-shell {
-  background-image:
-    radial-gradient(62% 48% at 16% 10%, rgba(114, 158, 200, 0.09), transparent 72%),
-    radial-gradient(48% 40% at 86% 90%, rgba(214, 178, 108, 0.06), transparent 72%);
 }
 .login-topbar {
   width: 100%;
@@ -256,8 +248,8 @@ body.theme-dark .login-card {
   margin: 0;
   font-size: clamp(22px, 2.5vw, 29px);
   font-weight: 700;
-  line-height: 1.32;
-  letter-spacing: -0.01em;
+  line-height: 1.35;
+  letter-spacing: 0;
   color: var(--text-bright);
   text-wrap: balance;
 }
@@ -643,15 +635,21 @@ body.theme-dark .login-card {
   padding: 18px 12px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   box-shadow: var(--shadow);
   text-align: center;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-mid) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
+.hub-sq-tile:active { transform: scale(0.98); }
 .hub-sq-art {
   width: 68%;
   max-width: 112px;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 11px;
   background: var(--art-bg);
   overflow: hidden;
   display: grid;
@@ -700,8 +698,8 @@ body.theme-dark .login-card {
 /* Subject / Resource cards (2-column compact grid, chapter count ONLY) */
 .subject-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 14px;
 }
 .subject-card {
   display: flex;
@@ -711,16 +709,20 @@ body.theme-dark .login-card {
   padding: 18px 14px 14px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   box-shadow: var(--shadow);
   text-align: center;
-  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-mid) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 .subject-card:active { transform: scale(0.98); }
 .subject-art {
   width: 88px;
   height: 88px;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--art-bg);
   outline: 1px solid var(--border-img);
@@ -787,9 +789,13 @@ body.theme-dark .login-card {
   padding: 24px 16px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   box-shadow: var(--shadow);
-  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-mid) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 .quiz-mode-card:active { transform: scale(0.98); }
 .quiz-mode-ico {

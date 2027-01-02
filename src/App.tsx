@@ -37,7 +37,7 @@ import {
 import { toFaDigits } from "./core/quizLogic";
 import type { AppView, BeforeInstallPromptEvent } from "./types";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { closeSiteGuide } from "./core/siteGuide";
+import { closeSiteGuide, hasSeenSiteGuidePrompt } from "./core/siteGuide";
 import { Icon } from "./components/Icon";
 import {
   ImageLightbox,
@@ -47,12 +47,17 @@ import {
   ToastContainer,
   UpdatePopup
 } from "./components/modals/GlobalOverlays";
-import { SiteGuideModal, SiteGuideWelcomeModal } from "./components/modals/SiteGuideTour";
 import { HubView } from "./views/HubView";
 import { LearningHubView } from "./views/LearningHubView";
 import { PracticeHubView } from "./views/PracticeHubView";
 
 // Lazy code-split views & heavy modals
+const SiteGuideWelcomeModal = lazy(() =>
+  import("./components/modals/SiteGuideTour").then((m) => ({ default: m.SiteGuideWelcomeModal }))
+);
+const SiteGuideModal = lazy(() =>
+  import("./components/modals/SiteGuideTour").then((m) => ({ default: m.SiteGuideModal }))
+);
 const LoginView = lazy(() =>
   import("./views/LoginView").then((m) => ({ default: m.LoginView }))
 );
@@ -434,23 +439,38 @@ export default function App() {
         state.authError = "لینک فعال‌سازی نامعتبر یا منقضی شده است؛ دوباره وارد شوید یا ایمیل جدید بگیرید.";
       }
       if (state.isAuthenticated && state.userCode) {
+        const guestUser = isLocalGuest(state.userCode);
         if (!state.profile) state.profile = await loadLocalProfile(state.userCode);
-        if (!isLocalGuest(state.userCode)) await syncGateSession();
         startOfflineRetryCycle();
         hydrateBootSnapshot();
         const bootHash = (location.hash || "#hub").replace(/^#/, "");
         const fastViews = ["", "hub", "learning", "profile", "settings", "quiz", "comprehensive", "micro"];
+        const gatePromise = guestUser ? Promise.resolve(false) : syncGateSession().catch(() => false);
         if (fastViews.includes(bootHash)) {
+          // Paint immediately from local profile + boot snapshot without blocking on network gate RTT
           state.view = (bootHash || "hub") as AppView;
           notify();
-          ensureAllCourseIndexes()
+          void gatePromise
+            .then(() => ensureAllCourseIndexes())
             .then(() => {
               saveBootSnapshot();
               if (state.view === "profile") void ensureAllBookIndexes().then(() => notify());
               return pullAndMerge(true, true);
             })
             .catch(() => {});
+          // Warm the two heaviest study views during idle time (skip on Data-Saver links)
+          const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+          if (!conn?.saveData && typeof window !== "undefined") {
+            const warmChunks = () => {
+              void import("./views/LibraryView");
+              void import("./views/QuizView");
+            };
+            const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+            if (typeof ric === "function") ric(warmChunks, { timeout: 2200 });
+            else window.setTimeout(warmChunks, 1400);
+          }
         } else {
+          await gatePromise;
           await ensureAllCourseIndexes();
           saveBootSnapshot();
           await applyHashRoute(location.hash);
@@ -765,9 +785,9 @@ export default function App() {
               <defs>
                 <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="currentColor" stopOpacity="0.06" />
-                  <stop offset="18%" stopColor="#1f4d72" stopOpacity="0.48" />
-                  <stop offset="28%" stopColor="#8a5e18" stopOpacity="0.42" />
-                  <stop offset="55%" stopColor="#1f4d72" stopOpacity="0.16" />
+                  <stop offset="18%" stopColor="var(--accent)" stopOpacity="0.52" />
+                  <stop offset="28%" stopColor="var(--ochre)" stopOpacity="0.46" />
+                  <stop offset="55%" stopColor="var(--accent)" stopOpacity="0.18" />
                   <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
                 </linearGradient>
               </defs>
@@ -902,12 +922,14 @@ export default function App() {
       <RefsModal />
       <ImageLightbox />
       <UpdatePopup />
-      <SiteGuideWelcomeModal />
-      <SiteGuideModal />
       <ScreenLoader />
       <ToastContainer />
 
       <Suspense fallback={null}>
+        {showChrome && state.view === "hub" && !hasSeenSiteGuidePrompt(state.profile, state.userCode) && (
+          <SiteGuideWelcomeModal />
+        )}
+        {modalState.siteGuideOpen && <SiteGuideModal />}
         {modalState.searchOpen && <SearchModal />}
         {modalState.qchartTarget && <QChartModal />}
         {modalState.offlineOpen && <OfflineModal />}

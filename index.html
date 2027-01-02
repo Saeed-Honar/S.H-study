@@ -15,9 +15,9 @@
   <meta name="twitter:title" content="Scrub: دستیار مطالعه بالینی" />
   <meta name="twitter:description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی." />
   <meta name="twitter:image" content="icons/icon-512.png" />
-  <link rel="manifest" href="manifest.json?v=97" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=97" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=97" />
+  <link rel="manifest" href="manifest.json?v=98" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=98" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=98" />
   <meta name="theme-color" content="#f6f4ef" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,8 +30,36 @@
   <link rel="preload" href="fonts/IRANSansX-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/IRANSansX-Medium.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/IRANSansX-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    #scrubBootSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#f6f4ef;color:#141311;opacity:1;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+    html.theme-dark-boot #scrubBootSplash{background:#151514;color:#f2efe9}
+    #scrubBootSplash.is-done{opacity:0;transform:scale(1.03);pointer-events:none}
+    .sbs-inner{display:flex;flex-direction:column;align-items:center;gap:14px;animation:sbsIn .32s cubic-bezier(.22,1,.36,1) both}
+    .sbs-mark{width:64px;height:64px;border-radius:18px;padding:4px;background:rgba(20,19,17,.04);box-shadow:inset 0 0 0 1px rgba(20,19,17,.08),0 10px 26px -12px rgba(18,72,107,.24);display:grid;place-items:center}
+    html.theme-dark-boot .sbs-mark{background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07),0 14px 30px -12px rgba(0,0,0,.6)}
+    .sbs-mark img{width:56px;height:56px;border-radius:14px;display:block}
+    .sbs-ecg{width:112px;height:20px;overflow:visible}
+    .sbs-ecg-track{fill:none;stroke:rgba(20,19,17,.12);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    html.theme-dark-boot .sbs-ecg-track{stroke:rgba(255,255,255,.12)}
+    .sbs-ecg-pulse{fill:none;stroke:#12486b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:150;stroke-dashoffset:150;animation:sbsPulse .52s cubic-bezier(.4,0,.2,1) .04s forwards}
+    html.theme-dark-boot .sbs-ecg-pulse{stroke:#7bb8e0}
+    .sbs-word{font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+    @keyframes sbsIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes sbsPulse{to{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion:reduce){#scrubBootSplash,.sbs-inner,.sbs-ecg-pulse{animation:none!important;transition-duration:.08s!important}.sbs-ecg-pulse{stroke-dashoffset:0}}
+  </style>
 </head>
 <body>
+  <div id="scrubBootSplash" aria-hidden="true">
+    <div class="sbs-inner">
+      <div class="sbs-mark"><img src="icons/icon-192.png?v=98" alt="" width="56" height="56" decoding="sync" /></div>
+      <svg class="sbs-ecg" viewBox="0 0 112 20" aria-hidden="true">
+        <path class="sbs-ecg-track" d="M2,11 L36,11 L43,7 L49,11 L54,11 L58,15 L63,3 L68,16 L72,11 L80,11 L87,7.5 L94,11 L110,11" />
+        <path class="sbs-ecg-pulse" d="M2,11 L36,11 L43,7 L49,11 L54,11 L58,15 L63,3 L68,16 L72,11 L80,11 L87,7.5 L94,11 L110,11" />
+      </svg>
+      <div class="sbs-word" dir="ltr">Scrub</div>
+    </div>
+  </div>
   <div id="root"></div>
   <script src="supabase-config.js" defer></script>
   <script type="module" src="/src/main.tsx"></script>

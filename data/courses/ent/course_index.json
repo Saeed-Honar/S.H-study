@@ -1,0 +1,31 @@
+{
+  "course_id": "ent",
+  "title_fa": "گوش، حلق و بینی",
+  "title_en": "ENT",
+  "version": "1.3.0",
+  "total_chapters": 3,
+  "total_questions": 363,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "فصل 1: گوش و حلق و بینی عمومی",
+      "lesson_count": 6,
+      "question_count": 68
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "فصل 2: بیماری‌های گوش",
+      "lesson_count": 7,
+      "question_count": 205
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "فصل 3: بیماری‌های بینی و سینوس‌های پارانازال",
+      "lesson_count": 6,
+      "question_count": 90
+    }
+  ]
+}

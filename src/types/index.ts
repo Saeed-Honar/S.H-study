@@ -21,6 +21,7 @@ export type LessonMode = "comprehensive" | "micro";
 export type SourceType = "mcgee" | "course";
 export type SavedTab = "chunks" | "questions" | "practice";
 export type SavedCategory = "lessons" | "tests" | "practice";
+export type VaultTagKey = "memorize" | "dose" | "trap" | "gold";
 export type ChartRange = "daily" | "weekly" | "monthly";
 export type ChartMetric = "score" | "minutes";
 export type SyncState = "local" | "syncing" | "synced" | "error";
@@ -78,6 +79,8 @@ export interface SavedChunk {
   lessonId?: string;
   /** Nearest lesson heading above the highlighted text */
   heading?: string;
+  /** Optional clinical quick-review tags attached in Bank */
+  tags?: VaultTagKey[];
   savedAt?: number;
 }
 
