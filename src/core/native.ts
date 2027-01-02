@@ -83,6 +83,8 @@ interface ScrubOtaNativePlugin {
   getApkInstallInfo?: () => Promise<ApkInstallInfo>;
   launchPreparedApk?: (opts?: { apkSha256?: string }) => Promise<ApkInstallResult>;
   fetchApkUpdateManifest?: (opts: { url: string }) => Promise<Record<string, unknown>>;
+  getMirrorHost?: () => Promise<{ host: string }>;
+  setMirrorHost?: (opts: { url: string }) => Promise<{ ok: boolean; host: string }>;
   openInstallPermissionSettings?: () => Promise<{ ok: boolean }>;
   downloadAndInstallApk?: (opts: {
     mode: "patch" | "full";
@@ -90,6 +92,8 @@ interface ScrubOtaNativePlugin {
     patchSha256?: string;
     apkSha256: string;
     fallbackUrl?: string;
+    fallbackPatchUrls?: string[];
+    fallbackApkUrls?: string[];
     autoInstall?: boolean;
   }) => Promise<ApkInstallResult>;
   addListener?: {
@@ -202,6 +206,28 @@ export async function fetchNativeApkUpdateManifest(url: string): Promise<Record<
   }
 }
 
+export async function setNativeMirrorHost(url: string): Promise<boolean> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.setMirrorHost) return false;
+  try {
+    const res = await plugin.setMirrorHost({ url });
+    return Boolean(res?.ok);
+  } catch {
+    return false;
+  }
+}
+
+export async function getNativeMirrorHost(): Promise<string> {
+  const plugin = getScrubOtaPlugin();
+  if (!plugin?.getMirrorHost) return "";
+  try {
+    const res = await plugin.getMirrorHost();
+    return res?.host || "";
+  } catch {
+    return "";
+  }
+}
+
 export async function openNativeInstallPermissionSettings(): Promise<boolean> {
   const plugin = getScrubOtaPlugin();
   if (!plugin?.openInstallPermissionSettings) return false;
@@ -219,6 +245,8 @@ export async function downloadAndInstallNativeApk(opts: {
   patchSha256?: string;
   apkSha256: string;
   fallbackUrl?: string;
+  fallbackPatchUrls?: string[];
+  fallbackApkUrls?: string[];
   autoInstall?: boolean;
 }): Promise<ApkInstallResult | null> {
   const plugin = getScrubOtaPlugin();
@@ -267,11 +295,13 @@ export function getNativePlatform(): "android" | "ios" | "web" {
 
 export function openExternalUrl(url: string): void {
   if (typeof window === "undefined") return;
+  const clean = String(url || "").trim();
+  if (!/^https:\/\//i.test(clean)) return;
   try {
-    const win = window.open(url, isNativeApp() ? "_system" : "_blank", "noopener,noreferrer");
+    const win = window.open(clean, isNativeApp() ? "_system" : "_blank", "noopener,noreferrer");
     if (!win) {
       const a = document.createElement("a");
-      a.href = url;
+      a.href = clean;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.click();
@@ -303,8 +333,9 @@ export async function saveOrShareTextFile(
         import("@capacitor/filesystem"),
         import("@capacitor/share")
       ]);
+      const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_");
       const writeRes = await Filesystem.writeFile({
-        path: filename,
+        path: `exports/${safeName}`,
         data: content,
         directory: Directory.Cache,
         encoding: Encoding.UTF8,

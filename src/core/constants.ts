@@ -1,8 +1,8 @@
 import type { CourseCatalogItem, PracticeResource } from "../types";
 
 /* Constants: app keys, course catalog, section & system art maps */
-export const APP_VERSION = "v96";
-export const APP_APK_VERSION = "2.0.2";
+export const APP_VERSION = "v97";
+export const APP_APK_VERSION = "2.5.0";
 export const OFFLINE_CACHE_NAME = "scrub-offline-pack-v1";
 export const PUZZLES_COMPLETE = 10;
 export const DAILY_SCORE_GOAL = 100;
@@ -54,6 +54,7 @@ export const SECTION_ART = {
   hematology: "icons/sections/hematology.svg?v=84",
   orthopedics: "icons/sections/orthopedics.svg?v=84",
   obgyn: "icons/sections/obgyn.svg?v=84",
+  surgery: "icons/sections/surgery.svg?v=84",
   quizExamFilter: "icons/sections/quiz_exam_filter.svg?v=84",
   searchLens: "icons/sections/search_lens.svg?v=84",
   mcgee: "icons/sections/mcgee.svg?v=84",
@@ -298,6 +299,18 @@ const RAW_AVAILABLE_COURSES: CourseCatalogItem[] = [
     questionsUrl: "data/courses/obgyn/questions.json",
     chapterUrl: (unitId) => `data/courses/obgyn/chapters/${unitId}.json`,
     accent: "oklch(0.51 0.095 16)"
+  },
+  {
+    id: "surgery",
+    qPrefix: "sur_",
+    titleFa: "جراحی",
+    titleEn: "Surgery",
+    art: SECTION_ART.surgery,
+    indexUrl: "data/courses/surgery/course_index.json",
+    chartIndexUrl: "data/courses/surgery/chart_index.json",
+    questionsUrl: "data/courses/surgery/questions.json",
+    chapterUrl: (unitId) => `data/courses/surgery/chapters/${unitId}.json`,
+    accent: "oklch(0.46 0.090 218)"
   }
 ];
 

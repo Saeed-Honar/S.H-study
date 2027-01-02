@@ -563,6 +563,12 @@ export interface ModalState {
 declare global {
   interface Window {
     SH_SUPABASE_CONFIG?: { url?: string; anonKey?: string };
-    SH_APP_CONFIG?: { versionUrl?: string; downloadUrl?: string; otaBaseUrl?: string };
+    SH_APP_CONFIG?: {
+      versionUrl?: string;
+      downloadUrl?: string;
+      otaBaseUrl?: string;
+      iranMirrorUrl?: string;
+      apkManifestMirrors?: string[];
+    };
   }
 }

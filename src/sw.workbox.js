@@ -16,8 +16,9 @@ const APP_SHELL = [
   "./",
   "./index.html",
   ...BUILT_CORE_ASSETS,
+  "./boot-theme.js",
   "./supabase-config.js",
-  "./manifest.json?v=96",
+  "./manifest.json?v=97",
   ...COURSE_INDEX_ASSETS,
   "./icons/sections/comprehensive.svg?v=84",
   "./icons/sections/micro.svg?v=84",
@@ -37,13 +38,14 @@ const APP_SHELL = [
   "./icons/sections/hematology.svg?v=84",
   "./icons/sections/orthopedics.svg?v=84",
   "./icons/sections/obgyn.svg?v=84",
+  "./icons/sections/surgery.svg?v=84",
   "./icons/sections/mcgee.svg?v=84",
   "./icons/sections/bates.svg?v=84"
 ];
 
 const STATIC_ASSETS = [
-  "./icons/icon-192.png?v=96",
-  "./icons/favicon-32.png?v=96",
+  "./icons/icon-192.png?v=97",
+  "./icons/favicon-32.png?v=97",
   "./icons/sections/score_diamond.svg?v=84",
   "./icons/sections/search_lens.svg?v=84",
   "./icons/sections/streak_pulse.svg?v=84",
@@ -177,6 +179,12 @@ function offlineFallbackPlugin(isJson) {
     }
   };
 }
+
+// 0) Worker API gate endpoints: always direct to network (never cache auth cookies/sessions)
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith("/api/"),
+  new NetworkOnly()
+);
 
 // 1) Version & OTA manifest checks: always fresh (only runs on entry per app policy)
 registerRoute(

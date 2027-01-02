@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scrub-study",
+  "main": "worker/index.ts",
+  "compatibility_date": "2027-01-02",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/data/*",
+      "/images/*",
+      "/offline-bundles/*",
+      "/offline-manifest.json"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "SUPABASE_URL": "https://bowklsxqnykdmzwlyyoo.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_8CWEH2JsBiGfx4edBYun7A_f8Sb-iu1",
+    "GATE_ENFORCE": "true",
+    "REQUIRE_SUBSCRIPTION": "false",
+    "ALLOW_OFFLINE_BUNDLES": "true"
+  }
+}

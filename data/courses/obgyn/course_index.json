@@ -2,9 +2,9 @@
   "course_id": "obgyn",
   "title_fa": "زنان و زایمان",
   "title_en": "Obstetrics & Gynecology",
-  "version": "1.5.0",
-  "total_chapters": 5,
-  "total_questions": 160,
+  "version": "1.19.0",
+  "total_chapters": 19,
+  "total_questions": 725,
   "chapters": [
     {
       "unit_id": "ch_001",
@@ -40,6 +40,104 @@
       "title_fa": "فیزیولوژی مادر و جنین",
       "lesson_count": 10,
       "question_count": 36
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "مراقبت‌های قبل از حاملگی و قبل از زایمان",
+      "lesson_count": 10,
+      "question_count": 88
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "ژنتیک و اختلالات ژنتیک در زنان و مامایی",
+      "lesson_count": 6,
+      "question_count": 37
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "مراقبت‌های حین زایمان",
+      "lesson_count": 8,
+      "question_count": 40
+    },
+    {
+      "unit_id": "ch_009",
+      "number": 9,
+      "title_fa": "لیبر غیرطبیعی و نظارت بر جنین",
+      "lesson_count": 10,
+      "question_count": 73
+    },
+    {
+      "unit_id": "ch_010",
+      "number": 10,
+      "title_fa": "مراقبت‌های فوری از نوزادان",
+      "lesson_count": 6,
+      "question_count": 28
+    },
+    {
+      "unit_id": "ch_011",
+      "number": 11,
+      "title_fa": "مراقبت‌های بعد از زایمان",
+      "lesson_count": 7,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_012",
+      "number": 12,
+      "title_fa": "فصل 12: خونریزی بعد از زایمان",
+      "lesson_count": 10,
+      "question_count": 33
+    },
+    {
+      "unit_id": "ch_013",
+      "number": 13,
+      "title_fa": "فصل 13: حاملگی چندقلویی",
+      "lesson_count": 10,
+      "question_count": 37
+    },
+    {
+      "unit_id": "ch_014",
+      "number": 14,
+      "title_fa": "فصل ۱۴: اختلالات رشد جنین (FGR و ماکروزومی)",
+      "lesson_count": 10,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_015",
+      "number": 15,
+      "title_fa": "فصل ۱۵: پره‌ترم لیبر",
+      "lesson_count": 8,
+      "question_count": 31
+    },
+    {
+      "unit_id": "ch_016",
+      "number": 16,
+      "title_fa": "فصل ۱۶: خونریزی‌های سه‌ماهه سوم حاملگی",
+      "lesson_count": 6,
+      "question_count": 43
+    },
+    {
+      "unit_id": "ch_017",
+      "number": 17,
+      "title_fa": "فصل ۱۷: پارگی پیش از موعد پرده‌ها",
+      "lesson_count": 9,
+      "question_count": 25
+    },
+    {
+      "unit_id": "ch_018",
+      "number": 18,
+      "title_fa": "فصل ۱۸: حاملگی پُست‌ترم",
+      "lesson_count": 7,
+      "question_count": 26
+    },
+    {
+      "unit_id": "ch_019",
+      "number": 19,
+      "title_fa": "فصل ۱۹: حاملگی اکتوپیک و سقط",
+      "lesson_count": 12,
+      "question_count": 42
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
-import { AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY, isLocalGuest } from "./core/constants";
+import { ACTIVE_USER_KEY, AVAILABLE_COURSES, RAIL_EXPANDED_KEY, THEME_KEY, isLocalGuest } from "./core/constants";
 import { lsSet } from "./core/safeStorage";
 import {
   ensureAllBookIndexes,
@@ -13,22 +13,26 @@ import { bindNativeBackButton, isNativeApp, syncNativeStatusBar } from "./core/n
 import { applyHashRoute, pushAppRoute } from "./core/router";
 import { bindTabSwipe, consumeTabSlideDir, setNextTabSlideDir } from "./core/swipe";
 import { hooks, modalState, notify, state, syncMeta, ui, useAppVersion, useChromeVersion, useSyncStatus } from "./core/store";
-import { enforceAuthResetEpoch, loadLocalProfile } from "./core/storage";
+import { enforceAuthResetEpoch, loadLocalProfile, saveLocalOnly } from "./core/storage";
 import { getTimerDisplayMode, startStudyTicker, toggleStudyTimer } from "./core/studyTimer";
 import {
-  cancelAutoRetry,
+  consumeAuthCallbackFromUrl,
   formatLastSyncTime,
   pullAndMerge,
   pushProfileNow,
   retrySyncNow,
-  schedulePush
+  scheduleAutoRetry,
+  schedulePush,
+  startOfflineRetryCycle,
+  syncGateSession
 } from "./core/sync";
 import { initAppUpdater, stripUpdateQueryParam } from "./core/updater";
 import {
   formatStudyDurationFa,
   getActiveLogoSrc,
   getTodayMinutes,
-  getTodayScore
+  getTodayScore,
+  showToast
 } from "./core/utils";
 import { toFaDigits } from "./core/quizLogic";
 import type { AppView, BeforeInstallPromptEvent } from "./types";
@@ -386,8 +390,8 @@ export default function App() {
     };
     const onOffline = () => {
       syncMeta.isOffline = true;
-      cancelAutoRetry();
       syncMeta.state = "local";
+      if (state.isAuthenticated && state.profile) scheduleAutoRetry();
       notify();
     };
     const onOnline = () => {
@@ -413,8 +417,26 @@ export default function App() {
 
     void (async () => {
       await enforceAuthResetEpoch();
+      const cbRes = await consumeAuthCallbackFromUrl();
+      if (cbRes?.ok && cbRes.code) {
+        const verifiedProfile = await loadLocalProfile(cbRes.code);
+        if (!verifiedProfile.displayName || verifiedProfile.displayName === cbRes.code) {
+          verifiedProfile.displayName = cbRes.code.includes("@") ? cbRes.code.split("@")[0] : cbRes.code;
+        }
+        await saveLocalOnly(verifiedProfile);
+        lsSet(ACTIVE_USER_KEY, cbRes.code);
+        state.userCode = cbRes.code;
+        state.profile = verifiedProfile;
+        state.isAuthenticated = true;
+        state.view = "hub";
+        showToast("ایمیل شما با موفقیت تأیید شد؛ خوش آمدید");
+      } else if (cbRes && !cbRes.ok) {
+        state.authError = "لینک فعال‌سازی نامعتبر یا منقضی شده است؛ دوباره وارد شوید یا ایمیل جدید بگیرید.";
+      }
       if (state.isAuthenticated && state.userCode) {
-        state.profile = await loadLocalProfile(state.userCode);
+        if (!state.profile) state.profile = await loadLocalProfile(state.userCode);
+        if (!isLocalGuest(state.userCode)) await syncGateSession();
+        startOfflineRetryCycle();
         hydrateBootSnapshot();
         const bootHash = (location.hash || "#hub").replace(/^#/, "");
         const fastViews = ["", "hub", "learning", "profile", "settings", "quiz", "comprehensive", "micro"];
@@ -552,7 +574,11 @@ export default function App() {
   };
 
   const isGuest = isLocalGuest(state.userCode);
-  const showNetBanner = showChrome && (isGuest || syncMeta.isOffline || syncMeta.state === "error");
+  const showNetBanner =
+    showChrome &&
+    (isGuest ||
+      syncMeta.needsReauth ||
+      (!isNativeApp() && (syncMeta.isOffline || syncMeta.state === "error")));
   const lastSyncStr = formatLastSyncTime();
   const tabSlideDir = consumeTabSlideDir();
   const viewKey = `${state.view}:${state.selectedCourseId || ""}:${state.activeBookId || ""}`;

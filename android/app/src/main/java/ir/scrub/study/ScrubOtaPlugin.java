@@ -481,6 +481,28 @@ public class ScrubOtaPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getMirrorHost(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        JSObject ret = new JSObject();
+        ret.put("host", ScrubOtaStore.getCustomMirrorHost(ctx));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setMirrorHost(PluginCall call) {
+        Context ctx = getContext().getApplicationContext();
+        String raw = call.getString("url", "");
+        if (!ScrubOtaStore.setCustomMirrorHost(ctx, raw)) {
+            call.reject("invalid_mirror_host");
+            return;
+        }
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        ret.put("host", ScrubOtaStore.getCustomMirrorHost(ctx));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void openInstallPermissionSettings(PluginCall call) {
         Context ctx = getContext().getApplicationContext();
         try {
@@ -513,6 +535,8 @@ public class ScrubOtaPlugin extends Plugin {
         String expectedPatchSha = call.getString("patchSha256", "");
         String expectedApkSha = call.getString("apkSha256", "");
         String fallbackApkUrl = call.getString("fallbackUrl", "");
+        JSONArray fallbackPatchArr = call.getArray("fallbackPatchUrls");
+        JSONArray fallbackApkArr = call.getArray("fallbackApkUrls");
         boolean autoInstall = call.getBoolean("autoInstall", true);
         if (primaryUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, primaryUrl)) {
             call.reject("untrusted_apk_url");
@@ -525,6 +549,32 @@ public class ScrubOtaPlugin extends Plugin {
         if (!applyBusy.compareAndSet(false, true)) {
             call.reject("ota_busy");
             return;
+        }
+
+        final List<String> patchCandidates = new ArrayList<>();
+        patchCandidates.add(primaryUrl);
+        if (fallbackPatchArr != null) {
+            for (int i = 0; i < fallbackPatchArr.length(); i++) {
+                String u = fallbackPatchArr.optString(i, "");
+                if (u != null && !u.isEmpty() && !patchCandidates.contains(u) && ScrubOtaStore.isTrustedApkDownloadUrl(ctx, u)) {
+                    patchCandidates.add(u);
+                }
+            }
+        }
+        final List<String> apkCandidates = new ArrayList<>();
+        if (!"patch".equals(mode)) {
+            apkCandidates.add(primaryUrl);
+        }
+        if (fallbackApkUrl != null && !fallbackApkUrl.isEmpty() && ScrubOtaStore.isTrustedApkDownloadUrl(ctx, fallbackApkUrl)) {
+            if (!apkCandidates.contains(fallbackApkUrl)) apkCandidates.add(fallbackApkUrl);
+        }
+        if (fallbackApkArr != null) {
+            for (int i = 0; i < fallbackApkArr.length(); i++) {
+                String u = fallbackApkArr.optString(i, "");
+                if (u != null && !u.isEmpty() && !apkCandidates.contains(u) && ScrubOtaStore.isTrustedApkDownloadUrl(ctx, u)) {
+                    apkCandidates.add(u);
+                }
+            }
         }
 
         executor.execute(() -> {
@@ -551,27 +601,34 @@ public class ScrubOtaPlugin extends Plugin {
                 }
 
                 if (!ready && "patch".equals(mode)) {
-                    try {
-                        emitApkProgress("downloading", 0L, 0L, 0, true);
-                        downloadTrustedRedirectable(ctx, primaryUrl, patchFile, MAX_PATCH_BYTES, expectedPatchSha, (done, total) -> {
-                            int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
-                            emitApkProgress("downloading", done, total, pct, true);
-                        });
-                        emitApkProgress("patching", 0L, 0L, 0, true);
-                        File sourceApk = new File(ctx.getApplicationInfo().sourceDir);
-                        ScrubApkPatcher.applyPatch(sourceApk, patchFile, outApk, expectedApkSha, (done, total) -> {
-                            int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
-                            emitApkProgress("patching", done, total, pct, true);
-                        });
-                        patchFile.delete();
-                        ready = true;
-                        usedPatch = true;
-                    } catch (Exception patchErr) {
-                        patchFile.delete();
-                        outApk.delete();
+                    Exception lastPatchErr = null;
+                    for (String patchUrl : patchCandidates) {
+                        try {
+                            emitApkProgress("downloading", 0L, 0L, 0, true);
+                            downloadTrustedRedirectable(ctx, patchUrl, patchFile, MAX_PATCH_BYTES, expectedPatchSha, (done, total) -> {
+                                int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                                emitApkProgress("downloading", done, total, pct, true);
+                            });
+                            emitApkProgress("patching", 0L, 0L, 0, true);
+                            File sourceApk = new File(ctx.getApplicationInfo().sourceDir);
+                            ScrubApkPatcher.applyPatch(sourceApk, patchFile, outApk, expectedApkSha, (done, total) -> {
+                                int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                                emitApkProgress("patching", done, total, pct, true);
+                            });
+                            patchFile.delete();
+                            ready = true;
+                            usedPatch = true;
+                            break;
+                        } catch (Exception patchErr) {
+                            lastPatchErr = patchErr;
+                            patchFile.delete();
+                            outApk.delete();
+                        }
+                    }
+                    if (!ready) {
                         // Never silently fall back to full 80+ MB APK when staging in background
-                        if (!autoInstall || fallbackApkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, fallbackApkUrl)) {
-                            throw patchErr;
+                        if (!autoInstall || apkCandidates.isEmpty()) {
+                            throw lastPatchErr != null ? lastPatchErr : new IOException("All patch mirrors failed");
                         }
                     }
                 }
@@ -580,15 +637,27 @@ public class ScrubOtaPlugin extends Plugin {
                     if (!autoInstall) {
                         throw new IOException("Silent stage only supports patch mode");
                     }
-                    String apkUrl = "patch".equals(mode) ? fallbackApkUrl : primaryUrl;
-                    if (apkUrl == null || !ScrubOtaStore.isTrustedApkDownloadUrl(ctx, apkUrl)) {
-                        throw new IOException("Untrusted fallback APK URL");
+                    if (apkCandidates.isEmpty()) {
+                        throw new IOException("No trusted APK download URLs");
                     }
-                    emitApkProgress("downloading", 0L, 0L, 0, false);
-                    downloadTrustedRedirectable(ctx, apkUrl, outApk, MAX_FULL_APK_BYTES, expectedApkSha, (done, total) -> {
-                        int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
-                        emitApkProgress("downloading", done, total, pct, false);
-                    });
+                    Exception lastApkErr = null;
+                    for (String apkUrl : apkCandidates) {
+                        try {
+                            emitApkProgress("downloading", 0L, 0L, 0, false);
+                            downloadTrustedRedirectable(ctx, apkUrl, outApk, MAX_FULL_APK_BYTES, expectedApkSha, (done, total) -> {
+                                int pct = total > 0 ? (int) Math.min(100L, (done * 100L) / total) : 0;
+                                emitApkProgress("downloading", done, total, pct, false);
+                            });
+                            ready = true;
+                            break;
+                        } catch (Exception apkErr) {
+                            lastApkErr = apkErr;
+                            outApk.delete();
+                        }
+                    }
+                    if (!ready) {
+                        throw lastApkErr != null ? lastApkErr : new IOException("All APK mirrors failed");
+                    }
                 }
 
                 emitApkProgress("installing", outApk.length(), outApk.length(), 100, usedPatch);

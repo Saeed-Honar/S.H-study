@@ -198,6 +198,7 @@ describe("Phase 5 core & a11y tests", () => {
       "nephrology",
       "rheumatology",
       "cardiology",
+      "surgery",
       "pediatrics",
       "obgyn",
       "psychiatry",

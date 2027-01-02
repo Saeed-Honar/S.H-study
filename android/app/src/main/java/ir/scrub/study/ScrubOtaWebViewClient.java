@@ -31,6 +31,7 @@ public class ScrubOtaWebViewClient extends BridgeWebViewClient {
         return (
             "index.html".equals(rel) ||
             "manifest.json".equals(rel) ||
+            "boot-theme.js".equals(rel) ||
             "supabase-config.js".equals(rel) ||
             rel.startsWith("assets/") ||
             rel.startsWith("fonts/") ||

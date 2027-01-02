@@ -1,0 +1,66 @@
+{
+  "course_id": "surgery",
+  "title_fa": "جراحی",
+  "title_en": "Surgery",
+  "version": "1.8.0",
+  "total_chapters": 8,
+  "total_questions": 539,
+  "chapters": [
+    {
+      "unit_id": "ch_001",
+      "number": 1,
+      "title_fa": "فصل 1: ارزیابی حول و حوش جراحی",
+      "lesson_count": 8,
+      "question_count": 88
+    },
+    {
+      "unit_id": "ch_002",
+      "number": 2,
+      "title_fa": "فصل 2: آب و الکترولیت و تعادل اسید و باز",
+      "lesson_count": 8,
+      "question_count": 86
+    },
+    {
+      "unit_id": "ch_003",
+      "number": 3,
+      "title_fa": "فصل 3: تغذیه در جراحی",
+      "lesson_count": 6,
+      "question_count": 38
+    },
+    {
+      "unit_id": "ch_004",
+      "number": 4,
+      "title_fa": "فصل 4: خونریزی و هموستاز در جراحی",
+      "lesson_count": 6,
+      "question_count": 41
+    },
+    {
+      "unit_id": "ch_005",
+      "number": 5,
+      "title_fa": "فصل 5: شوک در جراحی",
+      "lesson_count": 7,
+      "question_count": 62
+    },
+    {
+      "unit_id": "ch_006",
+      "number": 6,
+      "title_fa": "فصل 6: زخم و ترمیم زخم",
+      "lesson_count": 4,
+      "question_count": 24
+    },
+    {
+      "unit_id": "ch_007",
+      "number": 7,
+      "title_fa": "فصل 7: عفونت‌های جراحی",
+      "lesson_count": 7,
+      "question_count": 52
+    },
+    {
+      "unit_id": "ch_008",
+      "number": 8,
+      "title_fa": "فصل 8: تروما",
+      "lesson_count": 10,
+      "question_count": 148
+    }
+  ]
+}

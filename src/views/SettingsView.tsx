@@ -16,19 +16,22 @@ import { isNativeApp, saveOrShareTextFile, syncNativeStatusBar } from "../core/n
 import { formatMB, getStorageEstimate } from "../core/offlineLogic";
 import { openSiteGuide } from "../core/siteGuide";
 import { hooks, modalState, notify, state, syncMeta, ui } from "../core/store";
-import { lsRemove, lsSet, normalizeProfile, saveAndSync } from "../core/storage";
+import { BACKUP_MAX_BYTES, lsRemove, lsSet, sanitizeImportedProfile, saveAndSync } from "../core/storage";
 import {
   cancelAutoRetry,
   cancelScheduledPush,
   getSyncStatusSummary,
-  pullAndMerge,
-  pushProfileNow,
+  retrySyncNow,
   supabaseAuthSignOut
 } from "../core/sync";
 import {
   applyAppUpdate,
   checkForAppUpdate,
+  getCustomUpdateMirrorUrl,
   getOtaStatus,
+  getPreferIranMirror,
+  setCustomUpdateMirrorUrl,
+  setPreferIranMirror,
   subscribeOtaStatus,
   type OtaUiStatus
 } from "../core/updater";
@@ -54,6 +57,10 @@ export default function SettingsView() {
   const [errorCount, setErrorCount] = useState(() => readClientErrors().length);
   const [ota, setOta] = useState<OtaUiStatus>(() => getOtaStatus());
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const [showMirrorCfg, setShowMirrorCfg] = useState(false);
+  const [mirrorInput, setMirrorInput] = useState(() => getCustomUpdateMirrorUrl());
+  const [savedMirror, setSavedMirror] = useState(() => getCustomUpdateMirrorUrl());
+  const [preferIranMirror, setPreferIranMirrorState] = useState(() => getPreferIranMirror());
   const fileRef = useRef<HTMLInputElement | null>(null);
   const isDark = ui.theme === "dark";
   const showIosInstallRow = !isNativeApp() && isIOSBrowser() && !isStandalonePWA();
@@ -137,19 +144,16 @@ export default function SettingsView() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || !state.profile) return;
+    if (file.size > BACKUP_MAX_BYTES) {
+      showToast("حجم فایل پشتیبان بیش از سقف مجاز (۲ مگابایت) است");
+      return;
+    }
     try {
       const text = await file.text();
+      if (text.length > BACKUP_MAX_BYTES) throw new Error("too_large");
       const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== "object") throw new Error("invalid");
-      const restored = normalizeProfile(
-        {
-          ...parsed,
-          code: state.profile.code,
-          pwHash: state.profile.pwHash,
-          pwSalt: state.profile.pwSalt
-        },
-        state.profile.code
-      );
+      const restored = sanitizeImportedProfile(parsed, state.profile);
+      if (!restored) throw new Error("invalid");
       state.profile = restored;
       await saveAndSync(state.profile, true);
       showToast("پشتیبان با موفقیت بازیابی شد");
@@ -162,6 +166,13 @@ export default function SettingsView() {
   const logout = () => {
     const wasGuest = isLocalGuest(state.userCode);
     if (!wasGuest) void supabaseAuthSignOut();
+    if (!isNativeApp() && typeof navigator !== "undefined" && navigator.serviceWorker?.controller) {
+      try {
+        navigator.serviceWorker.controller.postMessage({ type: "PURGE_ALL_CACHES" });
+      } catch {
+        // ignore SW messaging errors
+      }
+    }
     lsRemove(ACTIVE_USER_KEY);
     cancelAutoRetry();
     cancelScheduledPush();
@@ -501,7 +512,7 @@ export default function SettingsView() {
                     hooks.render(true, true);
                     return;
                   }
-                  void pushProfileNow(false).then(() => pullAndMerge(true, false));
+                  void retrySyncNow(false);
                 }}
               >
                 {isGuest ? "اتصال به حساب اصلی" : "همگام‌سازی"}
@@ -588,6 +599,93 @@ export default function SettingsView() {
                               ? "دریافت آپدیت"
                               : "بررسی بروزرسانی"}
               </button>
+            </div>
+
+            <div className="settings-row settings-row-stack">
+              <div className="settings-row-top">
+                <div className="settings-row-info">
+                  <span className="settings-row-ico">
+                    <Icon name="download" />
+                  </span>
+                  <div className="settings-row-title-row">
+                    <span className="settings-row-title">منبع پشتیبان آپدیت (ایران)</span>
+                    <span className="settings-val-pill">
+                      {savedMirror ? "می‌رور فعال" : "پیش‌فرض"}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  aria-expanded={showMirrorCfg}
+                  onClick={() => setShowMirrorCfg((v) => !v)}
+                >
+                  {showMirrorCfg ? "بستن" : "تنظیم"}
+                </button>
+              </div>
+              {showMirrorCfg && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
+                  <p className="settings-ios-install-note" style={{ margin: 0 }}>
+                    در صورت محدودیت گیت‌هاب، می‌توانید آدرس <bdi dir="ltr">HTTPS</bdi> یک منبع داخلی (مثل آروان‌کلاد، لیارا، پارس‌پک یا دامنه <bdi dir="ltr">.ir</bdi>) را ثبت کنید. تمام فایل‌ها با <bdi dir="ltr">SHA-256</bdi> بررسی می‌شوند.
+                  </p>
+                  <div style={{ display: "flex", gap: 8, width: "100%" }}>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      className="search-input"
+                      aria-label="آدرس HTTPS منبع پشتیبان آپدیت"
+                      placeholder="https://your-bucket.arvanstorage.ir/scrub/"
+                      value={mirrorInput}
+                      onChange={(e) => setMirrorInput(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        void setCustomUpdateMirrorUrl(mirrorInput).then((res) => {
+                          if (!res.ok) {
+                            showToast(res.error || "آدرس معتبر نیست");
+                            return;
+                          }
+                          setSavedMirror(res.normalized);
+                          setMirrorInput(res.normalized);
+                          showToast(res.normalized ? "منبع پشتیبان ذخیره شد" : "منبع پشتیبان حذف شد");
+                        });
+                      }}
+                    >
+                      ذخیره
+                    </button>
+                    {savedMirror && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => {
+                          void setCustomUpdateMirrorUrl("").then(() => {
+                            setSavedMirror("");
+                            setMirrorInput("");
+                            showToast("منبع پشتیبان به حالت پیش‌فرض برگشت");
+                          });
+                        }}
+                      >
+                        حذف
+                      </button>
+                    )}
+                  </div>
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                    <input
+                      type="checkbox"
+                      checked={preferIranMirror}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setPreferIranMirror(checked);
+                        setPreferIranMirrorState(checked);
+                        showToast(checked ? "اولویت دانلود روی منبع داخلی قرار گرفت" : "اولویت دانلود روی گیت‌هاب قرار گرفت");
+                      }}
+                    />
+                    <span>اولویت با منبع داخلی (ایران) پیش از گیت‌هاب</span>
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className="settings-row">

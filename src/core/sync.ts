@@ -1,5 +1,6 @@
 import type { Profile, SupabaseConfig } from "../types";
 import { LOCAL_GUEST_DISPLAY_NAME, PUZZLES_COMPLETE, isLocalGuest } from "./constants";
+import { isNativeApp } from "./native";
 import { hooks, state, syncMeta } from "./store";
 import { lsGet, lsRemove, lsSet } from "./safeStorage";
 import { normalizeProfile, registerSchedulePush, saveLocalOnly } from "./storage";
@@ -71,8 +72,23 @@ export interface SupabaseAuthSession {
   email: string;
 }
 
+const REAL_EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+
+export function isValidEmail(raw: string): boolean {
+  const clean = String(raw || "").trim().toLowerCase();
+  if (!clean || clean.length > 128) return false;
+  if (clean.endsWith("@scrub.local")) return false;
+  return REAL_EMAIL_RE.test(clean);
+}
+
+export function normalizeAccountCode(raw: string): string {
+  const clean = String(raw || "").trim();
+  return clean.includes("@") ? clean.toLowerCase() : clean;
+}
+
 export function usernameToAuthEmail(username: string): string {
   const clean = username.trim().toLowerCase();
+  if (REAL_EMAIL_RE.test(clean)) return clean;
   if (/^[a-z0-9._-]{2,}$/.test(clean)) return `${clean}@scrub.local`;
   let h = 2166136261;
   for (let i = 0; i < clean.length; i += 1) {
@@ -116,19 +132,131 @@ export function clearSupabaseSession(): void {
   lsRemove(SB_SESSION_KEY);
 }
 
+let gateEndpointUnsupported = false;
+
+export async function syncGateSession(accessToken?: string): Promise<boolean> {
+  if (gateEndpointUnsupported || isNativeApp() || typeof window === "undefined") return false;
+  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    return false;
+  }
+  const token = accessToken || readSupabaseSession()?.access_token || "";
+  if (!token) return false;
+  try {
+    const resp = await fetchSb(
+      "./api/gate-session",
+      {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { Authorization: `Bearer ${token}` }
+      },
+      5000
+    );
+    if (resp.status === 404 || resp.status === 405) {
+      gateEndpointUnsupported = true;
+      return false;
+    }
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearGateSession(): Promise<void> {
+  if (gateEndpointUnsupported || isNativeApp() || typeof window === "undefined") return;
+  try {
+    await fetchSb("./api/gate-logout", { method: "POST", credentials: "same-origin" }, 3000);
+  } catch {
+    // ignore offline / non-worker host
+  }
+}
+
+function getEmailRedirectUrl(): string {
+  if (isNativeApp() || typeof window === "undefined") return "";
+  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    return "";
+  }
+  return `${location.origin}${location.pathname}`;
+}
+
 export async function supabaseAuthSignUp(
-  username: string,
+  identifier: string,
   password: string
-): Promise<{ ok: boolean; session?: SupabaseAuthSession; alreadyExists?: boolean; error?: string }> {
+): Promise<{
+  ok: boolean;
+  session?: SupabaseAuthSession;
+  needsEmailConfirmation?: boolean;
+  email?: string;
+  alreadyExists?: boolean;
+  error?: string;
+}> {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return { ok: false, error: "disabled" };
-  const email = usernameToAuthEmail(username);
+  const email = usernameToAuthEmail(identifier);
+  const redirectTo = getEmailRedirectUrl();
+  const url = redirectTo
+    ? `${cfg.url}/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`
+    : `${cfg.url}/auth/v1/signup`;
   const resp = await fetchSb(
-    `${cfg.url}/auth/v1/signup`,
+    url,
     {
       method: "POST",
       headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, data: { username: username.trim() } })
+      body: JSON.stringify({ email, password, data: { username: normalizeAccountCode(identifier) } })
+    },
+    SB_AUTH_TIMEOUT_MS
+  );
+  const body = (await resp.json().catch(() => ({}))) as {
+    id?: string;
+    email?: string;
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    user?: { id?: string; email?: string; identities?: unknown[] };
+    identities?: unknown[];
+    confirmation_sent_at?: string;
+    msg?: string;
+    error_description?: string;
+    error_code?: string;
+  };
+  if (!resp.ok) {
+    const code = (body.error_code || body.msg || body.error_description || "").toLowerCase();
+    if (code.includes("already") || resp.status === 422) {
+      return { ok: false, alreadyExists: true, error: body.msg || body.error_description };
+    }
+    if (code.includes("rate") || resp.status === 429) {
+      return { ok: false, error: "rate_limited" };
+    }
+    return { ok: false, error: body.msg || body.error_description || `Auth signup ${resp.status}` };
+  }
+  const session = saveSupabaseSession(body);
+  if (!session) {
+    // Email confirmation is active (or anti-enumeration obfuscated response): ask user to confirm inbox/code
+    if (body.id || body.user?.id || body.email || body.confirmation_sent_at) {
+      return { ok: true, needsEmailConfirmation: true, email };
+    }
+    return { ok: false, error: "confirm_email_enabled" };
+  }
+  syncMeta.needsReauth = false;
+  syncMeta.lastError = "";
+  void syncGateSession(session.access_token);
+  return { ok: true, session, email };
+}
+
+export async function supabaseAuthVerifyEmailOtp(
+  emailInput: string,
+  tokenCode: string
+): Promise<{ ok: boolean; session?: SupabaseAuthSession; error?: string }> {
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return { ok: false, error: "disabled" };
+  const email = usernameToAuthEmail(emailInput);
+  const token = String(tokenCode || "").replace(/\s+/g, "");
+  if (!token) return { ok: false, error: "missing_token" };
+  const resp = await fetchSb(
+    `${cfg.url}/auth/v1/verify`,
+    {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, token, type: "signup" })
     },
     SB_AUTH_TIMEOUT_MS
   );
@@ -142,23 +270,144 @@ export async function supabaseAuthSignUp(
     error_code?: string;
   };
   if (!resp.ok) {
-    const code = (body.error_code || body.msg || body.error_description || "").toLowerCase();
-    if (code.includes("already") || resp.status === 422) {
-      return { ok: false, alreadyExists: true, error: body.msg || body.error_description };
-    }
-    return { ok: false, error: body.msg || body.error_description || `Auth signup ${resp.status}` };
+    return { ok: false, error: body.error_code || body.msg || body.error_description || `Verify ${resp.status}` };
   }
   const session = saveSupabaseSession(body);
-  if (!session) return { ok: false, error: "confirm_email_enabled" };
+  if (!session) return { ok: false, error: "missing_session" };
   syncMeta.needsReauth = false;
   syncMeta.lastError = "";
+  void syncGateSession(session.access_token);
   return { ok: true, session };
+}
+
+export async function supabaseAuthResendConfirmation(
+  emailInput: string
+): Promise<{ ok: boolean; rateLimited?: boolean; error?: string }> {
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return { ok: false, error: "disabled" };
+  const email = usernameToAuthEmail(emailInput);
+  const redirectTo = getEmailRedirectUrl();
+  const url = redirectTo
+    ? `${cfg.url}/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`
+    : `${cfg.url}/auth/v1/resend`;
+  const resp = await fetchSb(
+    url,
+    {
+      method: "POST",
+      headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "signup", email })
+    },
+    SB_AUTH_TIMEOUT_MS
+  );
+  if (!resp.ok) {
+    const body = (await resp.json().catch(() => ({}))) as { msg?: string; error_code?: string };
+    return { ok: false, rateLimited: resp.status === 429, error: body.msg || `Resend ${resp.status}` };
+  }
+  return { ok: true };
+}
+
+export async function consumeAuthCallbackFromUrl(): Promise<{ ok: boolean; code?: string; session?: SupabaseAuthSession } | null> {
+  if (typeof window === "undefined" || typeof location === "undefined") return null;
+  const cfg = getSupabaseConfig();
+  if (!cfg.enabled) return null;
+
+  const searchParams = new URLSearchParams(location.search || "");
+  const rawHash = (location.hash || "").replace(/^#/, "");
+  const hashParams = rawHash.includes("access_token=") ? new URLSearchParams(rawHash) : null;
+
+  const stripUrl = (targetHash = "#hub") => {
+    try {
+      history.replaceState(null, "", `${location.pathname}${targetHash}`);
+    } catch {
+      // ignore history errors
+    }
+  };
+
+  // Case 1: Query-based email verification link (?token_hash=...&type=signup|email)
+  const tokenHash = searchParams.get("token_hash") || "";
+  const queryType = searchParams.get("type") || "";
+  if (tokenHash && /^(signup|email|magiclink|recovery)$/i.test(queryType)) {
+    stripUrl("#login");
+    try {
+      const resp = await fetchSb(
+        `${cfg.url}/auth/v1/verify`,
+        {
+          method: "POST",
+          headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ token_hash: tokenHash, type: queryType })
+        },
+        SB_AUTH_TIMEOUT_MS
+      );
+      if (!resp.ok) return { ok: false };
+      const body = (await resp.json().catch(() => ({}))) as {
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+        user?: { id?: string; email?: string };
+      };
+      const session = saveSupabaseSession(body);
+      if (!session) return { ok: false };
+      syncMeta.needsReauth = false;
+      syncMeta.lastError = "";
+      void syncGateSession(session.access_token);
+      stripUrl("#hub");
+      return { ok: true, code: normalizeAccountCode(session.email || body.user?.email || ""), session };
+    } catch {
+      return { ok: false };
+    }
+  }
+
+  // Case 2: Hash-based confirmation redirect (#access_token=...&refresh_token=...&type=signup)
+  const accessToken = hashParams?.get("access_token") || "";
+  const refreshToken = hashParams?.get("refresh_token") || "";
+  const expiresIn = Number(hashParams?.get("expires_in") || 3600);
+  if (accessToken) {
+    // Strip tokens immediately from URL bar & browser history before network verification
+    stripUrl("#login");
+    try {
+      // Never blindly trust URL params: verify access_token directly against Supabase Auth /user
+      const resp = await fetchSb(
+        `${cfg.url}/auth/v1/user`,
+        {
+          method: "GET",
+          headers: { apikey: cfg.anonKey, Authorization: `Bearer ${accessToken}` }
+        },
+        SB_AUTH_TIMEOUT_MS
+      );
+      if (!resp.ok) return { ok: false };
+      const user = (await resp.json().catch(() => null)) as { id?: string; email?: string } | null;
+      if (!user?.id) return { ok: false };
+      const session = saveSupabaseSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+        expires_in: Number.isFinite(expiresIn) ? expiresIn : 3600,
+        user
+      });
+      if (!session) return { ok: false };
+      syncMeta.needsReauth = false;
+      syncMeta.lastError = "";
+      void syncGateSession(session.access_token);
+      stripUrl("#hub");
+      return { ok: true, code: normalizeAccountCode(user.email || ""), session };
+    } catch {
+      return { ok: false };
+    }
+  }
+
+  return null;
 }
 
 export async function supabaseAuthSignIn(
   username: string,
   password: string
-): Promise<{ ok: boolean; session?: SupabaseAuthSession; invalidCreds?: boolean; error?: string }> {
+): Promise<{
+  ok: boolean;
+  session?: SupabaseAuthSession;
+  invalidCreds?: boolean;
+  emailNotConfirmed?: boolean;
+  email?: string;
+  error?: string;
+}> {
   const cfg = getSupabaseConfig();
   if (!cfg.enabled) return { ok: false, error: "disabled" };
   const email = usernameToAuthEmail(username);
@@ -182,20 +431,29 @@ export async function supabaseAuthSignIn(
   };
   if (!resp.ok) {
     const code = (body.error_code || body.msg || body.error_description || "").toLowerCase();
+    const emailNotConfirmed = code.includes("email_not_confirmed") || code.includes("email not confirmed");
     const invalidCreds = resp.status === 400 && (code.includes("invalid") || code.includes("credential"));
-    return { ok: false, invalidCreds, error: body.msg || body.error_description || `Auth signin ${resp.status}` };
+    return {
+      ok: false,
+      invalidCreds,
+      emailNotConfirmed,
+      email,
+      error: body.msg || body.error_description || `Auth signin ${resp.status}`
+    };
   }
   const session = saveSupabaseSession(body);
   if (!session) return { ok: false, error: "missing_session" };
   syncMeta.needsReauth = false;
   syncMeta.lastError = "";
-  return { ok: true, session };
+  void syncGateSession(session.access_token);
+  return { ok: true, session, email };
 }
 
 export async function supabaseAuthSignOut(): Promise<void> {
   const cfg = getSupabaseConfig();
   const s = readSupabaseSession();
   clearSupabaseSession();
+  void clearGateSession();
   if (!cfg.enabled || !s?.access_token) return;
   try {
     await fetchSb(
@@ -243,6 +501,7 @@ async function getValidAccessToken(): Promise<string | null> {
       const next = saveSupabaseSession(data);
       if (next?.access_token) {
         syncMeta.needsReauth = false;
+        void syncGateSession(next.access_token);
         return next.access_token;
       }
       clearSupabaseSession();
@@ -269,13 +528,14 @@ function supabaseHeaders(
 }
 
 const LAST_SYNC_KEY = "elitemd_last_sync_at";
-const RETRY_DELAYS_SEC = [5, 10, 20, 30] as const;
+export const OFFLINE_RETRY_DELAYS_SEC = [60, 120, 300, 900] as const;
 
 let syncInFlight = false;
 let pushRunning = false;
 let pushDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 let retryAttempt = 0;
-let retryTickTimer: ReturnType<typeof setInterval> | null = null;
+let retryExhausted = false;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
 function isDeviceOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
@@ -284,40 +544,82 @@ function isDeviceOffline(): boolean {
 function recordSyncedNow(): void {
   const iso = new Date().toISOString();
   syncMeta.lastSyncedAt = iso;
+  syncMeta.isOffline = false;
   lsSet(LAST_SYNC_KEY, iso);
-  cancelAutoRetry();
+  cancelAutoRetry(true);
 }
 
-export function cancelAutoRetry(): void {
-  if (retryTickTimer) {
-    clearInterval(retryTickTimer);
-    retryTickTimer = null;
+export function isAutoRetryExhausted(): boolean {
+  return retryExhausted;
+}
+
+export function getAutoRetryAttempt(): number {
+  return retryAttempt;
+}
+
+export function cancelAutoRetry(resetCycle = false): void {
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
   }
   syncMeta.retryInSec = 0;
-  retryAttempt = 0;
+  if (resetCycle) {
+    retryAttempt = 0;
+    retryExhausted = false;
+  }
 }
 
-function scheduleAutoRetry(): void {
-  if (isDeviceOffline() || retryTickTimer || !state.profile) return;
-  const delaySec = RETRY_DELAYS_SEC[Math.min(retryAttempt, RETRY_DELAYS_SEC.length - 1)];
+export function startOfflineRetryCycle(): void {
+  cancelAutoRetry(true);
+  if (
+    isLocalGuest(state.userCode) ||
+    isLocalGuest(state.profile?.code) ||
+    !state.isAuthenticated ||
+    !state.profile
+  ) {
+    return;
+  }
+  if (isDeviceOffline() || syncMeta.isOffline || syncMeta.state === "error") {
+    scheduleAutoRetry();
+  }
+}
+
+export function scheduleAutoRetry(): void {
+  if (
+    retryTimer ||
+    retryExhausted ||
+    !state.isAuthenticated ||
+    !state.profile ||
+    isLocalGuest(state.userCode) ||
+    isLocalGuest(state.profile.code) ||
+    syncMeta.needsReauth ||
+    syncMeta.lastError === "payload_too_large"
+  ) {
+    return;
+  }
+  if (retryAttempt >= OFFLINE_RETRY_DELAYS_SEC.length) {
+    retryExhausted = true;
+    syncMeta.retryInSec = 0;
+    return;
+  }
+  const delaySec = OFFLINE_RETRY_DELAYS_SEC[retryAttempt];
   retryAttempt += 1;
-  syncMeta.retryInSec = delaySec;
-  hooks.updateChrome();
-  retryTickTimer = setInterval(() => {
-    if (isDeviceOffline() || !state.isAuthenticated || !state.profile) {
-      cancelAutoRetry();
-      hooks.updateChrome();
+  // Keep retryInSec at 0 and avoid notifying UI so background retries stay completely invisible
+  syncMeta.retryInSec = 0;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (
+      !state.isAuthenticated ||
+      !state.profile ||
+      isLocalGuest(state.userCode) ||
+      isLocalGuest(state.profile.code) ||
+      syncMeta.needsReauth
+    ) {
+      cancelAutoRetry(true);
       return;
     }
-    syncMeta.retryInSec = Math.max(0, syncMeta.retryInSec - 1);
-    if (syncMeta.retryInSec <= 0) {
-      if (retryTickTimer) clearInterval(retryTickTimer);
-      retryTickTimer = null;
-      void retrySyncNow(true);
-    } else {
-      hooks.updateChrome();
-    }
-  }, 1000);
+    void retrySyncNow(true, true);
+  }, delaySec * 1000);
 }
 
 export function formatLastSyncTime(isoStr: string = syncMeta.lastSyncedAt): string {
@@ -345,9 +647,7 @@ export function getSyncStatusSummary(): string {
   if (syncMeta.state === "syncing") return "در حال همگام‌سازی...";
   if (syncMeta.state === "error") {
     if (syncMeta.lastError === "payload_too_large") return "حجم اطلاعات بیش از سقف سرور (۲ مگابایت)";
-    return syncMeta.retryInSec > 0
-      ? `خطای اتصال · تلاش مجدد تا ${enDigitsToFa(syncMeta.retryInSec)} ثانیه`
-      : "خطای اتصال سرور";
+    return "خطای اتصال سرور";
   }
   if (syncMeta.state === "synced") {
     return last ? `همگام (${last})` : "همگام با سرور";
@@ -355,28 +655,32 @@ export function getSyncStatusSummary(): string {
   return syncMeta.pushDirty ? "ذخیره محلی · در صف همگام‌سازی" : "ذخیره محلی";
 }
 
-export async function retrySyncNow(quiet = false): Promise<boolean> {
+export async function retrySyncNow(quiet = false, allowOfflineProbe = false): Promise<boolean> {
   if (isLocalGuest(state.userCode)) {
-    cancelAutoRetry();
+    cancelAutoRetry(true);
     syncMeta.state = "local";
     syncMeta.pushDirty = false;
     hooks.updateChrome();
     return false;
   }
-  if (retryTickTimer) {
-    clearInterval(retryTickTimer);
-    retryTickTimer = null;
+  if (!quiet) {
+    cancelAutoRetry(true);
+  } else if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    syncMeta.retryInSec = 0;
   }
-  syncMeta.retryInSec = 0;
-  syncMeta.isOffline = isDeviceOffline();
-  if (syncMeta.isOffline) {
+  const devOffline = isDeviceOffline();
+  syncMeta.isOffline = devOffline;
+  if (devOffline && !allowOfflineProbe) {
     syncMeta.state = "local";
+    scheduleAutoRetry();
     hooks.updateChrome();
     if (!quiet) showToast("اتصال اینترنت برقرار نیست؛ تغییرات روی دستگاه ذخیره می‌شوند");
     return false;
   }
-  if (syncMeta.pushDirty) await pushProfileNow(false);
-  return pullAndMerge(true, quiet);
+  if (syncMeta.pushDirty) await pushProfileNow(false, allowOfflineProbe);
+  return pullAndMerge(true, quiet, allowOfflineProbe);
 }
 
 export async function supabaseFetchProfile(code: string): Promise<SupabaseProfileRow | null> {
@@ -681,9 +985,13 @@ export function cancelScheduledPush(): void {
   }
 }
 
-export async function pullAndMerge(forceFull = false, quiet = true): Promise<boolean> {
+export async function pullAndMerge(
+  forceFull = false,
+  quiet = true,
+  allowOfflineProbe = false
+): Promise<boolean> {
   if (isLocalGuest(state.userCode) || isLocalGuest(state.profile?.code)) {
-    cancelAutoRetry();
+    cancelAutoRetry(true);
     syncMeta.state = "local";
     syncMeta.needsReauth = false;
     syncMeta.lastError = "";
@@ -694,17 +1002,20 @@ export async function pullAndMerge(forceFull = false, quiet = true): Promise<boo
   const cfg = getSupabaseConfig();
   if (!cfg.enabled || !state.profile || syncInFlight || pushRunning) return false;
   syncMeta.isOffline = isDeviceOffline();
-  if (syncMeta.isOffline) {
-    cancelAutoRetry();
+  if (syncMeta.isOffline && !allowOfflineProbe) {
     syncMeta.state = "local";
+    scheduleAutoRetry();
     hooks.updateChrome();
     return false;
   }
 
+  const silentProbe = quiet && allowOfflineProbe;
   syncInFlight = true;
   try {
-    syncMeta.state = "syncing";
-    hooks.updateChrome();
+    if (!silentProbe) {
+      syncMeta.state = "syncing";
+      hooks.updateChrome();
+    }
 
     if (!forceFull && syncMeta.lastKnownRemoteUpdatedAt) {
       const remoteStamp = await supabaseFetchUpdatedAt(state.profile.code);
@@ -749,22 +1060,22 @@ export async function pullAndMerge(forceFull = false, quiet = true): Promise<boo
     if (!quiet) showToast("همگام‌سازی کامل شد");
     return changed;
   } catch (err) {
-    console.warn("[Scrub Sync] pullAndMerge failed:", err);
+    if (!silentProbe) console.warn("[Scrub Sync] pullAndMerge failed:", err);
     syncMeta.isOffline = isDeviceOffline();
     if (syncMeta.isOffline) {
-      cancelAutoRetry();
       syncMeta.state = "local";
+      scheduleAutoRetry();
     } else if (err instanceof SyncAuthError) {
-      cancelAutoRetry();
+      cancelAutoRetry(true);
       syncMeta.needsReauth = true;
       syncMeta.lastError = `auth_${err.status}`;
       syncMeta.state = "error";
     } else {
       syncMeta.lastError = err instanceof Error ? err.message : "network";
-      syncMeta.state = "error";
+      if (!silentProbe) syncMeta.state = "error";
       scheduleAutoRetry();
     }
-    hooks.updateChrome();
+    if (!silentProbe || syncMeta.needsReauth) hooks.updateChrome();
     if (!quiet) {
       showToast(
         syncMeta.isOffline
@@ -804,9 +1115,9 @@ export function schedulePush(immediate = false, useKeepalive = false): void {
 
 registerSchedulePush(schedulePush);
 
-export async function pushProfileNow(useKeepalive = false): Promise<void> {
+export async function pushProfileNow(useKeepalive = false, allowOfflineProbe = false): Promise<void> {
   if (isLocalGuest(state.userCode) || isLocalGuest(state.profile?.code)) {
-    cancelAutoRetry();
+    cancelAutoRetry(true);
     syncMeta.pushDirty = false;
     syncMeta.needsReauth = false;
     syncMeta.lastError = "";
@@ -821,10 +1132,10 @@ export async function pushProfileNow(useKeepalive = false): Promise<void> {
     return;
   }
   syncMeta.isOffline = isDeviceOffline();
-  if (syncMeta.isOffline) {
+  if (syncMeta.isOffline && !allowOfflineProbe) {
     syncMeta.pushDirty = true;
     syncMeta.state = "local";
-    cancelAutoRetry();
+    scheduleAutoRetry();
     hooks.updateChrome();
     return;
   }
@@ -835,35 +1146,40 @@ export async function pushProfileNow(useKeepalive = false): Promise<void> {
   try {
     while (syncMeta.pushDirty && state.profile) {
       syncMeta.pushDirty = false;
-      syncMeta.state = "syncing";
-      hooks.updateChrome();
+      if (!allowOfflineProbe) {
+        syncMeta.state = "syncing";
+        hooks.updateChrome();
+      }
       await supabaseUpsertProfile(state.profile, useKeepalive);
     }
     syncMeta.state = "synced";
     recordSyncedNow();
+    if (allowOfflineProbe) hooks.updateChrome();
   } catch (err) {
-    console.warn("[Scrub Sync] pushProfileNow failed:", err);
+    if (!allowOfflineProbe) console.warn("[Scrub Sync] pushProfileNow failed:", err);
     syncMeta.pushDirty = true;
     syncMeta.isOffline = isDeviceOffline();
     if (syncMeta.isOffline) {
-      cancelAutoRetry();
       syncMeta.state = "local";
+      scheduleAutoRetry();
     } else if (err instanceof SyncAuthError) {
-      cancelAutoRetry();
+      cancelAutoRetry(true);
       syncMeta.needsReauth = true;
       syncMeta.lastError = `auth_${err.status}`;
       syncMeta.state = "error";
     } else if (err instanceof Error && err.message === "payload_too_large") {
-      cancelAutoRetry();
+      cancelAutoRetry(true);
       syncMeta.lastError = "payload_too_large";
       syncMeta.state = "error";
     } else {
       syncMeta.lastError = err instanceof Error ? err.message : "network";
-      syncMeta.state = "error";
+      if (!allowOfflineProbe) syncMeta.state = "error";
       scheduleAutoRetry();
     }
   } finally {
     pushRunning = false;
-    hooks.updateChrome();
+    if (!allowOfflineProbe || syncMeta.needsReauth || syncMeta.lastError === "payload_too_large") {
+      hooks.updateChrome();
+    }
   }
 }

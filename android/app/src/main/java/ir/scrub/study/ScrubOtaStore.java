@@ -38,6 +38,7 @@ final class ScrubOtaStore {
     static final String KEY_APPLIED_CODE_HASH = "applied_code_hash";
     static final String KEY_APPLIED_WEB_VERSION = "applied_web_version";
     static final String KEY_CODE_READY_RELOAD = "code_ready_reload";
+    static final String KEY_CUSTOM_MIRROR_HOST = "custom_mirror_host";
 
     private static final String ROOT_DIR = "scrub_ota";
     private static final String CODE_DIR = "code";
@@ -312,6 +313,47 @@ final class ScrubOtaStore {
         return isTrustedHost(ctx, rawUrl, TRUSTED_APK_HOSTS);
     }
 
+    static String getCustomMirrorHost(Context ctx) {
+        return prefs(ctx).getString(KEY_CUSTOM_MIRROR_HOST, "").trim().toLowerCase();
+    }
+
+    static boolean setCustomMirrorHost(Context ctx, String rawUrlOrHost) {
+        SharedPreferences p = prefs(ctx);
+        if (rawUrlOrHost == null || rawUrlOrHost.trim().isEmpty()) {
+            p.edit().putString(KEY_CUSTOM_MIRROR_HOST, "").apply();
+            return true;
+        }
+        String clean = rawUrlOrHost.trim();
+        String host;
+        try {
+            URI uri = clean.contains("://") ? URI.create(clean) : URI.create("https://" + clean);
+            if (!"https".equalsIgnoreCase(uri.getScheme())) return false;
+            if (uri.getUserInfo() != null && !uri.getUserInfo().isEmpty()) return false;
+            int port = uri.getPort();
+            if (port != -1 && port != 443) return false;
+            host = uri.getHost();
+        } catch (Exception e) {
+            return false;
+        }
+        if (host == null || host.isEmpty()) return false;
+        host = host.toLowerCase();
+        if (
+            !host.contains(".") ||
+            host.contains("[") ||
+            host.contains("]") ||
+            host.equals("localhost") ||
+            host.equals("127.0.0.1") ||
+            host.equals("::1") ||
+            host.endsWith(".local") ||
+            host.endsWith(".internal") ||
+            host.matches("^\\d+\\.\\d+\\.\\d+\\.\\d+$")
+        ) {
+            return false;
+        }
+        p.edit().putString(KEY_CUSTOM_MIRROR_HOST, host).apply();
+        return true;
+    }
+
     private static boolean isTrustedHost(Context ctx, String rawUrl, Set<String> allowSet) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
         try {
@@ -321,6 +363,8 @@ final class ScrubOtaStore {
             if (host == null || host.isEmpty()) return false;
             host = host.toLowerCase();
             if (allowSet.contains(host)) return true;
+            String savedMirrorHost = getCustomMirrorHost(ctx);
+            if (!savedMirrorHost.isEmpty() && savedMirrorHost.equals(host)) return true;
             int resId = ctx.getResources().getIdentifier("scrub_mirror_host", "string", ctx.getPackageName());
             if (resId != 0) {
                 String customHost = ctx.getString(resId).trim().toLowerCase();

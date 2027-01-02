@@ -8,8 +8,9 @@ import {
   openCourseUnit,
   openMicroById
 } from "../core/loader";
+import { isNativeApp } from "../core/native";
 import { hooks, state, syncMeta } from "../core/store";
-import { getSyncStatusSummary, pullAndMerge } from "../core/sync";
+import { getSyncStatusSummary, retrySyncNow } from "../core/sync";
 import { cleanTitle } from "../core/utils";
 import { Icon } from "../components/Icon";
 
@@ -54,7 +55,9 @@ export function HubView() {
 
   const hasHistory = Boolean(state.profile?.lastPosition);
   const syncLabel = getSyncStatusSummary();
-  const topBannerVisible = syncMeta.isOffline || syncMeta.state === "error";
+  const topBannerVisible =
+    syncMeta.needsReauth ||
+    (!isNativeApp() && (syncMeta.isOffline || syncMeta.state === "error"));
 
   const resumeInfo = (() => {
     const lp = state.profile?.lastPosition;
@@ -320,8 +323,8 @@ export function HubView() {
           <button
             type="button"
             className="hub-sync-link"
-            title="همگام‌سازی با سرور"
-            onClick={() => void pullAndMerge(true, false)}
+            title="همگام‌سازی دستی با سرور"
+            onClick={() => void retrySyncNow(false)}
           >
             <span
               className={`sync-dot-inline ${syncMeta.isOffline ? "offline" : syncMeta.state}`}

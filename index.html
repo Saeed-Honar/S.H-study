@@ -15,26 +15,18 @@
   <meta name="twitter:title" content="Scrub: دستیار مطالعه بالینی" />
   <meta name="twitter:description" content="Deep، Flash، Quiz و Bank برای مطالعه بالینی پزشکی." />
   <meta name="twitter:image" content="icons/icon-512.png" />
-  <link rel="manifest" href="manifest.json?v=96" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=96" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=96" />
+  <link rel="manifest" href="manifest.json?v=97" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=97" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=97" />
   <meta name="theme-color" content="#f6f4ef" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Scrub" />
   <meta name="format-detection" content="telephone=no" />
-  <script>
-    try {
-      if (localStorage.getItem("elitemd_theme_v2") === "dark") {
-        document.documentElement.classList.add("theme-dark-boot");
-        var mt = document.querySelector('meta[name="theme-color"]');
-        if (mt) mt.setAttribute("content", "#151514");
-        var ms = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-        if (ms) ms.setAttribute("content", "black");
-      }
-    } catch (_) {}
-  </script>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <script src="boot-theme.js"></script>
   <link rel="preload" href="fonts/IRANSansX-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/IRANSansX-Medium.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/IRANSansX-Bold.woff2" as="font" type="font/woff2" crossorigin />

@@ -6,6 +6,22 @@ import { state } from "./store";
 export { lsGet, lsKeys, lsRemove, lsSet };
 
 const LS_PROFILE_MIRROR_MAX_BYTES = 256_000;
+export const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === "object" && !Array.isArray(val);
+}
+
+function safeRecord<T>(val: unknown): Record<string, T> {
+  if (!isPlainRecord(val)) return {};
+  const out: Record<string, T> = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    out[k] = v as T;
+  }
+  return out;
+}
 
 const DB_NAME = "mcgee_study_db";
 const STORE_NAME = "profiles";
@@ -74,28 +90,63 @@ export function defaultProfile(code: string): Profile {
 }
 
 export function normalizeProfile(raw: Partial<Profile> | null | undefined, code: string): Profile {
-  const p: Profile = { ...defaultProfile(code), ...(raw || {}) };
-  if (!p.deletedChunks) p.deletedChunks = {};
-  if (!p.savedChunks) p.savedChunks = {};
-  if (!p.savedQuestions) p.savedQuestions = {};
-  if (!p.deletedQuestions) p.deletedQuestions = {};
-  if (!p.quizAnswers) p.quizAnswers = {};
-  if (!p.quizStats) p.quizStats = {};
-  if (!p.quizProgress) p.quizProgress = {};
-  if (!p.dailyLog) p.dailyLog = {};
-  if (!p.slideProgress) p.slideProgress = {};
-  if (!p.completed) p.completed = {};
-  if (!p.bookmarks) p.bookmarks = {};
-  if (!p.deletedBookmarks) p.deletedBookmarks = {};
-  if (!p.notes) p.notes = {};
-  if (!p.streak) p.streak = { count: 0, lastDate: null };
-  if (!p.uiFlags || typeof p.uiFlags !== "object") p.uiFlags = {};
-  if (typeof p.resetEpoch !== "number") p.resetEpoch = 0;
-  if (typeof p.totalMinutes !== "number") p.totalMinutes = 0;
-  if (typeof p.puzzles !== "number") {
-    p.puzzles = Object.keys(p.completed || {}).length * PUZZLES_COMPLETE;
-  }
+  const base = defaultProfile(code);
+  const src = isPlainRecord(raw) ? raw : {};
+  const rawDisplayName = typeof src.displayName === "string" ? src.displayName.trim().slice(0, 80) : "";
+  const rawStreak = isPlainRecord(src.streak) ? src.streak : null;
+  const completed = safeRecord<boolean | number>(src.completed);
+  const p: Profile = {
+    code,
+    displayName: rawDisplayName || base.displayName,
+    pwHash: typeof src.pwHash === "string" ? src.pwHash : "",
+    pwSalt: typeof src.pwSalt === "string" ? src.pwSalt : "",
+    resetEpoch: typeof src.resetEpoch === "number" && Number.isFinite(src.resetEpoch) ? Math.max(0, src.resetEpoch) : 0,
+    puzzles:
+      typeof src.puzzles === "number" && Number.isFinite(src.puzzles)
+        ? Math.max(0, Math.floor(src.puzzles))
+        : Object.keys(completed).length * PUZZLES_COMPLETE,
+    completed,
+    bookmarks: safeRecord<boolean>(src.bookmarks),
+    deletedBookmarks: safeRecord<number>(src.deletedBookmarks),
+    notes: safeRecord<string>(src.notes),
+    savedChunks: safeRecord<Profile["savedChunks"][string]>(src.savedChunks),
+    deletedChunks: safeRecord<number>(src.deletedChunks),
+    savedQuestions: safeRecord<Profile["savedQuestions"][string]>(src.savedQuestions),
+    deletedQuestions: safeRecord<number>(src.deletedQuestions),
+    quizAnswers: safeRecord<Profile["quizAnswers"][string]>(src.quizAnswers),
+    quizStats: safeRecord<Profile["quizStats"][string]>(src.quizStats),
+    quizProgress: safeRecord<Profile["quizProgress"][string]>(src.quizProgress),
+    dailyLog: safeRecord<Profile["dailyLog"][string]>(src.dailyLog),
+    slideProgress: safeRecord<number>(src.slideProgress),
+    totalMinutes:
+      typeof src.totalMinutes === "number" && Number.isFinite(src.totalMinutes)
+        ? Math.max(0, Math.floor(src.totalMinutes))
+        : 0,
+    lastPosition: isPlainRecord(src.lastPosition) ? (src.lastPosition as unknown as Profile["lastPosition"]) : null,
+    streak: {
+      count:
+        rawStreak && typeof rawStreak.count === "number" && Number.isFinite(rawStreak.count)
+          ? Math.max(0, Math.floor(rawStreak.count))
+          : 0,
+      lastDate: rawStreak && typeof rawStreak.lastDate === "string" ? rawStreak.lastDate.slice(0, 32) : null
+    },
+    uiFlags: safeRecord<boolean | number>(src.uiFlags),
+    updatedAt: typeof src.updatedAt === "string" && src.updatedAt ? src.updatedAt : base.updatedAt
+  };
   return p;
+}
+
+export function sanitizeImportedProfile(
+  raw: unknown,
+  currentProfile: Pick<Profile, "code" | "pwHash" | "pwSalt">
+): Profile | null {
+  if (!isPlainRecord(raw)) return null;
+  const normalized = normalizeProfile(raw as Partial<Profile>, currentProfile.code);
+  // Never allow an imported JSON file to overwrite local auth hashes or account code
+  normalized.code = currentProfile.code;
+  normalized.pwHash = currentProfile.pwHash;
+  normalized.pwSalt = currentProfile.pwSalt;
+  return normalized;
 }
 
 function applyResetEpochIfNeeded(profile: Profile): Profile {

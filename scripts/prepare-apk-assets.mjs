@@ -103,7 +103,7 @@ fileCount += 1;
 totalBytes += fs.statSync(otaBaseDest).size;
 
 // Verify required files made it into dist-apk
-for (const reqFile of ["index.html", "supabase-config.js", "version.json", "manifest.json", "ota-base.json"]) {
+for (const reqFile of ["index.html", "boot-theme.js", "supabase-config.js", "version.json", "manifest.json", "ota-base.json"]) {
   if (!fs.existsSync(path.join(OUT_DIR, reqFile))) {
     console.error(`[prepare-apk-assets] Required file missing in dist-apk: ${reqFile}`);
     process.exit(1);

@@ -12,6 +12,7 @@ const STATIC_FILES = [
   "offline-manifest.json",
   "version.json",
   "manifest.json",
+  "boot-theme.js",
   "supabase-config.js",
   "404.html",
   "_headers",

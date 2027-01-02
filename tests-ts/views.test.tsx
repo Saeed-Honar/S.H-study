@@ -339,7 +339,11 @@ describe("Full real-data React view integration", () => {
     expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("type", "text");
 
     fireEvent.click(screen.getByRole("tab", { name: "ساخت حساب" }));
-    expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("placeholder", "حداقل ۶ کاراکتر");
+    expect(screen.getByLabelText("ایمیل")).toBeInTheDocument();
+    expect(screen.getByLabelText("رمز عبور")).toHaveAttribute(
+      "placeholder",
+      "حداقل ۸ کاراکتر (حرف بزرگ، کوچک و عدد)"
+    );
   });
 
   it("returns hybrid MiniSearch + FlexSearch matches and formats Jalali/Persian numbers", () => {

@@ -2,26 +2,47 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { hashPassword, randomSaltHex } from "../src/core/crypto";
 import { LOCAL_GUEST_CODE, LOCAL_GUEST_DISPLAY_NAME, isLocalGuest } from "../src/core/constants";
-import { formatInline } from "../src/core/markdown";
-import { getNativePlatform, isNativeApp, saveOrShareTextFile } from "../src/core/native";
-import { defaultProfile, deleteLocalProfile, loadLocalProfile, saveLocalOnly } from "../src/core/storage";
+import { formatInline, renderRichExplanation } from "../src/core/markdown";
+import { getNativePlatform, isNativeApp, openExternalUrl, saveOrShareTextFile } from "../src/core/native";
+import {
+  BACKUP_MAX_BYTES,
+  defaultProfile,
+  deleteLocalProfile,
+  loadLocalProfile,
+  sanitizeImportedProfile,
+  saveLocalOnly
+} from "../src/core/storage";
 import { hooks, state, syncMeta } from "../src/core/store";
 import { isRealStudyActive } from "../src/core/studyTimer";
 import {
+  OFFLINE_RETRY_DELAYS_SEC,
+  cancelAutoRetry,
+  getAutoRetryAttempt,
   hasGuestStudyData,
+  isAutoRetryExhausted,
   isNetworkUnreachableError,
+  isValidEmail,
   mergeGuestIntoAccount,
   mergeProfiles,
   pullAndMerge,
+  startOfflineRetryCycle,
   supabaseAuthSignIn,
-  supabaseAuthSignUp
+  supabaseAuthSignUp,
+  supabaseAuthVerifyEmailOtp,
+  usernameToAuthEmail
 } from "../src/core/sync";
-import { LoginView } from "../src/views/LoginView";
+import { LoginView, evaluatePasswordRules, validateRegistrationPassword } from "../src/views/LoginView";
+import { handleWorkerRequest } from "../worker/index";
 import { modalState } from "../src/core/store";
 import {
+  UPDATE_MIRROR_PREFER_KEY,
+  UPDATE_MIRROR_URL_KEY,
+  buildMirrorCandidateUrls,
   computeOtaDelta,
+  getOtaMirrors,
   isApkVersionLower,
   isMajorVersionBump,
+  normalizeMirrorBaseUrl,
   parseGitHubReleaseToApkManifest,
   parseSemver
 } from "../src/core/updater";
@@ -95,7 +116,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
 
     render(<LoginView />);
-    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_nin" } });
+    fireEvent.change(screen.getByLabelText("ایمیل یا نام کاربری"), { target: { value: "saeed_nin" } });
     fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "goodpass" } });
     fireEvent.click(screen.getByRole("button", { name: "ورود" }));
 
@@ -115,7 +136,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
 
     render(<LoginView />);
-    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_bad" } });
+    fireEvent.change(screen.getByLabelText("ایمیل یا نام کاربری"), { target: { value: "saeed_bad" } });
     fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "wrongpass" } });
     fireEvent.click(screen.getByRole("button", { name: "ورود" }));
 
@@ -123,37 +144,37 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     expect(state.isAuthenticated).toBe(false);
   });
 
-  it("creates a local-only account when registering offline or on national intranet", async () => {
+  it("creates a local-only account when registering offline with valid email & strong password", async () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
     state.authMode = "register";
 
     render(<LoginView />);
-    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "new_offline" } });
-    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "pass1234" } });
-    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "pass1234" } });
+    fireEvent.change(screen.getByLabelText("ایمیل"), { target: { value: "new_offline@gmail.com" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "Pass1234" } });
+    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "Pass1234" } });
     fireEvent.click(screen.getByRole("button", { name: "ساخت حساب و ورود" }));
 
     await waitFor(() => expect(state.isAuthenticated).toBe(true));
-    expect(state.userCode).toBe("new_offline");
+    expect(state.userCode).toBe("new_offline@gmail.com");
     expect(state.profile?.pwHash).toMatch(/^pbkdf2\$100000\$/);
     expect(syncMeta.state).toBe("local");
     expect(syncMeta.pushDirty).toBe(true);
   });
 
   it("refuses overwriting an existing local account during offline registration", async () => {
-    const p = defaultProfile("existing_local");
+    const p = defaultProfile("existing_local@gmail.com");
     const salt = randomSaltHex();
     p.pwSalt = salt;
-    p.pwHash = await hashPassword("origpass", salt);
+    p.pwHash = await hashPassword("OrigPass12", salt);
     await saveLocalOnly(p);
 
     globalThis.fetch = vi.fn().mockRejectedValue(new TypeError("Failed to fetch")) as typeof fetch;
     state.authMode = "register";
 
     render(<LoginView />);
-    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "existing_local" } });
-    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "newpass12" } });
-    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "newpass12" } });
+    fireEvent.change(screen.getByLabelText("ایمیل"), { target: { value: "existing_local@gmail.com" } });
+    fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "NewPass12" } });
+    fireEvent.change(screen.getByLabelText("تکرار رمز عبور"), { target: { value: "NewPass12" } });
     fireEvent.click(screen.getByRole("button", { name: "ساخت حساب و ورود" }));
 
     await waitFor(() => expect(state.authError).toContain("قبلاً"));
@@ -323,7 +344,7 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
     render(<LoginView />);
     await waitFor(() => expect(screen.getByText(/آماده ادغام/)).toBeTruthy());
-    fireEvent.change(screen.getByLabelText("نام کاربری"), { target: { value: "saeed_main" } });
+    fireEvent.change(screen.getByLabelText("ایمیل یا نام کاربری"), { target: { value: "saeed_main" } });
     fireEvent.change(screen.getByLabelText("رمز عبور"), { target: { value: "mainpass12" } });
     fireEvent.click(screen.getByRole("button", { name: "ورود" }));
 
@@ -569,5 +590,339 @@ describe("Offline / National Intranet auth fallback & native bridge", () => {
     expect(parsed?.apkSha256).toBe(apkSha);
     expect(parsed?.patches?.["1.0.3"]?.sha256).toBe(patchSha);
     expect(parseGitHubReleaseToApkManifest({ tag_name: "v1.0.4", assets: [] })).toBeNull();
+  });
+
+  it("retries offline sync at 1m, 2m, 5m, 15m then stops until next app launch", async () => {
+    vi.useFakeTimers();
+    try {
+      expect(OFFLINE_RETRY_DELAYS_SEC).toEqual([60, 120, 300, 900]);
+      localStorage.setItem(
+        "elitemd_sb_session_v1",
+        JSON.stringify({
+          access_token: "test-access-token",
+          refresh_token: "test-refresh-token",
+          expires_at: Date.now() + 3600 * 1000,
+          user_id: "uid-retry",
+          email: "retry_user@scrub.local"
+        })
+      );
+      state.isAuthenticated = true;
+      state.userCode = "retry_user";
+      state.profile = defaultProfile("retry_user");
+      syncMeta.isOffline = true;
+      syncMeta.state = "local";
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+
+      const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+      globalThis.fetch = fetchMock as typeof fetch;
+
+      startOfflineRetryCycle();
+      expect(isAutoRetryExhausted()).toBe(false);
+      expect(getAutoRetryAttempt()).toBe(1);
+      expect(syncMeta.retryInSec).toBe(0);
+      expect(hooks.updateChrome).not.toHaveBeenCalled();
+
+      // Step 1: 1 min -> silent probe fails, schedules step 2 (2 min)
+      await vi.advanceTimersByTimeAsync(60 * 1000);
+      expect(getAutoRetryAttempt()).toBe(2);
+      expect(syncMeta.retryInSec).toBe(0);
+      expect(hooks.updateChrome).not.toHaveBeenCalled();
+
+      // Step 2: 2 min -> silent probe fails, schedules step 3 (5 min)
+      await vi.advanceTimersByTimeAsync(120 * 1000);
+      expect(getAutoRetryAttempt()).toBe(3);
+      expect(syncMeta.retryInSec).toBe(0);
+
+      // Step 3: 5 min -> silent probe fails, schedules step 4 (15 min)
+      await vi.advanceTimersByTimeAsync(300 * 1000);
+      expect(getAutoRetryAttempt()).toBe(4);
+      expect(syncMeta.retryInSec).toBe(0);
+
+      // Step 4: 15 min -> attempts exhausted, stop permanently without UI flicker
+      await vi.advanceTimersByTimeAsync(900 * 1000);
+      expect(isAutoRetryExhausted()).toBe(true);
+      expect(syncMeta.retryInSec).toBe(0);
+      expect(hooks.updateChrome).not.toHaveBeenCalled();
+
+      const callsAfterExhaust = fetchMock.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+      expect(fetchMock.mock.calls.length).toBe(callsAfterExhaust);
+
+      // Fresh app open resets the cycle
+      startOfflineRetryCycle();
+      expect(isAutoRetryExhausted()).toBe(false);
+      expect(getAutoRetryAttempt()).toBe(1);
+      expect(syncMeta.retryInSec).toBe(0);
+      cancelAutoRetry(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("normalizes and prioritizes Iranian backup mirror URLs safely", () => {
+    expect(normalizeMirrorBaseUrl("https://scrub.arvanstorage.ir/app")).toBe(
+      "https://scrub.arvanstorage.ir/app/"
+    );
+    expect(normalizeMirrorBaseUrl("scrub.iran.liara.space")).toBe(
+      "https://scrub.iran.liara.space/"
+    );
+    expect(normalizeMirrorBaseUrl("http://insecure.ir/scrub")).toBe("");
+    expect(normalizeMirrorBaseUrl("https://localhost/scrub")).toBe("");
+    expect(normalizeMirrorBaseUrl("https://127.0.0.1/scrub")).toBe("");
+    expect(normalizeMirrorBaseUrl("not a url")).toBe("");
+
+    localStorage.setItem(UPDATE_MIRROR_URL_KEY, "https://scrub.arvanstorage.ir/app/");
+    localStorage.setItem(UPDATE_MIRROR_PREFER_KEY, "0");
+    const defaultOrder = getOtaMirrors();
+    expect(defaultOrder[0]).toBe("https://saeed-honar.github.io/S.H-study/");
+    expect(defaultOrder[defaultOrder.length - 1]).toBe("https://scrub.arvanstorage.ir/app/");
+
+    const ghFirst = buildMirrorCandidateUrls(
+      "https://github.com/Saeed-Honar/S.H-study/releases/download/v2.0.2/Scrub-v2.0.2.apk",
+      "Scrub-v2.0.2.apk",
+      false
+    );
+    expect(ghFirst.primary).toContain("github.com");
+    expect(ghFirst.fallbacks).toContain("https://scrub.arvanstorage.ir/app/Scrub-v2.0.2.apk");
+
+    localStorage.setItem(UPDATE_MIRROR_PREFER_KEY, "1");
+    expect(getOtaMirrors()[0]).toBe("https://scrub.arvanstorage.ir/app/");
+    const iranFirst = buildMirrorCandidateUrls(
+      "https://github.com/Saeed-Honar/S.H-study/releases/download/v2.0.2/Scrub-v2.0.2.apk",
+      "Scrub-v2.0.2.apk",
+      true
+    );
+    expect(iranFirst.primary).toBe("https://scrub.arvanstorage.ir/app/Scrub-v2.0.2.apk");
+    expect(iranFirst.fallbacks[0]).toContain("github.com");
+  });
+
+  it("hides offline banner in native APK while keeping retry & sync status logic", async () => {
+    const appSrc = (await import("node:fs")).readFileSync(
+      (await import("node:path")).resolve(process.cwd(), "src/App.tsx"),
+      "utf8"
+    );
+    const hubSrc = (await import("node:fs")).readFileSync(
+      (await import("node:path")).resolve(process.cwd(), "src/views/HubView.tsx"),
+      "utf8"
+    );
+    expect(appSrc).toContain("!isNativeApp() && (syncMeta.isOffline || syncMeta.state === \"error\")");
+    expect(appSrc).toContain("startOfflineRetryCycle()");
+    expect(hubSrc).toContain("!isNativeApp() && (syncMeta.isOffline || syncMeta.state === \"error\")");
+  });
+
+  it("escapes data-chunk-id attributes to block stored XSS from tampered q_id", () => {
+    const html = renderRichExplanation("", {
+      q_id: 'bad" onmouseover="alert(1)',
+      correct_index: 0,
+      explanation_core: "پاسخ علمی معتبر است.",
+      option_notes: ["", "ب غلط", "ج غلط", "د غلط"]
+    });
+    expect(html).not.toContain('" onmouseover="alert(1)');
+    expect(html).toContain("&quot; onmouseover=&quot;alert(1)");
+  });
+
+  it("sanitizes imported backup profiles against prototype pollution, unknown fields, and auth overwrite", () => {
+    expect(BACKUP_MAX_BYTES).toBe(2 * 1024 * 1024);
+    const malicious = JSON.parse(
+      '{"code":"attacker","pwHash":"forged","pwSalt":"forged","isAdmin":true,"plan":"pro","displayName":"' +
+        "A".repeat(200) +
+        '","notes":{"__proto__":{"polluted":true},"ok":"note"},"puzzles":-50}'
+    );
+    const res = sanitizeImportedProfile(malicious, {
+      code: "victim",
+      pwHash: "real_hash",
+      pwSalt: "real_salt"
+    });
+    expect(res).not.toBeNull();
+    expect(res!.code).toBe("victim");
+    expect(res!.pwHash).toBe("real_hash");
+    expect(res!.pwSalt).toBe("real_salt");
+    expect(res!.displayName.length).toBe(80);
+    expect(res!.puzzles).toBe(0);
+    expect((res as unknown as Record<string, unknown>).isAdmin).toBeUndefined();
+    expect((res as unknown as Record<string, unknown>).plan).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(res!.notes, "__proto__")).toBe(false);
+    expect(res!.notes.ok).toBe("note");
+    expect(sanitizeImportedProfile(["not-an-object"], { code: "v", pwHash: "", pwSalt: "" })).toBeNull();
+  });
+
+  it("enforces email registration, strict password rules (upper+lower+digit >=8), OTP confirm & strict CSP", async () => {
+    expect(isValidEmail("student@gmail.com")).toBe(true);
+    expect(isValidEmail("bad@scrub.local")).toBe(false);
+    expect(isValidEmail("just_username")).toBe(false);
+    expect(usernameToAuthEmail("Student@Gmail.com")).toBe("student@gmail.com");
+    expect(usernameToAuthEmail("legacy_user")).toBe("legacy_user@scrub.local");
+
+    expect(validateRegistrationPassword("123456", "ali@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("alllower1", "ali@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("ALLUPPER1", "ali@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("NoDigitsHere", "ali@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("Short1A", "ali@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("Doctor12", "doctor12@gmail.com")).not.toBeNull();
+    expect(validateRegistrationPassword("MedScrub2027", "doctor@gmail.com")).toBeNull();
+    expect(evaluatePasswordRules("MedScrub2027")).toEqual({
+      minLen: true,
+      hasLower: true,
+      hasUpper: true,
+      hasDigit: true
+    });
+
+    // Email confirmation signup + OTP verification flow
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("/auth/v1/signup")) {
+        return new Response(
+          JSON.stringify({ id: "u-new-1", email: "doc@gmail.com", confirmation_sent_at: "2027-01-02T13:00:00Z" }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (String(url).includes("/auth/v1/verify")) {
+        return new Response(
+          JSON.stringify({
+            access_token: "verified-jwt",
+            refresh_token: "verified-refresh",
+            expires_in: 3600,
+            user: { id: "u-new-1", email: "doc@gmail.com" }
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("{}", { status: 404 });
+    }) as typeof fetch;
+
+    const signUpRes = await supabaseAuthSignUp("doc@gmail.com", "MedScrub2027");
+    expect(signUpRes.ok).toBe(true);
+    expect(signUpRes.needsEmailConfirmation).toBe(true);
+
+    const otpRes = await supabaseAuthVerifyEmailOtp("doc@gmail.com", "654321");
+    expect(otpRes.ok).toBe(true);
+    expect(otpRes.session?.user_id).toBe("u-new-1");
+
+    // openExternalUrl blocks non-HTTPS schemes
+    const openSpy = vi.spyOn(window, "open").mockReturnValue({} as Window);
+    openExternalUrl("javascript:alert(1)");
+    openExternalUrl("intent://evil");
+    openExternalUrl("http://insecure.example.com");
+    expect(openSpy).not.toHaveBeenCalled();
+    openExternalUrl("https://github.com/Saeed-Honar/S.H-study");
+    expect(openSpy).toHaveBeenCalledTimes(1);
+
+    // Mirror URL parser also blocks userinfo, custom ports, and dotless hosts
+    expect(normalizeMirrorBaseUrl("https://user:pass@mirror.ir/scrub")).toBe("");
+    expect(normalizeMirrorBaseUrl("https://mirror.ir:8443/scrub")).toBe("");
+    expect(normalizeMirrorBaseUrl("https://intranet/scrub")).toBe("");
+
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const indexHtml = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
+    const headers = fs.readFileSync(path.resolve(process.cwd(), "_headers"), "utf8");
+    expect(indexHtml).toContain("script-src 'self'");
+    expect(indexHtml).toContain('src="boot-theme.js"');
+    expect(indexHtml).not.toMatch(/<script>\s*try/);
+    expect(headers).toContain("script-src 'self'");
+    expect(headers).toContain("Strict-Transport-Security");
+  });
+
+  it("Cloudflare Worker gate blocks unauthenticated scraping, fails closed without secret, and honors signed cookies", async () => {
+    const mockAssets = {
+      fetch: vi.fn(async () => new Response('{"secret":"course"}', { status: 200 }))
+    };
+    const secret = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0";
+    const baseEnv = {
+      ASSETS: mockAssets,
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_test",
+      GATE_SECRET: secret,
+      GATE_ENFORCE: "true",
+      REQUIRE_SUBSCRIPTION: "false",
+      ALLOW_OFFLINE_BUNDLES: "true"
+    };
+
+    // 1) Unauthenticated request to course JSON -> 401 (even with uppercase or percent-encoded path!)
+    const rUnauth = await handleWorkerRequest(
+      new Request("https://scrub.example.com/data/courses/cardiology/questions.json"),
+      baseEnv
+    );
+    expect(rUnauth.status).toBe(401);
+
+    const rEncodedBypass = await handleWorkerRequest(
+      new Request("https://scrub.example.com/%64ata/courses/cardiology/questions.json"),
+      baseEnv
+    );
+    expect(rEncodedBypass.status).toBe(401);
+
+    const rTraversalBypass = await handleWorkerRequest(
+      new Request("https://scrub.example.com/assets/../DATA/courses/cardiology/questions.json"),
+      baseEnv
+    );
+    expect(rTraversalBypass.status).toBe(401);
+
+    // 2) Fail-closed when GATE_SECRET is missing (SEC-5)
+    const rNoSecret = await handleWorkerRequest(
+      new Request("https://scrub.example.com/data/courses/cardiology/questions.json"),
+      { ...baseEnv, GATE_SECRET: "" }
+    );
+    expect(rNoSecret.status).toBe(503);
+
+    // 3) Cross-origin POST to /api/gate-session rejected (403)
+    const rCrossOrigin = await handleWorkerRequest(
+      new Request("https://scrub.example.com/api/gate-session", {
+        method: "POST",
+        headers: { Origin: "https://evil.example.com", Authorization: "Bearer tok" }
+      }),
+      baseEnv
+    );
+    expect(rCrossOrigin.status).toBe(403);
+
+    // 4) Valid Supabase Bearer token exchanges for HttpOnly Secure SameSite=Lax cookie
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ id: "uid-123", email_confirmed_at: "2027-01-02T00:00:00Z" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      })
+    ) as typeof fetch;
+
+    const rSession = await handleWorkerRequest(
+      new Request("https://scrub.example.com/api/gate-session", {
+        method: "POST",
+        headers: { Origin: "https://scrub.example.com", Authorization: "Bearer valid.jwt.token" }
+      }),
+      baseEnv
+    );
+    expect(rSession.status).toBe(200);
+    const setCookie = rSession.headers.get("Set-Cookie") || "";
+    expect(setCookie).toContain("scrub_gate=");
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie).toContain("SameSite=Lax");
+    const cookiePair = setCookie.split(";")[0];
+
+    // 5) Valid cookie unlocks protected route with private Cache-Control & security headers
+    const rAuthed = await handleWorkerRequest(
+      new Request("https://scrub.example.com/data/courses/cardiology/questions.json", {
+        headers: { Cookie: cookiePair }
+      }),
+      baseEnv
+    );
+    expect(rAuthed.status).toBe(200);
+    expect(rAuthed.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(rAuthed.headers.get("X-Frame-Options")).toBe("DENY");
+
+    // 6) Tampered cookie rejected with 401
+    const rTampered = await handleWorkerRequest(
+      new Request("https://scrub.example.com/data/courses/cardiology/questions.json", {
+        headers: { Cookie: `${cookiePair}tampered` }
+      }),
+      baseEnv
+    );
+    expect(rTampered.status).toBe(401);
+
+    // 7) Offline bundle scraping kill-switch works when ALLOW_OFFLINE_BUNDLES="false"
+    const rBundleBlocked = await handleWorkerRequest(
+      new Request("https://scrub.example.com/offline-bundles/core-data.scrubpack.gz", {
+        headers: { Cookie: cookiePair }
+      }),
+      { ...baseEnv, ALLOW_OFFLINE_BUNDLES: "false" }
+    );
+    expect(rBundleBlocked.status).toBe(403);
   });
 });

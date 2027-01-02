@@ -68,7 +68,7 @@ function renderChunkedInline(rawText: string, chunkBaseId: string, enableChunks:
       const cid = `${chunkBaseId}_c${cIdx + 1}`;
       const isSaved = Boolean(state.profile?.savedChunks?.[cid]);
       const plainPreview = chunkText.replace(/<\/?[^>]+>/g, "").replace(/\*\*|_|`/g, "");
-      return `<span class="info-chunk ${isSaved ? "saved" : ""}" data-chunk-id="${cid}" data-chunk-text="${escapeHtml(plainPreview)}">${formatInline(chunkText)}</span>`;
+      return `<span class="info-chunk ${isSaved ? "saved" : ""}" data-chunk-id="${escapeHtml(cid)}" data-chunk-text="${escapeHtml(plainPreview)}">${formatInline(chunkText)}</span>`;
     })
     .join(" ");
 }
@@ -395,7 +395,7 @@ export function renderMarkdown(md: string, chunkPrefix = "", enableChunks = fals
           .filter(Boolean)
           .join(" | ");
         if (enableChunks && hasRowContent) {
-          tbl += `<tr class="info-chunk table-row-chunk ${rowSaved ? "saved" : ""}" data-chunk-id="${rowCid}" data-chunk-text="${escapeHtml(rowSummary)}" data-row-headers="${escapeHtml(JSON.stringify(plainHeaders))}" data-row-cells="${escapeHtml(JSON.stringify(plainCells))}">`;
+          tbl += `<tr class="info-chunk table-row-chunk ${rowSaved ? "saved" : ""}" data-chunk-id="${escapeHtml(rowCid)}" data-chunk-text="${escapeHtml(rowSummary)}" data-row-headers="${escapeHtml(JSON.stringify(plainHeaders))}" data-row-cells="${escapeHtml(JSON.stringify(plainCells))}">`;
         } else {
           tbl += "<tr>";
         }

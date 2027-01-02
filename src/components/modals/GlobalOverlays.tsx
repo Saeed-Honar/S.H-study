@@ -5,7 +5,7 @@ import { isNativeApp } from "../../core/native";
 import { saveAndSync } from "../../core/storage";
 import { applyAppUpdate, dismissUpdatePopup } from "../../core/updater";
 import { showToast } from "../../core/utils";
-import { renderMarkdown } from "../../core/markdown";
+import { renderMarkdown, sanitizeMarkdownUrl } from "../../core/markdown";
 import { Icon } from "../Icon";
 import { MarkdownHtml } from "../MarkdownHtml";
 import { useModalA11y } from "../../hooks/useModalA11y";
@@ -111,7 +111,8 @@ export function ImageLightbox() {
     notify();
   };
   const modalRef = useModalA11y(isOpen, close);
-  if (!isOpen || !modalState.lightboxSrc) return null;
+  const safeLightboxSrc = modalState.lightboxSrc ? sanitizeMarkdownUrl(modalState.lightboxSrc, "img") : "";
+  if (!isOpen || !safeLightboxSrc) return null;
   return (
     <div
       ref={modalRef}
@@ -135,7 +136,7 @@ export function ImageLightbox() {
       </button>
       <img
         className="lightbox-img"
-        src={modalState.lightboxSrc}
+        src={safeLightboxSrc}
         alt={modalState.lightboxAlt}
         onClick={(e) => e.stopPropagation()}
       />

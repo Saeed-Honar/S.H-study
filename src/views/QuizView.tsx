@@ -11,7 +11,7 @@ import {
   prefetchCourseChapterQuestions,
   prefetchCourseExamPage
 } from "../core/loader";
-import { formatInline, renderRichExplanation } from "../core/markdown";
+import { formatInline, renderRichExplanation, sanitizeMarkdownUrl } from "../core/markdown";
 import { playBookmarkLiquid } from "../core/motion";
 import {
   buildExamPeriodOptions,
@@ -56,15 +56,18 @@ const PALETTE_PAGE_SIZE = 20;
 
 function extractExtraImages(q: Question): string[] {
   const out: string[] = [];
-  if (typeof q.stem_image === "string" && q.stem_image.trim()) out.push(q.stem_image.trim());
-  if (typeof q.image === "string" && q.image.trim()) out.push(q.image.trim());
-  if (typeof q.image_url === "string" && q.image_url.trim()) out.push(q.image_url.trim());
+  const pushSafe = (raw: unknown) => {
+    if (typeof raw !== "string" || !raw.trim()) return;
+    const clean = sanitizeMarkdownUrl(raw.trim(), "img");
+    if (clean) out.push(clean);
+  };
+  pushSafe(q.stem_image);
+  pushSafe(q.image);
+  pushSafe(q.image_url);
   if (Array.isArray(q.images)) {
     for (const it of q.images) {
-      if (typeof it === "string" && it.trim()) out.push(it.trim());
-      else if (it && typeof it === "object" && typeof it.url === "string" && it.url.trim()) {
-        out.push(it.url.trim());
-      }
+      if (typeof it === "string") pushSafe(it);
+      else if (it && typeof it === "object") pushSafe(it.url);
     }
   }
   return Array.from(new Set(out));

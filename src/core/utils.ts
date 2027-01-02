@@ -19,7 +19,7 @@ export function cleanTitle(str: unknown): string {
 }
 
 export function getActiveLogoSrc(): string {
-  return "icons/icon-192.png?v=96";
+  return "icons/icon-192.png?v=97";
 }
 
 export function estimateMinutes(wordCount: unknown): number {
@@ -85,7 +85,8 @@ export function getCourseTitleFa(courseId?: string): string {
     gastroenterology: "گوارش و کبد",
     hematology: "خون",
     orthopedics: "ارتوپدی",
-    obgyn: "زنان"
+    obgyn: "زنان",
+    surgery: "جراحی"
   };
   return map[courseId] || courseId;
 }

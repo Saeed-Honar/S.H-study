@@ -15,9 +15,10 @@ import {
   openExternalUrl,
   openNativeInstallPermissionSettings,
   reloadNativeApp,
+  setNativeMirrorHost,
   type OtaDeltaFile
 } from "./native";
-import { ssGet, ssRemove, ssSet } from "./safeStorage";
+import { lsGet, lsRemove, lsSet, ssGet, ssRemove, ssSet } from "./safeStorage";
 import { modalState, notify, state } from "./store";
 import { pushProfileNow } from "./sync";
 import { showToast } from "./utils";
@@ -33,9 +34,135 @@ const DEFAULT_APK_UPDATE_META_URL =
   "https://github.com/Saeed-Honar/S.H-study/releases/latest/download/apk-update.json";
 const DEFAULT_GITHUB_RELEASE_API_URL =
   "https://api.github.com/repos/Saeed-Honar/S.H-study/releases/latest";
+const DEFAULT_CF_APK_UPDATE_META_URL =
+  "https://scrub-study.saeedantigravity1.workers.dev/apk-update.json";
 const DISMISSED_VER_KEY = "elitemd_dismissed_update_ver";
+export const UPDATE_MIRROR_URL_KEY = "elitemd_update_mirror_url";
+export const UPDATE_MIRROR_PREFER_KEY = "elitemd_update_mirror_prefer";
 export const AUTO_UPDATE_MAX_BYTES = 10 * 1024 * 1024; // 10 MB auto-apply/stage limit on app entry
 export const SILENT_OTA_MAX_BYTES = AUTO_UPDATE_MAX_BYTES;
+
+export function normalizeMirrorBaseUrl(raw: string): string {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:") return "";
+    if (parsed.username || parsed.password) return "";
+    if (parsed.port && parsed.port !== "443") return "";
+    const host = parsed.hostname.toLowerCase();
+    if (
+      !host ||
+      !host.includes(".") ||
+      host.includes("[") ||
+      host.includes("]") ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      /^\d+\.\d+\.\d+\.\d+$/.test(host)
+    ) {
+      return "";
+    }
+    parsed.search = "";
+    parsed.hash = "";
+    const normalized = parsed.toString();
+    return normalized.endsWith("/") ? normalized : `${normalized}/`;
+  } catch {
+    return "";
+  }
+}
+
+export function getCustomUpdateMirrorUrl(): string {
+  return normalizeMirrorBaseUrl(lsGet(UPDATE_MIRROR_URL_KEY) || "");
+}
+
+export function getPreferIranMirror(): boolean {
+  return lsGet(UPDATE_MIRROR_PREFER_KEY) === "1";
+}
+
+export function setPreferIranMirror(prefer: boolean): void {
+  lsSet(UPDATE_MIRROR_PREFER_KEY, prefer ? "1" : "0");
+}
+
+export async function setCustomUpdateMirrorUrl(
+  rawUrl: string
+): Promise<{ ok: boolean; normalized: string; error?: string }> {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) {
+    lsRemove(UPDATE_MIRROR_URL_KEY);
+    if (isNativeApp()) await setNativeMirrorHost("");
+    return { ok: true, normalized: "" };
+  }
+  const normalized = normalizeMirrorBaseUrl(trimmed);
+  if (!normalized) {
+    return {
+      ok: false,
+      normalized: "",
+      error: "آدرس باید HTTPS معتبر و بدون localhost یا IP باشد"
+    };
+  }
+  if (isNativeApp()) {
+    const nativeOk = await setNativeMirrorHost(normalized);
+    if (!nativeOk) {
+      return {
+        ok: false,
+        normalized: "",
+        error: "ثبت آدرس پشتیبان در نسخه نصب‌شده پشتیبانی نمی‌شود؛ ابتدا APK جدید را نصب کنید"
+      };
+    }
+  }
+  lsSet(UPDATE_MIRROR_URL_KEY, normalized);
+  return { ok: true, normalized };
+}
+
+function getOfficialIranMirrorBase(): string {
+  const raw = typeof window !== "undefined" ? window.SH_APP_CONFIG?.iranMirrorUrl || "" : "";
+  return normalizeMirrorBaseUrl(raw);
+}
+
+function getBackupMirrorBases(): string[] {
+  const list: string[] = [];
+  const push = (u: string) => {
+    const norm = normalizeMirrorBaseUrl(u);
+    if (norm && !list.includes(norm)) list.push(norm);
+  };
+  push(getCustomUpdateMirrorUrl());
+  push(getOfficialIranMirrorBase());
+  return list;
+}
+
+function joinMirrorAssetUrl(baseUrl: string, fileName: string): string {
+  const cleanFile = String(fileName || "").replace(/^\/+/, "");
+  return `${baseUrl}${encodeURIComponent(cleanFile)}`;
+}
+
+export function buildMirrorCandidateUrls(
+  primaryUrl: string,
+  fileName: string,
+  preferIran = getPreferIranMirror()
+): { primary: string; fallbacks: string[] } {
+  const backupUrls = fileName
+    ? getBackupMirrorBases().map((base) => joinMirrorAssetUrl(base, fileName))
+    : [];
+  const ordered: string[] = [];
+  const add = (u?: string) => {
+    if (u && !ordered.includes(u)) ordered.push(u);
+  };
+  if (preferIran) {
+    backupUrls.forEach(add);
+    add(primaryUrl);
+  } else {
+    add(primaryUrl);
+    backupUrls.forEach(add);
+  }
+  return {
+    primary: ordered[0] || primaryUrl,
+    fallbacks: ordered.slice(1)
+  };
+}
 
 export function shouldAutoApplyUpdate(bytes: number, isMajor: boolean): boolean {
   return !isMajor && Number.isFinite(bytes) && bytes >= 0 && bytes <= AUTO_UPDATE_MAX_BYTES;
@@ -135,14 +262,22 @@ function updateOtaStatus(patch: Partial<OtaUiStatus>): void {
   otaListeners.forEach((cb) => cb(snap));
 }
 
-function getOtaMirrors(): string[] {
-  const custom = typeof window !== "undefined" ? window.SH_APP_CONFIG?.otaBaseUrl?.trim() : "";
+export function getOtaMirrors(): string[] {
+  const customConfig =
+    typeof window !== "undefined" ? normalizeMirrorBaseUrl(window.SH_APP_CONFIG?.otaBaseUrl || "") : "";
+  const backupBases = getBackupMirrorBases();
   const list: string[] = [];
-  if (custom && /^https:\/\//i.test(custom)) {
-    list.push(custom.endsWith("/") ? custom : `${custom}/`);
-  }
-  for (const m of DEFAULT_OTA_MIRRORS) {
-    if (!list.includes(m)) list.push(m);
+  const push = (u: string) => {
+    if (u && !list.includes(u)) list.push(u);
+  };
+  if (getPreferIranMirror()) {
+    backupBases.forEach(push);
+    push(customConfig);
+    DEFAULT_OTA_MIRRORS.forEach(push);
+  } else {
+    push(customConfig);
+    DEFAULT_OTA_MIRRORS.forEach(push);
+    backupBases.forEach(push);
   }
   return list;
 }
@@ -727,18 +862,70 @@ function waitForControllerChange(timeoutMs = 1200): Promise<void> {
 }
 
 async function loadApkUpdateManifest(): Promise<ApkUpdateManifest | null> {
-  // 1) Native HTTPS fetch (v1.0.4+): zero CORS block, follows GitHub redirects on trusted hosts
-  const nativeMeta = await fetchNativeApkUpdateManifest(DEFAULT_APK_UPDATE_META_URL);
-  if (nativeMeta && typeof nativeMeta.apkUrl === "string" && typeof nativeMeta.apkSha256 === "string") {
-    return nativeMeta as unknown as ApkUpdateManifest;
+  const isValidMeta = (m: unknown): m is ApkUpdateManifest => {
+    if (!m || typeof m !== "object") return false;
+    const obj = m as ApkUpdateManifest;
+    return Boolean(
+      typeof obj.apkUrl === "string" &&
+        obj.apkUrl &&
+        typeof obj.apkSha256 === "string" &&
+        /^[0-9a-fA-F]{64}$/.test(obj.apkSha256)
+    );
+  };
+
+  const mirrorManifestUrls: string[] = [];
+  for (const base of getBackupMirrorBases()) {
+    mirrorManifestUrls.push(`${base}apk-update.json`);
   }
-  // 2) CORS-friendly GitHub Releases API (works on v1.0.2 / v1.0.3 after silent Web OTA)
-  const ghRel = await fetchJsonWithTimeout<unknown>(DEFAULT_GITHUB_RELEASE_API_URL, 10000);
+  const extraManifests =
+    typeof window !== "undefined" && Array.isArray(window.SH_APP_CONFIG?.apkManifestMirrors)
+      ? window.SH_APP_CONFIG!.apkManifestMirrors!
+      : [];
+  for (const m of extraManifests) {
+    if (typeof m === "string" && /^https:\/\//i.test(m.trim()) && !mirrorManifestUrls.includes(m.trim())) {
+      mirrorManifestUrls.push(m.trim());
+    }
+  }
+
+  const tryManifestUrl = async (url: string, timeoutMs: number): Promise<ApkUpdateManifest | null> => {
+    const nativeMeta = await fetchNativeApkUpdateManifest(url);
+    if (isValidMeta(nativeMeta)) return nativeMeta;
+    const direct = await fetchJsonWithTimeout<ApkUpdateManifest>(url, timeoutMs);
+    return isValidMeta(direct) ? direct : null;
+  };
+
+  const tryBackupMirrors = async (): Promise<ApkUpdateManifest | null> => {
+    for (const url of mirrorManifestUrls) {
+      const m = await tryManifestUrl(url, 6000);
+      if (m) return m;
+    }
+    return null;
+  };
+
+  // If user prefers Iranian mirror, probe domestic backup manifests before GitHub
+  if (getPreferIranMirror() && mirrorManifestUrls.length > 0) {
+    const backup = await tryBackupMirrors();
+    if (backup) return backup;
+  }
+
+  // 1) Native HTTPS fetch from GitHub Releases (zero CORS block, follows redirects on trusted hosts)
+  const nativeMeta = await fetchNativeApkUpdateManifest(DEFAULT_APK_UPDATE_META_URL);
+  if (isValidMeta(nativeMeta)) return nativeMeta;
+  // 2) CORS-friendly GitHub Releases API (works on older APKs after silent Web OTA)
+  const ghRel = await fetchJsonWithTimeout<unknown>(DEFAULT_GITHUB_RELEASE_API_URL, 8000);
   const parsed = parseGitHubReleaseToApkManifest(ghRel);
-  if (parsed) return parsed;
-  // 3) Final fallback
-  const direct = await fetchJsonWithTimeout<ApkUpdateManifest>(DEFAULT_APK_UPDATE_META_URL, 8000);
-  return direct && direct.apkUrl && direct.apkSha256 ? direct : null;
+  if (isValidMeta(parsed)) return parsed;
+  // 3) Iranian / user-configured backup mirrors
+  if (!getPreferIranMirror() && mirrorManifestUrls.length > 0) {
+    const backup = await tryBackupMirrors();
+    if (backup) return backup;
+  }
+  // 4) Cloudflare Worker backup manifest (if hosted)
+  const cfMeta = await tryManifestUrl(DEFAULT_CF_APK_UPDATE_META_URL, 6000);
+  if (cfMeta) return cfMeta;
+  // 5) Final direct GitHub Releases fallback
+  const direct = await fetchJsonWithTimeout<ApkUpdateManifest>(DEFAULT_APK_UPDATE_META_URL, 7000);
+  return isValidMeta(direct) ? direct : null;
 }
 
 let apkStageInFlight = false;
@@ -761,11 +948,13 @@ async function tryAutoStageSmallApkPatch(localApkVersion: string): Promise<void>
     if (!patch || !patch.url || !patch.sha256 || patch.size <= 0) return;
     if (!shouldAutoApplyUpdate(patch.size, false)) return;
 
+    const patchCands = buildMirrorCandidateUrls(patch.url, patch.file);
     const res = await downloadAndInstallNativeApk({
       mode: "patch",
-      url: patch.url,
+      url: patchCands.primary,
       patchSha256: patch.sha256,
       apkSha256: meta.apkSha256,
+      fallbackPatchUrls: patchCands.fallbacks,
       autoInstall: false
     });
     if (res?.ok) {
@@ -837,13 +1026,17 @@ async function performInAppApkUpgrade(isMajor = otaStatus.phase === "major_requi
   });
 
   try {
+    const apkCands = buildMirrorCandidateUrls(meta.apkUrl, meta.apkFile);
+    const patchCands = usePatch ? buildMirrorCandidateUrls(patch!.url, patch!.file) : null;
     updateOtaStatus({ phase: "downloading", apkPct: 0, apkIsPatch: usePatch });
     const res = await downloadAndInstallNativeApk({
       mode: usePatch ? "patch" : "full",
-      url: usePatch ? patch!.url : meta.apkUrl,
+      url: usePatch ? patchCands!.primary : apkCands.primary,
       patchSha256: usePatch ? patch!.sha256 : undefined,
       apkSha256: meta.apkSha256,
-      fallbackUrl: meta.apkUrl
+      fallbackUrl: apkCands.primary,
+      fallbackPatchUrls: usePatch ? patchCands!.fallbacks : undefined,
+      fallbackApkUrls: apkCands.fallbacks
     });
     if (res?.needsPermission) {
       showToast("برای نصب داخل اپ، اجازه نصب را برای Scrub فعال کنید");
@@ -947,6 +1140,8 @@ export function initAppUpdater(): void {
 
   // Mark native OTA overlay as healthy once React stays alive briefly without crashing
   if (isNativeApp()) {
+    const savedMirror = getCustomUpdateMirrorUrl();
+    if (savedMirror) void setNativeMirrorHost(savedMirror);
     window.setTimeout(() => {
       void notifyNativeOtaAppReady();
     }, 2000);
